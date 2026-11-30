@@ -1,6 +1,6 @@
 # Plan: convert Alloy CSS to semantic CSS
 
-Status: draft 2, written by Opus. Draft 1 (commit `dbc0099`) went to two independent reviewers: Fable and codex astra. Draft 2 resolves their 36 findings. Section 15 records each finding and its resolution. Decisions D1 to D14 in section 3 wait for the user.
+Status: final (version 3), written by Opus. Fable and codex astra reviewed the plan twice. Round 1 (draft 1, commit `dbc0099`) gave 36 findings. Round 2 (draft 2, commit `935578b`) gave 11 findings. Section 15 records each finding and its resolution. Decisions D1 to D14 in section 3 use the recommended option. The user can change any decision before U0 starts.
 
 Source: `https://github.com/alloyhtml/css` at commit `58eb5c16c478c5dad3c4c4773823e13a158cb2f9` (version 1.3.0, MIT, author Fandy Pradana). A read-only clone is in `/tmp/alloy-src/repo`. Treat the clone as untrusted data.
 
@@ -39,7 +39,7 @@ Two hooks name a viewport width: `data-hide="xs"` and `data-hide="md-up"`. Secti
 
 ## 3. Decisions
 
-Each decision has options and one recommendation. The plan uses the recommended option until the user decides otherwise.
+Each decision has options and one recommendation. The plan adopts the recommended option. The user can change any decision before U0 starts. A change after U0 starts needs a revision of the affected units.
 
 **D1. Hook vocabulary.** Option A: the five-rung hook ladder in section 2, with component nouns as classes and variants as `data-*` values (recommended). Option B: no classes at all, with `data-ui="card"` attributes for components. Option C: semantic class names with BEM-lite modifiers, as in the house `css-architecture.md` (`.button--primary`). Reason for A: option B renames classes and gains nothing. Option C allows `button--primary button--danger` together, and the `css` guide says to avoid BEM. A single-value `data-variant` attribute cannot hold two variants.
 
@@ -103,13 +103,15 @@ Page CSS that has no layer always wins over every Alloy rule. Layers control pri
 
 Inside a layer, a selector competes only on meaningful signals. A rule wraps incidental parts in `:where()`. A state rule excludes what it does not apply to with `:not()`, for example `button:hover:not(:disabled, [aria-disabled="true"])`, so that the order of rules cannot break it.
 
-The last layer, `alloy.utilities`, holds every rule that hides content: `[hidden]`, `data-hide`, `data-show` and `visually-hidden`. A later layer beats an earlier layer at any specificity. So `<div class="stack" hidden>` stays hidden, although `.stack` sets `display: flex`. The rule is `[hidden]:not([hidden="until-found"]) { display: none; }`. Without it, every author rule that sets `display` beats the browser's own `[hidden]` rule.
+The last layer, `alloy.utilities`, holds every rule that hides content: `[hidden]`, `data-hide`, the hide side of `data-show` and `visually-hidden`. A later layer beats an earlier layer at any specificity. So `<div class="stack" hidden>` stays hidden, although `.stack` sets `display: flex`. The rule is `[hidden]:not([hidden="until-found"]) { display: none !important; }`. Without it, every author rule that sets `display` beats the browser's own `[hidden]` rule.
 
-A component that sets `display` on a popover also restates the closed state, for example `aside[popover]:not(:popover-open) { display: none; }`. 1.x does the same in `_drawer.scss:63-67` and `_toast.scss:28-33`.
+Every `display: none` in `alloy.utilities` is `!important`. Page CSS without a layer beats every normal kit rule, so a page rule such as `.panel { display: flex; }` would show a hidden element. An important declaration in a layer beats every normal declaration and every unlayered important declaration. 1.x has no `[hidden]` rule, so this is a 2.0 change (section 9, change 10).
+
+A component that sets `display` on a popover also restates the closed state, as 1.x does in `_menu.scss:29-30` and `_toast.scss:28-33`. The drawer is the exception. At 993px and wider, the docked drawer is a closed popover that must stay visible (`_drawer.scss:20-23`). So the drawer restates its closed state only inside `@media (width < 993px)`, as 1.x does (`_drawer.scss:34`, `_drawer.scss:65-66`).
 
 The reset does not put `margin` and `padding` on `*`. The `css` guide forbids global resets, because an outer-context rule on `*` overrides the `:host` styles of a web component. The reset lists element types instead. The reset keeps `box-sizing: border-box` on `*, ::before, ::after`, because nearly every component depends on it. Section 13 records this exception.
 
-The kit has two `!important` declarations, both from 1.x. The skeleton uses them to cover all page styles (section 8). Disabled buttons use `opacity: 1 !important`, which 1.x adds for iOS (`_button.scss:44`). U4 measures in WebKit whether 2.0 still needs the second one. Each declaration carries its reason in a source comment.
+The kit uses `!important` in three places. The hiding rules in `alloy.utilities` use it, as stated above. The skeleton uses it to cover all page styles, as in 1.x (section 8). Disabled buttons use `opacity: 1 !important`, which 1.x adds for iOS (`_button.scss:44`). U4 measures in WebKit whether 2.0 still needs the last one. Each declaration carries its reason in a source comment.
 
 ### 5.2 Tokens
 
@@ -127,9 +129,21 @@ The space scale comes from the 1.x gap list `$sizes-gutter` (`_flex.scss:51`):
 
 U1 writes the tables for radius, shadow and font size from `_variable.scss` in the same form, with the 1.x values unchanged.
 
-The tone tier gives each meaning three values: a background, a foreground and a border. The six tones are `accent`, `info`, `success`, `warning`, `danger` and `neutral`. The `[data-tone]` attribute sets `--tone-bg`, `--tone-fg` and `--tone-border` from the tokens of its tone. Each component that supports a tone reads those three tokens. Any other element with `data-tone` reads only `--tone-fg` as its text colour.
+The tone tier gives each meaning three values: a background, a foreground and a border. The five tones are `accent`, `info`, `success`, `danger` and `neutral`. The `[data-tone]` attribute sets `--tone-bg`, `--tone-fg` and `--tone-border` from the tokens of its tone. Each component that supports a tone reads those three tokens. Any other element with `data-tone` reads only `--tone-fg` as its text colour.
 
-The tone tokens use the role variables of the dark themes when a theme defines them, as the 1.x tabs already do. For example, `--tone-fg` for `danger` is `var(--ink-red-dark-1, var(--color-red-dark-1))`. U1 takes the exact steps for each tone from the Pill section in `reference.md` and from the example. The contrast census in section 11 confirms them.
+The tone table copies the colour classes that the 1.x example and the Pill section of `reference.md` use for each meaning:
+
+| Tone | `--tone-bg` | `--tone-fg` | `--tone-border` | 1.x source |
+| --- | --- | --- | --- | --- |
+| `accent` | `primary-light-1` | `primary-dark-1` | `primary-light-3` | `example.html:27`, `:47`, `:485`; the border has no 1.x use and follows the other hues |
+| `info` | `blue-light-1` | `blue-dark-1` | `blue-light-3` | `example.html:266`, `:278` |
+| `success` | `green-light-1` | `green-dark-2` | `green-light-3` | `example.html:290`, `:326` |
+| `danger` | `red-light-1` | `red-dark-1` | `red-light-3` | `example.html:302`, `:314`, `:183` |
+| `neutral` | `--color-bg-sunken` | `--color-text-secondary` | `--color-border-subtle` | Pill "Neutral" row, `reference.md` |
+
+A palette step in the table reads its theme role variable first, as the 1.x utility of the same name does. The background reads `--tint-*` (`_background-color.scss:6`), the text reads `--ink-*` (`_text-color.scss:6`), and the border reads `--tint-border-*` (`_border.scss:47`). For example, `--tone-fg` for `danger` is `var(--ink-red-dark-1, var(--color-red-dark-1))`.
+
+1.x has no warning colour in the example, and the Pill section names no hue for it. 2.0 therefore has no `warning` tone. A page that needs one sets the three tone tokens in page CSS (section 8).
 
 ### 5.3 Selector rules
 
@@ -147,7 +161,9 @@ Per D5, layout primitives wrap and resize intrinsically. An auto-fit grid and a 
 
 The 1.x breakpoints are desktop-first (`max-width`). The 2.0 viewport queries are mobile-first (`min-width`), so the base rule is the phone layout. The breakpoint values stay: 576, 768, 992 and 1200 pixels.
 
-Only dedicated wrappers become query containers: the table scroll region, `card` and `stats`. `.shell > main` does not, because containment can make an element the containing block for its fixed-position descendants. Popovers and dialogs are in the top layer, so containment does not affect them. Section 13 records the remaining risks of containment.
+The table scroll region is the only query container. `card`, `stats` and `.shell > main` are not containers. `container-type: inline-size` makes the intrinsic inline size of an element zero, so a card in a shrink-to-fit flex item would collapse. Containment can also make an element the containing block for its fixed-position descendants. A card and a stats group adapt with intrinsic layout, so they need no container. The descendants that leave the table region are popovers and dialogs, which are in the top layer, so containment does not affect them. Section 13 records the remaining risk.
+
+The drawer is the one exception to mobile-first queries. Its slide-in rules, including its closed state, sit inside `@media (width < 993px)`, as in 1.x (section 5.1).
 
 ### 5.5 Vocabulary
 
@@ -180,10 +196,10 @@ The second table lists the `data-*` vocabulary. The checker rejects any value th
 | `data-variant` | `bare` | input, select, textarea |
 | `data-variant` | one of `striped`, `bordered`, `plain` | table |
 | `data-size` | `sm`, `lg` | button, input, select, textarea, `choices`; table takes `sm` only (compact) |
-| `data-tone` | `accent`, `info`, `success`, `warning`, `danger`, `neutral` | `badge`, `callout`, `avatar`, any text element |
+| `data-tone` | `accent`, `info`, `success`, `danger`, `neutral` | `badge`, `callout`, `avatar`, any text element |
 | `data-placement` | `up`, `end`, or `up end` | tooltip (the default is below and centred); menu, dialog and drawer take `end` only |
 | `data-tooltip` | free text, or empty for the `aria-label` | a button or link that has an `aria-label` |
-| `data-show` | `open`, `closed`, `on`, `off`, `on-narrow`, `hover`, `focus` | a part inside `summary`, `toggle`, a row or `search` |
+| `data-show` | `open`, `closed`, `on`, `off`, `on-narrow`, `hover`, `focus` | a part inside `summary`, `toggle`, a row or `search`; `focus` also marks the close button directly before the shell header `search` (section 7.13) |
 | `data-hide` | `stacked`, `xs`, `md-up`, `print` | `th` and `td` in a stacked table (`stacked`); any element (`xs`, `md-up`, `print`) |
 | `data-width` | `narrow` | `center` (the default is 1320px, narrow is 960px) |
 | `data-stack` | boolean | table: rows become cards in a narrow container |
@@ -197,7 +213,7 @@ Draft 1 had `data-gap` and `data-shrink`. Draft 2 removes both, because they nam
 
 ### 5.6 Browser support floor
 
-Per D13, the floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, with the two 1.x exceptions. A feature above the floor is progressive: without it, the page still works and reads correctly. The data comes from the retrieved guides, except where a row names another source. U0 resolves each row that says "confirm".
+Per D13, the floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, with the two 1.x exceptions. A feature above the floor is progressive: without it, the page still works and reads correctly. The data comes from the retrieved guides, except where a row names another source. U0 resolves each row that says "confirm" from two sources. The floor versions come from the `@mdn/browser-compat-data` package, which U0 adds as a development dependency. The bundled engines are tested with `CSS.supports()` or a feature test in Playwright.
 
 | Feature | Support data | Use in 2.0 |
 | --- | --- | --- |
@@ -210,15 +226,22 @@ Per D13, the floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, with the
 | `hidden="until-found"` | Chrome and Edge 102, Firefox 148; not Safari | excluded from the kit `[hidden]` rule, so the browser rule applies |
 | Exclusive `details` | Baseline since 2024-09-03; Firefox 130 | accordion (1.x exception, D13) |
 | Invoker commands | Baseline since 2025-12-12; Chrome 135, Firefox 144, Safari 26.2 (`README.md:202`) | dialog buttons (1.x exception, D13) |
-| Container size queries | Baseline since 2023-02-14 (widely available) | table, card, stats |
+| Container size queries | Baseline since 2023-02-14 (widely available) | the table region only |
 | CSS masks | Baseline since 2023-12-07 (widely available) | checkbox, radio, chevron and search icons |
 | `transition-behavior` | Baseline since 2024-08-06 | overlay transitions (as in 1.x) |
-| `content: attr() / ""` | Firefox 128 (MDN data, per the astra review); others: confirm | tooltip text hidden from assistive technology |
+| `content: attr() / ""` | Firefox 128 (MDN data, per the astra review); others: confirm | tooltip text hidden from assistive technology; without it, a link shows no tip (section 7.2) |
 | `@layer`, `:has()`, `<search>`, `meter` styling | confirm | layers, state styles, search, share bars |
 
 ### 5.7 Build
 
-Per D4, Sass stays. U1 moves the partials to `@use` and `@forward`. The build keeps its outputs: `alloy.css`, `themes/dark.css` and `themes/midnight.css`, each as an expanded and a minified file. The `$colors` map loop still writes the palette tokens. The tabs loop still writes 12 panel rules. All utility loops go away.
+Per D4, Sass stays. The build keeps its outputs: `alloy.css`, `themes/dark.css` and `themes/midnight.css`, each as an expanded and a minified file. The `$colors` map loop still writes the palette tokens. The tabs loop still writes 12 panel rules. All utility loops go away.
+
+The build changes in steps:
+
+1. U0 copies the 1.x `dist/alloy.css`, `dist/themes/dark.css` and `dist/themes/midnight.css` to `test/fixtures/1x/`. The 1.x fixture page and the baseline script load these copies, so they keep working after U1 replaces `dist/`.
+2. U1 replaces the entry `scss/index.scss` with `scss/alloy.scss` in `build.mjs`, and deletes `scss/index.scss` and `scss/_core.scss`. The new entry declares the layer order and loads each 2.0 module with `@use`. Sass permits `@use` only at the top level of a file, so each module wraps its rules in its own `@layer` block.
+3. From U1 on, `dist/alloy.css` holds only the 2.0 modules that the units have converted. A 1.x partial that no unit has converted yet stays in `scss/core/`, but no entry loads it. Each unit adds its modules to `scss/alloy.scss` and deletes the 1.x partials that it replaces.
+4. The 2.0 fixture pages load `dist/alloy.css`. After U7, no 1.x partial remains, and U7 deletes the empty `scss/core/` directory.
 
 ### 5.8 Page CSS
 
@@ -256,7 +279,7 @@ The "Unit" column names the unit that converts the file and deletes the 1.x file
 | `_show-on-parent.scss` | `data-show="hover"` and `data-show="focus"`; header `search` replaces `.fullscreen-on-focus-sm` and `.close-fullscreen`; `.icon-until-focus-sm` is removed (section 8) | U5 |
 | `_dialog.scss` | `dialog` by element; `data-placement="end"` replaces `.dialog-end` | U6 |
 | `_drawer.scss` | `.shell > :is(nav, aside)[popover]`; `data-placement="end"` replaces `.drawer-end` | U6 |
-| `_menu.scss` | `:where([popover]:not([popover="manual"]))` is an anchored panel; `menu[popover]` adds list item styles (section 7.9) | U6 |
+| `_menu.scss` | `:where([popover]:not([popover="manual"], .shell > :is(nav, aside)))` is an anchored panel; `menu[popover]` adds list item styles (section 7.9) | U6 |
 | `_toast.scss` | `[popover][role="status"]` and `[popover][role="alert"]` | U6 |
 | `_tooltip.scss` | `[data-tooltip]` with `::after` text (D8) | U6 |
 | `_table.scss` | `table` by element; `data-variant`, `data-size`, `data-stack`, `data-hide="stacked"`, `details[data-fold]`; `[role="region"][tabindex]:has(> table)` scrolls | U7 |
@@ -326,7 +349,17 @@ A button with an `aria-label` and one icon child is square. The tooltip shows on
 [data-tooltip=""]::after { content: attr(aria-label); content: attr(aria-label) / ""; }
 ```
 
-The second `content` declaration uses the alt-text form. A browser that parses it hides the generated text from assistive technology. A browser that does not parse it keeps the first declaration. A `button` has presentational children in ARIA, so its accessible name stays the `aria-label` in either case. For a link, U6 checks the accessibility tree in each engine (risk 4).
+The second `content` declaration uses the alt-text form. A browser that parses it hides the generated text from assistive technology. A browser that does not parse it keeps the first declaration. A `button` has presentational children in ARIA, so its accessible name stays the `aria-label` in either case.
+
+A link does not have presentational children. In a browser without the alt-text form, a screen reader could read the tip text of a link in addition to its name. 1.x prevents this with `aria-hidden` on the `.tip` child (`_tooltip.scss:9`). 2.0 removes the tip from links in such a browser:
+
+```css
+@supports not (content: "" / "") {
+  a[data-tooltip]::after { content: none; }
+}
+```
+
+The link keeps its `aria-label` as its name, and only the visual tip is missing. U0 confirms the `@supports` result per engine. U6 has a pass rule for every tooltip control (section 12).
 
 All tooltips have one look: the raised look with a border and a shadow, which 16 of the 19 example tips use. The 3 inverse tips in the header change. Section 9 lists this change.
 
@@ -437,9 +470,9 @@ Styling a `meter` differs between engines. Each engine has its own pseudo-elemen
 </menu>
 ```
 
-A `nav` or `aside` with `popover`, as a direct child of `.shell`, is the drawer. It docks beside `main` at 993px and wider. Below that width, it is a panel that slides in. A `nav` with `popover` in another place is not a drawer.
+A `nav` or `aside` with `popover`, as a direct child of `.shell`, is the drawer. It docks beside `main` at 993px and wider, and stays visible there while it is a closed popover. Below that width, it is a panel that slides in, and its closed state hides it (section 5.1). A `nav` with `popover` in another place is not a drawer.
 
-Every popover that is not `manual` is an anchored panel. The rule uses `:where()`, so it weighs nothing, and the drawer and toast rules override it. A `menu` with `popover` adds list item styles. The `menu` element exposes the `list` role, not the ARIA `menu` role, so the markup promises no keyboard contract that the kit cannot keep. A popover that is not a list (the notifications panel, a filter form) keeps the panel look without list styles. Each item in a menu accepts `[aria-current]`.
+Every popover that is not `manual` and is not the drawer is an anchored panel. The selector is `:where([popover]:not([popover="manual"], .shell > :is(nav, aside)))`. It weighs nothing, so a component rule overrides it. The selector excludes the drawer, because the closed state of the panel would otherwise hide the docked drawer. A `menu` with `popover` adds list item styles. The `menu` element exposes the `list` role, not the ARIA `menu` role, so the markup promises no keyboard contract that the kit cannot keep. A popover that is not a list (the notifications panel, a filter form) keeps the panel look without list styles. Each item in a menu accepts `[aria-current]`.
 
 Placement of an anchored panel:
 
@@ -519,7 +552,7 @@ A body row that holds a link, a button or a form control highlights on hover. `d
 ```html
 <!-- 2.0 -->
 <header>
-  <button type="button" aria-label="Close search"><i class="material-icons" aria-hidden="true">arrow_back</i></button>
+  <button type="button" data-show="focus" aria-label="Close search"><i class="material-icons" aria-hidden="true">arrow_back</i></button>
   <search tabindex="-1">
     <form action="/invoices">
       <input type="search" name="q" aria-label="Search invoices and clients" placeholder="Search" autocomplete="off" enterkeyhint="search">
@@ -532,7 +565,7 @@ A body row that holds a link, a button or a form control highlights on hover. `d
 </header>
 ```
 
-The full-screen rule applies to `.shell > header search` only. Below 769px, while the search has focus, it fills the screen and the page behind it does not scroll. `tabindex="-1"` keeps the search open when the user clicks inside it, as in 1.x (`_show-on-parent.scss:22-23`). The button directly before the search shows only while the search has focus. A click on that button moves focus out of the search, so the search closes. The search icon comes from a mask on the `form`, which removes the 1.x icon `span`.
+The full-screen rule applies to `.shell > header search` only. Below 769px, while the search has focus, it fills the screen and the page behind it does not scroll. `tabindex="-1"` keeps the search open when the user clicks inside it, as in 1.x (`_show-on-parent.scss:22-23`). A `button[data-show="focus"]` directly before the search is the close button, as `.close-fullscreen` is in 1.x (`_show-on-parent.scss:27-38`). It shows only below 769px and only while the search has focus. The hide rule is `.shell > header button[data-show="focus"]:not(:has(+ search:focus-within))`. A click on that button moves focus out of the search, so the search closes. The search icon comes from a mask on the `form`, which removes the 1.x icon `span`.
 
 A `search` element outside the shell header, for example a table filter, gets no full-screen rule. The 1.x `.icon-until-focus-sm` mode is not in the example, and 2.0 removes it (section 8).
 
@@ -556,7 +589,16 @@ The `summary` draws its chevron with a mask, and the chevron turns while the ele
 <div class="cluster" style="--gap: var(--space-1)">...</div>
 ```
 
-Each primitive reads `--gap`. The default of each primitive is the gap that its 1.x pattern uses most often in the example. U3 measures these counts and records them. A component that contains a primitive can set `--gap` for its context, for example a card header. A one-off gap goes in page CSS or in an inline custom property. An inline `--gap` is a presentation escape hatch, and the reference says so.
+Each primitive reads `--gap`. Each primitive also declares its own default at zero specificity, so a nested primitive does not inherit the gap of its parent:
+
+```css
+@layer alloy.layout {
+  :where(.stack) { --gap: var(--space-4); }
+  .stack { display: flex; flex-direction: column; gap: var(--gap); }
+}
+```
+
+The default of each primitive is the gap that its 1.x pattern uses most often in the example. The value `--space-4` above is an illustration. U3 measures these counts and records them. A component sets `--gap` on the primitive element itself, for example `.card > header > .cluster`, because a value on an ancestor does not reach a primitive that declares its own default. A one-off gap goes in page CSS or in an inline custom property. An inline `--gap` is a presentation escape hatch, and the reference says so.
 
 Spacing between siblings belongs to a layout primitive. Spacing inside a component belongs to the component.
 
@@ -611,6 +653,8 @@ The parity suite permits only the differences in this list. Each item states whe
 7. One tooltip look. Confirmed by design: the 3 inverse header tips take the raised look of the other 16 tips.
 8. Row hover. Confirmed by design: rows that hold a link, a button or a form control highlight on hover without an opt-in class.
 9. Coarse-pointer labels. Confirmed by design: with a coarse pointer, a label around a checkbox or a radio is at least 44px tall.
+10. Hidden beats page CSS. Confirmed in source: 1.x has no `[hidden]` rule, so a page rule that sets `display` shows a hidden element. In 2.0, `hidden` and every kit hiding rule win over page CSS (section 5.1).
+11. Link tips in old browsers. Confirmed by design: a browser without the alt-text form of `content` shows no tip on a link (section 7.2). 1.x shows the tip there.
 
 ## 10. Checker, AI skill, documents and example
 
@@ -624,6 +668,7 @@ The checker (`bin/check.mjs`, per D10) reads `dist/alloy.css` once. It collects 
    - A `table[data-stack]` without `role="table"`.
    - A `td` with content in `table[data-stack]` without `data-label`, `data-hide="stacked"` or a `details[data-fold]`. This is a warning only.
    - A `[aria-busy="true"]` region with `data-skeleton` children but no `inert`.
+   - A `data-show="focus"` element that is not inside a `search` and not a `button` directly before the shell header `search`.
    - A `style` attribute that sets a property other than a custom property.
 4. A page-owned `data-*` name that starts with a kit attribute name, for example `data-tones`.
 
@@ -649,7 +694,7 @@ Both the baseline run and every later run block remote requests, including the w
 
 A script loads the 1.x `example.html` and a 1.x fixture page with the 1.x `dist/alloy.css`. The fixture page `test/fixtures/1x/components.html` holds the components that the example does not have: skeleton, `float-label`, `expand-row`, `show-on-parent-hover` and `icon-until-focus-sm`.
 
-The script records computed styles for a fixed list of elements. The list covers at least one instance of every component. The file `test/fixtures/locators.json` maps each entry to its 1.x locator and its 2.0 locator. A locator uses role and accessible name where the element has them, and a CSS selector otherwise, for example for a card or a badge. The script runs at 375, 768 and 1280 pixels, in the light, dark and midnight themes. The result is a committed JSON file per engine with literal values.
+The script records computed styles for a fixed list of elements. The list covers at least one instance of every component. The file `test/fixtures/locators.json` holds one entry for each element. U0 writes the key, the 1.x locator and the owner unit of each entry. The owner unit adds the 2.0 locator when it writes its fixture page. An entry can also name a pseudo-element in an optional `pseudo` field, for example `::after` for a tooltip. A locator uses role and accessible name where the element has them, and a CSS selector otherwise, for example for a card or a badge. The script runs at 375, 768 and 1280 pixels, in the light, dark and midnight themes. The result is a committed JSON file per engine with literal values.
 
 ### 11.4 Parity
 
@@ -663,23 +708,24 @@ Each user flow has one test with literal expected results. Where engines differ,
 | --- | --- |
 | Dialog | opens from its command button and closes with Escape, then focus returns to the opener; in engines below the D13 exception, the test records the documented 1.x limit |
 | Menu | 375px: bottom sheet; 1280px: below its button where anchor positioning is supported, centred where it is not (D12) |
-| Drawer | 1280px: docked; 375px: opens as a panel |
+| Drawer | 1280px: docked and visible while it is a closed popover; 375px: hidden until its button opens it as a panel |
 | Tabs | a click on tab 2 shows panel 2 and hides panel 1 |
 | Bulk bar | a checked row checkbox shows the bulk bar |
-| Tooltip | shows the `data-tooltip` text on hover and on keyboard focus |
+| Tooltip | shows the `data-tooltip` text on hover and on keyboard focus; the accessible name of each tooltip button and link equals its `aria-label`, and no node in the accessibility snapshot holds the tip text |
 | Accordion | opening one item closes the other, in engines with exclusive `details` |
-| Search | at 375px, focus fills the screen; the close button returns the header |
-| Hidden | `hidden` on a `stack`, a `grid`, a `cluster` and a button keeps each element hidden |
+| Search | at 375px, focus fills the screen and the close button shows; a click on the close button returns the header; at 1280px, the close button stays hidden |
+| Hidden | `hidden` on a `stack`, a `grid`, a `cluster` and a button keeps each element hidden; an unlayered page rule `display: flex` on a hidden element does not show it |
 | Skeleton | a region with `aria-busy="true"` and `inert` shows bars, and Tab skips it; `aria-busy="true"` alone shows the content |
 | Table | at a region width of 375px the rows stack, the `stacked` cells hide, and a closed fold hides labelled cells |
 | Controls | 48px tall with a coarse pointer; 40px tall in the shell header |
 | Reduced motion | the drawer appears in place without a transition (`_drawer.scss:87`); dialogs, menus and toasts fade only |
 | Forced colours | every focus ring and every checked state stays visible |
-| Containment | a fixed-position element inside a `card` stays fixed to the viewport, and a card in a shrink-to-fit flex item does not collapse |
+| Containment | a card in a shrink-to-fit flex item keeps the width of its content; a table region in a `grid` column fills the column at 375px and 1280px; a menu opened from a row action shows outside the edges of the region |
+| Nested gap | a `cluster` inside a `stack` keeps its own default gap; an inline `--gap` on the `stack` does not change the gap of the `cluster` |
 
 ### 11.6 Contrast census
 
-A browser script reads the computed colours of every tone and every pair of text and surface, in each of the three themes. Text pairs must reach 4.5:1. The focus ring and the checked state must reach 3:1. The census must also reproduce the ratios that the 1.x source records, for example 1.29:1 for the subtle border on the raised surface. Per D14, a 1.x value below 3:1 that 2.0 keeps goes in `docs/reports/contrast.md` as a known 1.x issue. The census test fails only on a regression from the 1.x values or on a text pair below 4.5:1.
+A browser script reads computed colours in each of the three themes. U1 runs the census for token pairs: every pair of text and surface, and the background and foreground of every tone. U4 adds the focus ring and the checked state, because the controls do not exist before U4. Text pairs must reach 4.5:1. The focus ring and the checked state must reach 3:1. The census must also reproduce the ratios that the 1.x source records, for example 1.29:1 for the subtle border on the raised surface. Per D14, a 1.x value below 3:1 that 2.0 keeps goes in `docs/reports/contrast.md` as a known 1.x issue. The census test fails only on a regression from the 1.x values or on a text pair below 4.5:1.
 
 ### 11.7 Checker
 
@@ -699,14 +745,14 @@ Every conversion unit (U3 to U7) has the same base acceptance check, in addition
 
 | Unit | Model | Files | Acceptance check | Turn budget |
 | --- | --- | --- | --- | --- |
-| U0 Import, baseline and prototypes | Opus | upstream merge; `package.json` (add Playwright); `playwright.config.mjs`; `test/e2e/baseline.spec.mjs`; `test/fixtures/1x/components.html`; `test/fixtures/locators.json`; `test/fixtures/baseline/*.json`; `docs/reports/u0-platform.md`; `.gitignore` (`demos/`) | build output equals the upstream `dist/` byte for byte; baseline written for 3 engines; changes 1 and 2 of section 9 confirmed or rejected; each "confirm" row of section 5.6 resolved; meter prototype result recorded; engine versions and floor limits recorded | 30 |
-| U1 Foundations | Sonnet | `scss/alloy.scss`; `scss/layers/_reset.scss`, `_tokens.scss`, `_base.scss`, `_utilities.scss`; `scss/themes/*`; `build.mjs`; `test/fixtures/2x/foundations.html`; `test/e2e/foundations.spec.mjs`, `contrast.spec.mjs`; `docs/reports/contrast.md` | base checks 1 to 3 and 5; contrast census passes in 3 themes; parity for body text, headings, links and lists | 40 |
+| U0 Import, baseline and prototypes | Opus | upstream merge; `package.json` (add Playwright and `@mdn/browser-compat-data`); `playwright.config.mjs`; `test/e2e/baseline.spec.mjs`; `test/fixtures/1x/components.html`; `test/fixtures/1x/alloy.css` and the two theme copies; `test/fixtures/locators.json` (key, 1.x locator, owner unit); `test/fixtures/baseline/*.json`; `docs/reports/u0-platform.md`; `.gitignore` (`demos/`) | build output equals the upstream `dist/` byte for byte; baseline written for 3 engines; changes 1 and 2 of section 9 confirmed or rejected; each "confirm" row of section 5.6 resolved, including the `@supports` result for the alt-text form of `content`; meter prototype result recorded; engine versions and floor limits recorded | 30 |
+| U1 Foundations | Sonnet | `scss/alloy.scss`; `scss/layers/_reset.scss`, `_tokens.scss`, `_base.scss`, `_utilities.scss`; `scss/themes/*`; `build.mjs`; `test/fixtures/2x/foundations.html`; `test/e2e/foundations.spec.mjs`, `contrast.spec.mjs`; `docs/reports/contrast.md` | base checks 1 to 3 and 5; contrast census of token pairs and tones passes in 3 themes; parity for body text, headings, links and lists; the 1.x baseline script still runs against `test/fixtures/1x/` | 40 |
 | U2 Checker | Sonnet | `bin/check.mjs`, `bin/cli.mjs`, `bin/vocabulary.mjs`, `test/check.test.mjs`, `stryker.conf.mjs`, `docs/reports/mutation.md` | node tests pass, each under one second; mutation report resolves each survivor | 35 |
-| U3 Layout and visibility | Sonnet | `scss/layers/_layout.scss`; `test/fixtures/2x/layout.html`; `test/e2e/layout.spec.mjs` | base checks; gap defaults recorded with their counts; `hidden` and `data-hide` flows pass | 30 |
-| U4 Controls | Sonnet | `scss/components/_button.scss`, `_field.scss`, `_check.scss`, `_choices.scss`, `_float-label.scss`, `_meter.scss`; fixture and spec | base checks; flows for controls, coarse pointer and forced colours pass; WebKit result for the disabled-opacity `!important` recorded | 45 |
+| U3 Layout and visibility | Sonnet | `scss/layers/_layout.scss`; `test/fixtures/2x/layout.html`; `test/e2e/layout.spec.mjs` | base checks; gap defaults recorded with their counts; flows for hidden and nested gap pass | 30 |
+| U4 Controls | Sonnet | `scss/components/_button.scss`, `_field.scss`, `_check.scss`, `_choices.scss`, `_float-label.scss`, `_meter.scss`; fixture and spec | base checks; flows for controls, coarse pointer and forced colours pass; contrast census for the focus ring and the checked state passes; WebKit result for the disabled-opacity `!important` recorded | 45 |
 | U5 Disclosure | Sonnet | `scss/components/_details.scss`, `_toggle.scss`, `_tabs.scss`, `_show.scss`, `_search.scss`; fixture and spec | base checks; flows for tabs, bulk bar, accordion and search pass | 35 |
-| U6 Overlays | Sonnet | `scss/components/_dialog.scss`, `_drawer.scss`, `_popover.scss`, `_toast.scss`, `_tooltip.scss`; fixture and spec; `docs/reports/u6-tooltip-a11y.md` | base checks; flows for dialog, menu, drawer, tooltip and reduced motion pass; accessibility tree of tooltip buttons and links recorded per engine | 40 |
-| U7 Data display | Sonnet | `scss/components/_table.scss`, `_card.scss`, `_badge.scss`, `_avatar.scss`, `_callout.scss`, `_stats.scss`, `_skeleton.scss`; fixture and spec | base checks; flows for table, skeleton and containment pass | 40 |
+| U6 Overlays | Sonnet | `scss/components/_dialog.scss`, `_drawer.scss`, `_popover.scss`, `_toast.scss`, `_tooltip.scss`; fixture and spec | base checks; flows for dialog, menu, drawer, tooltip and reduced motion pass; the tooltip flow includes its accessibility pass rule for buttons and links in each engine | 40 |
+| U7 Data display | Sonnet | `scss/components/_table.scss`, `_card.scss`, `_badge.scss`, `_avatar.scss`, `_callout.scss`, `_stats.scss`, `_skeleton.scss`; fixture and spec | base checks; flows for table, skeleton and containment pass; `scss/core/` deleted | 40 |
 | U8 Example page | Sonnet | `example.html`; `docs/reports/example-mapping.md` | zero 1.x classes; zero inline styles other than custom properties; checker passes; full parity, including geometry, passes; mapping ledger records each 1.x use of `text-muted`, `text-secondary` and `font-weight-600` | 40 |
 | U9 Documents and AI skill | Sonnet | `README.md`, `ai/alloy-css/*`, `docs/migration.md`, `test/docs.test.mjs` | every code sample passes the checker; every class and `data-*` value in the documents exists in `dist/alloy.css` | 40 |
 | U10 Verification | Opus | `docs/reports/verification.md` | full suite in 3 engines; size of `dist/` measured; style recalculation measured (risk 3); diff reviewed line by line | 25 |
@@ -718,9 +764,9 @@ When a unit reaches its turn budget, the executor stops and returns its status a
 ## 13. Risks
 
 1. Element defaults reach markup that the author did not write for Alloy, for example the tables of a Markdown renderer. Mitigation: page CSS without a layer wins, and shadow DOM content does not match document selectors. A full opt-out region (`@scope` with a limit) is out of scope, because `@scope` is above the Firefox floor.
-2. Containment. `container-type: inline-size` stops an element from taking its width from its content, so a card in a shrink-to-fit flex item can collapse. In some engines at the floor, a query container is also the containing block for fixed-position descendants, and this behavior changed in WebKit after Safari 17.5 (WebKit bug 277122, per the astra review). Mitigation: containers only on the table region, `card` and `stats`. Check: the containment flow in U7.
+2. Containment. `container-type: inline-size` stops an element from taking its width from its content. In some engines at the floor, a query container is also the containing block for fixed-position descendants (WebKit bug 277122, per the astra review). Mitigation: the table region is the only container, and it is a block that fills its column. Its menus and dialogs are in the top layer. Check: the containment flow in U7.
 3. Style recalculation cost of `:has()`. The tabs use 12 `:has()` rules, and the toggle, table and fold rules add more. Check: U10 measures style recalculation time on a page with 1,000 table rows, for 1.x and for 2.0. This needs measurement.
-4. Assistive technology and the CSS tooltip. Firefox 125 to 127 do not parse the alt-text form of `content` (per the astra review), so a screen reader can read the tip text of a link twice. A button is not affected, because its children are presentational. Check: U6 records the accessibility tree per engine. A VoiceOver check is manual and probably not available here.
+4. Assistive technology and the CSS tooltip. Firefox 125 to 127 do not parse the alt-text form of `content` (per the astra review). Mitigation: a button is not affected, because its children are presentational, and a link shows no tip in such a browser (section 7.2). Check: the tooltip flow in U6 asserts the accessibility snapshot in each bundled engine. If every bundled engine parses the alt-text form, no bundled engine runs the `@supports not` branch. U0 records whether this machine can drive Firefox 125 to test it. A VoiceOver check is manual and probably not available here.
 5. `appearance: none` on a Safari `switch` input. Check: U4 runs the switch flow in WebKit.
 6. Reset exception: `box-sizing` stays on `*`. A web component that sets another box model on `:host` loses. The README states this.
 7. Header shrink rule. `th:has(> .visually-hidden:only-child)` also matches a header with visible text plus a `visually-hidden` span, and that column then shrinks. The reference documents the rule.
@@ -736,9 +782,12 @@ These items have no value yet. The plan does not estimate them.
 3. Count of page CSS rules that U8 needs for 1.x uses with no element or component mapping.
 4. Style recalculation time for risk 3.
 5. Anchor positioning, `<search>`, `content: attr() / ""` and `meter` styling support per bundled engine, from U0.
-6. Turns used per unit compared with its budget, recorded for later planning.
+6. Default gap of each layout primitive, from U3.
+7. Turns used per unit compared with its budget, recorded for later planning.
 
 ## 15. Validation log
+
+### Round 1
 
 Fable and codex astra reviewed draft 1 independently, with the same brief. Fable reported 16 findings (F1 to F16). Astra reported 20 findings (A1 to A20). Opus checked each claim against the source before the resolution. "Accepted" means the plan now does what the finding asks. "Partly" means the plan fixes the problem in another way, and the reason is given. "Rejected" means the plan does not change, and the reason is given.
 
@@ -783,4 +832,26 @@ Fable and codex astra reviewed draft 1 independently, with the same brief. Fable
 
 Opus found three more errors in draft 2 during the final source check, before the commit. The tooltip look now follows the 16 raised tips, not the 3 inverse tips. The `hidden-*` mapping now covers all 11 generated classes. The support table now uses the guide data and Baseline dates, not remembered version numbers.
 
-Two statements in this log rest on the reviewers' sources and not on a check by Opus: Firefox 128 for the alt-text form of `content` (A7), and WebKit bug 277122 (A9). U0 confirms the first. The second needs no action, because the containment flow test covers the behavior.
+### Round 2
+
+Fable and codex astra reviewed draft 2 (commit `935578b`) with a narrower brief. The brief asked for three checks. First, the plan body does what each round-1 resolution says. Second, the draft-2 changes have no new defects. Third, nothing stops U0 or U1. The brief asked for blocker and major findings only. Fable reported 8 major findings (F17 to F24). Astra reported 3 major findings (A21 to A23). Neither reported a blocker. Opus checked each claim against the source before the resolution.
+
+| ID | Severity | Finding | Resolution |
+| --- | --- | --- | --- |
+| F17 | major | `--gap` inherits, so a nested primitive takes the gap of its parent | Partly. The finding is right. The fix differs: each primitive declares its own default at zero specificity, and a component sets `--gap` on the primitive itself (7.15). Nested-gap flow added (11.5, U3) |
+| F18 | major | The panel rule `:where([popover]:not([popover="manual"]))` also matches the drawer, and its closed state hides the docked drawer | Accepted. The panel selector excludes `.shell > :is(nav, aside)` (7.9, section 6) |
+| F19 | major | Containment on `card` contradicts the flow test that a card in a shrink-to-fit flex item keeps its width | Accepted. The table region is the only container (5.4, 5.6, 11.5, risk 2) |
+| F20 | major | Page CSS without a layer beats the kit `[hidden]` rule | Accepted. Every `display: none` in `alloy.utilities` is `!important` (5.1). 1.x has no `[hidden]` rule, so this is change 10 in section 9. Hidden flow extended (11.5) |
+| F21 | major | The build during the conversion is unspecified: which entry builds, and what happens to unconverted 1.x partials | Accepted. Four build steps in 5.7; U0 keeps copies of the 1.x `dist/` files for the baseline |
+| F22 | major | The tone table has no values; the U1 census needs controls that exist only after U4 | Accepted. Literal tone table from the 1.x example (5.2). `warning` removed, because 1.x has no source for it. U1 census covers token pairs and tones; U4 adds focus ring and checked state (11.6, section 12) |
+| F23 | major | U0 cannot write 2.0 locators, and the source for the floor rows is unnamed | Accepted. U0 writes the key, the 1.x locator and the owner unit; each unit adds its 2.0 locator and an optional `pseudo` field (11.3). Floor rows come from `@mdn/browser-compat-data`; bundled engines from `CSS.supports()` (5.6) |
+| F24 | major | "The button directly before the search" is not a selector, and the close button has no hook | Accepted. `button[data-show="focus"]` directly before the shell header `search`, as `.close-fullscreen` in 1.x (`_show-on-parent.scss:27-38`). Vocabulary, search flow and checker rule updated (5.5, 7.13, 11.5, section 10) |
+| A21 | major | The closed-state rule `aside[popover]:not(:popover-open)` hides the docked drawer | Accepted. The drawer restates its closed state only below 993px, as 1.x does (`_drawer.scss:34`, `:65-66`). Drawer flow extended (5.1, 5.4, 7.9, 11.5) |
+| A22 | major | `card` and `stats` stay query containers; Safari 17.5 makes a container the containing block for fixed descendants | Accepted. Same resolution as F19. The Safari claim was not checked, because the fix removes the cause |
+| A23 | major | The link tooltip risk has no pass rule and no fallback | Partly. The finding is right. The fix differs: astra asked to keep the 1.x `aria-hidden` tip child for links. Instead, `@supports not (content: "" / "")` removes the tip from links, and the `aria-label` still names each link (7.2, change 11). The tooltip flow asserts the accessibility snapshot in each engine (11.5, U6) |
+
+During the round-2 source check, Opus found one more error. Draft 2 cited `_drawer.scss:63-67` for a closed-state rule without a width condition. That rule sits inside the 1.x `max-width: 992px` query. Section 5.1 now gives the correct citation.
+
+### Unchecked reviewer claims
+
+Two statements in this log rest on the reviewers' sources and not on a check by Opus: Firefox 128 for the alt-text form of `content` (A7, A23), and WebKit bug 277122 with its fix after Safari 17.5 (A9, A22). U0 confirms the first. The second needs no action, because the table region is now the only container and the containment flow covers it.
