@@ -1,5 +1,6 @@
 // Shared by the baseline, parity, foundations and contrast specs: the fixed
 // run conditions, the 29 properties, and the helpers that read computed styles.
+import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -46,12 +47,11 @@ export const properties = [
 export const blockRemote = (target) =>
   target.route('**/*', (route) => (route.request().url().startsWith('file:') ? route.continue() : route.abort()));
 
-// Wait for the web fonts. Only a synchronous evaluate runs in Firefox with
-// JavaScript off, so the wait starts only when a font is still loading.
-export async function fontsReady(page) {
-  const status = await page.evaluate(() => document.fonts.status);
-  if (status === 'loading') await page.evaluate(() => document.fonts.ready.then(() => undefined));
-}
+// Wait for the web fonts. A promise evaluate never settles in Firefox with
+// JavaScript off, so poll the status with a synchronous evaluate. The test
+// timeout is the only limit.
+export const fontsReady = (page) =>
+  expect.poll(() => page.evaluate(() => document.fonts.status), { timeout: 0 }).toBe('loaded');
 
 // Open a page with fonts ready and transitions and animations off.
 export async function openPage(page, url) {
