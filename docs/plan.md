@@ -127,7 +127,7 @@ The space scale comes from the 1.x gap list `$sizes-gutter` (`_flex.scss:51`):
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Value | 0 | 4px | 8px | 12px | 16px | 20px | 24px | 32px | 40px |
 
-U1 writes the tables for radius, shadow and font size from `_variable.scss` in the same form, with the 1.x values unchanged.
+U1 writes the tables for radius, shadow, font size and control height in the same form, with the 1.x values unchanged. Correction: `_variable.scss` has none of these values. They are literals in `_border-radius.scss`, `_shadow.scss`, `_typography-component.scss`, `_typography-utility.scss` and `_button.scss` (`--control-h`). A token name keeps the step of its 1.x class, for example `rounded-8` gives `--radius-8`, `shadow-3` gives `--shadow-3`, and `text-body-2` gives `--font-size-body-2` and `--line-height-body-2`.
 
 The tone tier gives each meaning three values: a background, a foreground and a border. The five tones are `accent`, `info`, `success`, `danger` and `neutral`. The `[data-tone]` attribute sets `--tone-bg`, `--tone-fg` and `--tone-border` from the tokens of its tone. Each component that supports a tone reads those three tokens. Any other element with `data-tone` reads only `--tone-fg` as its text colour.
 
@@ -308,6 +308,8 @@ These 1.x classes need a mapping by use, not by file:
 | `hidden-sm`, `hidden-sm-greater` in a table | `data-hide="stacked"`; the `details[data-fold]` cell rule (section 7.12) |
 | `hidden-xs`, `hidden-md-greater` | `data-hide="xs"`, `data-hide="md-up"` (section 8) |
 | the other six `hidden-*` classes | page CSS |
+
+U1 gives the text-level elements these base styles. `small` takes the muted text colour and the `text-body-3` size (12px on 16px). In the 1.x example, 43 elements of type `span`, `p` or `div` carry `text-muted`, and 31 of them also carry `text-body-3` (measured before U1). `b` and `strong` take weight 600. `time` and `data` do not wrap and use tabular figures. `code`, `kbd` and `pre` keep the 1.x rules only.
 
 ## 7. Component specifications
 
@@ -682,7 +684,7 @@ U9 rewrites `README.md`, `ai/alloy-css/SKILL.md` and `ai/alloy-css/reference.md`
 
 ### 11.1 Engines and evidence limits
 
-All browser tests use Playwright with its bundled Chromium, Firefox and WebKit. Each browser test runs once with JavaScript enabled and once with `javaScriptEnabled: false`. The two runs must give the same results. U0 records the engine versions in `docs/reports/u0-platform.md`.
+All browser tests use Playwright with its bundled Chromium, Firefox and WebKit. Each browser test runs once with JavaScript enabled and once with `javaScriptEnabled: false`. The two runs must give the same results. U0 records the engine versions in `docs/reports/u0-platform.md`. Measured before U1: with `javaScriptEnabled: false`, page scripts do not run, and Playwright `evaluate` still reads computed styles in all three engines. The baseline and platform specs write fixtures, so they run in the three JavaScript-on projects only.
 
 The bundled engines are not the floor versions, and Playwright WebKit is not Safari. U0 checks whether this machine can drive Chrome 123 and Firefox 125 builds. If it cannot, support at the floor rests on the support data in section 5.6, not on test runs. A real Safari 17.5 and VoiceOver on iOS are probably not available here, because the machine runs Darwin 27. The reports state each such limit.
 
@@ -699,6 +701,10 @@ The script records computed styles for a fixed list of elements. The list covers
 ### 11.4 Parity
 
 Each conversion unit writes a 2.0 fixture page for its components, for example `test/fixtures/2x/controls.html`. The fixture holds the same content as the 1.x elements in the locator map. The parity test compares properties that do not depend on the page layout: colours, font, padding, border, radius, height and gap. Each value must equal the baseline value exactly, except for the changes in section 9. Geometry parity (position and width) runs only on the full example page in U8. The parity test iterates the locator map, which is a census test and is permitted.
+
+U1 writes the parity test, `test/e2e/parity.spec.mjs`, and the shared reader, `test/support/styles.mjs`, which the baseline spec also uses. An owner unit adds a `v2` object to each of its entries: `page` (the fixture name in `test/fixtures/2x/`), the locator (`css`, or `role` and `name`) and an optional `pseudo`. Two optional fields hold the permitted differences. `changes` maps a property to the number of its section 9 change and a literal value for each theme. `skip` maps a property to the reason that it cannot be compared. Only `body` uses `skip`, for `height`, because the page height depends on the page content. Any other `skip` needs the approval of Opus. The parity test compares only entries that have a `v2` object.
+
+Before U1, five U1 entries on the example page got their look from utility classes, not from base element styles. U1 moves `h1`, `p`, `a` and `a-color-reset` to U8, which writes the 2.0 example markup, and `ul-unstyled` to U3, which owns the `stack` gap.
 
 ### 11.5 Behavior
 
@@ -746,7 +752,7 @@ Every conversion unit (U3 to U7) has the same base acceptance check, in addition
 | Unit | Model | Files | Acceptance check | Turn budget |
 | --- | --- | --- | --- | --- |
 | U0 Import, baseline and prototypes | Opus | upstream snapshot (D2 option B); `package.json` (add Playwright and `@mdn/browser-compat-data`); `playwright.config.mjs`; `test/e2e/baseline.spec.mjs`; `test/fixtures/1x/components.html`; `test/fixtures/1x/alloy.css` and the two theme copies; `test/fixtures/locators.json` (key, 1.x locator, owner unit); `test/fixtures/baseline/*.json`; `docs/reports/u0-platform.md`; `.gitignore` (`demos/`) | build output equals the upstream `dist/` byte for byte; baseline written for 3 engines; changes 1 and 2 of section 9 confirmed or rejected; each "confirm" row of section 5.6 resolved, including the `@supports` result for the alt-text form of `content`; meter prototype result recorded; engine versions and floor limits recorded | 30 |
-| U1 Foundations | Sonnet | `scss/alloy.scss`; `scss/layers/_reset.scss`, `_tokens.scss`, `_base.scss`, `_utilities.scss`; `scss/themes/*`; `build.mjs`; `test/fixtures/2x/foundations.html`; `test/e2e/foundations.spec.mjs`, `contrast.spec.mjs`; `docs/reports/contrast.md` | base checks 1 to 3 and 5; contrast census of token pairs and tones passes in 3 themes; parity for body text, headings, links and lists; the 1.x baseline script still runs against `test/fixtures/1x/` | 40 |
+| U1 Foundations | Sonnet | `scss/alloy.scss`; `scss/layers/_reset.scss`, `_tokens.scss`, `_base.scss`, `_utilities.scss`; `scss/themes/*`; `build.mjs`; `test/fixtures/2x/foundations.html`; `test/e2e/foundations.spec.mjs`, `contrast.spec.mjs`, `parity.spec.mjs`; `test/support/styles.mjs`, `contrast.mjs`; `test/e2e/baseline.spec.mjs`; `test/fixtures/locators.json`; `playwright.config.mjs` (JavaScript-off projects); `test/check.test.mjs` (1.x checker tests read `test/fixtures/1x/alloy.css` until U2); `docs/reports/contrast.md` | base checks 1 to 3 and 5; contrast census of token pairs and tones passes in 3 themes; every 1.x `:root` custom property keeps its computed value in 3 themes; parity for body text, headings, links and lists; the 1.x baseline script still runs against `test/fixtures/1x/` and writes identical files; `npm test` passes | 40 |
 | U2 Checker | Sonnet | `bin/check.mjs`, `bin/cli.mjs`, `bin/vocabulary.mjs`, `test/check.test.mjs`, `stryker.conf.mjs`, `docs/reports/mutation.md` | node tests pass, each under one second; mutation report resolves each survivor | 35 |
 | U3 Layout and visibility | Sonnet | `scss/layers/_layout.scss`; `test/fixtures/2x/layout.html`; `test/e2e/layout.spec.mjs` | base checks; gap defaults recorded with their counts; flows for hidden and nested gap pass | 30 |
 | U4 Controls | Sonnet | `scss/components/_button.scss`, `_field.scss`, `_check.scss`, `_choices.scss`, `_float-label.scss`, `_meter.scss`; fixture and spec | base checks; flows for controls, coarse pointer and forced colours pass; contrast census for the focus ring and the checked state passes; WebKit result for the disabled-opacity `!important` recorded | 45 |
