@@ -127,7 +127,7 @@ The space scale comes from the 1.x gap list `$sizes-gutter` (`_flex.scss:51`):
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Value | 0 | 4px | 8px | 12px | 16px | 20px | 24px | 32px | 40px |
 
-U1 writes the tables for radius, shadow, font size and control height in the same form, with the 1.x values unchanged. Correction: `_variable.scss` has none of these values. They are literals in `_border-radius.scss`, `_shadow.scss`, `_typography-component.scss`, `_typography-utility.scss` and `_button.scss` (`--control-h`). A token name keeps the step of its 1.x class, for example `rounded-8` gives `--radius-8`, `shadow-3` gives `--shadow-3`, and `text-body-2` gives `--font-size-body-2` and `--line-height-body-2`.
+U1 writes the tables for radius, shadow and font size in the same form, with the 1.x values unchanged. Correction: `_variable.scss` has none of these values. They are literals in `_border-radius.scss`, `_shadow.scss`, `_typography-component.scss` and `_typography-utility.scss`. The control heights are the component token `--control-h` on `.button` and the fields in 1.x, so U4 keeps them with its components. A token name keeps the step of its 1.x class, for example `rounded-8` gives `--radius-8`, `shadow-3` gives `--shadow-3`, and `text-body-2` gives `--font-size-body-2` and `--line-height-body-2`.
 
 The tone tier gives each meaning three values: a background, a foreground and a border. The five tones are `accent`, `info`, `success`, `danger` and `neutral`. The `[data-tone]` attribute sets `--tone-bg`, `--tone-fg` and `--tone-border` from the tokens of its tone. Each component that supports a tone reads those three tokens. Any other element with `data-tone` reads only `--tone-fg` as its text colour.
 
