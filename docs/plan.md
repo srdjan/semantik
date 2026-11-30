@@ -593,7 +593,7 @@ A body row that holds a link, a button or a form control highlights on hover. `d
 </header>
 ```
 
-The full-screen rule applies to `.shell > header search` only. Below 769px, while the search has focus, it fills the screen and the page behind it does not scroll. `tabindex="-1"` keeps the search open when the user clicks inside it, as in 1.x (`_show-on-parent.scss:22-23`). A `button[data-show="focus"]` directly before the search is the close button, as `.close-fullscreen` is in 1.x (`_show-on-parent.scss:27-38`). It shows only below 769px and only while the search has focus. The hide rule is `.shell > header button[data-show="focus"]:not(:has(+ search:focus-within))`. A click on that button moves focus out of the search, so the search closes. The search icon comes from a mask on the `form`, which removes the 1.x icon `span`.
+The full-screen rule applies to `.shell > header search` only. Below 769px, while the search has focus, it fills the screen and the page behind it does not scroll. `tabindex="-1"` keeps the search open when the user clicks inside it, as in 1.x (`_show-on-parent.scss:22-23`). A `button[data-show="focus"]` directly before the search is the close button, as `.close-fullscreen` is in 1.x (`_show-on-parent.scss:27-38`). It shows only below 769px and only while the search has focus. The hide rule is `.shell > header button[data-show="focus"]:not(:has(+ search:focus-within))`. A click on that button moves focus out of the search, so the search closes. The search icon comes from a mask on the `form`, which removes the 1.x icon `span`. The mask reads a new token, `--search-icon`, beside `--field-arrow` in `_tokens.scss`.
 
 A `search` element outside the shell header, for example a table filter, gets no full-screen rule. The 1.x `.icon-until-focus-sm` mode is not in the example, and 2.0 removes it (section 8).
 
@@ -604,7 +604,9 @@ A `search` element outside the shell header, for example a table filter, gets no
 <details name="faq"><summary>How do refunds work?</summary><p>...</p></details>
 ```
 
-The `summary` draws its chevron with a mask, and the chevron turns while the element is open. Content that differs between the open and closed states uses `data-show="open"` and `data-show="closed"`.
+The `summary` draws its chevron with a mask, and the chevron turns while the element is open. Content that differs between the open and closed states uses `data-show="open"` and `data-show="closed"`. A summary with these parts draws no chevron.
+
+A `details` with a `name` is an accordion item. A subtle line separates it from the next named `details`. A `details` without a `name` is a box with a subtle border and an 8px radius, as `#open-details` in `components.html` is in 1.x.
 
 ### 7.15 Layout primitives
 
@@ -687,6 +689,7 @@ The parity suite permits only the differences in this list. Each item states whe
 13. Button labels do not wrap. Confirmed by design (section 6, `text-nowrap`): a 1.x button label wraps when its row is too narrow. At 375px, "Export" and "New invoice" are 64px tall, and "Last 90 days" is 72px tall. A 2.0 button keeps one line.
 14. One disabled look. Confirmed in source: a disabled 1.x button keeps its variant colours under a wash of the base colour (`_mixin.scss:22-26`). The example draws its disabled pagination `span` with utilities instead: surface background, subtle border, muted text. Every disabled 2.0 button takes the look of that `span`, with the same wash.
 15. File input. Confirmed in source: 1.x gives `.field[type="file"]` the field look with 6px block padding (`_form.scss:100-104`). The 2.0 field selector excludes the file input (section 7.3), so the browser draws it.
+16. Summary text. Confirmed in source: the 1.x example puts the summary text in a `span` with 14px on 20px, weight 600 (`example.html:504`). In 2.0 the text sits directly in `summary`, so `summary` carries this font, and the visible text keeps its look. The `data-show="open"` and `data-show="closed"` parts inherit this font instead of 16px on 24px, weight 400. A summary without the chevron can be shorter than in 1.x. The parity entries record the measured values.
 
 ## 10. Checker, AI skill, documents and example
 
@@ -743,6 +746,17 @@ Before U4, Opus checked the 36 U4 entries. `field-sm` goes to U5, because its 32
 - `check-fill-input` and `switch-input` are 1.x inputs that sit hidden under a drawn `i`. The 2.0 input draws the box itself (D9), so `check-fill-box` and `switch-track` compare the 2.0 input.
 - `share-fill` is the fill of the meter. Each engine draws it with its own pseudo-element. Measured before U4: `getComputedStyle` reads `::-moz-meter-bar` in Firefox. Chromium returns the style of the meter itself for `::-webkit-meter-optimum-value`, and WebKit returns empty values. The meter test in `test/e2e/controls.spec.mjs` reads the fill colour by pixel in each engine and theme, as the U0 prototype did.
 
+Before U5, Opus checked the 28 U5 entries. `toggle-off-part` and `toggle-on-part` go to U8. They are the toolbar and the bulk bar inside the first tab panel, and their padding, gap and background are page layout. Eight entries keep no `v2`:
+
+- `details-chevron`: the 1.x chevron is an icon element. The 2.0 chevron is a mask on `summary::after`, and `test/e2e/disclosure.spec.mjs` asserts it.
+- `search-close`: the 1.x close button gets its box from an inline style. The 2.0 close button is a ghost icon button (U4).
+- `toggle-label-on-part`: its red look comes from 1.x colour utilities and matches no 2.0 button variant.
+- `show-on-parent-hover`: its only value that is not a default is a 4px top padding from a 1.x utility.
+- `show-on-parent-hover-trigger`: a small button with the 1.x `padding-x-16` utility. The 2.0 small button has its own padding (U4).
+- `icon-until-focus-sm`, `icon-until-focus-sm-input` and `icon-until-focus-sm-icon`: 2.0 removes this mode (section 8).
+
+Opus approves one `skip` case for U5. The height of `tabs` and `tab-panel-shown` depends on the content of the panels. These two entries skip `height`, and U8 compares their geometry.
+
 Opus approves one `skip` case for U4. At 375px, the 1.x example squeezes `button-default`, `button-primary` and `button-sm`, and their labels wrap to two or three lines (64px and 72px tall). 2.0 button labels do not wrap (section 9, change 13). These three entries skip `height`, and `controls.spec.mjs` asserts the 2.0 heights as literals. `button-icon` and `hidden-md-greater-button` list their box under change 12.
 
 Opus approves two `skip` cases for U3. First, the `height` of `shell`, `container`, `cluster-page-heading`, `stack-top-clients` and `ul-unstyled` depends on the content of the full example page, so these entries skip `height`, and U8 compares their geometry. Second, the 1.x shell header puts its padding and gap on an inner row (`example.html:61`). 2.0 has no inner row, so `sticky-header` skips its padding and gap, and `test/e2e/layout.spec.mjs` asserts the 2.0 values as literals.
@@ -761,6 +775,7 @@ Each user flow has one test with literal expected results. Where engines differ,
 | Tooltip | shows the `data-tooltip` text on hover and on keyboard focus; the accessible name of each tooltip button and link equals its `aria-label`, and no node in the accessibility snapshot holds the tip text |
 | Accordion | opening one item closes the other, in engines with exclusive `details` |
 | Search | at 375px, focus fills the screen and the close button shows; a click on the close button returns the header; at 1280px, the close button stays hidden |
+| Hover reveal | with a mouse, a `data-show="hover"` part hides until its parent is hovered or holds the focus; with touch emulation, the part shows (section 9, change 2) |
 | Hidden | `hidden` on a `stack`, a `grid`, a `cluster` and a button keeps each element hidden; an unlayered page rule `display: flex` on a hidden element does not show it |
 | Skeleton | a region with `aria-busy="true"` and `inert` shows bars, and Tab skips it; `aria-busy="true"` alone shows the content |
 | Table | at a region width of 375px the rows stack, the `stacked` cells hide, and a closed fold hides labelled cells |
@@ -803,7 +818,7 @@ Every conversion unit (U3 to U7) has the same base acceptance check, in addition
 | U2 Checker | Sonnet | `bin/check.mjs`, `bin/cli.mjs`, `bin/vocabulary.mjs`, `test/check.test.mjs`, `stryker.conf.mjs`, `docs/reports/mutation.md` | node tests pass, each under one second; mutation report resolves each survivor | 35 |
 | U3 Layout and visibility | Sonnet | `scss/layers/_layout.scss`, `_utilities.scss`; `test/fixtures/2x/layout.html`; `test/e2e/layout.spec.mjs`; `test/fixtures/locators.json`; `bin/vocabulary.mjs` and `test/check.test.mjs` (hints) | base checks; gap defaults recorded with their counts; flows for hidden and nested gap pass; each new hint has a test, and the mutation score of `bin/vocabulary.mjs` stays 100 % | 30 |
 | U4 Controls | Sonnet | `scss/components/_button.scss`, `_field.scss`, `_check.scss`, `_choices.scss`, `_float-label.scss`, `_meter.scss`; fixture and spec | base checks; flows for controls, coarse pointer and forced colours pass; contrast census for the focus ring and the checked state passes; WebKit result for the disabled-opacity `!important` recorded | 45 |
-| U5 Disclosure | Sonnet | `scss/components/_details.scss`, `_toggle.scss`, `_tabs.scss`, `_show.scss`, `_search.scss`; fixture and spec; `test/explore/<fixture>.mjs` | base checks; flows for tabs, bulk bar, accordion and search pass; `npm run test:explore` finds no violation, with these properties: one tab panel shows at a time, and at most one exclusive `details` of a group is open | 35 |
+| U5 Disclosure | Sonnet | `scss/components/_details.scss`, `_toggle.scss`, `_tabs.scss`, `_show.scss`, `_search.scss`; `scss/alloy.scss`; `scss/layers/_tokens.scss` (`--search-icon`); `test/fixtures/2x/disclosure.html`; `test/e2e/disclosure.spec.mjs`; `test/explore/disclosure.mjs`; `test/fixtures/locators.json` | base checks; flows for tabs, bulk bar, accordion, search and hover reveal pass; `npm run test:explore` finds no violation, with these properties: one tab panel shows at a time, and at most one exclusive `details` of a group is open | 35 |
 | U6 Overlays | Sonnet | `scss/components/_dialog.scss`, `_drawer.scss`, `_popover.scss`, `_toast.scss`, `_tooltip.scss`; fixture and spec; `test/explore/<fixture>.mjs` | base checks; flows for dialog, menu, drawer, tooltip and reduced motion pass; the tooltip flow includes its accessibility pass rule for buttons and links in each engine; `npm run test:explore` finds no violation, with these properties: an open popover or menu stays inside the viewport, and the focus stays inside an open modal dialog | 40 |
 | U7 Data display | Sonnet | `scss/components/_table.scss`, `_card.scss`, `_badge.scss`, `_avatar.scss`, `_callout.scss`, `_stats.scss`, `_skeleton.scss`; fixture and spec | base checks; flows for table, skeleton and containment pass; `scss/core/` deleted | 40 |
 | U8 Example page | Sonnet | `example.html`; `docs/reports/example-mapping.md` | zero 1.x classes; zero inline styles other than custom properties; checker passes; full parity, including geometry, passes; mapping ledger records each 1.x use of `text-muted`, `text-secondary` and `font-weight-600` | 40 |
