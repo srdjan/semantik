@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alloy CSS 2.0 layout</title>
+  <link rel="stylesheet" href="../../../dist/alloy.css">
+  <!-- Page CSS. The header item is 40px tall like the 1.x menu button, so the
+       header is 65px tall as in 1.x: the button look comes in U4. The page
+       heading keeps the 1.x space-between and flex-end. The tall block makes
+       the page scroll. -->
+  <style>
+    [data-page-item] { width: 40px; height: 40px; }
+    [data-page-heading] { justify-content: space-between; align-items: flex-end; }
+    [data-page-tall] { height: 2000px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <button type="button" aria-label="Menu" data-page-item>M</button>
+  </header>
+
+  <main class="center">
+    <div class="cluster" data-page-heading style="--gap: var(--space-4)">
+      <div>
+        <h1>Invoices</h1>
+        <p>24 invoices in the last 90 days</p>
+      </div>
+      <div class="cluster">
+        <button type="button">Export</button>
+        <button type="button">New invoice</button>
+      </div>
+    </div>
+
+    <section id="top-clients-panel" aria-labelledby="top-clients">
+      <h2 id="top-clients">Top clients</h2>
+      <div class="stack">
+        <div><span>Lumen Architects</span> <span>$14,200</span></div>
+        <div><span>Vega Logistics</span> <span>$12,800</span></div>
+        <div><span>Okafor Legal</span> <span>$9,450</span></div>
+        <div><span>Brightline Studio</span> <span>$7,540</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="recent">
+      <h2 id="recent">Recent invoices</h2>
+      <ul role="list" class="stack">
+        <li>INV-0145 Okafor Legal</li>
+        <li>INV-0146 Brightline Studio</li>
+        <li>INV-0144 Harbor &amp; Pine</li>
+        <li>INV-0143 Lumen Architects</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="gaps">
+      <h2 id="gaps">Gap defaults</h2>
+      <div id="default-stack" class="stack"><span>One</span><span>Two</span></div>
+      <div id="default-cluster" class="cluster"><span>One</span><span>Two</span></div>
+      <div id="default-grid" class="grid"><span>One</span><span>Two</span></div>
+      <div id="outer-stack" class="stack" style="--gap: var(--space-7)">
+        <div id="inner-cluster" class="cluster"><span>One</span><span>Two</span></div>
+        <p>After the cluster</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="two-panels">
+      <h2 id="two-panels">Two panels</h2>
+      <div id="panel-grid" class="grid">
+        <section id="panel-a" aria-label="Panel A"><p>Panel A</p></section>
+        <section id="panel-b" aria-label="Panel B"><p>Panel B</p></section>
+      </div>
+    </section>
+
+    <section aria-labelledby="hiding">
+      <h2 id="hiding">Hiding</h2>
+      <div id="hidden-stack" class="stack" hidden><span>One</span><span>Two</span></div>
+      <div id="hidden-grid" class="grid" hidden><span>One</span><span>Two</span></div>
+      <div id="hidden-cluster" class="cluster" hidden><span>One</span><span>Two</span></div>
+      <button id="hidden-button" type="button" hidden>Hidden button</button>
+      <div id="hide-xs" data-hide="xs">Hidden at 576px and below</div>
+      <div id="hide-md-up" data-hide="md-up">Hidden at 993px and above</div>
+      <div id="hide-print" data-hide="print">Hidden in print</div>
+    </section>
+
+    <section id="narrow-section">
+      <div id="narrow" class="center" data-width="narrow">Narrow column</div>
+    </section>
+
+    <div data-page-tall></div>
+  </main>
+</div>
+</body>
+</html>

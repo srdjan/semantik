@@ -622,7 +622,7 @@ Each primitive reads `--gap`. Each primitive also declares its own default at ze
 }
 ```
 
-The default of each primitive is the gap that its 1.x pattern uses most often in the example. The value `--space-4` above is an illustration. U3 measures these counts and records them. A component sets `--gap` on the primitive element itself, for example `.card > header > .cluster`, because a value on an ancestor does not reach a primitive that declares its own default. A one-off gap goes in page CSS or in an inline custom property. An inline `--gap` is a presentation escape hatch, and the reference says so.
+The default of each primitive is the gap that its 1.x pattern uses most often in the example. U3 counted these gaps in `example.html`. The `stack` default is `--space-4` (16px): 3 column rows use 16px and 1 uses 4px. The 3 column rows without a gap are the drawer, the main column and an empty state, which the shell and the components replace. The `cluster` default is `--space-3` (12px): 20 centred rows use 12px and 2 use 8px. The `grid` default is `--space-2` (8px): both `flex-gutter-N` rows use 8px. The `grid` also reads `--grid-min`, the minimum column width, with the default `24rem`. The comment in `scss/layers/_layout.scss` gives the derivation. A component sets `--gap` on the primitive element itself, for example `.card > header > .cluster`, because a value on an ancestor does not reach a primitive that declares its own default. A one-off gap goes in page CSS or in an inline custom property. An inline `--gap` is a presentation escape hatch, and the reference says so.
 
 Spacing between siblings belongs to a layout primitive. Spacing inside a component belongs to the component.
 

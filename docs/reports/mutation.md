@@ -8,9 +8,11 @@ The status of U2 is **closed**. Each surviving mutant has a recorded reason. No 
 
 | File | Mutants | Killed | Timeout | Survived | Score |
 | --- | --- | --- | --- | --- | --- |
-| `bin/vocabulary.mjs` | 226 | 226 | 0 | 0 | 100.00 |
-| `bin/check.mjs` | 890 | 846 | 27 | 17 | 98.09 |
-| All files | 1116 | 1072 | 27 | 17 | 98.48 |
+| `bin/vocabulary.mjs` | 253 | 253 | 0 | 0 | 100.00 |
+| `bin/check.mjs` | 890 | 845 | 28 | 17 | 98.09 |
+| All files | 1143 | 1098 | 28 | 17 | 98.51 |
+
+This table is the run after U3. U3 added 11 hints to `bin/vocabulary.mjs` and did not change `bin/check.mjs`. The U2 run had 846 kills and 27 timeouts in `bin/check.mjs`. Machine load probably turned one kill into a timeout.
 
 Stryker counts a timeout as a kill. A timeout occurs when a mutant makes the checker loop forever, or when machine load slows the test run.
 
