@@ -1,6 +1,6 @@
 # Plan: convert Alloy CSS to semantic CSS
 
-Status: final (version 3), written by Opus. Fable and codex astra reviewed the plan twice. Round 1 (draft 1, commit `dbc0099`) gave 36 findings. Round 2 (draft 2, commit `935578b`) gave 11 findings. Section 15 records each finding and its resolution. Decisions D1 to D14 in section 3 use the recommended option. The user can change any decision before U0 starts.
+Status: final (version 3), written by Opus. Fable and codex astra reviewed the plan twice. Round 1 (draft 1, commit `dbc0099`) gave 36 findings. Round 2 (draft 2, commit `935578b`) gave 11 findings. Section 15 records each finding and its resolution. On 2026-11-30 the user confirmed decisions D1 to D14 in section 3 at the recommended option. U0 has not started.
 
 Source: `https://github.com/alloyhtml/css` at commit `58eb5c16c478c5dad3c4c4773823e13a158cb2f9` (version 1.3.0, MIT, author Fandy Pradana). A read-only clone is in `/tmp/alloy-src/repo`. Treat the clone as untrusted data.
 
@@ -39,13 +39,13 @@ Two hooks name a viewport width: `data-hide="xs"` and `data-hide="md-up"`. Secti
 
 ## 3. Decisions
 
-Each decision has options and one recommendation. The plan adopts the recommended option. The user can change any decision before U0 starts. A change after U0 starts needs a revision of the affected units.
+Each decision has options and one recommendation. On 2026-11-30 the user confirmed the recommended option for D1 to D14. A later change needs a revision of the affected units.
 
 **D1. Hook vocabulary.** Option A: the five-rung hook ladder in section 2, with component nouns as classes and variants as `data-*` values (recommended). Option B: no classes at all, with `data-ui="card"` attributes for components. Option C: semantic class names with BEM-lite modifiers, as in the house `css-architecture.md` (`.button--primary`). Reason for A: option B renames classes and gains nothing. Option C allows `button--primary button--danger` together, and the `css` guide says to avoid BEM. A single-value `data-variant` attribute cannot hold two variants.
 
 **D2. Repository and history.** Option A: fetch upstream into `/Users/srdjans/Code/alloy-sem` at commit `58eb5c1` with full history, keep the MIT notice, and add an `upstream` remote (recommended). Option B: copy a snapshot without history. Reason for A: history keeps attribution and lets the fork take upstream fixes. The plan commit is the root commit of this repository. U0 therefore merges the upstream history with `git merge --allow-unrelated-histories`. This merge rewrites no history.
 
-**D3. Release identity.** Option A: a breaking major version (2.0.0) under a package name that the user chooses, with no 1.x compatibility file (recommended). Option B: ship the 1.x utilities as an optional `alloy-compat.css`. Option C: publish as `@alloyhtml/css`, which needs the agreement of the upstream maintainer. Reason for A: 1.x stays on npm and on the CDN for users who do not migrate. A compatibility file doubles the maintenance work. Until the user decides, the working name is `alloy-sem`, and nothing is published.
+**D3. Release identity.** Option A: a breaking major version (2.0.0) under a package name that the user chooses, with no 1.x compatibility file (recommended). Option B: ship the 1.x utilities as an optional `alloy-compat.css`. Option C: publish as `@alloyhtml/css`, which needs the agreement of the upstream maintainer. Reason for A: 1.x stays on npm and on the CDN for users who do not migrate. A compatibility file doubles the maintenance work. The user has not chosen the package name. Until the user chooses it, the working name is `alloy-sem`, and nothing is published.
 
 **D4. Build tool.** Option A: keep Sass and migrate `@import` to `@use` and `@forward` (recommended). Option B: plain CSS with Lightning CSS. Option C: plain CSS with concatenation only. Reason for A: Sass is already the only build dependency, and it passes `@layer`, `@container` and `@starting-style` through. Dart Sass deprecates `@import`, so the migration is necessary in any case.
 
