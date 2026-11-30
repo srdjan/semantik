@@ -318,7 +318,8 @@ These 1.x classes need a mapping by use, not by file:
 | `a`, `a-color-reset` | `a` has the link colour by default; nav links, menu items and button links reset it in their component rules |
 | `equal` | `grid`, or the top line of a stacked row, which shares its width equally |
 | `ul-square` | page CSS |
-| `overflow-scroll-hidden` | U3 reads the 1.x rule and maps it to its owning component, or to page CSS |
+| `overflow-scroll-hidden` | the tab row of `tabs` (U5), which scrolls and hides its scrollbar with `scrollbar-width: none`, as the 1.x rule does (`_overflow.scss:20-24`) |
+| `center`, `center-x`, `center-y` | page CSS: these 1.x classes centre an element with absolute position. The 2.0 `center` class is a centred column, so the checker accepts a 1.x `center` and the page changes. `docs/migration.md` warns about this (U9) |
 | `table-border-none` | `data-variant="plain"` |
 | `table-hovered` | removed; a body row that holds a link, a button or a form control highlights on hover |
 | `table-compact` | `data-size="sm"` |
@@ -490,6 +491,8 @@ Styling a `meter` differs between engines. Each engine has its own pseudo-elemen
   <li><a href="?format=pdf">PDF</a></li>
 </menu>
 ```
+
+`.shell > header` is the sticky top bar. It takes the look of the 1.x header (`example.html:60`) and the padding and gap of its 1.x inner row (`example.html:61`), which 2.0 drops. `.shell > main` takes the block padding of the 1.x page container (`padding-y-32 padding-y-20-xs`): 20px below 577px and 32px from 577px. In 2.0 markup, `center` goes on `main` itself.
 
 A `nav` or `aside` with `popover`, as a direct child of `.shell`, is the drawer. It docks beside `main` at 993px and wider, and stays visible there while it is a closed popover. Below that width, it is a panel that slides in, and its closed state hides it (section 5.1). A `nav` with `popover` in another place is not a drawer.
 
@@ -681,7 +684,7 @@ The parity suite permits only the differences in this list. Each item states whe
 
 The checker (`bin/check.mjs`, per D10) reads `dist/alloy.css` once. It collects the class names and every `[data-*="value"]` and `[data-*~="value"]` selector, together with the element type in the same compound selector, if any. A small typed list in `bin/vocabulary.mjs` names the free-text attributes (`data-tooltip`, `data-label`), the boolean attributes (`data-stack`, `data-fold`) and the one permitted list (`data-placement="up end"`). The checker then reports these problems in HTML and template files:
 
-1. A class that is not in the vocabulary. For a known 1.x class, the report gives the 2.0 replacement from a hint table.
+1. A class that is not in the vocabulary. For a known 1.x class, the report gives the 2.0 replacement from a hint table. Each conversion unit adds the hints for the 1.x classes that it replaces. U3 also adds the hints for the text families that U1 replaced: `font-family-*`, `font-style-*`, `font-weight-*`, `letter-spacing-*`, `line-height-*` and the responsive forms of `h1` to `h6`. U4 adds `cursor-*` and `icon-*`, U6 adds `tip`, and U7 adds `expand-row`.
 2. A `data-*` value that is not in the list, or a value on an element where the stylesheet never uses it, for example `data-variant="stroke"` on a `button`.
 3. A markup rule failure:
    - `data-tooltip` without `aria-label`.
@@ -724,6 +727,10 @@ Each conversion unit writes a 2.0 fixture page for its components, for example `
 U1 writes the parity test, `test/e2e/parity.spec.mjs`, and the shared reader, `test/support/styles.mjs`, which the baseline spec also uses. An owner unit adds a `v2` object to each of its entries: `page` (the fixture name in `test/fixtures/2x/`), the locator (`css`, or `role` and `name`) and an optional `pseudo`. Two optional fields hold the permitted differences. `changes` maps a property to the number of its section 9 change and a literal value for each theme. A change to `color` also changes each `border-*-color` that computes to `currentcolor`, so `changes` lists those border colours under the same change. `base-a` is the first example. `skip` maps a property to the reason that it cannot be compared. Only `body` uses `skip`, for `height`, because the page height depends on the page content. Any other `skip` needs the approval of Opus. The parity test compares only entries that have a `v2` object.
 
 Before U1, five U1 entries on the example page got their look from utility classes, not from base element styles. U1 moves `h1`, `p`, `a` and `a-color-reset` to U8, which writes the 2.0 example markup, and `ul-unstyled` to U3, which owns the `stack` gap.
+
+Before U3, 8 of the 14 U3 entries got their look from a component of a later unit. U3 moves them to the owner of that component. `hidden-sm-cell`, `hidden-sm-greater-header` and `visually-hidden` go to U7, because their padding and font come from the table. `grid-numbers` and `grid-numbers-column` go to U7, because the numbers row becomes `dl.stats` (section 7.7). `hidden-xs-button` and `hidden-md-greater-button` go to U4, because their look comes from the button rules. `overflow-scroll-hidden` goes to U5, because it is the tab row.
+
+Opus approves two `skip` cases for U3. First, the `height` of `shell`, `container`, `cluster-page-heading`, `stack-top-clients` and `ul-unstyled` depends on the content of the full example page, so these entries skip `height`, and U8 compares their geometry. Second, the 1.x shell header puts its padding and gap on an inner row (`example.html:61`). 2.0 has no inner row, so `sticky-header` skips its padding and gap, and `test/e2e/layout.spec.mjs` asserts the 2.0 values as literals.
 
 ### 11.5 Behavior
 
@@ -773,7 +780,7 @@ Every conversion unit (U3 to U7) has the same base acceptance check, in addition
 | U0 Import, baseline and prototypes | Opus | upstream snapshot (D2 option B); `package.json` (add Playwright and `@mdn/browser-compat-data`); `playwright.config.mjs`; `test/e2e/baseline.spec.mjs`; `test/fixtures/1x/components.html`; `test/fixtures/1x/alloy.css` and the two theme copies; `test/fixtures/locators.json` (key, 1.x locator, owner unit); `test/fixtures/baseline/*.json`; `docs/reports/u0-platform.md`; `.gitignore` (`demos/`) | build output equals the upstream `dist/` byte for byte; baseline written for 3 engines; changes 1 and 2 of section 9 confirmed or rejected; each "confirm" row of section 5.6 resolved, including the `@supports` result for the alt-text form of `content`; meter prototype result recorded; engine versions and floor limits recorded | 30 |
 | U1 Foundations | Sonnet | `scss/alloy.scss`; `scss/layers/_reset.scss`, `_tokens.scss`, `_base.scss`, `_utilities.scss`; `scss/themes/*`; `build.mjs`; `test/fixtures/2x/foundations.html`; `test/e2e/foundations.spec.mjs`, `contrast.spec.mjs`, `parity.spec.mjs`; `test/support/styles.mjs`, `contrast.mjs`; `test/e2e/baseline.spec.mjs`; `test/fixtures/locators.json`; `playwright.config.mjs` (JavaScript-off projects); `test/check.test.mjs` (1.x checker tests read `test/fixtures/1x/alloy.css` until U2); `docs/reports/contrast.md` | base checks 1 to 3 and 5; contrast census of token pairs and tones passes in 3 themes; every 1.x `:root` custom property keeps its computed value in 3 themes; parity for body text, headings, links and lists; the 1.x baseline script still runs against `test/fixtures/1x/` and writes identical files; `npm test` passes | 40 |
 | U2 Checker | Sonnet | `bin/check.mjs`, `bin/cli.mjs`, `bin/vocabulary.mjs`, `test/check.test.mjs`, `stryker.conf.mjs`, `docs/reports/mutation.md` | node tests pass, each under one second; mutation report resolves each survivor | 35 |
-| U3 Layout and visibility | Sonnet | `scss/layers/_layout.scss`; `test/fixtures/2x/layout.html`; `test/e2e/layout.spec.mjs` | base checks; gap defaults recorded with their counts; flows for hidden and nested gap pass | 30 |
+| U3 Layout and visibility | Sonnet | `scss/layers/_layout.scss`, `_utilities.scss`; `test/fixtures/2x/layout.html`; `test/e2e/layout.spec.mjs`; `test/fixtures/locators.json`; `bin/vocabulary.mjs` and `test/check.test.mjs` (hints) | base checks; gap defaults recorded with their counts; flows for hidden and nested gap pass; each new hint has a test, and the mutation score of `bin/vocabulary.mjs` stays 100 % | 30 |
 | U4 Controls | Sonnet | `scss/components/_button.scss`, `_field.scss`, `_check.scss`, `_choices.scss`, `_float-label.scss`, `_meter.scss`; fixture and spec | base checks; flows for controls, coarse pointer and forced colours pass; contrast census for the focus ring and the checked state passes; WebKit result for the disabled-opacity `!important` recorded | 45 |
 | U5 Disclosure | Sonnet | `scss/components/_details.scss`, `_toggle.scss`, `_tabs.scss`, `_show.scss`, `_search.scss`; fixture and spec | base checks; flows for tabs, bulk bar, accordion and search pass | 35 |
 | U6 Overlays | Sonnet | `scss/components/_dialog.scss`, `_drawer.scss`, `_popover.scss`, `_toast.scss`, `_tooltip.scss`; fixture and spec | base checks; flows for dialog, menu, drawer, tooltip and reduced motion pass; the tooltip flow includes its accessibility pass rule for buttons and links in each engine | 40 |
