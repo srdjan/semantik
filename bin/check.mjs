@@ -34,7 +34,8 @@ const DATA_ATTRIBUTE = /^\s*(data-[\w-]+)\s*(?:([~|^$*]?)=\s*(?:"([^"]*)"|'([^']
 const SELECTOR_ARGUMENTS = /:(?:is|where|has|not)$/;
 const LEADING_IS = /^:(?:is|where)\(([^()]*)\)/;
 const TYPE_NAME = /^[a-zA-Z][\w-]*/;
-const PLAIN_TYPE = /^[a-zA-Z][\w-]*$/;
+// A type name, alone or with attribute selectors: a, a[data-variant].
+const TYPED = /^([a-zA-Z][\w-]*)(?:\[[^\]]*\])*$/;
 const CSS_TOKEN = /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\[\s\S]|[\s\S]/g;
 
 // Splits on a separator outside parentheses, brackets, strings and escapes.
@@ -85,11 +86,12 @@ function selectorsIn(css) {
 }
 
 // The element types a compound selector allows: its leading type name, or the
-// plain type names of a leading :is() or :where(). Anything else allows any
+// type names of a leading :is() or :where() whose arguments are each a type
+// name with no more than attribute selectors. Anything else allows any
 // element ('*').
 function typesOf(compound) {
   const args = LEADING_IS.exec(compound)?.[1].split(',').map((arg) => arg.trim());
-  if (args) return args.every((arg) => PLAIN_TYPE.test(arg)) ? args.map((arg) => arg.toLowerCase()) : ['*'];
+  if (args) return args.every((arg) => TYPED.test(arg)) ? args.map((arg) => TYPED.exec(arg)[1].toLowerCase()) : ['*'];
   return [TYPE_NAME.exec(compound)?.[0].toLowerCase() ?? '*'];
 }
 

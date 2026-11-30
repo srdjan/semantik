@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alloy CSS 2.0 controls</title>
+  <link rel="stylesheet" href="../../../dist/alloy.css">
+  <!-- Page CSS. The td font is the 14px on 20px of the 1.x table cell: the table
+       rule belongs to U7. The dialog text colour is the one that the 1.x dialog
+       sets: the dialog rule belongs to U6. The share bars sit in a 200px column,
+       so the fill width of a known value can be read. -->
+  <style>
+    td { font-size: 14px; line-height: 20px; }
+    dialog { color: var(--color-text-primary); }
+    #share-demo { max-width: 200px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <button type="button" data-variant="ghost" aria-label="Menu" data-hide="md-up"><i class="material-icons" aria-hidden="true">menu</i></button>
+    <button type="button" data-variant="ghost" aria-label="Notifications, 3 new"><i class="material-icons" aria-hidden="true">notifications_none</i></button>
+  </header>
+
+  <main class="center">
+    <div class="cluster">
+      <h1>Invoices</h1>
+      <button type="button"><i class="material-icons" aria-hidden="true">download</i>Export</button>
+      <button type="button" data-variant="primary" commandfor="new-invoice" command="show-modal"><i class="material-icons" aria-hidden="true">add</i>New invoice</button>
+    </div>
+
+    <section id="buttons" class="stack" aria-labelledby="buttons-title">
+      <h2 id="buttons-title">Buttons</h2>
+      <div class="cluster">
+        <button type="button" data-variant="secondary" data-size="sm"><i class="material-icons" aria-hidden="true">calendar_today</i>Last 90 days<i class="material-icons" aria-hidden="true">expand_more</i></button>
+        <button type="button" data-variant="danger" data-size="sm">Review them</button>
+        <button type="button" data-variant="ghost">Dismiss</button>
+        <button type="button" data-size="lg">Large</button>
+        <button type="button" disabled>Disabled</button>
+        <button type="button" data-variant="primary" disabled>Disabled primary</button>
+        <input type="submit" value="Save">
+      </div>
+      <nav aria-label="Pages" class="cluster" style="--gap: var(--space-2)">
+        <span data-variant="secondary" data-size="sm" aria-disabled="true">Previous</span>
+        <a href="#" data-variant="secondary" data-size="sm">Next</a>
+      </nav>
+      <p><a id="plain-link" href="#" data-size="sm">A link with a size and no variant</a></p>
+    </section>
+
+    <section aria-labelledby="invoices-title">
+      <h2 id="invoices-title">Invoices</h2>
+      <table aria-label="All invoices">
+        <tbody>
+          <tr>
+            <td><label><input type="checkbox" aria-label="Select INV-0149"></label></td>
+            <td>INV-0149</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="shares" aria-labelledby="top-clients">
+      <h2 id="top-clients">Top clients</h2>
+      <div class="stack">
+        <div>
+          <span id="client-1">Lumen Architects</span>
+          <meter id="share-1" min="0" max="14200" value="14200" aria-labelledby="client-1">$14,200</meter>
+        </div>
+        <div>
+          <span id="client-2">Vega Logistics</span>
+          <meter id="share-2" min="0" max="14200" value="9450" aria-labelledby="client-2">$9,450</meter>
+        </div>
+      </div>
+      <div id="share-demo">
+        <span id="client-demo">Half full</span>
+        <meter id="share-half" min="0" max="100" value="50" aria-labelledby="client-demo">50</meter>
+      </div>
+    </section>
+
+    <section id="forms" class="stack" aria-labelledby="forms-title">
+      <h2 id="forms-title">Forms</h2>
+      <div class="float-label">
+        <input id="float-name" placeholder=" " autocomplete="name">
+        <label for="float-name">Full name</label>
+      </div>
+      <form class="stack">
+        <div>
+          <label for="email-plain">Email address</label>
+          <input id="email-plain" type="email" autocomplete="email">
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="email" value="alex@" aria-invalid="true" aria-describedby="email-error">
+          <p id="email-error" data-tone="danger">Enter an email like name@example.com</p>
+        </div>
+      </form>
+      <input value="Disabled" disabled aria-label="Disabled field">
+      <input value="Read-only" readonly aria-label="Read-only field">
+      <div class="cluster" style="--gap: var(--space-6)">
+        <label><input type="checkbox" data-variant="stroke" checked> Checkbox (stroke)</label>
+        <label><input type="radio" name="docs-radio" data-variant="stroke" checked> Radio (stroke)</label>
+        <label><input type="radio" name="docs-radio"> Radio (fill)</label>
+      </div>
+      <div class="cluster" style="--gap: var(--space-6)">
+        <label><input id="size-small" type="radio" name="size"> Small</label>
+        <label><input id="size-large" type="radio" name="size" data-variant="stroke"> Large</label>
+      </div>
+      <div class="cluster" style="--gap: var(--space-6)">
+        <label id="remember-label"><input id="remember" type="checkbox"> Remember me</label>
+        <label><input id="subscribe" type="checkbox" checked> Send me the news</label>
+        <label><input id="partial" type="checkbox"> Some items</label>
+        <label><input id="notify" type="checkbox" role="switch" checked> Email alerts</label>
+        <label><input id="alerts" type="checkbox" switch> Push alerts</label>
+        <label><input id="muted" type="checkbox" role="switch" disabled> Muted</label>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
+  <form method="dialog">
+    <h2 id="new-invoice-title">New invoice <span>INV-0150</span></h2>
+
+    <div class="stack">
+      <div>
+        <label for="client">Client</label>
+        <select id="client" name="client" required>
+          <option value="">Choose a client</option>
+          <option>Brightline Studio</option>
+          <option>Harbor &amp; Pine</option>
+          <option>Lumen Architects</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="issued">Issue date</label>
+        <input id="issued" name="issued" type="date" value="2026-11-16">
+      </div>
+
+      <fieldset class="choices">
+        <legend>Payment due</legend>
+        <label><input type="radio" name="terms" value="0">On receipt</label>
+        <label><input type="radio" name="terms" value="15">In 15 days</label>
+        <label><input type="radio" name="terms" value="30" checked>In 30 days</label>
+      </fieldset>
+
+      <div>
+        <label for="item">Work</label>
+        <input id="item" name="item" placeholder="Brand guidelines, round two" required>
+      </div>
+      <div>
+        <label for="hours">Hours</label>
+        <input id="hours" name="hours" type="number" min="0" step="0.5" value="12" inputmode="decimal">
+      </div>
+      <div>
+        <textarea name="note" aria-label="Note to the client" placeholder="Thanks for the work this month."></textarea>
+      </div>
+
+      <label class="cluster">
+        <span>Email it to the client now</span>
+        <input type="checkbox" role="switch" name="email" checked>
+      </label>
+    </div>
+
+    <div class="cluster">
+      <button type="button" data-variant="ghost" commandfor="new-invoice" command="close" data-hide="xs">Cancel</button>
+      <button type="submit" name="action" value="draft" formnovalidate>Save draft</button>
+      <button type="submit" name="action" value="send" data-variant="primary">Send invoice</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

@@ -78,7 +78,9 @@
     ("success", "green-light-1", "green-dark-2", "green-light-3"),
     ("danger", "red-light-1", "red-dark-1", "red-light-3")
   ) {
-    [data-tone="#{$tone}"] {
+    // A danger button reads the danger tone, as a badge does (_button.scss).
+    $also: if($tone == "danger", ', :where(button, a, span, input)[data-variant="danger"]', "");
+    [data-tone="#{$tone}"]#{$also} {
       --tone-bg: var(--tint-#{$bg}, var(--color-#{$bg}));
       --tone-fg: var(--ink-#{$fg}, var(--color-#{$fg}));
       --tone-border: var(--tint-border-#{$border}, var(--color-#{$border}));

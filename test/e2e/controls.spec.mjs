@@ -1,0 +1,285 @@
+// Behaviour of the controls: buttons, fields, checkboxes, radios, switches and
+// meters (docs/plan.md sections 7.1 to 7.5, 7.8, 9 and 11.5). Expected values
+// are literals, measured in the three bundled engines. The page is
+// test/fixtures/2x/controls.html. Every evaluate is synchronous, because a
+// promise evaluate never settles in Firefox with JavaScript off.
+import { test, expect } from '@playwright/test';
+import { decodePng } from '../support/png.mjs';
+import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+
+test.use(pageOptions);
+
+const url = `file://${fixtures}2x/controls.html`;
+
+test.beforeEach(async ({ page }) => {
+  await blockRemote(page);
+  await openPage(page, url);
+});
+
+const exportButton = (page) => page.getByRole('button', { name: 'Export', exact: true });
+const pseudoStyle = (page, selector, pseudo, property) =>
+  page.evaluate(
+    ({ selector, pseudo, property }) => getComputedStyle(document.querySelector(selector), pseudo).getPropertyValue(property),
+    { selector, pseudo, property },
+  );
+
+// Flow "Controls": 40px with a fine pointer.
+test('a default button, a small button, a field and a submit input have the 1.x fine-pointer heights', async ({ page }) => {
+  await expect(exportButton(page)).toHaveCSS('height', '40px');
+  await expect(page.getByRole('button', { name: 'Last 90 days', exact: true })).toHaveCSS('height', '32px');
+  await expect(page.getByRole('button', { name: 'Large', exact: true })).toHaveCSS('height', '48px');
+  await expect(page.locator('input[type="submit"]')).toHaveCSS('height', '40px');
+  await expect(page.locator('#email')).toHaveCSS('height', '40px');
+  await expect(page.locator('#remember-label')).toHaveCSS('height', '24px');
+});
+
+test.describe('with a coarse pointer', () => {
+  test.use({ hasTouch: true });
+
+  test('a default button and a text field are 48px tall, and the sizes are 8px taller', async ({ page }) => {
+    await expect(exportButton(page)).toHaveCSS('height', '48px');
+    await expect(page.getByRole('button', { name: 'Last 90 days', exact: true })).toHaveCSS('height', '40px');
+    await expect(page.getByRole('button', { name: 'Large', exact: true })).toHaveCSS('height', '56px');
+    await expect(page.locator('input[type="submit"]')).toHaveCSS('height', '48px');
+    await expect(page.locator('#email')).toHaveCSS('height', '48px');
+  });
+
+  test('a button in the shell header stays 40px tall', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Notifications, 3 new' })).toHaveCSS('height', '40px');
+    await expect(page.getByRole('button', { name: 'Notifications, 3 new' })).toHaveCSS('width', '40px');
+  });
+
+  test('a label around a checkbox is 44px tall, also in a table cell', async ({ page }) => {
+    await expect(page.locator('#remember-label')).toHaveCSS('height', '44px');
+    await expect(page.locator('table label')).toHaveCSS('height', '44px');
+  });
+});
+
+// The approved skip of the parity entries button-default, button-primary and button-sm.
+test('at 375px the labels of Export, New invoice and Last 90 days keep one line', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect(exportButton(page)).toHaveCSS('height', '40px');
+  await expect(page.getByRole('button', { name: 'New invoice', exact: true })).toHaveCSS('height', '40px');
+  await expect(page.getByRole('button', { name: 'Last 90 days', exact: true })).toHaveCSS('height', '32px');
+});
+
+// A link or a span is a button only with a data-variant, also when it has a data-size.
+test('a link with a data-size and no data-variant keeps the text look', async ({ page }) => {
+  await expect(page.locator('#plain-link')).toHaveCSS('font-size', '16px');
+  await expect(page.locator('#plain-link')).toHaveCSS('padding-left', '0px');
+});
+
+// A radio in a group with no checked radio matches :indeterminate in all three
+// engines (measured), so only a checkbox may take the fill look from it.
+test('a fill radio and a stroke radio in a group with no checked radio have the unchecked look', async ({ page }) => {
+  await expect(page.locator('#size-small')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect(await pseudoStyle(page, '#size-small', '::before', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  expect(await pseudoStyle(page, '#size-large', '::before', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+});
+
+// Flow "Forced colours": the system colours of each engine.
+const forcedColours = {
+  chromium: {
+    checkedChip: 'rgba(5, 0, 73, 0.8)',
+    checkedChipText: 'rgb(255, 255, 255)',
+    checkedBox: 'rgba(5, 0, 73, 0.8)',
+    checkedMark: 'rgb(255, 255, 255)',
+    uncheckedBox: 'rgb(255, 255, 255)',
+    uncheckedMark: 'rgba(0, 0, 0, 0)',
+    switchOnTrack: 'rgba(5, 0, 73, 0.8)',
+    switchOnKnob: 'rgb(255, 255, 255)',
+    switchOffTrack: 'rgb(255, 255, 255)',
+    switchOffKnob: 'rgb(0, 0, 0)',
+  },
+  firefox: {
+    checkedChip: 'rgb(51, 153, 255)',
+    checkedChipText: 'rgb(255, 255, 255)',
+    checkedBox: 'rgb(51, 153, 255)',
+    checkedMark: 'rgb(255, 255, 255)',
+    uncheckedBox: 'rgb(255, 255, 255)',
+    uncheckedMark: 'rgba(0, 0, 0, 0)',
+    switchOnTrack: 'rgb(51, 153, 255)',
+    switchOnKnob: 'rgb(255, 255, 255)',
+    switchOffTrack: 'rgb(255, 255, 255)',
+    switchOffKnob: 'rgb(0, 0, 0)',
+  },
+  webkit: {
+    checkedChip: 'rgba(128, 188, 254, 0.6)',
+    checkedChipText: 'rgb(0, 0, 0)',
+    checkedBox: 'rgba(128, 188, 254, 0.6)',
+    checkedMark: 'rgb(0, 0, 0)',
+    uncheckedBox: 'rgb(255, 255, 255)',
+    uncheckedMark: 'rgba(0, 0, 0, 0)',
+    switchOnTrack: 'rgba(128, 188, 254, 0.6)',
+    switchOnKnob: 'rgb(0, 0, 0)',
+    switchOffTrack: 'rgb(255, 255, 255)',
+    switchOffKnob: 'rgb(0, 0, 0)',
+  },
+};
+
+test.describe('with forced colours', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+  });
+
+  test('a focused button keeps a solid 2px outline', async ({ page }) => {
+    await exportButton(page).focus();
+    await expect(exportButton(page)).toBeFocused();
+    await expect(exportButton(page)).toHaveCSS('outline-style', 'solid');
+    await expect(exportButton(page)).toHaveCSS('outline-width', '2px');
+  });
+
+  test('a focused checkbox and a focused text field draw a solid 2px outline in CanvasText', async ({ page }) => {
+    await page.locator('#remember').focus();
+    await expect(page.locator('#remember')).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
+    await page.locator('#email-plain').focus();
+    await expect(page.locator('#email-plain')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('#email-plain')).toHaveCSS('outline-width', '2px');
+    await expect(page.locator('#email-plain')).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
+  });
+
+  test('the checked choice is filled with Highlight and an unchecked choice keeps a white fill', async ({ page, browserName }) => {
+    const expected = forcedColours[browserName];
+    const choice = (value) => page.locator(`fieldset.choices > label:has(input[value="${value}"])`);
+    await expect(choice('30')).toHaveCSS('background-color', expected.checkedChip);
+    await expect(choice('30')).toHaveCSS('color', expected.checkedChipText);
+    await expect(choice('0')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  });
+
+  test('a checked checkbox draws its box and its mark in other colours than an unchecked one', async ({ page, browserName }) => {
+    const expected = forcedColours[browserName];
+    await expect(page.locator('#subscribe')).toHaveCSS('background-color', expected.checkedBox);
+    expect(await pseudoStyle(page, '#subscribe', '::before', 'background-color')).toBe(expected.checkedMark);
+    await expect(page.locator('#remember')).toHaveCSS('background-color', expected.uncheckedBox);
+    expect(await pseudoStyle(page, '#remember', '::before', 'background-color')).toBe(expected.uncheckedMark);
+  });
+
+  test('a checked switch draws its track and its knob in other colours than an unchecked one', async ({ page, browserName }) => {
+    const expected = forcedColours[browserName];
+    await expect(page.locator('#notify')).toHaveCSS('background-color', expected.switchOnTrack);
+    expect(await pseudoStyle(page, '#notify', '::before', 'background-color')).toBe(expected.switchOnKnob);
+    await expect(page.locator('#alerts')).toHaveCSS('background-color', expected.switchOffTrack);
+    expect(await pseudoStyle(page, '#alerts', '::before', 'background-color')).toBe(expected.switchOffKnob);
+  });
+
+  test('a checked switch keeps its knob inside the 1px border of the track', async ({ page }) => {
+    expect(await pseudoStyle(page, '#notify', '::before', 'inset-inline-start')).toBe('25px');
+    expect(await pseudoStyle(page, '#alerts', '::before', 'inset-inline-start')).toBe('1px');
+  });
+});
+
+// Flow "Switch" (risk 5): role="switch" and the switch attribute draw the same switch.
+test.describe('switch', () => {
+  for (const id of ['notify', 'alerts']) {
+    test(`#${id} is a 48px by 24px track with a 20px round knob`, async ({ page }) => {
+      await expect(page.locator(`#${id}`)).toHaveCSS('width', '48px');
+      await expect(page.locator(`#${id}`)).toHaveCSS('height', '24px');
+      await expect(page.locator(`#${id}`)).toHaveCSS('border-top-left-radius', '1000px');
+      expect(await pseudoStyle(page, `#${id}`, '::before', 'width')).toBe('20px');
+      expect(await pseudoStyle(page, `#${id}`, '::before', 'height')).toBe('20px');
+      expect(await pseudoStyle(page, `#${id}`, '::before', 'border-top-left-radius')).toBe('50%');
+    });
+  }
+
+  test('a click on the switch attribute switches it on and moves the knob from 2px to 26px', async ({ page }) => {
+    expect(await pseudoStyle(page, '#alerts', '::before', 'inset-inline-start')).toBe('2px');
+    await expect(page.locator('#alerts')).toHaveCSS('background-color', 'rgb(221, 227, 233)');
+    await page.locator('#alerts').click();
+    await expect(page.locator('#alerts')).toBeChecked();
+    expect(await pseudoStyle(page, '#alerts', '::before', 'inset-inline-start')).toBe('26px');
+    await expect(page.locator('#alerts')).toHaveCSS('background-color', 'rgb(118, 73, 223)');
+  });
+
+  test('a click on role="switch" switches it off and moves the knob from 26px to 2px', async ({ page }) => {
+    expect(await pseudoStyle(page, '#notify', '::before', 'inset-inline-start')).toBe('26px');
+    await page.getByRole('switch', { name: 'Email alerts' }).click();
+    await expect(page.locator('#notify')).not.toBeChecked();
+    expect(await pseudoStyle(page, '#notify', '::before', 'inset-inline-start')).toBe('2px');
+    await expect(page.locator('#notify')).toHaveCSS('background-color', 'rgb(221, 227, 233)');
+  });
+
+  test('a click on the label text switches it too', async ({ page }) => {
+    await page.getByText('Push alerts').click();
+    await expect(page.locator('#alerts')).toBeChecked();
+  });
+});
+
+// Share bars: the fill colour is read by pixel, because each engine draws it in its own pseudo-element.
+const meterColours = {
+  light: { href: null, fill: 'rgb(118, 73, 223)', track: 'rgb(236, 240, 243)' },
+  dark: { href: 'themes/dark.css', fill: 'rgb(154, 129, 213)', track: 'rgb(24, 24, 26)' },
+  midnight: { href: 'themes/midnight.css', fill: 'rgb(154, 129, 213)', track: 'rgb(6, 7, 10)' },
+};
+
+test.describe('meter', () => {
+  for (const [theme, { href, fill, track }] of Object.entries(meterColours)) {
+    test(`a meter at 50 of 100 in a 200px column is half fill and half track in ${theme}`, async ({ page }) => {
+      await applyThemeFile(page, dist, href);
+      const meter = page.locator('#share-half');
+      await expect(meter).toHaveCSS('height', '4px');
+      await expect(meter).toHaveCSS('border-top-left-radius', '4px');
+      await expect(meter).toHaveCSS('background-color', track);
+      const png = decodePng(await meter.screenshot());
+      expect(png.width).toBe(200);
+      expect([png.colorAt(50, 2), png.colorAt(98, 2)]).toEqual([fill, fill]);
+      expect([png.colorAt(100, 2), png.colorAt(150, 2)]).toEqual([track, track]);
+    });
+  }
+});
+
+// Section 9, change 14 and the danger variant: literal colours per theme.
+const dangerColours = {
+  light: { href: null, color: 'rgb(138, 15, 36)', border: 'rgb(255, 214, 215)', background: 'rgb(255, 255, 255)' },
+  dark: {
+    href: 'themes/dark.css',
+    color: 'color(srgb 0.9475 0.7025 0.743333)',
+    border: 'color(srgb 0.490588 0.210588 0.26902)',
+    background: 'rgb(64, 64, 69)',
+  },
+  midnight: {
+    href: 'themes/midnight.css',
+    color: 'color(srgb 0.9475 0.7025 0.743333)',
+    border: 'color(srgb 0.4768 0.20976 0.329867)',
+    background: 'rgb(58, 64, 95)',
+  },
+};
+const disabledColours = {
+  light: { href: null, color: 'rgb(95, 109, 129)', background: 'rgb(248, 250, 251)', border: 'rgb(221, 227, 233)' },
+  dark: { href: 'themes/dark.css', color: 'rgb(171, 171, 177)', background: 'rgb(8, 8, 8)', border: 'rgb(78, 78, 84)' },
+  midnight: { href: 'themes/midnight.css', color: 'rgb(168, 177, 189)', background: 'rgb(52, 55, 75)', border: 'rgb(79, 85, 114)' },
+};
+
+test.describe('danger and disabled', () => {
+  for (const [theme, { href, color, border, background }] of Object.entries(dangerColours)) {
+    test(`the danger variant has a raised fill, the danger text and the danger border in ${theme}`, async ({ page }) => {
+      await applyThemeFile(page, dist, href);
+      const danger = page.getByRole('button', { name: 'Review them', exact: true });
+      await expect(danger).toHaveCSS('color', color);
+      await expect(danger).toHaveCSS('border-top-color', border);
+      await expect(danger).toHaveCSS('background-color', background);
+    });
+  }
+
+  for (const [theme, { href, color, background, border }] of Object.entries(disabledColours)) {
+    for (const selector of ['#buttons button:disabled:not([data-variant])', '#buttons button[data-variant="primary"]:disabled', 'nav span[aria-disabled="true"]']) {
+      test(`${selector} has one disabled look, opacity 1 and a not-allowed cursor in ${theme}`, async ({ page }) => {
+        await applyThemeFile(page, dist, href);
+        const control = page.locator(selector);
+        await expect(control).toHaveCSS('color', color);
+        await expect(control).toHaveCSS('background-color', background);
+        await expect(control).toHaveCSS('border-top-color', border);
+        await expect(control).toHaveCSS('opacity', '1');
+        await expect(control).toHaveCSS('cursor', 'not-allowed');
+      });
+    }
+  }
+});
+
+// The reason for opacity: 1 !important (docs/plan.md section 5.1): iOS dims a
+// disabled button. Measured in the bundled engines on a page without the kit:
+// the computed opacity is 1 in Chromium, Firefox and WebKit. The bundled WebKit
+// does not show the iOS rule, so the declaration stays.
+test('a disabled button on a page without the kit has the computed opacity 1', async ({ page }) => {
+  await page.goto('data:text/html,<button disabled>Disabled</button>');
+  await expect(page.locator('button')).toHaveCSS('opacity', '1');
+});

@@ -215,7 +215,7 @@
     --tone-fg: var(--ink-green-dark-2, var(--color-green-dark-2));
     --tone-border: var(--tint-border-green-light-3, var(--color-green-light-3));
   }
-  [data-tone=danger] {
+  [data-tone=danger], :where(button, a, span, input)[data-variant=danger] {
     --tone-bg: var(--tint-red-light-1, var(--color-red-light-1));
     --tone-fg: var(--ink-red-dark-1, var(--color-red-dark-1));
     --tone-border: var(--tint-border-red-light-3, var(--color-red-light-3));
@@ -391,6 +391,583 @@
     .shell > main {
       padding-block: var(--space-7);
     }
+  }
+}
+@layer alloy.components {
+  :where(button, a[data-variant], span[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
+    --control-h: 40px;
+    --control-lh: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    user-select: none;
+    white-space: nowrap;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--button-radius, var(--control-radius, 4px));
+    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) 16px;
+    font-size: 16px;
+    line-height: var(--control-lh);
+    font-weight: 600;
+  }
+  :where(button, a[data-variant], span[data-variant])::before {
+    content: "";
+    height: var(--control-lh);
+  }
+  :where(button, a[data-variant], span[data-variant]):not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):not(:disabled, [aria-disabled=true]) {
+    cursor: pointer;
+  }
+  :where(button, a[data-variant], span[data-variant]) > .material-icons {
+    font-size: 20px;
+  }
+  :where(button, a[data-variant], span[data-variant]) > .material-icons:first-child {
+    margin-inline-end: var(--space-2);
+  }
+  :where(button, a[data-variant], span[data-variant]) > .material-icons:last-child:not(:first-child) {
+    margin-inline-start: var(--space-1);
+  }
+  :where(button, a[data-variant], span[data-variant])[data-size=sm] > .material-icons, input:where([type=submit], [type=button], [type=reset])[data-size=sm] > .material-icons {
+    font-size: 16px;
+  }
+  :where(button, a[data-variant], span[data-variant])[data-variant=primary], input:where([type=submit], [type=button], [type=reset])[data-variant=primary] {
+    color: var(--color-on-primary, #fff);
+    background-color: var(--color-primary-1);
+    border-color: var(--color-primary-1);
+  }
+  :where(button, a[data-variant], span[data-variant])[data-variant=ghost], input:where([type=submit], [type=button], [type=reset])[data-variant=ghost] {
+    background-color: transparent;
+    border-color: transparent;
+    padding-inline: var(--space-3);
+  }
+  :where(button, a[data-variant], span[data-variant])[data-variant=danger], input:where([type=submit], [type=button], [type=reset])[data-variant=danger] {
+    color: var(--tone-fg);
+    border-color: var(--tone-border);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button:where(:not([data-variant])):hover:not(:active, :disabled, [aria-disabled=true]),
+    input:where([type=submit], [type=button], [type=reset]):where(:not([data-variant])):hover:not(:active, :disabled, [aria-disabled=true]),
+    :where(button, a[data-variant], span[data-variant])[data-variant=secondary]:hover:not(:active, :disabled, [aria-disabled=true]),
+    input:where([type=submit], [type=button], [type=reset])[data-variant=secondary]:hover:not(:active, :disabled, [aria-disabled=true]) {
+      background-color: var(--color-bg-surface);
+    }
+    :where(button, a[data-variant], span[data-variant])[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]) {
+      background-color: var(--color-bg-surface);
+    }
+    :where(button, a[data-variant], span[data-variant])[data-variant=danger]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=danger]:hover:not(:active, :disabled, [aria-disabled=true]) {
+      background-color: var(--color-bg-surface);
+    }
+    :where(button, a[data-variant], span[data-variant])[data-variant=primary]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:hover:not(:active, :disabled, [aria-disabled=true]) {
+      background-color: var(--color-primary-2);
+      border-color: var(--color-primary-2);
+    }
+  }
+  :where(button, a[data-variant], span[data-variant])[data-variant=primary]:active:not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:active:not(:disabled, [aria-disabled=true]) {
+    background-color: var(--color-primary-3);
+    border-color: var(--color-primary-3);
+  }
+  :where(button, a[data-variant], span[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
+    --control-h: 32px;
+    --control-lh: 20px;
+    font-size: 14px;
+    padding-inline: var(--space-3);
+  }
+  :where(button, a[data-variant], span[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
+    --control-h: 48px;
+    padding-inline: var(--space-6);
+  }
+  button[aria-label]:has(> .material-icons:only-child) {
+    inline-size: var(--control-h);
+    block-size: var(--control-h);
+    padding: 0;
+    border-radius: var(--radius-8);
+  }
+  button[aria-label]:has(> .material-icons:only-child) > .material-icons {
+    font-size: 24px;
+    margin: 0;
+  }
+  @media (pointer: coarse) {
+    :where(button, a[data-variant], span[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
+      --control-h: 48px;
+    }
+    :where(button, a[data-variant], span[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
+      --control-h: 40px;
+    }
+    :where(button, a[data-variant], span[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
+      --control-h: 56px;
+    }
+    .shell > header :where(button, a[data-variant], span[data-variant]),
+    .shell > header input:where([type=submit], [type=button], [type=reset]) {
+      --control-h: 40px;
+    }
+    .shell > header :where(button, a[data-variant], span[data-variant])[data-size=sm],
+    .shell > header input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
+      --control-h: 32px;
+    }
+    .shell > header :where(button, a[data-variant], span[data-variant])[data-size=lg],
+    .shell > header input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
+      --control-h: 48px;
+    }
+  }
+  :where(button, a[data-variant], span[data-variant]):is(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):is(:disabled, [aria-disabled=true]) {
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-surface);
+    border-color: var(--color-border-subtle);
+    background-image: linear-gradient(color-mix(in srgb, var(--color-bg-base) 70%, transparent), color-mix(in srgb, var(--color-bg-base) 70%, transparent));
+    cursor: not-allowed;
+    opacity: 1 !important;
+  }
+}
+@layer alloy.components {
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
+    --control-h: 40px;
+    --control-lh: 24px;
+    display: block;
+    inline-size: 100%;
+    background-clip: padding-box;
+    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) var(--field-inline, 12px);
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: var(--control-lh);
+    color: var(--field-text, var(--color-text-primary));
+    background-color: var(--field-bg, var(--color-bg-raised));
+    border: 1px solid var(--field-border, var(--color-border-subtle));
+    border-radius: var(--control-radius, 4px);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))::placeholder, select::placeholder, textarea::placeholder {
+    opacity: 1;
+    color: var(--field-placeholder, var(--color-text-muted));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):hover:not(:disabled, [aria-disabled=true], [readonly], :focus), select:hover:not(:disabled, [aria-disabled=true], [readonly], :focus), textarea:hover:not(:disabled, [aria-disabled=true], [readonly], :focus) {
+      border-color: var(--field-border-hover, color-mix(in srgb, var(--color-border-strong) 50%, var(--color-border-subtle)));
+    }
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--field-border-focus, var(--color-border-strong));
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none;
+    border-color: var(--field-border-focus, var(--color-border-strong));
+  }
+  @media (forced-colors: active) {
+    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid CanvasText;
+    }
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true] {
+    border-color: var(--color-red-1);
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):user-invalid, select:user-invalid, textarea:user-invalid {
+    border-color: var(--color-red-1);
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[aria-invalid=true]:focus, select[aria-invalid=true]:focus, textarea[aria-invalid=true]:focus {
+    border-color: var(--color-red-1);
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):user-invalid:focus, select:user-invalid:focus, textarea:user-invalid:focus {
+    border-color: var(--color-red-1);
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):is(:disabled, [aria-disabled=true]), select:is(:disabled, [aria-disabled=true]), textarea:is(:disabled, [aria-disabled=true]) {
+    opacity: 1;
+    color: var(--color-text-muted);
+    background-color: var(--field-disabled-bg, var(--color-bg-sunken));
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+  :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), textarea):read-only:not(:disabled) {
+    background-color: transparent;
+    border-color: transparent;
+    padding-inline: 0;
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], select[data-size=sm], textarea[data-size=sm] {
+    --control-h: 32px;
+    --control-lh: 20px;
+    --field-inline: 10px;
+    font-size: 14px;
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], select[data-size=lg], textarea[data-size=lg] {
+    --control-h: 48px;
+    --field-inline: 16px;
+  }
+  textarea {
+    padding-block: var(--space-2);
+    min-block-size: calc(var(--control-h) * 2.5);
+    field-sizing: content;
+    resize: vertical;
+    border-radius: min(var(--control-radius, 4px), 16px);
+  }
+  input[type=number]:focus::-webkit-inner-spin-button,
+  input[type=number]:focus::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+  select {
+    appearance: none;
+    background-image: var(--field-arrow);
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-inline-end: 28px;
+  }
+  input:where([type=date], [type=datetime-local], [type=month], [type=week], [type=time]) {
+    padding-inline-end: var(--space-2);
+  }
+  input:where([type=date], [type=datetime-local], [type=month], [type=week], [type=time])::-webkit-calendar-picker-indicator {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    margin-inline-start: var(--space-1);
+    padding: 0;
+    background: var(--field-calendar) no-repeat center;
+    color: transparent;
+    opacity: 1;
+    cursor: pointer;
+  }
+  input[type=time]::-webkit-calendar-picker-indicator {
+    background-image: var(--field-clock);
+  }
+  input:where([type=date], [type=datetime-local], [type=month], [type=week], [type=time]):is(:not([value]), [value=""])::-webkit-datetime-edit {
+    color: var(--field-placeholder, var(--color-text-muted));
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-variant=bare], select[data-variant=bare], textarea[data-variant=bare] {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-variant=bare]::placeholder, select[data-variant=bare]::placeholder, textarea[data-variant=bare]::placeholder {
+    opacity: 1;
+    color: var(--color-text-muted);
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-variant=bare]:focus, select[data-variant=bare]:focus, textarea[data-variant=bare]:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-variant=bare]:focus-visible, select[data-variant=bare]:focus-visible, textarea[data-variant=bare]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  @media (pointer: coarse) {
+    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
+      --control-h: 48px;
+    }
+    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], select[data-size=sm], textarea[data-size=sm] {
+      --control-h: 40px;
+      --control-lh: 24px;
+      font-size: 16px;
+    }
+    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], select[data-size=lg], textarea[data-size=lg] {
+      --control-h: 56px;
+    }
+    .shell > header input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), .shell > header select, .shell > header textarea {
+      --control-h: 40px;
+    }
+    .shell > header input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], .shell > header select[data-size=sm], .shell > header textarea[data-size=sm] {
+      --control-h: 32px;
+    }
+    .shell > header input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], .shell > header select[data-size=lg], .shell > header textarea[data-size=lg] {
+      --control-h: 48px;
+    }
+  }
+  label:where(:not(:has(input:is([type=checkbox], [type=radio])))) {
+    display: block;
+    margin-block-end: var(--space-1);
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  form :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea) + :is(p, small) {
+    display: block;
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+  }
+}
+@layer alloy.components {
+  input:where([type=checkbox], [type=radio]) {
+    --check-bg: var(--field-bg, var(--color-bg-raised));
+    --check-border: var(--field-border, var(--color-border-strong));
+    --check-mark: transparent;
+    --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --dash-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    appearance: none;
+    position: relative;
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    background-color: var(--check-bg);
+    border: 1px solid var(--check-border);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  input:where([type=checkbox], [type=radio])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--check-mark);
+    mask: var(--check-icon) center/14px no-repeat;
+  }
+  input[type=radio] {
+    border-radius: 50%;
+  }
+  input[type=radio]::before {
+    inset: 4px;
+    border-radius: 50%;
+    mask: none;
+  }
+  input:where([type=checkbox], [type=radio]):is(:checked, [type=checkbox]:indeterminate) {
+    --check-bg: var(--color-primary-1);
+    --check-border: var(--color-primary-1);
+    --check-mark: var(--color-white);
+  }
+  input[type=checkbox]:indeterminate::before {
+    mask-image: var(--dash-icon);
+  }
+  input:where([type=checkbox], [type=radio])[data-variant=stroke]:is(:checked, [type=checkbox]:indeterminate) {
+    --check-bg: var(--field-bg, var(--color-bg-raised));
+    --check-mark: var(--color-primary-1);
+  }
+  input:where([type=checkbox], [type=radio]):disabled {
+    cursor: not-allowed;
+  }
+  input:where([type=checkbox], [type=radio]):disabled:not(:is(:checked, [type=checkbox]:indeterminate)) {
+    --check-bg: var(--field-disabled-bg, var(--color-bg-sunken));
+    --check-border: var(--color-border-subtle);
+  }
+  input:where([type=checkbox], [type=radio]):disabled:is(:checked, [type=checkbox]:indeterminate) {
+    opacity: 0.5;
+  }
+  input[type=checkbox]:is([role=switch], [switch]) {
+    --check-bg: var(--switch-off, var(--color-border-subtle));
+    --check-mark: var(--color-white);
+    --switch-edge: 0px;
+    inline-size: 48px;
+    block-size: 24px;
+    border: 0;
+    border-radius: 1000px;
+    transition: background-color 0.3s;
+  }
+  input[type=checkbox]:is([role=switch], [switch])::before {
+    inset: auto;
+    inset-block-start: calc(2px - var(--switch-edge));
+    inset-inline-start: calc(2px - var(--switch-edge));
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 50%;
+    mask: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: inset-inline-start 0.3s;
+  }
+  input[type=checkbox]:is([role=switch], [switch]):is(:checked, :indeterminate) {
+    --check-bg: var(--color-primary-1);
+  }
+  input[type=checkbox]:is([role=switch], [switch]):checked::before {
+    inset-inline-start: calc(26px - var(--switch-edge));
+  }
+  input[type=checkbox]:is([role=switch], [switch]):disabled {
+    --check-bg: var(--switch-off, var(--color-border-subtle));
+    opacity: 0.5;
+  }
+  input[type=checkbox]:is([role=switch], [switch]):disabled:checked {
+    --check-bg: var(--color-primary-1);
+  }
+  label:where(:has(input:is([type=checkbox], [type=radio]))) {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  label:where(:has(input:is([type=checkbox], [type=radio]):disabled)) {
+    cursor: not-allowed;
+  }
+  label > input:where([type=checkbox], [type=radio]):first-child {
+    margin-inline-end: var(--space-3);
+  }
+  @media (pointer: coarse) {
+    label:where(:has(input:is([type=checkbox], [type=radio]))) {
+      min-block-size: 44px;
+    }
+  }
+  @media (forced-colors: active) {
+    input:where([type=checkbox], [type=radio]) {
+      forced-color-adjust: none;
+      --check-bg: Canvas;
+      --check-border: CanvasText;
+    }
+    input:where([type=checkbox], [type=radio]):is(:checked, [type=checkbox]:indeterminate) {
+      --check-bg: Highlight;
+      --check-border: Highlight;
+      --check-mark: HighlightText;
+    }
+    input:where([type=checkbox], [type=radio])[data-variant=stroke]:is(:checked, [type=checkbox]:indeterminate) {
+      --check-bg: Canvas;
+      --check-mark: Highlight;
+    }
+    input:where([type=checkbox], [type=radio]):disabled:not(:is(:checked, [type=checkbox]:indeterminate)) {
+      --check-border: GrayText;
+    }
+    input:where([type=checkbox], [type=radio]):focus-visible {
+      outline-color: CanvasText;
+    }
+    input[type=checkbox]:is([role=switch], [switch]) {
+      --check-bg: Canvas;
+      --check-mark: CanvasText;
+      --switch-edge: 1px;
+      border: 1px solid var(--check-border);
+    }
+    input[type=checkbox]:is([role=switch], [switch]):checked {
+      --check-bg: Highlight;
+      --check-mark: HighlightText;
+    }
+    input[type=checkbox]:is([role=switch], [switch]):disabled {
+      --check-border: GrayText;
+      --check-mark: GrayText;
+    }
+    input[type=checkbox]:is([role=switch], [switch]):disabled:checked {
+      --check-bg: Highlight;
+      --check-mark: HighlightText;
+    }
+  }
+}
+@layer alloy.components {
+  fieldset.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  fieldset.choices > legend {
+    inline-size: 100%;
+    margin-block-end: var(--space-2);
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  fieldset.choices > label {
+    --control-h: 32px;
+    --control-lh: 20px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) var(--space-3);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--control-radius, 4px);
+    background-color: var(--color-bg-raised);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-body-2);
+    line-height: var(--control-lh);
+    cursor: pointer;
+    user-select: none;
+  }
+  fieldset.choices > label > input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    fieldset.choices > label:hover:not(:has(input:disabled)) {
+      border-color: var(--color-border-strong);
+    }
+  }
+  fieldset.choices > label:has(input:checked) {
+    border-color: var(--choice-picked, var(--color-primary-1));
+    box-shadow: inset 0 0 0 1px var(--choice-picked, var(--color-primary-1));
+    font-weight: 600;
+  }
+  @media (forced-colors: active) {
+    fieldset.choices > label:has(input:checked) {
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+  }
+  fieldset.choices > label:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  fieldset.choices > label:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    fieldset.choices > label {
+      --control-h: 40px;
+    }
+  }
+}
+@layer alloy.components {
+  .float-label {
+    position: relative;
+  }
+  .float-label > :is(input, select, textarea) {
+    --control-h: 56px;
+    padding-block: 23px 7px;
+    line-height: 24px;
+  }
+  .float-label > label {
+    position: absolute;
+    inset-inline-start: 13px;
+    inset-block-start: 16px;
+    margin: 0;
+    font-size: var(--font-size-body-1);
+    line-height: var(--line-height-body-1);
+    font-weight: 400;
+    color: var(--field-placeholder, var(--color-text-muted));
+    pointer-events: none;
+    transition: inset-block-start 0.15s ease, font-size 0.15s ease, line-height 0.15s ease;
+  }
+  .float-label > :focus + label,
+  .float-label > :not(:placeholder-shown) + label,
+  .float-label > select + label {
+    inset-block-start: 6px;
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+  }
+  .float-label > :focus + label {
+    color: var(--ink-primary-1, var(--color-primary-1));
+  }
+}
+@layer alloy.components {
+  meter {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-4);
+    background: var(--color-bg-sunken);
+  }
+  meter::-webkit-meter-bar {
+    block-size: 4px;
+    border: 0;
+    border-radius: var(--radius-4);
+    background: var(--color-bg-sunken);
+  }
+  meter::-webkit-meter-optimum-value,
+  meter::-webkit-meter-suboptimum-value,
+  meter::-webkit-meter-even-less-good-value {
+    border-radius: var(--radius-4);
+    background: var(--color-primary-1);
+  }
+  meter::-moz-meter-bar {
+    border-radius: var(--radius-4);
+    background: var(--color-primary-1);
   }
 }
 @layer alloy.utilities {

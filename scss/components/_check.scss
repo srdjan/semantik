@@ -1,0 +1,190 @@
+// Checkbox, radio and switch (docs/plan.md section 7.4, decision D9). The
+// input has appearance: none and is the box itself: 20px, with the border and
+// the corner of a field. Its ::before draws the mark: a mask icon for a
+// check or a dash, a dot for a radio, a knob for a switch.
+//
+// The look reads three custom properties, so that the forced-colours rules
+// at the end of the file replace colours in one place: --check-bg (the box),
+// --check-border and --check-mark.
+$box: "input:where([type='checkbox'], [type='radio'])";
+$switch: "input[type='checkbox']:is([role='switch'], [switch])";
+// Checked, or a checkbox in the indeterminate state. A radio in a group with
+// no checked radio also matches :indeterminate, so the radio is left out.
+$picked: ":is(:checked, [type='checkbox']:indeterminate)";
+
+@layer alloy.components {
+  #{$box} {
+    --check-bg: var(--field-bg, var(--color-bg-raised));
+    --check-border: var(--field-border, var(--color-border-strong));
+    --check-mark: transparent;
+    // The check, in a 16px box: a path with round ends.
+    --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    // The dash of the indeterminate state.
+    --dash-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+    appearance: none;
+    position: relative;
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    background-color: var(--check-bg);
+    border: 1px solid var(--check-border);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #{$box}::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--check-mark);
+    mask: var(--check-icon) center / 14px no-repeat;
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input[type="radio"]::before {
+    inset: 4px;
+    border-radius: 50%;
+    mask: none;
+  }
+
+  // Checked and indeterminate: the fill look. The box takes the brand colour,
+  // and the mark is white.
+  #{$box}#{$picked} {
+    --check-bg: var(--color-primary-1);
+    --check-border: var(--color-primary-1);
+    --check-mark: var(--color-white);
+  }
+  input[type="checkbox"]:indeterminate::before {
+    mask-image: var(--dash-icon);
+  }
+  // The stroke variant: the box keeps its fill, and the border and the mark
+  // take the brand colour.
+  #{$box}[data-variant="stroke"]#{$picked} {
+    --check-bg: var(--field-bg, var(--color-bg-raised));
+    --check-mark: var(--color-primary-1);
+  }
+
+  // Disabled: a sunken box that says "you can't use this". A box that is
+  // checked keeps its fill, under a veil.
+  #{$box}:disabled {
+    cursor: not-allowed;
+  }
+  #{$box}:disabled:not(#{$picked}) {
+    --check-bg: var(--field-disabled-bg, var(--color-bg-sunken));
+    --check-border: var(--color-border-subtle);
+  }
+  #{$box}:disabled#{$picked} {
+    opacity: 0.5;
+  }
+
+  // A switch: the input is the track, 48px by 24px, and ::before is the knob.
+  // Off, a soft track, so a row of switches doesn't read as the darkest thing
+  // in a form; the shadow of the knob keeps it found.
+  #{$switch} {
+    --check-bg: var(--switch-off, var(--color-border-subtle));
+    --check-mark: var(--color-white);
+    // The track has no border, so the knob sits 2px from its edge.
+    --switch-edge: 0px;
+    inline-size: 48px;
+    block-size: 24px;
+    border: 0;
+    border-radius: 1000px;
+    transition: background-color 0.3s;
+  }
+  #{$switch}::before {
+    inset: auto;
+    inset-block-start: calc(2px - var(--switch-edge));
+    inset-inline-start: calc(2px - var(--switch-edge));
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 50%;
+    mask: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: inset-inline-start 0.3s;
+  }
+  #{$switch}:is(:checked, :indeterminate) {
+    --check-bg: var(--color-primary-1);
+  }
+  #{$switch}:checked::before {
+    inset-inline-start: calc(26px - var(--switch-edge));
+  }
+  #{$switch}:disabled {
+    --check-bg: var(--switch-off, var(--color-border-subtle));
+    opacity: 0.5;
+  }
+  #{$switch}:disabled:checked {
+    --check-bg: var(--color-primary-1);
+  }
+
+  // A label that holds a checkbox or a radio: the box and its text on one
+  // line, one label per row; put several in a cluster for a line of them. The
+  // box has 12px after it. With a thumb the label is at least 44px tall, so
+  // the tap target is large enough (section 9, change 9).
+  label:where(:has(input:is([type="checkbox"], [type="radio"]))) {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  label:where(:has(input:is([type="checkbox"], [type="radio"]):disabled)) {
+    cursor: not-allowed;
+  }
+  label > input:where([type="checkbox"], [type="radio"]):first-child {
+    margin-inline-end: var(--space-3);
+  }
+  @media (pointer: coarse) {
+    label:where(:has(input:is([type="checkbox"], [type="radio"]))) {
+      min-block-size: 44px;
+    }
+  }
+
+  // Forced colours (Windows high contrast): the user's colours replace the
+  // author's, and a background-colour mark would vanish. The box and the mark
+  // read system colours instead, and forced-color-adjust: none keeps them.
+  // Checked and unchecked stay different: Highlight fills the checked box,
+  // Canvas the unchecked box.
+  @media (forced-colors: active) {
+    #{$box} {
+      forced-color-adjust: none;
+      --check-bg: Canvas;
+      --check-border: CanvasText;
+    }
+    #{$box}#{$picked} {
+      --check-bg: Highlight;
+      --check-border: Highlight;
+      --check-mark: HighlightText;
+    }
+    #{$box}[data-variant="stroke"]#{$picked} {
+      --check-bg: Canvas;
+      --check-mark: Highlight;
+    }
+    #{$box}:disabled:not(#{$picked}) {
+      --check-border: GrayText;
+    }
+    // forced-color-adjust: none keeps the author colour of the focus ring too.
+    #{$box}:focus-visible {
+      outline-color: CanvasText;
+    }
+    #{$switch} {
+      --check-bg: Canvas;
+      --check-mark: CanvasText;
+      --switch-edge: 1px;
+      border: 1px solid var(--check-border);
+    }
+    #{$switch}:checked {
+      --check-bg: Highlight;
+      --check-mark: HighlightText;
+    }
+    #{$switch}:disabled {
+      --check-border: GrayText;
+      --check-mark: GrayText;
+    }
+    #{$switch}:disabled:checked {
+      --check-bg: Highlight;
+      --check-mark: HighlightText;
+    }
+  }
+}

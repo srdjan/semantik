@@ -1,0 +1,43 @@
+// Floating label: the label sits inside the field and moves up while the
+// field is focused or filled. The input needs placeholder=" " (a space), so
+// :placeholder-shown can tell empty from filled, and the <label> after it.
+//
+//   <div class="float-label">
+//     <input id="name" placeholder=" ">
+//     <label for="name">Full name</label>
+//   </div>
+//
+// The label here replaces the block label of _field.scss: it is out of the
+// flow, it has the weight of the field text, and it has no margin.
+@layer alloy.components {
+  .float-label {
+    position: relative;
+  }
+  .float-label > :is(input, select, textarea) {
+    --control-h: 56px;
+    padding-block: 23px 7px;
+    line-height: 24px;
+  }
+  .float-label > label {
+    position: absolute;
+    inset-inline-start: 13px;
+    inset-block-start: 16px;
+    margin: 0;
+    font-size: var(--font-size-body-1);
+    line-height: var(--line-height-body-1);
+    font-weight: 400;
+    color: var(--field-placeholder, var(--color-text-muted));
+    pointer-events: none;
+    transition: inset-block-start 0.15s ease, font-size 0.15s ease, line-height 0.15s ease;
+  }
+  .float-label > :focus + label,
+  .float-label > :not(:placeholder-shown) + label,
+  .float-label > select + label {
+    inset-block-start: 6px;
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+  }
+  .float-label > :focus + label {
+    color: var(--ink-primary-1, var(--color-primary-1));
+  }
+}

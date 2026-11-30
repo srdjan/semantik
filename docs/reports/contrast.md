@@ -2,7 +2,7 @@
 
 The test `test/e2e/contrast.spec.mjs` measures these ratios in Chromium, Firefox and WebKit. It resolves each token to a computed colour through a probe element. It uses the WCAG 2 formula on 8-bit computed colours. The ratios below come from Chromium. The test passes in all six projects.
 
-A text pair must reach 4.5:1. A non-text boundary must reach 3:1. The table lists a ratio with the threshold "none" when the 1.x source only records it. U4 adds the focus ring and the checked state.
+A text pair must reach 4.5:1. A non-text boundary must reach 3:1. The table lists a ratio with the threshold "none" when the 1.x source only records it. U4 added the focus ring and the checked state (section "Focus ring and checked state").
 
 Per decision D14 in `docs/plan.md`, U1 changes no token to pass a check. A pair below its threshold is a known 1.x issue.
 
@@ -113,6 +113,20 @@ Per decision D14 in `docs/plan.md`, U1 changes no token to pass a check. A pair 
 | `bg-raised` on `bg-base` | 1.33 | none | recorded only |
 | `gray-1` on `bg-raised` | 2.98 | none | recorded only |
 | `white` on `primary-1` | 3.24 | none | recorded only |
+
+## Focus ring and checked state
+
+U4 added these non-text pairs. Each must reach 3:1 (WCAG 1.4.11). The test `test/e2e/contrast.spec.mjs` asserts the exact ratios, so a regression fails it. The stroke variant uses the checked fill for its border and its mark, so the row "checked fill on `bg-raised`" covers it.
+
+| Pair | Light | Dark | Midnight | Threshold | Result |
+| --- | --- | --- | --- | --- | --- |
+| `focus-ring` on `bg-base` | 12.04 | 7.84 | 6.82 | 3 (non-text) | pass |
+| `focus-ring` on `bg-surface` | 12.58 | 10.15 | 5.93 | 3 (non-text) | pass |
+| `focus-ring` on `bg-raised` | 13.17 | 5.22 | 5.12 | 3 (non-text) | pass |
+| checked fill (`primary-1`) on `bg-raised` | 5.54 | 3.18 | 3.12 | 3 (non-text) | pass |
+| check mark (`white`) on checked fill (`primary-1`) | 5.54 | 3.24 | 3.24 | 3 (non-text) | pass |
+
+No pair is below 3:1, so U4 adds no known issue. The margins in the Dark and Midnight themes are small: the checked fill on `bg-raised` is 3.18:1 and 3.12:1. The check mark keeps the 1.x white. The token `--color-on-primary` would give 6.10:1 in both dark themes, but it changes the 1.x look and needs the approval of the user.
 
 ## Known 1.x issues
 

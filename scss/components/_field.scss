@@ -1,0 +1,262 @@
+// Fields (docs/plan.md section 7.3): a text input, a select or a textarea,
+// by element. One look with every state drawn, sized for the pointer: denser
+// with a mouse, larger with a thumb. A product changes the look through the
+// --field-* tokens in its brand file; a page never does.
+//
+// The size is the control's height, --control-h: the vertical padding is
+// worked out from it, so a one-line field is exactly that tall. Buttons use
+// the same heights (_button.scss), so a field and its button sit flush.
+//
+// The types that are not text fields are left out: checkbox, radio, range,
+// color, file, the buttons, image and hidden. Inside :where(), so that an
+// input has the weight of a select.
+$text-input: "input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='hidden']))";
+$dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [type='week'], [type='time'])";
+
+// One rule for the three kinds of field.
+@mixin on($suffix: "") {
+  #{$text-input}#{$suffix}, select#{$suffix}, textarea#{$suffix} {
+    @content;
+  }
+}
+
+@layer alloy.components {
+  @include on {
+    --control-h: 40px;
+    --control-lh: 24px;
+    display: block;
+    inline-size: 100%;
+    background-clip: padding-box;
+    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) var(--field-inline, 12px);
+
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: var(--control-lh);
+
+    color: var(--field-text, var(--color-text-primary));
+    background-color: var(--field-bg, var(--color-bg-raised));
+    // A faint edge, so twenty fields on a page stay calm; it darkens a little
+    // under the pointer and more on focus, in grey, with no glow. (Checkboxes
+    // and radios keep the strong edge: an empty box must be easy to see.) A
+    // filled look is one line: --field-bg: var(--color-bg-base).
+    border: 1px solid var(--field-border, var(--color-border-subtle));
+    border-radius: var(--control-radius, 4px);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  @include on("::placeholder") {
+    opacity: 1; // for ios
+    color: var(--field-placeholder, var(--color-text-muted));
+  }
+
+  // Hover is for a mouse only; touch has no hover.
+  @media (hover: hover) and (pointer: fine) {
+    @include on(":hover:not(:disabled, [aria-disabled='true'], [readonly], :focus)") {
+      border-color: var(--field-border-hover, color-mix(in srgb, var(--color-border-strong) 50%, var(--color-border-subtle)));
+    }
+  }
+
+  // Focus: a medium grey edge, darker than hover, no colour and no glow, in
+  // place of the global outline (_base.scss). A text field matches
+  // :focus-visible on a click too, so the outline would double up with the
+  // edge; the edge (and the caret) is the indicator here. A brand that wants
+  // its colour sets --field-border-focus.
+  @include on(":focus") {
+    outline: none;
+    border-color: var(--field-border-focus, var(--color-border-strong));
+  }
+  @include on(":focus-visible") {
+    outline: none;
+    border-color: var(--field-border-focus, var(--color-border-strong));
+  }
+  // Forced colours give every border one colour, so the edge cannot show
+  // focus. The outline comes back.
+  @media (forced-colors: active) {
+    @include on(":focus-visible") {
+      outline: 2px solid CanvasText;
+    }
+  }
+
+  // Invalid: set aria-invalid="true" (with a note that has data-tone="danger"),
+  // or let the browser decide after the visitor edits a required or typed
+  // field.
+  @include on('[aria-invalid="true"]') {
+    border-color: var(--color-red-1);
+  }
+  @include on(":user-invalid") {
+    border-color: var(--color-red-1);
+  }
+  @include on('[aria-invalid="true"]:focus') {
+    border-color: var(--color-red-1);
+  }
+  @include on(":user-invalid:focus") {
+    border-color: var(--color-red-1);
+  }
+
+  // Disabled: the one look that says "you can't use this": a sunken fill, no
+  // edge, muted text.
+  @include on(":is(:disabled, [aria-disabled='true'])") {
+    opacity: 1; // for ios
+    color: var(--color-text-muted);
+    background-color: var(--field-disabled-bg, var(--color-bg-sunken));
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+  // Read-only: a value to read (and select, and copy), not a locked box: no
+  // fill, no edge, lined up with its label. Focus still shows. A select is
+  // never :read-write, so it is left out.
+  :is(#{$text-input}, textarea):read-only:not(:disabled) {
+    background-color: transparent;
+    border-color: transparent;
+    padding-inline: 0;
+  }
+
+  // Sizes. Compact for dense desktop screens (table filters, toolbars, a
+  // quantity in a cart row); large for a hero search.
+  @include on('[data-size="sm"]') {
+    --control-h: 32px;
+    --control-lh: 20px;
+    --field-inline: 10px;
+    font-size: 14px;
+  }
+  @include on('[data-size="lg"]') {
+    --control-h: 48px;
+    --field-inline: 16px;
+  }
+
+  // A textarea grows with what is typed, from two and a half lines up; a
+  // browser without field-sizing keeps the starting size and lets it be
+  // dragged taller.
+  textarea {
+    padding-block: var(--space-2);
+    min-block-size: calc(var(--control-h) * 2.5);
+    field-sizing: content;
+    resize: vertical;
+    // A pill brand (--control-radius: 999px) still gets a box, not a capsule.
+    border-radius: min(var(--control-radius, 4px), 16px);
+  }
+
+  // A number field shows its arrows on hover and focus only, so a column of
+  // ids and counts stays quiet (Chrome shows them on hover by itself; this
+  // keeps them while the field has focus too).
+  input[type="number"]:focus::-webkit-inner-spin-button,
+  input[type="number"]:focus::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+
+  // A select: the kit's own arrow, and room for it.
+  select {
+    appearance: none;
+    background-image: var(--field-arrow);
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-inline-end: 28px; // 12px of padding and 16px of arrow
+  }
+
+  // Date and time fields: a calendar (a clock on a time field) where a select
+  // has its arrow. The browser's icon is its picker button, so it keeps
+  // working; only its picture changes.
+  #{$dates} {
+    padding-inline-end: var(--space-2);
+  }
+  #{$dates}::-webkit-calendar-picker-indicator {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    margin-inline-start: var(--space-1);
+    padding: 0;
+    background: var(--field-calendar) no-repeat center;
+    color: transparent;
+    opacity: 1;
+    cursor: pointer;
+  }
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    background-image: var(--field-clock);
+  }
+  // An empty date or time field shows its pattern (mm/dd/yyyy) muted, like a
+  // placeholder, so it doesn't read as filled. It goes by the value the page
+  // was sent with, so it reflects the server's value, not live typing.
+  #{$dates}:is(:not([value]), [value=""])::-webkit-datetime-edit {
+    color: var(--field-placeholder, var(--color-text-muted));
+  }
+
+  // A field with no box of its own, for a field inside a designed container
+  // (a segmented search pill, a chat composer): the container draws the edge,
+  // the background and the focus ring (with :focus-within), and the field only
+  // holds the text. After the select rule, so a bare select has no arrow.
+  @include on('[data-variant="bare"]') {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+  }
+  @include on('[data-variant="bare"]::placeholder') {
+    opacity: 1; // for ios
+    color: var(--color-text-muted);
+  }
+  // The container shows focus instead.
+  @include on('[data-variant="bare"]:focus') {
+    outline: none;
+    box-shadow: none;
+  }
+  @include on('[data-variant="bare"]:focus-visible') {
+    outline: none;
+    box-shadow: none;
+  }
+
+  // With a thumb: every size 8px taller, and 16px text, so a phone never
+  // zooms into a field when it is tapped.
+  @media (pointer: coarse) {
+    @include on {
+      --control-h: 48px;
+    }
+    @include on('[data-size="sm"]') {
+      --control-h: 40px;
+      --control-lh: 24px;
+      font-size: 16px;
+    }
+    @include on('[data-size="lg"]') {
+      --control-h: 56px;
+    }
+    // Except in the header (see _button.scss).
+    .shell > header #{$text-input}, .shell > header select, .shell > header textarea {
+      --control-h: 40px;
+    }
+    .shell > header #{$text-input}[data-size="sm"], .shell > header select[data-size="sm"], .shell > header textarea[data-size="sm"] {
+      --control-h: 32px;
+    }
+    .shell > header #{$text-input}[data-size="lg"], .shell > header select[data-size="lg"], .shell > header textarea[data-size="lg"] {
+      --control-h: 48px;
+    }
+  }
+
+  // A block label: a label that holds no checkbox and no radio, above its
+  // field. The look of the 1.x dialog labels (example.html:539 and the other
+  // seven in the dialog): block, 12px on 16px, weight 600, primary text, 4px
+  // under it. Zero weight, so a float label and page CSS override it.
+  label:where(:not(:has(input:is([type="checkbox"], [type="radio"])))) {
+    display: block;
+    margin-block-end: var(--space-1);
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  // The note under a field, for an error or a hint: 14px on 20px, 4px under
+  // the control. An error takes its colour from data-tone="danger". Link the
+  // note to the field with aria-describedby, so a screen reader reads it too.
+  form :is(#{$text-input}, select, textarea) + :is(p, small) {
+    display: block;
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+  }
+}

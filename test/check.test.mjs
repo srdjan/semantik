@@ -41,7 +41,7 @@ const W1 = ['', `0 problems, 1 warning. ${TAIL}`];
 const W3 = ['', `0 problems, 3 warnings. ${TAIL}`];
 const WARN_TD = 'warning: td in table[data-stack] has no data-label, data-hide="stacked" or details[data-fold]';
 
-const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap tabular-nums a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin';
+const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap tabular-nums a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
 const HINT_LINES = [
   'hints.html:1  .text-muted  2.0: small, or the muted part of a component',
   'hints.html:1  .text-secondary  2.0: the secondary part of a component, small, or page CSS',
@@ -162,6 +162,8 @@ const HINT_LINES = [
   'hints.html:1  .shrink-0  2.0: component rules, or page CSS',
   'hints.html:1  .order-1  2.0: component rules, or page CSS',
   'hints.html:1  .scrollbar-thin  2.0: removed: the table region and the drawer set a thin scrollbar',
+  'hints.html:1  .cursor-pointer  2.0: the component sets the cursor',
+  'hints.html:1  .icon-20  2.0: the component sets the icon size, or page CSS',
 ];
 
 // Classes
@@ -262,16 +264,14 @@ test('a class in a page <style> block counts for that page only', () => {
 // Hints
 
 test('a 1.x class gets its 2.0 replacement', () => {
-  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `119 problems, 0 warnings. ${TAIL}`]);
+  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `121 problems, 0 warnings. ${TAIL}`]);
 });
 
 test('a 1.x class that no hint covers is reported plainly', () => {
-  assert.deepEqual(check({ 'a.html': '<p class="cursor-pointer icon-24 tip expand-row">x</p>' }).lines, [
-    'a.html:1  .cursor-pointer',
-    'a.html:1  .icon-24',
+  assert.deepEqual(check({ 'a.html': '<p class="tip expand-row">x</p>' }).lines, [
     'a.html:1  .tip',
     'a.html:1  .expand-row',
-    ...P4,
+    ...P2,
   ]);
 });
 
@@ -330,6 +330,15 @@ test('element types come from :is(), :where(), :not() and :has()', () => {
     'a.html:2  data-variant="bare"  is not used on <a>',
     'a.html:7  data-variant="primary"  is not used on <nav>',
     ...P2,
+  ]);
+});
+
+test('a type name with attribute selectors in :is() or :where() limits the elements', () => {
+  const css = ':where(b[data-kind], i)[data-pick=one] {}';
+  const html = '<b data-pick="one"></b>\n<i data-pick="one"></i>\n<p data-pick="one"></p>';
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:3  data-pick="one"  is not used on <p>',
+    ...P1,
   ]);
 });
 

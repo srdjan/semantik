@@ -1,0 +1,203 @@
+@use "../mixin" as m;
+
+// Buttons (docs/plan.md section 7.1). A `button`, an `input` of type submit,
+// button or reset, and a link or `span` that carries a data-variant. The base
+// rules select at zero weight (:where). A variant, a size and a state add one
+// attribute or pseudo-class, so no page rule needs more than that to win, and
+// the order of the rules below cannot break a state.
+// A link or a span is a button only with a data-variant.
+$els: ":where(button, a[data-variant], span[data-variant])";
+$inputs: "input:where([type='submit'], [type='button'], [type='reset'])";
+$base: "#{$els}, #{$inputs}";
+
+// The selector list for one attribute or state on any kind of button.
+@mixin on($suffix) {
+  #{$els}#{$suffix}, #{$inputs}#{$suffix} {
+    @content;
+  }
+}
+// A button that is secondary: no data-variant, or the explicit value.
+@mixin secondary($suffix: "") {
+  button:where(:not([data-variant]))#{$suffix},
+  #{$inputs}:where(:not([data-variant]))#{$suffix},
+  #{$els}[data-variant="secondary"]#{$suffix},
+  #{$inputs}[data-variant="secondary"]#{$suffix} {
+    @content;
+  }
+}
+
+@layer alloy.components {
+  #{$base} {
+    // The same heights as the fields (_field.scss): 40px with a mouse, 48px
+    // with a thumb, and sm and lg around them. The vertical padding is worked
+    // out from --control-h, so a one-line button is exactly that tall and a
+    // button next to a field sits flush with it.
+    --control-h: 40px;
+    --control-lh: 24px;
+    // A row, centred both ways, so an icon beside the label sits on its middle.
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    user-select: none;
+    // A label does not wrap: a button keeps one line (section 9, change 13).
+    white-space: nowrap;
+
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--button-radius, var(--control-radius, 4px));
+    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) 16px;
+    font-size: 16px;
+    line-height: var(--control-lh);
+    // Semi-bold: firm enough to read as a button, calm enough for a row of them.
+    font-weight: 600;
+  }
+
+  // A strut one text line tall, so a button that holds only an icon is as tall
+  // as one with a label. It is an item of the row too, so space an icon from
+  // its label with a margin, not with a gap.
+  #{$els}::before {
+    content: "";
+    height: var(--control-lh);
+  }
+
+  // A button that can't be used shows no hand.
+  @include on(':not(:disabled, [aria-disabled="true"])') {
+    cursor: pointer;
+  }
+
+  // Icons (.material-icons) in a button. example.html has 6 icons in its
+  // .button elements: 2 icon-20 with margin-right-8 (Export, New invoice),
+  // 3 icon-16 with margin-right-8 (Remind, Download, Last 90 days) and 1
+  // icon-16 with margin-left-4 (the arrow after "Last 90 days"). A leading
+  // icon is 20px with 8px after it, and 16px in a small button. A trailing
+  // icon has 4px before it.
+  #{$els} > .material-icons {
+    font-size: 20px;
+  }
+  #{$els} > .material-icons:first-child {
+    margin-inline-end: var(--space-2);
+  }
+  #{$els} > .material-icons:last-child:not(:first-child) {
+    margin-inline-start: var(--space-1);
+  }
+  @include on('[data-size="sm"]') {
+    > .material-icons {
+      font-size: 16px;
+    }
+  }
+
+  // Variants. Each set of buttons is exclusive, so the order only matters for
+  // the sizes and the disabled look, which come last.
+  @include on('[data-variant="primary"]') {
+    // White in light, dark in the dark themes, where the brand is lifted.
+    color: var(--color-on-primary, #fff);
+    background-color: var(--color-primary-1);
+    border-color: var(--color-primary-1);
+  }
+  @include on('[data-variant="ghost"]') {
+    background-color: transparent;
+    border-color: transparent;
+    padding-inline: var(--space-3);
+  }
+  // Raised, with the text and the border of the danger tone.
+  @include on('[data-variant="danger"]') {
+    color: var(--tone-fg);
+    border-color: var(--tone-border);
+  }
+
+  // Hover is for a mouse only. The press state follows it.
+  @media (hover: hover) and (pointer: fine) {
+    @include secondary(":hover:not(:active, :disabled, [aria-disabled='true'])") {
+      background-color: var(--color-bg-surface);
+    }
+    @include on('[data-variant="ghost"]:hover:not(:active, :disabled, [aria-disabled="true"])') {
+      background-color: var(--color-bg-surface);
+    }
+    @include on('[data-variant="danger"]:hover:not(:active, :disabled, [aria-disabled="true"])') {
+      background-color: var(--color-bg-surface);
+    }
+    @include on('[data-variant="primary"]:hover:not(:active, :disabled, [aria-disabled="true"])') {
+      background-color: var(--color-primary-2);
+      border-color: var(--color-primary-2);
+    }
+  }
+  @include on('[data-variant="primary"]:active:not(:disabled, [aria-disabled="true"])') {
+    background-color: var(--color-primary-3);
+    border-color: var(--color-primary-3);
+  }
+
+  // Sizes: compact for table rows, toolbars and chips; large for a hero call
+  // to action.
+  @include on('[data-size="sm"]') {
+    --control-h: 32px;
+    --control-lh: 20px;
+    font-size: 14px;
+    padding-inline: var(--space-3);
+  }
+  @include on('[data-size="lg"]') {
+    --control-h: 48px;
+    padding-inline: var(--space-6);
+  }
+
+  // A button with an aria-label and one icon is a square, as tall as the other
+  // buttons. The size is explicit: a hidden 1.x menu button still reads 40px.
+  // The icon keeps 24px.
+  button[aria-label]:has(> .material-icons:only-child) {
+    inline-size: var(--control-h);
+    block-size: var(--control-h);
+    padding: 0;
+    border-radius: var(--radius-8);
+
+    > .material-icons {
+      font-size: 24px;
+      margin: 0;
+    }
+  }
+
+  // With a thumb every size is 8px taller.
+  @media (pointer: coarse) {
+    #{$base} {
+      --control-h: 48px;
+    }
+    @include on('[data-size="sm"]') {
+      --control-h: 40px;
+    }
+    @include on('[data-size="lg"]') {
+      --control-h: 56px;
+    }
+
+    // Except in the header: the header is a bar of fixed height, so its
+    // controls keep the height they have with a mouse. 40px is still a
+    // comfortable tap.
+    .shell > header #{$els},
+    .shell > header #{$inputs} {
+      --control-h: 40px;
+    }
+    .shell > header #{$els}[data-size="sm"],
+    .shell > header #{$inputs}[data-size="sm"] {
+      --control-h: 32px;
+    }
+    .shell > header #{$els}[data-size="lg"],
+    .shell > header #{$inputs}[data-size="lg"] {
+      --control-h: 48px;
+    }
+  }
+
+  // One disabled look for every variant (section 9, change 14): the look of
+  // the 1.x pagination span (example.html:339), under the 1.x wash.
+  @include on(':is(:disabled, [aria-disabled="true"])') {
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-surface);
+    border-color: var(--color-border-subtle);
+    // The wash and the not-allowed cursor.
+    @include m.disabled();
+    // iOS dims a disabled button (the UA stylesheet lowers its opacity), and
+    // the wash already fades it. Important so that no page rule can bring the
+    // dimming back. Needed in WebKit on iOS only; the bundled WebKit cannot
+    // show it (docs/plan.md section 5.1).
+    opacity: 1 !important;
+  }
+}

@@ -19,6 +19,36 @@ const tones = ['accent', 'info', 'success', 'danger', 'neutral'];
 // Text pairs below 4.5:1 that 1.x has: { theme, foreground, surface, ratio }. None today.
 const knownIssues = [];
 
+// The focus ring and the checked state (U4): non-text pairs that must reach 3:1
+// (WCAG 1.4.11). [foreground, surface, ratio]: the focus ring on each page
+// surface, the checked fill on the raised surface (it is also the border and
+// the mark of the stroke variant), and the check mark on the checked fill.
+// The ratio is the measured value, so a regression fails the test. No pair is
+// below 3:1, so there is no known issue to record.
+const nonText = {
+  light: [
+    ['--color-focus-ring', '--color-bg-base', 12.04],
+    ['--color-focus-ring', '--color-bg-surface', 12.58],
+    ['--color-focus-ring', '--color-bg-raised', 13.17],
+    ['--color-primary-1', '--color-bg-raised', 5.54],
+    ['--color-white', '--color-primary-1', 5.54],
+  ],
+  dark: [
+    ['--color-focus-ring', '--color-bg-base', 7.84],
+    ['--color-focus-ring', '--color-bg-surface', 10.15],
+    ['--color-focus-ring', '--color-bg-raised', 5.22],
+    ['--color-primary-1', '--color-bg-raised', 3.18],
+    ['--color-white', '--color-primary-1', 3.24],
+  ],
+  midnight: [
+    ['--color-focus-ring', '--color-bg-base', 6.82],
+    ['--color-focus-ring', '--color-bg-surface', 5.93],
+    ['--color-focus-ring', '--color-bg-raised', 5.12],
+    ['--color-primary-1', '--color-bg-raised', 3.12],
+    ['--color-white', '--color-primary-1', 3.24],
+  ],
+};
+
 // Ratios that the 1.x source comments in scss/_variable.scss record, and that
 // the census reproduces. [foreground, surface, ratio]
 const recorded = {
@@ -90,6 +120,12 @@ for (const [theme, href] of Object.entries(themes)) {
         expect(recorded[theme].map(([foreground, surface], i) => [foreground, surface, ratios[i]])).toEqual(recorded[theme]);
       });
     }
+
+    test('the focus ring and the checked state keep their measured ratios, each at least 3:1', async ({ page }) => {
+      const ratios = await measure(page, nonText[theme]);
+      expect(nonText[theme].map(([foreground, surface], i) => [foreground, surface, ratios[i]])).toEqual(nonText[theme]);
+      expect(ratios.filter((ratio) => ratio < 3)).toEqual([]);
+    });
 
     if (notReproduced[theme].length > 0) {
       test('the ratios that the census does not reproduce keep their measured value', async ({ page }) => {

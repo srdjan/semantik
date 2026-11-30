@@ -111,7 +111,7 @@ A component that sets `display` on a popover also restates the closed state, as 
 
 The reset does not put `margin` and `padding` on `*`. The `css` guide forbids global resets, because an outer-context rule on `*` overrides the `:host` styles of a web component. The reset lists element types instead. The reset keeps `box-sizing: border-box` on `*, ::before, ::after`, because nearly every component depends on it. Section 13 records this exception.
 
-The kit uses `!important` in three places. The hiding rules in `alloy.utilities` use it, as stated above. The skeleton uses it to cover all page styles, as in 1.x (section 8). Disabled buttons use `opacity: 1 !important`, which 1.x adds for iOS (`_button.scss:44`). U4 measures in WebKit whether 2.0 still needs the last one. Each declaration carries its reason in a source comment.
+The kit uses `!important` in three places. The hiding rules in `alloy.utilities` use it, as stated above. The skeleton uses it to cover all page styles, as in 1.x (section 8). Disabled buttons use `opacity: 1 !important`, which 1.x adds for iOS (`_button.scss:44`). U4 measured the last one: on a page without the kit, a disabled button has the computed opacity 1 in the three bundled engines. The bundled WebKit does not apply the iOS rule, so the declaration stays. Each declaration carries its reason in a source comment.
 
 ### 5.2 Tokens
 
@@ -348,7 +348,7 @@ Each example shows 1.x markup first and 2.0 markup second. The 1.x side omits so
 <a href="#" data-variant="secondary" data-size="sm">Next</a>
 ```
 
-A bare `button` has the secondary look: raised background, subtle border, primary text. The primary variant takes the brand fill and its hover and active steps. The `ghost` variant has no fill and no border. The `danger` variant keeps the raised background and takes the text and border colours of the `danger` tone, as the "Review them" button of the example does (`example.html:186`). A link or a `span` that acts as a button carries a `data-variant`, because a bare link must look like a link. `:disabled` and `[aria-disabled="true"]` give one disabled look for every variant (section 9, change 14).
+A bare `button` has the secondary look: raised background, subtle border, primary text. The primary variant takes the brand fill and its hover and active steps. The `ghost` variant has no fill and no border. The `danger` variant keeps the raised background and takes the text and border colours of the `danger` tone, as the "Review them" button of the example does (`example.html:186`). A link or a `span` that acts as a button carries a `data-variant`, because a bare link must look like a link. A `data-size` alone does not make a link a button. The danger variant reads its colours from the `danger` tone rule in `alloy.tokens`, so the tone values have one source. `:disabled` and `[aria-disabled="true"]` give one disabled look for every variant (section 9, change 14).
 
 The plan does not use `:default` to make the default button of a form primary. A row action form with one "Delete" button would then turn primary, which is the wrong signal.
 
@@ -400,7 +400,9 @@ All tooltips have one look: the raised look with a border and a shadow, which 16
 <p id="email-error" data-tone="danger">Enter a valid email</p>
 ```
 
-Text inputs, `select` and `textarea` get the field look by element. The selector excludes the input types that are not text fields: checkbox, radio, range, color, file, submit, button, reset, image and hidden. A `label` that does not contain a checkbox or a radio is a block label. Inside a `form`, a `p` or `small` directly after a control gets the spacing of a field note.
+Text inputs, `select` and `textarea` get the field look by element. The selector excludes the input types that are not text fields: checkbox, radio, range, color, file, submit, button, reset, image and hidden. A `label` that does not contain a checkbox or a radio is a block label. Inside a `form`, a `p` or `small` directly after a control gets the spacing of a field note. A file input keeps the browser look (section 9, change 15).
+
+A focused field shows a darker edge and no outline. In forced colours, the browser gives every border one colour, so that edge does not show. Measured in U4: Firefox then showed no change on focus. So in forced colours, a focused field gets a 2px `CanvasText` outline.
 
 The error text keeps an explicit tone. CSS cannot follow `aria-describedby`. A sibling rule such as `[aria-invalid="true"] ~ p` would also colour a hint after an invalid field.
 
@@ -415,7 +417,7 @@ The error text keeps an explicit tone. CSS cannot follow `aria-describedby`. A s
 <label><input type="checkbox" role="switch"> Email alerts</label>
 ```
 
-The input has `appearance: none` and draws its box with `::before` and a mask icon, as the `checkbox` guide shows. The selector `input[type="checkbox"]:is([role="switch"], [switch])` draws a switch. The rules cover `:checked`, `:indeterminate`, `:disabled`, `:focus-visible` and `@media (forced-colors: active)`. The 1.x box is 20px (`_form.scss:308-313`), and 2.0 keeps it. With a coarse pointer, the label is at least 44px tall. The 1.x example switch has no label, so U8 adds one.
+The input has `appearance: none` and draws its box with `::before` and a mask icon, as the `checkbox` guide shows. The selector `input[type="checkbox"]:is([role="switch"], [switch])` draws a switch. The rules cover `:checked`, `:indeterminate`, `:disabled`, `:focus-visible` and `@media (forced-colors: active)`. The 1.x box is 20px (`_form.scss:308-313`), and 2.0 keeps it. Measured in U4: a radio in a group with no checked radio matches `:indeterminate` in the three bundled engines. So only a checkbox takes the indeterminate look. In forced colours, the box has `forced-color-adjust: none` and reads system colours. That property also keeps the author colour of the focus ring, so the ring takes `CanvasText`. The switch flow passes in WebKit (risk 5). With a coarse pointer, the label is at least 44px tall. The 1.x example switch has no label, so U8 adds one.
 
 ### 7.5 Choices
 
@@ -428,7 +430,7 @@ The input has `appearance: none` and draws its box with `::before` and a mask ic
 </fieldset>
 ```
 
-The radio stays in the page, unseen, as in 1.x. The picked label reads `--choice-picked`.
+The radio stays in the page, unseen, as in 1.x. The picked label reads `--choice-picked`. In forced colours, the browser removes the inset shadow and gives every border one colour. Measured in U4 in Chromium and Firefox: the picked label then differed only by its font weight. So in forced colours, the picked label takes `Highlight` and `HighlightText`. All three bundled engines keep an author system colour in forced colours.
 
 ### 7.6 Badge, callout and tone
 
@@ -684,6 +686,7 @@ The parity suite permits only the differences in this list. Each item states whe
 12. Icon button box. Confirmed in the U0 baseline: the two 1.x header icon buttons (`example.html:62`, `:86`) have no `.button` class. They keep the browser default border (2px, `outset`, transparent), padding (1px or 2px by 4px or 6px, by engine) and font weight (400). 2.0 draws them with the button rules. The change is not visible: the border is transparent, the box is 40px square, and the icon has its own font.
 13. Button labels do not wrap. Confirmed by design (section 6, `text-nowrap`): a 1.x button label wraps when its row is too narrow. At 375px, "Export" and "New invoice" are 64px tall, and "Last 90 days" is 72px tall. A 2.0 button keeps one line.
 14. One disabled look. Confirmed in source: a disabled 1.x button keeps its variant colours under a wash of the base colour (`_mixin.scss:22-26`). The example draws its disabled pagination `span` with utilities instead: surface background, subtle border, muted text. Every disabled 2.0 button takes the look of that `span`, with the same wash.
+15. File input. Confirmed in source: 1.x gives `.field[type="file"]` the field look with 6px block padding (`_form.scss:100-104`). The 2.0 field selector excludes the file input (section 7.3), so the browser draws it.
 
 ## 10. Checker, AI skill, documents and example
 
@@ -713,7 +716,7 @@ U9 rewrites `README.md`, `ai/alloy-css/SKILL.md` and `ai/alloy-css/reference.md`
 
 All browser tests use Playwright with its bundled Chromium, Firefox and WebKit. Each browser test runs once with JavaScript enabled and once with `javaScriptEnabled: false`. The two runs must give the same results. U0 records the engine versions in `docs/reports/u0-platform.md`. Measured before U1: with `javaScriptEnabled: false`, page scripts do not run, and Playwright `evaluate` still reads computed styles in all three engines. Correction from U1: only a synchronous `evaluate` works in all three engines. Measured with a 3-second limit in each engine: in Firefox, an `evaluate` that returns a promise does not settle. In all three engines, a `<link>` added by script does not fire `load`, and `page.addStyleTag` does not return. So the 2.0 specs use the helpers in `test/support/styles.mjs`: `injectStyle`, `applyThemeFile` and `fontsReady`. The baseline and platform specs write fixtures, so they run in the three JavaScript-on projects only.
 
-The bundled engines are not the floor versions, and Playwright WebKit is not Safari. U0 checks whether this machine can drive Chrome 123 and Firefox 125 builds. If it cannot, support at the floor rests on the support data in section 5.6, not on test runs. A real Safari 17.5 and VoiceOver on iOS are probably not available here, because the machine runs Darwin 27. The reports state each such limit.
+The bundled engines are not the floor versions, and Playwright WebKit is not Safari. U0 checks whether this machine can drive Chrome 123 and Firefox 125 builds. If it cannot, support at the floor rests on the support data in section 5.6, not on test runs. A real Safari 17.5 and VoiceOver on iOS are probably not available here, because the machine runs Darwin 27. The reports state each such limit. Measured in U4: with `forcedColors: 'active'`, the bundled WebKit matches the media query but does not replace author colours. Chromium and Firefox replace them. So a forced-colours test asserts the values of each engine.
 
 ### 11.2 Determinism
 
@@ -834,6 +837,9 @@ These items have no value yet. The plan does not estimate them.
 5. Anchor positioning, `<search>`, `content: attr() / ""` and `meter` styling support per bundled engine, from U0. Measured: `docs/reports/u0-platform.md`.
 6. Default gap of each layout primitive, from U3.
 7. Turns used per unit compared with its budget, recorded for later planning.
+8. Block label and a layout class. Measured in U4 in the three bundled engines: a block label has `display: block` in `alloy.components`, so it beats a layout class on the same label, for example `label.cluster`. The 1.x example has no such label. U5 or U8 sets the rule when a page needs one.
+9. Checkbox margin in a table cell. A checkbox at the start of its label gets a 12px end margin, also in a table cell. U7 resets it in the table rule.
+10. Invalid field on hover. As in 1.x, the hover border replaces the red border of an invalid field, because the hover rule has a higher specificity. U4 keeps the 1.x behavior. A later unit decides on a fix.
 
 ## 15. Validation log
 

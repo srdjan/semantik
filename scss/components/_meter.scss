@@ -1,0 +1,33 @@
+// Share bars (docs/plan.md section 7.8): a `meter` is the track, and the
+// browser draws the fill in its own pseudo-element. The meter itself carries
+// the track colour (Firefox draws no bar element for it), and each engine has
+// its own selectors for the bar and the fill.
+@layer alloy.components {
+  meter {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-4);
+    background: var(--color-bg-sunken);
+  }
+  meter::-webkit-meter-bar {
+    block-size: 4px;
+    border: 0;
+    border-radius: var(--radius-4);
+    background: var(--color-bg-sunken);
+  }
+  meter::-webkit-meter-optimum-value,
+  meter::-webkit-meter-suboptimum-value,
+  meter::-webkit-meter-even-less-good-value {
+    border-radius: var(--radius-4);
+    background: var(--color-primary-1);
+  }
+  meter::-moz-meter-bar {
+    border-radius: var(--radius-4);
+    background: var(--color-primary-1);
+  }
+}

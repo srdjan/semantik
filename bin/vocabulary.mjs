@@ -65,6 +65,7 @@ export const HINTS = [
   ['fullscreen-on-focus-sm', 'search in the shell header'],
   ['close-fullscreen', 'button with data-show="focus" directly before the header search'],
   ['icon-until-focus-sm', 'removed'],
+  ['icon-[0-9]+', 'the component sets the icon size, or page CSS'],
   ['dialog', 'no class: the dialog element'],
   ['dialog-end|drawer-end|menu-end', 'data-placement="end"'],
   ['drawer', 'nav or aside with popover, as a child of .shell'],
@@ -89,4 +90,5 @@ export const HINTS = [
   ['overflow-.*', 'the table region and the drawer own their overflow, page CSS elsewhere'],
   ['(snap|scroll)-.*', 'removed: page CSS sets scroll snap'],
   ['animate(-.*)?', 'removed: components animate themselves'],
+  ['cursor-.*', 'the component sets the cursor'],
 ].map(([source, hint]) => [new RegExp(`^(?:${source})$`), hint]);
