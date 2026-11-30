@@ -348,7 +348,7 @@ Each example shows 1.x markup first and 2.0 markup second. The 1.x side omits so
 <a href="#" data-variant="secondary" data-size="sm">Next</a>
 ```
 
-A bare `button` has the secondary look: raised background, subtle border, primary text. The primary variant takes the brand fill and its hover and active steps. The `ghost` variant has no fill and no border. The `danger` variant uses the danger tone fill. A link or a `span` that acts as a button carries a `data-variant`, because a bare link must look like a link. `:disabled` and `[aria-disabled="true"]` give one disabled look for every variant (section 9, change 14).
+A bare `button` has the secondary look: raised background, subtle border, primary text. The primary variant takes the brand fill and its hover and active steps. The `ghost` variant has no fill and no border. The `danger` variant keeps the raised background and takes the text and border colours of the `danger` tone, as the "Review them" button of the example does (`example.html:186`). A link or a `span` that acts as a button carries a `data-variant`, because a bare link must look like a link. `:disabled` and `[aria-disabled="true"]` give one disabled look for every variant (section 9, change 14).
 
 The plan does not use `:default` to make the default button of a form primary. A row action form with one "Delete" button would then turn primary, which is the wrong signal.
 
