@@ -41,7 +41,7 @@
   {"key":"field-text","page":"example","v1":{"css":"#item"},"owner":"U4"},
   {"key":"field-number","page":"example","v1":{"css":"#hours"},"owner":"U4"},
   {"key":"field-textarea","page":"example","v1":{"css":"textarea[name='note']"},"owner":"U4"},
-  {"key":"field-sm","page":"example","v1":{"role":"searchbox","name":"Filter invoices"},"owner":"U4"},
+  {"key":"field-sm","page":"example","v1":{"role":"searchbox","name":"Filter invoices"},"owner":"U5"},
   {"key":"check-fill-label","page":"example","v1":{"css":"table[aria-label='All invoices'] tbody tr:first-child label.check-fill"},"owner":"U4"},
   {"key":"check-fill-input","page":"example","v1":{"role":"checkbox","name":"Select INV-0149"},"owner":"U4"},
   {"key":"check-fill-box","page":"example","v1":{"css":"table[aria-label='All invoices'] tbody tr:first-child label.check-fill > i"},"owner":"U4"},

@@ -210,7 +210,7 @@ The second table lists the `data-*` vocabulary. The checker rejects any value th
 
 | Attribute | Values | Used on |
 | --- | --- | --- |
-| `data-variant` | `primary`, `ghost`, `danger` | button, link that acts as a button (the default is secondary) |
+| `data-variant` | `primary`, `secondary`, `ghost`, `danger` | button, link or `span` that acts as a button (a button without the attribute is secondary; a link or a `span` needs a value) |
 | `data-variant` | `stroke` | checkbox, radio (the default is fill) |
 | `data-variant` | `bare` | input, select, textarea |
 | `data-variant` | one of `striped`, `bordered`, `plain` | table |
@@ -341,12 +341,14 @@ Each example shows 1.x markup first and 2.0 markup second. The 1.x side omits so
 <!-- 1.x -->
 <button class="button bg-primary-1 border-primary-1 text-white hover-bg-primary-2 hover-border-primary-2 active-bg-primary-3 active-border-primary-3">Save</button>
 <span class="button button-sm bg-surface border-subtle text-muted cursor-not-allowed" aria-disabled="true">Previous</span>
+<a href="#" class="button button-sm bg-raised border-subtle text-primary font-weight-600 padding-x-12 hover-bg-surface">Next</a>
 <!-- 2.0 -->
 <button data-variant="primary">Save</button>
-<span data-variant="ghost" data-size="sm" aria-disabled="true">Previous</span>
+<span data-variant="secondary" data-size="sm" aria-disabled="true">Previous</span>
+<a href="#" data-variant="secondary" data-size="sm">Next</a>
 ```
 
-A bare `button` has the secondary look: raised background, strong border, primary text. The primary variant takes the brand fill and its hover and active steps. The `ghost` variant has no fill and no border. The `danger` variant uses the danger tone fill. A link or a `span` that acts as a button carries a `data-variant`, because a bare link must look like a link. `:disabled` and `[aria-disabled="true"]` give the same disabled look.
+A bare `button` has the secondary look: raised background, subtle border, primary text. The primary variant takes the brand fill and its hover and active steps. The `ghost` variant has no fill and no border. The `danger` variant uses the danger tone fill. A link or a `span` that acts as a button carries a `data-variant`, because a bare link must look like a link. `:disabled` and `[aria-disabled="true"]` give one disabled look for every variant (section 9, change 14).
 
 The plan does not use `:default` to make the default button of a form primary. A row action form with one "Delete" button would then turn primary, which is the wrong signal.
 
@@ -679,6 +681,9 @@ The parity suite permits only the differences in this list. Each item states whe
 9. Coarse-pointer labels. Confirmed by design: with a coarse pointer, a label around a checkbox or a radio is at least 44px tall.
 10. Hidden beats page CSS. Confirmed in source: 1.x has no `[hidden]` rule, so a page rule that sets `display` shows a hidden element. In 2.0, `hidden` and every kit hiding rule win over page CSS (section 5.1).
 11. Link tips in old browsers. Confirmed by design: a browser without the alt-text form of `content` shows no tip on a link (section 7.2). 1.x shows the tip there.
+12. Icon button box. Confirmed in the U0 baseline: the two 1.x header icon buttons (`example.html:62`, `:86`) have no `.button` class. They keep the browser default border (2px, `outset`, transparent), padding (1px or 2px by 4px or 6px, by engine) and font weight (400). 2.0 draws them with the button rules. The change is not visible: the border is transparent, the box is 40px square, and the icon has its own font.
+13. Button labels do not wrap. Confirmed by design (section 6, `text-nowrap`): a 1.x button label wraps when its row is too narrow. At 375px, "Export" and "New invoice" are 64px tall, and "Last 90 days" is 72px tall. A 2.0 button keeps one line.
+14. One disabled look. Confirmed in source: a disabled 1.x button keeps its variant colours under a wash of the base colour (`_mixin.scss:22-26`). The example draws its disabled pagination `span` with utilities instead: surface background, subtle border, muted text. Every disabled 2.0 button takes the look of that `span`, with the same wash.
 
 ## 10. Checker, AI skill, documents and example
 
@@ -729,6 +734,13 @@ U1 writes the parity test, `test/e2e/parity.spec.mjs`, and the shared reader, `t
 Before U1, five U1 entries on the example page got their look from utility classes, not from base element styles. U1 moves `h1`, `p`, `a` and `a-color-reset` to U8, which writes the 2.0 example markup, and `ul-unstyled` to U3, which owns the `stack` gap.
 
 Before U3, 8 of the 14 U3 entries got their look from a component of a later unit. U3 moves them to the owner of that component. `hidden-sm-cell`, `hidden-sm-greater-header` and `visually-hidden` go to U7, because their padding and font come from the table. `grid-numbers` and `grid-numbers-column` go to U7, because the numbers row becomes `dl.stats` (section 7.7). `hidden-xs-button` and `hidden-md-greater-button` go to U4, because their look comes from the button rules. `overflow-scroll-hidden` goes to U5, because it is the tab row.
+
+Before U4, Opus checked the 36 U4 entries. `field-sm` goes to U5, because its 32px start padding makes room for the search icon, and the search rule belongs to U5 (section 7.13). Three entries keep no `v2`, because no 2.0 element can give comparable values:
+
+- `check-fill-input` and `switch-input` are 1.x inputs that sit hidden under a drawn `i`. The 2.0 input draws the box itself (D9), so `check-fill-box` and `switch-track` compare the 2.0 input.
+- `share-fill` is the fill of the meter. Each engine draws it with its own pseudo-element. Measured before U4: `getComputedStyle` reads `::-moz-meter-bar` in Firefox. Chromium returns the style of the meter itself for `::-webkit-meter-optimum-value`, and WebKit returns empty values. The meter test in `test/e2e/controls.spec.mjs` reads the fill colour by pixel in each engine and theme, as the U0 prototype did.
+
+Opus approves one `skip` case for U4. At 375px, the 1.x example squeezes `button-default`, `button-primary` and `button-sm`, and their labels wrap to two or three lines (64px and 72px tall). 2.0 button labels do not wrap (section 9, change 13). These three entries skip `height`, and `controls.spec.mjs` asserts the 2.0 heights as literals. `button-icon` and `hidden-md-greater-button` list their box under change 12.
 
 Opus approves two `skip` cases for U3. First, the `height` of `shell`, `container`, `cluster-page-heading`, `stack-top-clients` and `ul-unstyled` depends on the content of the full example page, so these entries skip `height`, and U8 compares their geometry. Second, the 1.x shell header puts its padding and gap on an inner row (`example.html:61`). 2.0 has no inner row, so `sticky-header` skips its padding and gap, and `test/e2e/layout.spec.mjs` asserts the 2.0 values as literals.
 
