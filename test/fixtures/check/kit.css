@@ -1,0 +1,101 @@
+/* A hand-written stand-in for kit output, in the shape Sass writes it:
+   expanded, layered, attribute values without quotes. */
+@layer alloy.reset, alloy.base, alloy.layout, alloy.components;
+@layer alloy.base {
+  :where(ul, ol)[role="list"] {
+    list-style: none;
+  }
+}
+@layer alloy.layout {
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap, 1rem);
+  }
+  .center {
+    margin-inline: auto;
+    max-width: 82.5rem;
+  }
+  .center[data-width=narrow] {
+    max-width: 60rem;
+  }
+  .shell > :is(nav, aside)[popover] {
+    position: fixed;
+  }
+}
+@layer alloy.components {
+  .badge {
+    border-radius: 99px;
+    background: url(images/pill.png);
+  }
+  .badge[data-tone="success"] {
+    color: green;
+  }
+  :is(button, a)[data-variant=primary] {
+    color: white;
+  }
+  :is(button, a)[data-variant=ghost],
+  :is(button, a)[data-variant=danger] {
+    background: none;
+  }
+  input[data-variant=stroke] {
+    appearance: none;
+  }
+  :where(input, select, textarea)[data-variant=bare] {
+    border: 0;
+  }
+  table[data-variant=striped] tbody tr:nth-child(odd) {
+    background: #eee;
+  }
+  table[data-variant=plain] {
+    border: 0;
+  }
+  table[data-stack] {
+    display: block;
+  }
+  .row[data-flag] {
+    display: flex;
+  }
+  [data-placement~=end] {
+    inset-inline-end: 0;
+  }
+  [data-placement=up] {
+    inset-block-end: 100%;
+  }
+  .card:has([data-skeleton=whole]) {
+    opacity: 0.5;
+  }
+  [data-skeleton=none] {
+    visibility: visible;
+  }
+  li:not([data-hide=print]) {
+    display: list-item;
+  }
+  search [data-show=focus] {
+    display: block;
+  }
+  tr [data-show=hover] {
+    opacity: 0;
+  }
+  :where(th, td)[data-hide=stacked] {
+    display: none;
+  }
+  @media (min-width: 769px) {
+    .shell > header button[data-show=focus] {
+      display: none;
+    }
+    [data-hide=md-up] {
+      display: none;
+    }
+  }
+  @supports (position-area: block-end) {
+    menu[popover][data-placement~=end] {
+      position-area: block-end span-inline-start;
+    }
+  }
+  @container (width < 769px) {
+    table[data-stack] td::before {
+      content: "";
+    }
+  }
+}

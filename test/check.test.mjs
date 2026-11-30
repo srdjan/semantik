@@ -1,63 +1,821 @@
-// Runs alloy-check the way people do, on a few files in a temp folder.
+// Runs alloy-check the way people do, on a few files in a temp folder. The
+// kit's own dist/alloy.css grows with each unit, so a rejection test uses only
+// values that the plan never defines.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../bin/check.mjs', import.meta.url));
-const css1x = fileURLToPath(new URL('./fixtures/1x/alloy.css', import.meta.url));
+const kit = fileURLToPath(new URL('./fixtures/check/kit.css', import.meta.url));
 
-function check(files, ...args) {
+function run(files, makeArgs) {
   const dir = mkdtempSync(join(tmpdir(), 'alloy-check-'));
-  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
-  const run = spawnSync(process.execPath, [cli, '--css', css1x, dir, ...args], { encoding: 'utf8', cwd: dir });
-  const unknown = [...run.stdout.matchAll(/:\d+ {2}\.(\S+)/g)].map((m) => m[1]);
-  return { code: run.status, unknown, stdout: run.stdout, dir };
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), text);
+  }
+  const result = spawnSync(process.execPath, [cli, ...makeArgs(dir)], { encoding: 'utf8', cwd: dir });
+  rmSync(dir, { recursive: true });
+  return { code: result.status, lines: result.stdout.trimEnd().split('\n').map((line) => line.replace(`${dir}/`, '')) };
 }
 
-test('kit classes pass, a made-up one fails with its file and line', () => {
-  const ok = check({ 'a.html': '<div class="flex padding-16">x</div>' });
-  assert.equal(ok.code, 0, ok.stdout);
+const check = (files, ...args) => run(files, (dir) => ['--css', kit, dir, ...args]);
+const checkHere = (files) => run(files, () => ['--css', kit]);
 
-  const bad = check({ 'a.html': '<p>x</p>\n<div class="flex padding-16 button-cart">x</div>' });
-  assert.equal(bad.code, 1);
-  assert.deepEqual(bad.unknown, ['button-cart']);
-  assert.match(bad.stdout, /a\.html:2 {2}\.button-cart/);
+const NONE = ['No problems found.'];
+const TAIL = 'Pass --css for your own stylesheet, or --allow for other classes.';
+const P1 = ['', `1 problem, 0 warnings. ${TAIL}`];
+const P2 = ['', `2 problems, 0 warnings. ${TAIL}`];
+const P3 = ['', `3 problems, 0 warnings. ${TAIL}`];
+const P4 = ['', `4 problems, 0 warnings. ${TAIL}`];
+const P5 = ['', `5 problems, 0 warnings. ${TAIL}`];
+const P6 = ['', `6 problems, 0 warnings. ${TAIL}`];
+const P1W1 = ['', `1 problem, 1 warning. ${TAIL}`];
+const P1W2 = ['', `1 problem, 2 warnings. ${TAIL}`];
+const P2W1 = ['', `2 problems, 1 warning. ${TAIL}`];
+const W1 = ['', `0 problems, 1 warning. ${TAIL}`];
+const W3 = ['', `0 problems, 3 warnings. ${TAIL}`];
+const WARN_TD = 'warning: td in table[data-stack] has no data-label, data-hide="stacked" or details[data-fold]';
+
+const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap tabular-nums a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in';
+const HINT_LINES = [
+  'hints.html:1  .text-muted  2.0: small, or the muted part of a component',
+  'hints.html:1  .text-secondary  2.0: the secondary part of a component, small, or page CSS',
+  'hints.html:1  .font-weight-600  2.0: b for weight, strong for importance, or the component',
+  'hints.html:1  .text-nowrap  2.0: time or data',
+  'hints.html:1  .tabular-nums  2.0: time or data',
+  'hints.html:1  .a  2.0: no class: a has the link colour, and components reset it',
+  'hints.html:1  .a-color-reset  2.0: no class: a has the link colour, and components reset it',
+  'hints.html:1  .h1  2.0: the h1 to h6 elements',
+  'hints.html:1  .h6  2.0: the h1 to h6 elements',
+  'hints.html:1  .ul-unstyled  2.0: role="list" on the ul or ol',
+  'hints.html:1  .ul-square  2.0: page CSS',
+  'hints.html:1  .table-border-none  2.0: data-variant="plain"',
+  'hints.html:1  .table-striped  2.0: data-variant="striped"',
+  'hints.html:1  .table-bordered  2.0: data-variant="bordered"',
+  'hints.html:1  .table-compact  2.0: data-size="sm"',
+  'hints.html:1  .table-hovered  2.0: removed: a row with a link, button or control highlights on hover',
+  'hints.html:1  .table-stack-sm  2.0: data-stack and role="table" on the table',
+  'hints.html:1  .table  2.0: no class: the table element',
+  'hints.html:1  .th-shrink  2.0: no class: a th that holds only a visually-hidden span shrinks',
+  'hints.html:1  .error-message  2.0: a text element with data-tone="danger", linked by aria-describedby',
+  'hints.html:1  .hidden  2.0: the hidden attribute',
+  'hints.html:1  .hidden-print  2.0: data-hide="print"',
+  'hints.html:1  .hidden-xs  2.0: data-hide="xs"',
+  'hints.html:1  .hidden-md-greater  2.0: data-hide="md-up"',
+  'hints.html:1  .hidden-sm  2.0: data-hide="stacked" in a stacked table, page CSS elsewhere',
+  'hints.html:1  .hidden-sm-greater  2.0: data-hide="stacked" in a stacked table, page CSS elsewhere',
+  'hints.html:1  .hidden-lg  2.0: page CSS',
+  'hints.html:1  .container-1320  2.0: center',
+  'hints.html:1  .container-960  2.0: center with data-width="narrow"',
+  'hints.html:1  .equal  2.0: grid',
+  'hints.html:1  .equal-md  2.0: grid',
+  'hints.html:1  .button  2.0: no class: the button element',
+  'hints.html:1  .button-sm  2.0: data-size="sm"',
+  'hints.html:1  .field-sm  2.0: data-size="sm"',
+  'hints.html:1  .button-lg  2.0: data-size="lg"',
+  'hints.html:1  .field-lg  2.0: data-size="lg"',
+  'hints.html:1  .field  2.0: no class: input, select or textarea',
+  'hints.html:1  .field-bare  2.0: data-variant="bare"',
+  'hints.html:1  .check-stroke  2.0: data-variant="stroke"',
+  'hints.html:1  .radio-stroke  2.0: data-variant="stroke"',
+  'hints.html:1  .check-fill  2.0: no class: fill is the default',
+  'hints.html:1  .radio-fill  2.0: no class: fill is the default',
+  'hints.html:1  .switch  2.0: input type="checkbox" with role="switch"',
+  'hints.html:1  .choice  2.0: choices on the fieldset',
+  'hints.html:1  .tab  2.0: tabs: radios in a radiogroup, and section panels',
+  'hints.html:1  .panel  2.0: tabs: radios in a radiogroup, and section panels',
+  'hints.html:1  .show-when-open  2.0: data-show="open"',
+  'hints.html:1  .show-when-closed  2.0: data-show="closed"',
+  'hints.html:1  .rotate-when-open  2.0: removed: the summary turns its own chevron',
+  'hints.html:1  .show-when-on  2.0: data-show="on"',
+  'hints.html:1  .show-when-off  2.0: data-show="off"',
+  'hints.html:1  .show-when-on-sm  2.0: data-show="on-narrow"',
+  'hints.html:1  .show-on-parent-hover  2.0: data-show="hover"',
+  'hints.html:1  .show-on-parent-focus  2.0: data-show="focus"',
+  'hints.html:1  .fullscreen-on-focus-sm  2.0: search in the shell header',
+  'hints.html:1  .close-fullscreen  2.0: button with data-show="focus" directly before the header search',
+  'hints.html:1  .icon-until-focus-sm  2.0: removed',
+  'hints.html:1  .dialog  2.0: no class: the dialog element',
+  'hints.html:1  .dialog-end  2.0: data-placement="end"',
+  'hints.html:1  .drawer-end  2.0: data-placement="end"',
+  'hints.html:1  .menu-end  2.0: data-placement="end"',
+  'hints.html:1  .drawer  2.0: nav or aside with popover, as a child of .shell',
+  'hints.html:1  .menu  2.0: menu with popover',
+  'hints.html:1  .toast  2.0: popover with role="status" or role="alert"',
+  'hints.html:1  .tooltip  2.0: data-tooltip on a button or link with aria-label',
+  'hints.html:1  .tooltip-up  2.0: data-placement="up"',
+  'hints.html:1  .tooltip-end  2.0: data-placement="end"',
+  'hints.html:1  .tooltip-down  2.0: no class: below is the default',
+  'hints.html:1  .skeleton  2.0: aria-busy="true" and inert on the region',
+  'hints.html:1  .skeleton-whole  2.0: data-skeleton="whole"',
+  'hints.html:1  .no-skeleton  2.0: data-skeleton="none"',
+  'hints.html:1  .circle  2.0: avatar for a round picture or initials',
+  'hints.html:1  .has-bg-img  2.0: removed: page CSS sets a background image',
+  'hints.html:1  .bg-img-fixed  2.0: removed: page CSS sets a background image',
+  'hints.html:1  .flex  2.0: stack, cluster or grid, with --gap',
+  'hints.html:1  .flex-gap-8  2.0: stack, cluster or grid, with --gap',
+  'hints.html:1  .margin-8  2.0: stack or cluster with --gap, or component rules',
+  'hints.html:1  .margin-x-auto  2.0: stack or cluster with --gap, or component rules',
+  'hints.html:1  .padding  2.0: stack or cluster with --gap, or component rules',
+  'hints.html:1  .padding-top-4  2.0: stack or cluster with --gap, or component rules',
+  'hints.html:1  .width-50  2.0: component rules, grid, or page CSS',
+  'hints.html:1  .height-100v  2.0: component rules, grid, or page CSS',
+  'hints.html:1  .min-width-0  2.0: component rules, grid, or page CSS',
+  'hints.html:1  .max-height-100  2.0: component rules, grid, or page CSS',
+  'hints.html:1  .size-16px  2.0: component rules, grid, or page CSS',
+  'hints.html:1  .rounded-8  2.0: component rules and tokens',
+  'hints.html:1  .shadow-2  2.0: component rules and tokens',
+  'hints.html:1  .opacity-04  2.0: component rules and tokens',
+  'hints.html:1  .bg-base  2.0: component rules and data-tone',
+  'hints.html:1  .border-top  2.0: component rules and data-tone',
+  'hints.html:1  .hover-bg-base  2.0: component rules and data-tone',
+  'hints.html:1  .active-bg-base  2.0: component rules and data-tone',
+  'hints.html:1  .text-center  2.0: a text-level element, data-tone, or the component',
+  'hints.html:1  .relative  2.0: component rules, or page CSS',
+  'hints.html:1  .absolute-md  2.0: component rules, or page CSS',
+  'hints.html:1  .top-0  2.0: component rules, or page CSS',
+  'hints.html:1  .left-auto  2.0: component rules, or page CSS',
+  'hints.html:1  .z-3  2.0: component rules, or page CSS',
+  'hints.html:1  .overflow-hidden  2.0: the table region and the drawer own their overflow, page CSS elsewhere',
+  'hints.html:1  .snap-start  2.0: removed: page CSS sets scroll snap',
+  'hints.html:1  .scroll-snap-x  2.0: removed: page CSS sets scroll snap',
+  'hints.html:1  .animate  2.0: removed: components animate themselves',
+  'hints.html:1  .animate-fade-in  2.0: removed: components animate themselves',
+];
+
+// Classes
+
+test('kit classes pass, a made-up one fails with its file and line', () => {
+  assert.deepEqual(check({ 'a.html': '<div class="stack center badge">x</div>' }), { code: 0, lines: NONE });
+  assert.deepEqual(check({ 'a.html': '<p>x</p>\n<div class="stack button-cart">x</div>' }), {
+    code: 1,
+    lines: ['a.html:2  .button-cart', ...P1],
+  });
 });
 
 test('JSX className gets checked', () => {
-  assert.deepEqual(check({ 'a.jsx': 'const A = () => <div className="flex not-a-kit-class" />;' }).unknown, ['not-a-kit-class']);
+  assert.deepEqual(check({ 'a.jsx': 'const A = () => <div className="stack not-a-kit-class" />;' }).lines, ['a.jsx:1  .not-a-kit-class', ...P1]);
 });
 
 test(':class and x-bind:class are skipped', () => {
   const vue = `<template>
-  <div :class="{ hidden: !open }" class="flex">a</div>
+  <div :class="{ hidden: !open }" class="stack">a</div>
   <div v-bind:class="[size, 'padding-8']">b</div>
   <div x-bind:class="open ? 'block' : 'hidden'">c</div>
-  <div class:hidden={!open} class="flex">d</div>
+  <div class:hidden={!open} class="stack">d</div>
+  <div class={cls} className={\`a \${b}\`}>e</div>
 </template>`;
-  const result = check({ 'a.vue': vue });
-  assert.deepEqual(result.unknown, []);
-  assert.equal(result.code, 0, result.stdout);
+  assert.deepEqual(check({ 'a.vue': vue }), { code: 0, lines: NONE });
 });
 
 test('a plain class next to :class still gets checked', () => {
-  assert.deepEqual(check({ 'a.vue': '<div :class="{ hidden: !open }" class="flex made-up">a</div>' }).unknown, ['made-up']);
+  assert.deepEqual(check({ 'a.vue': '<div :class="{ hidden: !open }" class="stack made-up">a</div>' }).lines, ['a.vue:1  .made-up', ...P1]);
 });
 
 test('.5rem, photo.png and strings in a stylesheet are not classes', () => {
   const css = `/* .from-a-comment */
 .real-class { margin: .5rem; background: url(images/photo.png); }
-.other::after { content: ".from-a-string"; }`;
-  const html = '<div class="real-class png 5rem from-a-comment from-a-string">x</div>';
-  const result = check({ 'a.html': html, 'own.css': css }, '--css', 'own.css');
-  assert.deepEqual(result.unknown.sort(), ['5rem', 'from-a-comment', 'from-a-string', 'png']);
+.other::after { content: ".from-a-string"; }
+a[href$=".pdf"] { color: red }`;
+  const html = '<div class="real-class png 5rem from-a-comment from-a-string pdf">x</div>';
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:1  .png',
+    'a.html:1  .5rem',
+    'a.html:1  .from-a-comment',
+    'a.html:1  .from-a-string',
+    'a.html:1  .pdf',
+    ...P5,
+  ]);
 });
 
 test('escaped names like .w-1\\/2 still match', () => {
-  const result = check({ 'a.html': '<div class="w-1/2 md:flex">x</div>', 'own.css': '.w-1\\/2 { width: 50% } .md\\:flex { display: flex }' }, '--css', 'own.css');
-  assert.deepEqual(result.unknown, []);
+  const css = '.w-1\\/2 { width: 50% } .md\\:flex { display: flex }';
+  assert.deepEqual(check({ 'a.html': '<div class="w-1/2 md:flex">x</div>', 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
+});
+
+test('@layer names and nested selectors give the right classes', () => {
+  assert.deepEqual(check({ 'a.html': '<p class="alloy reset base layout components stack">x</p>' }).lines, [
+    'a.html:1  .alloy',
+    'a.html:1  .reset',
+    'a.html:1  .base',
+    'a.html:1  .layout',
+    'a.html:1  .components',
+    ...P5,
+  ]);
+  const own = '@layer one.two, three.four;\n@media (min-width: 40rem) { @supports (display: grid) { .deep > .down { color: red } } }\n.parent { color: red; &:hover { color: blue } .child { color: green } }';
+  assert.deepEqual(check({ 'a.html': '<p class="deep down parent child one two three four">x</p>', 'own.css': own }, '--css', 'own.css').lines, [
+    'a.html:1  .one',
+    'a.html:1  .two',
+    'a.html:1  .three',
+    'a.html:1  .four',
+    ...P4,
+  ]);
+});
+
+test('a repeated unknown class on one line is reported once', () => {
+  assert.deepEqual(check({ 'a.html': '<p class="made-up made-up">x</p>' }).lines, ['a.html:1  .made-up', ...P1]);
+});
+
+test('Material icon classes and --allow names are skipped', () => {
+  const icons = 'material-icons material-icons-outlined material-icons-round material-icons-sharp material-icons-two-tone material-symbols-outlined material-symbols-rounded material-symbols-sharp';
+  assert.deepEqual(check({ 'a.html': `<i class="${icons}">x</i>` }), { code: 0, lines: NONE });
+  assert.deepEqual(check({ 'a.html': '<i class="made-up other-up third-up">x</i>' }, '--allow', 'made-up, other-up').lines, ['a.html:1  .third-up', ...P1]);
+});
+
+test('a value with template syntax is skipped', () => {
+  const html = `<p class="{{ a }} made-up">1</p>
+<p class="{% if a %}x{% endif %} made-up">2</p>
+<p class="<%= a %> made-up">3</p>
+<p class="\${a} made-up">4</p>
+<p class="@{a} made-up">5</p>
+<p class="{# a #} made-up">6</p>
+<p class="stack">7</p>`;
+  assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
+test('a class in a page <style> block counts for that page only', () => {
+  const styled = '<style>.mine { color: red }</style>\n<p class="mine">x</p>';
+  assert.deepEqual(check({ 'a.html': styled, 'b.html': '<p class="mine">x</p>' }).lines, ['b.html:1  .mine', ...P1]);
+});
+
+// Hints
+
+test('a 1.x class gets its 2.0 replacement', () => {
+  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `103 problems, 0 warnings. ${TAIL}`]);
+});
+
+test('a 1.x class that no hint covers is reported plainly', () => {
+  assert.deepEqual(check({ 'a.html': '<p class="inline-flex scrollbar-thin center-x font-weight-bold">x</p>' }).lines, [
+    'a.html:1  .inline-flex',
+    'a.html:1  .scrollbar-thin',
+    'a.html:1  .center-x',
+    'a.html:1  .font-weight-bold',
+    ...P4,
+  ]);
+});
+
+// Data values
+
+test('data values from the CSS pass, quoted or not', () => {
+  const html = `<button data-variant="primary" data-tone="success">a</button>
+<a href="/x" data-variant=ghost>b</a>
+<input type="checkbox" data-variant="stroke">
+<input data-variant=bare>
+<table data-variant="striped" data-stack role="table"></table>
+<div class="center" data-width="narrow" data-placement="up end"></div>`;
+  assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
+test('a sheet from --css gives double, single and bare values', () => {
+  const css = '.x[data-pick="a"], .x[data-pick=\'b\'], .x[data-pick=c], .x[data-pick|=d], .x[data-pick^=e] { color: red }';
+  const html = '<p data-pick="a"></p>\n<p data-pick="b"></p>\n<p data-pick="c"></p>\n<p data-pick="d"></p>\n<p data-pick="e"></p>';
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:4  data-pick="d"  is not in the vocabulary',
+    'a.html:5  data-pick="e"  is not in the vocabulary',
+    ...P2,
+  ]);
+});
+
+test('a value outside the vocabulary, or on the wrong element, fails', () => {
+  const html = `<p data-tone="red">a</p>
+<button data-variant="outline">b</button>
+<button data-variant="stroke">c</button>
+<div data-variant="primary">d</div>
+<table data-variant="bare"></table>
+<p data-tone>e</p>`;
+  assert.deepEqual(check({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  data-tone="red"  is not in the vocabulary',
+      'a.html:2  data-variant="outline"  is not in the vocabulary',
+      'a.html:3  data-variant="stroke"  is not used on <button>',
+      'a.html:4  data-variant="primary"  is not used on <div>',
+      'a.html:5  data-variant="bare"  is not used on <table>',
+      'a.html:6  data-tone=""  is not in the vocabulary',
+      ...['', `6 problems, 0 warnings. ${TAIL}`],
+    ],
+  });
+});
+
+test('element types come from :is(), :where(), :not() and :has()', () => {
+  const html = `<a data-variant="primary">1</a>
+<a data-variant="bare">2</a>
+<select data-variant="bare">3</select>
+<textarea data-variant="bare">4</textarea>
+<p data-hide="print">5</p>
+<span data-skeleton="whole">6</span>
+<nav data-variant="primary">7</nav>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  data-variant="bare"  is not used on <a>',
+    'a.html:7  data-variant="primary"  is not used on <nav>',
+    ...P2,
+  ]);
+});
+
+test('an :is() or :where() with a class, or a selector in @media, allows any element', () => {
+  const css = ':is(.card, button)[data-pick=one] { color: red }\n@media (min-width: 40rem) { [data-pick=two] { color: red } }\n:where(.a, b)[data-pick=three] {}';
+  const html = '<p data-pick="one"></p>\n<p data-pick="two"></p>\n<p data-pick="three"></p>\n<b data-pick="three"></b>';
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
+});
+
+test('a type in uppercase and a combinator before the attribute are read', () => {
+  const css = 'DIV > P[data-pick=one], ul + :is(LI, Span)[data-pick=two], ul ~ article[data-pick=three] { color: red }';
+  const html = '<p data-pick="one"></p>\n<div data-pick="one"></div>\n<span data-pick="two"></span>\n<li data-pick="two"></li>\n<article data-pick="three"></article>\n<ul data-pick="three"></ul>';
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:2  data-pick="one"  is not used on <div>',
+    'a.html:6  data-pick="three"  is not used on <ul>',
+    ...P2,
+  ]);
+});
+
+test('data-placement takes up, end, or exactly "up end"', () => {
+  const html = `<div data-placement="up end">1</div>
+<div data-placement="end up">2</div>
+<div data-placement="down">3</div>
+<div data-placement="up">4</div>
+<div data-placement="end">5</div>
+<div data-placement="">6</div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  data-placement="end up"  is not in the vocabulary',
+    'a.html:3  data-placement="down"  is not in the vocabulary',
+    'a.html:6  data-placement=""  is not in the vocabulary',
+    ...P3,
+  ]);
+});
+
+test('boolean attributes take no value, free-text and value-less attributes take any', () => {
+  const html = `<table data-stack role="table"></table>
+<table data-stack="" role="table"></table>
+<table data-stack="yes" role="table"></table>
+<details data-fold="open"></details>
+<button data-tooltip="Save" aria-label="Save" data-label="Any text">x</button>
+<div class="row" data-flag="whatever"></div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:3  data-stack="yes"  takes no value',
+    'a.html:4  data-fold="open"  takes no value',
+    ...P2,
+  ]);
+});
+
+test('bound data attributes and template values are skipped', () => {
+  const html = `<div data-tone="{{ tone }}" data-stack="<%= s %>" data-variant="\${v}" data-show="{% x %}" data-hide="@{h}" data-width="{# w #}" style="color: {{ c }}">1</div>
+<div data-tone={tone} style={{ color: 'red' }} data-tones={t}>2</div>
+<div :data-tone="x" v-bind:data-tone="y">3</div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:2  data-tones starts with the kit attribute data-tone', ...P1]);
+});
+
+test('a page <style> block adds values for kit attributes, for that page only', () => {
+  const styled = '<style>[data-tone=red] { color: red } [data-pagething=x] {}</style>\n<button data-tone="red" data-pagething="y">x</button>';
+  const plain = '<button data-tone="red" data-pagething="y">x</button>';
+  assert.deepEqual(check({ 'a.html': styled, 'b.html': plain }).lines, ['b.html:1  data-tone="red"  is not in the vocabulary', ...P1]);
+});
+
+test('a page-owned name that starts with a kit name is reported, even when the page styles it', () => {
+  const html = '<style>[data-tones=a] { color: red }</style>\n<div data-tones="a" data-tone-x data-tooltips="t" data-labels="l" data-page-thing="ok">x</div>';
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  data-tones starts with the kit attribute data-tone',
+    'a.html:2  data-tone-x starts with the kit attribute data-tone',
+    'a.html:2  data-tooltips starts with the kit attribute data-tooltip',
+    'a.html:2  data-labels starts with the kit attribute data-label',
+    ...P4,
+  ]);
+});
+
+// Markup rules
+
+test('data-tooltip needs an aria-label', () => {
+  const html = `<button data-tooltip="Save">S</button>
+<button data-tooltip="Save" aria-label="Save">S</button>
+<a href="/x" data-tooltip aria-label="Go">G</a>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  <button> has data-tooltip but no aria-label', ...P1]);
+});
+
+test('a child of menu[popover] must be li, script or template', () => {
+  const html = `<menu popover id="m">
+  <li><a href="/a">A</a></li>
+  <script>1</script>
+  <template><div></div></template>
+  <div>B</div>
+</menu>
+<menu><p>x</p></menu>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:5  <div> in menu[popover] is not li', ...P1]);
+});
+
+test('table[data-stack] needs role="table"', () => {
+  const html = `<table data-stack role="table"><caption>x</caption></table>
+<table data-stack></table>
+<table data-stack role="grid"></table>
+<table role="table"></table>
+<table></table>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  table[data-stack] has no role="table"',
+    'a.html:3  table[data-stack] has no role="table"',
+    ...P2,
+  ]);
+});
+
+test('a td with content in table[data-stack] warns and the exit code stays 0', () => {
+  const html = `<table data-stack role="table"><tbody>
+<tr><td>a<td><details data-fold><summary>m</summary></details></tr>
+<tr><td data-label="B">b</td><td data-hide="stacked">c</td><td></td><td>  </td></tr>
+<tr><td><b>x</b></td></tr>
+<tr><td data-hide="print">y</td></tr>
+<tr><td data-label="N"><table><tr><td>inner</td></tr></table></td></tr>
+</tbody></table>
+<table><tr><td>free</td></tr></table>`;
+  assert.deepEqual(check({ 'a.html': html }), {
+    code: 0,
+    lines: [`a.html:2  ${WARN_TD}`, `a.html:4  ${WARN_TD}`, `a.html:5  ${WARN_TD}`, ...W3],
+  });
+});
+
+test('a region with data-skeleton children needs inert when aria-busy is true', () => {
+  const html = `<section aria-busy="true" inert><h2 data-skeleton="none">T</h2></section>
+<section aria-busy="true"><h2 data-skeleton="none">T</h2></section>
+<section aria-busy="true"><p>x</p></section>
+<section aria-busy="false"><h2 data-skeleton="none">T</h2></section>
+<section aria-busy="true"><div><p data-skeleton="whole">x</p></div></section>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  aria-busy="true" region has data-skeleton children but no inert',
+    'a.html:5  aria-busy="true" region has data-skeleton children but no inert',
+    ...P2,
+  ]);
+});
+
+test('data-show="focus" belongs in a search or on the button before the header search', () => {
+  const html = `<header>
+  <button type="button" data-show="focus" aria-label="Close search">x</button>
+  <search><div data-show="focus">r</div></search>
+</header>
+<div data-show="focus">orphan</div>
+<header><button data-show="focus" aria-label="x">x</button><span>y</span><search></search></header>
+<div><button data-show="focus" aria-label="x">x</button><search></search></div>
+<search><button data-show="focus" aria-label="x">in search</button></search>
+<div data-show="hover">fine</div>`;
+  const message = 'data-show="focus" is not inside search or a button directly before it';
+  assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:5  ${message}`, `a.html:6  ${message}`, `a.html:7  ${message}`, ...P3]);
+});
+
+test('a style attribute may set custom properties only', () => {
+  const html = `<div style="--gap: 2rem">a</div>
+<div style="color: red; --gap: 1rem; margin:0">b</div>
+<div style="background: url(a;b); --x: 'a;b'">c</div>
+<div style="">d</div>
+<div style="color: {{ c }}">e</div>
+<div style={{ color: 'red' }}>f</div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  style sets color, not a custom property',
+    'a.html:2  style sets margin, not a custom property',
+    'a.html:3  style sets background, not a custom property',
+    ...P3,
+  ]);
+});
+
+test('a markup rule reports the line of the start tag, an attribute its own line', () => {
+  const html = '<table\n  data-stack\n  class="stack made-up">\n</table>';
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  table[data-stack] has no role="table"', 'a.html:3  .made-up', ...P2]);
+});
+
+// Summary and exit code
+
+test('the summary counts problems and warnings', () => {
+  const stacked = '<table data-stack><tr><td>a</td><td>b</td></tr></table>';
+  assert.deepEqual(check({ 'a.html': stacked }), {
+    code: 1,
+    lines: ['a.html:1  table[data-stack] has no role="table"', `a.html:1  ${WARN_TD}`, `a.html:1  ${WARN_TD}`, ...P1W2],
+  });
+  const mixed = '<table data-stack role="table"><tr><td>a</td></tr></table>\n<p class="made-up other-up">x</p>';
+  assert.deepEqual(check({ 'a.html': mixed }), {
+    code: 1,
+    lines: [`a.html:1  ${WARN_TD}`, 'a.html:2  .made-up', 'a.html:2  .other-up', ...P2W1],
+  });
+  const warned = '<table data-stack role="table"><tr><td>a</td></tr></table>';
+  assert.deepEqual(check({ 'a.html': warned }), { code: 0, lines: [`a.html:1  ${WARN_TD}`, ...W1] });
+});
+
+// Tree builder
+
+test('an implied end tag closes an open element of the same name', () => {
+  const html = `<menu popover>
+<li>a<li>b</li>
+<td>a<td>b</td>
+<th>a<th>b</th>
+<tr>a<tr>b</tr>
+<p>a<p>b</p>
+<option>a<option>b</option>
+<dt>a<dt>b</dt>
+<dd>a<dd>b</dd>
+<i>x</i></menu>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:3  <td> in menu[popover] is not li',
+    'a.html:3  <td> in menu[popover] is not li',
+    'a.html:4  <th> in menu[popover] is not li',
+    'a.html:4  <th> in menu[popover] is not li',
+    'a.html:5  <tr> in menu[popover] is not li',
+    'a.html:5  <tr> in menu[popover] is not li',
+    'a.html:6  <p> in menu[popover] is not li',
+    'a.html:6  <p> in menu[popover] is not li',
+    'a.html:7  <option> in menu[popover] is not li',
+    'a.html:7  <option> in menu[popover] is not li',
+    'a.html:8  <dt> in menu[popover] is not li',
+    'a.html:8  <dt> in menu[popover] is not li',
+    'a.html:9  <dd> in menu[popover] is not li',
+    'a.html:9  <dd> in menu[popover] is not li',
+    'a.html:10  <i> in menu[popover] is not li',
+    '',
+    `15 problems, 0 warnings. ${TAIL}`,
+  ]);
+});
+
+test('a void element has no children, and a self-closing tag closes itself', () => {
+  const html = `<menu popover>
+<area><base><br><col><embed><hr><img src="x"><input><link><meta><source><track><wbr>
+<x-item/>
+<i>x</i></menu>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  <area> in menu[popover] is not li',
+    'a.html:2  <base> in menu[popover] is not li',
+    'a.html:2  <br> in menu[popover] is not li',
+    'a.html:2  <col> in menu[popover] is not li',
+    'a.html:2  <embed> in menu[popover] is not li',
+    'a.html:2  <hr> in menu[popover] is not li',
+    'a.html:2  <img> in menu[popover] is not li',
+    'a.html:2  <input> in menu[popover] is not li',
+    'a.html:2  <link> in menu[popover] is not li',
+    'a.html:2  <meta> in menu[popover] is not li',
+    'a.html:2  <source> in menu[popover] is not li',
+    'a.html:2  <track> in menu[popover] is not li',
+    'a.html:2  <wbr> in menu[popover] is not li',
+    'a.html:3  <x-item> in menu[popover] is not li',
+    'a.html:4  <i> in menu[popover] is not li',
+    '',
+    `15 problems, 0 warnings. ${TAIL}`,
+  ]);
+});
+
+test('script, style, textarea and title keep no markup', () => {
+  const html = `<script><u data-tooltip="x"></script>
+<style><u data-tooltip="x"></style>
+<textarea><u data-tooltip="x"></textarea>
+<title><u data-tooltip="x"></title>
+<SCRIPT type="module"><u data-tooltip="x"></SCRIPT >
+<p data-tooltip="x">after</p>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:6  <p> has data-tooltip but no aria-label', ...P1]);
+});
+
+test('comments, doctypes and stray end tags do not change the tree', () => {
+  const html = `<!doctype html>
+<!-- <menu popover><p class="made-up">x</p></menu> -->
+</div><search></b><div data-show="focus">1</div></search>
+<search><div></search><div data-show="focus">2</div>
+<span>a < b</span><p class="other-up">3</p></div`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:4  data-show="focus" is not inside search or a button directly before it',
+    'a.html:5  .other-up',
+    ...P2,
+  ]);
+  assert.deepEqual(check({ 'a.html': '<p>x</p>\n<!-- never closed\n<div class="made-up">' }), { code: 0, lines: NONE });
+});
+
+test('attributes in single, double and no quotes, with ">" inside a value', () => {
+  const html = `<div class=made-up>1</div>
+<div class='other-up'>2</div>
+<div title="a>b" data-x class="third-up" disabled>3</div>
+<div
+  class="fourth-up">4</div>
+<div className="fifth-up" onClick={() => go("a>b")} />
+<p className="sixth-up" />`;
+  assert.deepEqual(check({ 'a.jsx': html }).lines, [
+    'a.jsx:1  .made-up',
+    'a.jsx:2  .other-up',
+    'a.jsx:3  .third-up',
+    'a.jsx:5  .fourth-up',
+    'a.jsx:6  .fifth-up',
+    'a.jsx:7  .sixth-up',
+    ...P6,
+  ]);
+});
+
+// Edge cases that the mutation test found
+
+test('classes come from dist/alloy.css as well as from --css', () => {
+  assert.deepEqual(check({ 'a.html': '<span class="visually-hidden">x</span>' }), { code: 0, lines: NONE });
+});
+
+test('a string, a bracket, an escape or a ";" in parentheses keeps its text out of the class list', () => {
+  const css = `.sa:lang(".fake-a"), .sb:lang('.fake-b') { color: red }
+.sc[x=.fake-c "xy"], .sd[x=.fake-d 'xy'], .se[x=.fake-e] { color: red }
+.sf"xy" { color: red }
+.sg\\{h { color: red }
+.u1 { background: url(a.png); &:hover { color: red } }
+.u2:not(.u3; .u4) { color: red }
+.qs[title="x;y"] { color: red }
+.qt[title='x;y'] { color: red }`;
+  const html = '<p class="sa sb sc sd se sf sg{h u1 u2 u3 u4 qs qt fake-a fake-b fake-c fake-d fake-e png">x</p>';
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:1  .fake-a',
+    'a.html:1  .fake-b',
+    'a.html:1  .fake-c',
+    'a.html:1  .fake-d',
+    'a.html:1  .fake-e',
+    'a.html:1  .png',
+    ...P6,
+  ]);
+});
+
+test('a rule that starts right after "{" keeps its element type', () => {
+  const css = '.outer {[data-nest=a] { color: red }}';
+  assert.deepEqual(check({ 'a.html': '<p data-nest="a">x</p>', 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
+});
+
+test('an attribute selector is read with spaces, without a value, with long values and with quoted brackets', () => {
+  const css = `.x[ data-lead=a], [xdata-ghost=a], [data-solo], .x[data-pick="aa"], .x[data-pick='bb'], .x[data-pick=cc] { color: red }
+.esc\\[b[data-esc=a] { color: red }
+.qq[data-qq="a]b"], .qq[data-qq='d]e'], .qq[data-qq=f] { color: red }
+p:not(.y):nth-child(2n of [data-zed=a]) { color: red }`;
+  const html = `<p data-lead="b">1</p>
+<p data-ghost="zzz">2</p>
+<p data-solos="1" data-solo="x">3</p>
+<p data-pick="aa">4</p>
+<p data-pick="bb">5</p>
+<p data-pick="cc">6</p>
+<p data-esc="q">7</p>
+<p data-qq="a]b">8</p>
+<p data-qq='d]e'>9</p>
+<p data-qq="f">10</p>
+<p data-zed="q">11</p>`;
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:1  data-lead="b"  is not in the vocabulary',
+    'a.html:3  data-solos starts with the kit attribute data-solo',
+    'a.html:7  data-esc="q"  is not in the vocabulary',
+    ...P3,
+  ]);
+});
+
+test('the element type comes from the start of a compound selector, after a comma or a space', () => {
+  const css = `div:is(.y)[data-lead2=v], :is(button, a:hover)[data-lead3=v] { color: red }
+.s1,b[data-cm=v] { color: red }
+p b[data-ws=v] { color: red }`;
+  const html = `<p data-lead2="v">1</p>
+<p data-lead3="v">2</p>
+<i data-cm="v">3</i>
+<b data-ws="v">4</b>`;
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:1  data-lead2="v"  is not used on <p>',
+    'a.html:3  data-cm="v"  is not used on <i>',
+    ...P2,
+  ]);
+});
+
+test('a free-text attribute takes any value, even when a stylesheet lists values for it', () => {
+  assert.deepEqual(check({ 'a.html': '<p data-label="anything">x</p>', 'own.css': '[data-label=known] { color: red }' }, '--css', 'own.css'), { code: 0, lines: NONE });
+});
+
+test('the longest kit attribute name that starts the page name is the one reported', () => {
+  const css = '[data-tip=a] { color: red } [data-tip-long=b] { color: red }';
+  assert.deepEqual(check({ 'a.html': '<p data-tip-longer="x">x</p>', 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:1  data-tip-longer starts with the kit attribute data-tip-long',
+    ...P1,
+  ]);
+});
+
+test('a style attribute is split at ";" outside quotes and escapes, and a property is trimmed', () => {
+  const html = `<div style="--x: 'a;b'; color: red">1</div>
+<div style='--y: "c;d"; margin: 0'>2</div>
+<div style="--z: a\\;b">3</div>
+<div style="--a: 1; ">4</div>
+<div style="padding : 0">5</div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:1  style sets color, not a custom property',
+    'a.html:2  style sets margin, not a custom property',
+    'a.html:5  style sets padding, not a custom property',
+    ...P3,
+  ]);
+});
+
+test('an attribute without a value, an empty value and extra spaces in class are accepted', () => {
+  assert.deepEqual(check({ 'a.html': '<p class>1</p>\n<p class="">2</p>\n<p class=" stack ">3</p>\n<p style>4</p>' }), { code: 0, lines: NONE });
+});
+
+test('a page <style> block with attributes counts for that page', () => {
+  assert.deepEqual(check({ 'a.html': '<style media="screen">.mine { color: red }</style>\n<p class="mine">x</p>' }), { code: 0, lines: NONE });
+});
+
+test('a tag is read to its end when a value holds ">", a brace expression holds ">" or the file ends inside the tag', () => {
+  const html = `<div onClick={() => go("a>b")} className="n1-up" />
+<div title={{ a: { b: 1 }, c: ">" }} className="n2-up" />
+<div title={a >} className="n3-up" />
+<div title="a>" className="n4-up" />
+<p className="n5-up`;
+  assert.deepEqual(check({ 'a.jsx': html }).lines, [
+    'a.jsx:1  .n1-up',
+    'a.jsx:2  .n2-up',
+    'a.jsx:3  .n3-up',
+    'a.jsx:4  .n4-up',
+    'a.jsx:5  .n5-up',
+    ...P5,
+  ]);
+});
+
+test('a comment that starts with "<!-->" runs to the next "-->"', () => {
+  const html = '<p>x</p>\n<!--><div class="hidden-up"></div>-->\n<p class="after-up">y</p>';
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:3  .after-up', ...P1]);
+});
+
+test('a stray "<", a stray end tag or a comment in a td changes only whether the td has content', () => {
+  const html = `<table data-stack role="table"><tbody>
+<tr><td><!-- hello --></td></tr>
+<tr><td></x></td></tr>
+<tr><td></y ></td></tr>
+<tr><td>< </td></tr>
+<tr><td>x<details><summary>m</summary></details></td></tr>
+<tr><td><span data-fold>x</span></td></tr>
+</tbody></table>`;
+  assert.deepEqual(check({ 'a.html': html }), {
+    code: 0,
+    lines: [`a.html:5  ${WARN_TD}`, `a.html:6  ${WARN_TD}`, `a.html:7  ${WARN_TD}`, ...W3],
+  });
+});
+
+test('menu[popover] needs the popover on the menu itself, and a header child before search must be a button', () => {
+  const html = `<div popover><p>x</p></div>
+<header><span data-show="focus">x</span><search></search></header>
+<header><button data-show="focus" aria-label="x">x</button></header>`;
+  const message = 'data-show="focus" is not inside search or a button directly before it';
+  assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:2  ${message}`, `a.html:3  ${message}`, ...P2]);
+});
+
+test('a problem and a warning together still fail', () => {
+  const html = '<table data-stack role="table"><tr><td>a</td></tr></table>\n<p class="made-up">x</p>';
+  assert.deepEqual(check({ 'a.html': html }), { code: 1, lines: [`a.html:1  ${WARN_TD}`, 'a.html:2  .made-up', ...P1W1] });
+});
+
+// Files and options
+
+test('folders are walked, and only markup files outside the skipped folders count', () => {
+  const bad = '<p class="made-up">x</p>';
+  const files = {
+    'sub/deep/a.html': bad,
+    'notes.txt': bad,
+    'node_modules/x/a.html': bad,
+    '.git/a.html': bad,
+    'vendor/a.html': bad,
+    'dist/a.html': bad,
+    'build/a.html': bad,
+    '.next/a.html': bad,
+    '.hidden/a.html': bad,
+  };
+  assert.deepEqual(check(files).lines, ['sub/deep/a.html:1  .made-up', ...P1]);
+});
+
+test('each markup extension is checked, and a text file is not', () => {
+  const bad = '<p class="made-up">x</p>';
+  const files = {
+    'f.html': bad, 'f.htm': bad, 'f.erb': bad, 'f.php': bad, 'f.blade.php': bad, 'f.twig': bad, 'f.jinja': bad, 'f.j2': bad, 'f.njk': bad,
+    'f.hbs': bad, 'f.liquid': bad, 'f.vue': bad, 'f.svelte': bad, 'f.jsx': bad, 'f.tsx': bad, 'f.astro': bad, 'f.heex': bad, 'f.templ': bad,
+    'f.txt': bad,
+  };
+  assert.deepEqual(check(files).lines, [
+    'f.astro:1  .made-up',
+    'f.blade.php:1  .made-up',
+    'f.erb:1  .made-up',
+    'f.hbs:1  .made-up',
+    'f.heex:1  .made-up',
+    'f.htm:1  .made-up',
+    'f.html:1  .made-up',
+    'f.j2:1  .made-up',
+    'f.jinja:1  .made-up',
+    'f.jsx:1  .made-up',
+    'f.liquid:1  .made-up',
+    'f.njk:1  .made-up',
+    'f.php:1  .made-up',
+    'f.svelte:1  .made-up',
+    'f.templ:1  .made-up',
+    'f.tsx:1  .made-up',
+    'f.twig:1  .made-up',
+    'f.vue:1  .made-up',
+    '',
+    `18 problems, 0 warnings. ${TAIL}`,
+  ]);
+});
+
+test('only the named path is checked', () => {
+  const bad = '<p class="made-up">x</p>';
+  const result = run({ 'sub/a.html': bad, 'other/b.html': bad }, (dir) => ['--css', kit, join(dir, 'sub')]);
+  assert.deepEqual(result, { code: 1, lines: ['sub/a.html:1  .made-up', ...P1] });
+});
+
+test('without a path, the current folder is checked', () => {
+  assert.deepEqual(checkHere({ 'a.html': '<p class="made-up">x</p>' }).lines, ['a.html:1  .made-up', ...P1]);
+});
+
+test('--help and -h print the usage and exit 0', () => {
+  const usage = ['usage: alloy-check [paths...] [--css your.css ...] [--allow name,name]'];
+  assert.deepEqual(check({}, '--help'), { code: 0, lines: usage });
+  assert.deepEqual(check({}, '-h'), { code: 0, lines: usage });
 });

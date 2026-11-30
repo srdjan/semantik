@@ -29,6 +29,6 @@ if (command === 'check') {
 } else {
   console.log('usage:');
   console.log('  npx @alloyhtml/css skill [--to folder]   add the Claude skill to this project');
-  console.log('  npx @alloyhtml/css check [paths...]      list classes the kit does not define');
+  console.log('  npx @alloyhtml/css check [paths...]      check classes, data attributes and markup rules');
   process.exit(command ? 1 : 0);
 }

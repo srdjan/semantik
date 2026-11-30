@@ -28,3 +28,7 @@ Thumbs.db
 demos/
 test-results/
 playwright-report/
+
+# Mutation testing output
+.stryker-tmp/
+/reports/
