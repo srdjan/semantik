@@ -198,6 +198,7 @@
     --field-calendar: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cmVjdCB4PSIyLjY3IiB5PSIzLjMzIiB3aWR0aD0iMTAuNjciIGhlaWdodD0iMTAiIHJ4PSIxLjMzIiBzdHJva2U9IiM2NjY4NkIiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIvPjxwYXRoIGQ9Ik0yLjY3IDYuNjdIMTMuMzNNNS4zMyAyVjQuNjdNMTAuNjcgMlY0LjY3IiBzdHJva2U9IiM2NjY4NkIiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+");
     --field-clock: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNS42NyIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiLz48cGF0aCBkPSJNOCA1VjhMMTAgOS4zMyIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
     --field-arrow: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cGF0aCBkPSJNNCA2TDggMTBMMTIgNiIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+    --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M10.5 10.5L14 14' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
     --skeleton-color: #E7E7E7;
   }
   [data-tone=accent] {
@@ -968,6 +969,327 @@
   meter::-moz-meter-bar {
     border-radius: var(--radius-4);
     background: var(--color-primary-1);
+  }
+}
+@layer alloy.components {
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:not(:has([data-show])) {
+    gap: var(--space-3);
+  }
+  summary:not(:has([data-show]))::after {
+    content: "";
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    background-color: var(--color-text-secondary);
+    mask: var(--field-arrow) center/20px no-repeat;
+  }
+  details[open] > summary:not(:has([data-show]))::after {
+    transform: rotate(180deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary:not(:has([data-show]))::after {
+      transition: transform 0.2s ease;
+    }
+  }
+  @media (forced-colors: active) {
+    summary:not(:has([data-show]))::after {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+  details > :not(summary) {
+    padding-block-end: var(--space-3);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    color: var(--color-text-secondary);
+  }
+  details[name] > summary {
+    padding-block: var(--space-3);
+  }
+  details[name]:has(+ details[name]) {
+    border-color: var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  details:not([name]) {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 8px;
+  }
+  details:not([name]) > summary {
+    padding: var(--space-3);
+  }
+  details:not([name]) > :not(summary) {
+    padding-inline: var(--space-3);
+  }
+}
+@layer alloy.utilities {
+  details:not([open]) > summary [data-show=open],
+  details[open] > summary [data-show=closed] {
+    display: none !important;
+  }
+}
+@layer alloy.components {
+  label.toggle {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  label.toggle > input[type=checkbox] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    cursor: inherit;
+  }
+  label.toggle:has(> input:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+@layer alloy.utilities {
+  .toggle:not(:has(input[type=checkbox]:checked)) [data-show=on],
+  .toggle:has(input[type=checkbox]:checked) [data-show=off] {
+    display: none !important;
+  }
+  @media (width < 769px) {
+    .toggle:not(:has(input[type=checkbox]:checked, :target)) [data-show=on-narrow] {
+      display: none !important;
+    }
+  }
+}
+@layer alloy.components {
+  .tabs {
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+  }
+  .tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup] {
+    display: flex;
+    gap: var(--space-6);
+    padding-inline: var(--space-5);
+    border-color: var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs > [role=radiogroup]:first-child::-webkit-scrollbar, .tabs > :first-child [role=radiogroup]::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs [role=radiogroup] > label {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    padding-block: var(--space-3);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+    border-bottom: 2px solid transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tabs [role=radiogroup] > label:hover {
+      color: var(--color-text-primary);
+    }
+  }
+  .tabs [role=radiogroup] > label:has(> input:checked) {
+    color: var(--ink-primary-1, var(--color-primary-1));
+    border-bottom-color: var(--color-primary-1);
+  }
+  .tabs [role=radiogroup] > label:has(> input:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .tabs [role=radiogroup] > label {
+      border-bottom-color: Canvas;
+    }
+    .tabs [role=radiogroup] > label:has(> input:checked) {
+      border-bottom-color: Highlight;
+    }
+  }
+  .tabs [role=radiogroup] > label > span {
+    margin-inline-start: var(--space-1);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  .tabs [role=radiogroup] > label > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    cursor: inherit;
+  }
+}
+@layer alloy.utilities {
+  .tabs:has(> [role=radiogroup] > label > input:checked, > :first-child [role=radiogroup] > label > input:checked):not(:has(> [role=radiogroup] > label:nth-of-type(1) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(1) > input:checked)) > section:nth-of-type(1) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(2) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(2) > input:checked)) > section:nth-of-type(2) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(3) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(3) > input:checked)) > section:nth-of-type(3) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(4) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(4) > input:checked)) > section:nth-of-type(4) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(5) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(5) > input:checked)) > section:nth-of-type(5) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(6) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(6) > input:checked)) > section:nth-of-type(6) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(7) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(7) > input:checked)) > section:nth-of-type(7) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(8) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(8) > input:checked)) > section:nth-of-type(8) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(9) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(9) > input:checked)) > section:nth-of-type(9) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(10) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(10) > input:checked)) > section:nth-of-type(10) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(11) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(11) > input:checked)) > section:nth-of-type(11) {
+    display: none !important;
+  }
+  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(12) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(12) > input:checked)) > section:nth-of-type(12) {
+    display: none !important;
+  }
+  .tabs > section:nth-of-type(n + 13) {
+    display: none !important;
+  }
+}
+@layer alloy.utilities {
+  @media (hover: hover) {
+    :not(:hover, :focus-within) > [data-show=hover] {
+      display: none !important;
+    }
+  }
+  search:not(:focus-within) [data-show=focus] {
+    display: none !important;
+  }
+}
+@layer alloy.components {
+  search {
+    position: relative;
+  }
+  search form:has(input[type=search]) {
+    position: relative;
+  }
+  search form:has(input[type=search])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: 40px;
+    background-color: var(--color-text-muted);
+    mask: var(--search-icon) center/20px no-repeat;
+    pointer-events: none;
+  }
+  search form:has(input[type=search][data-size=sm])::before {
+    inline-size: 32px;
+    mask-size: 16px;
+  }
+  search input[type=search] {
+    padding-inline-start: 40px;
+  }
+  search input[type=search][data-size=sm] {
+    padding-inline-start: 32px;
+  }
+  @media (forced-colors: active) {
+    search form:has(input[type=search])::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+  .shell > header search {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 480px;
+  }
+  .shell > header search input[type=search] {
+    --field-bg: var(--color-bg-sunken);
+    --field-border: transparent;
+    border-radius: 20px;
+  }
+  search > [data-show=focus] {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 4px);
+    z-index: 4;
+    padding: var(--space-2);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-3);
+  }
+  @media (width < 769px) {
+    .shell > header search:focus-within {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow-y: auto;
+      max-inline-size: none;
+      padding: var(--space-2) var(--space-3);
+      background-color: var(--color-bg-base);
+    }
+    .shell > header button[data-show=focus] + search:focus-within {
+      padding-inline-start: 44px;
+    }
+    .shell > header search:focus-within > [data-show=focus] {
+      position: static;
+      margin-top: var(--space-2);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: none;
+    }
+    body:has(.shell > header search:focus-within) {
+      overflow: hidden;
+    }
+    .shell > header:has(search:focus-within) {
+      z-index: 1000;
+    }
+    .shell > header button[data-show=focus]:has(+ search:focus-within) {
+      position: fixed;
+      top: var(--space-2);
+      inset-inline-start: var(--space-1);
+      z-index: 1001;
+    }
+  }
+}
+@layer alloy.utilities {
+  .shell > header button[data-show=focus]:not(:has(+ search:focus-within)) {
+    display: none !important;
+  }
+  @media (width >= 769px) {
+    .shell > header button[data-show=focus] {
+      display: none !important;
+    }
   }
 }
 @layer alloy.utilities {

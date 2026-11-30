@@ -1,0 +1,119 @@
+// Search (docs/plan.md section 7.13). The icon is a mask on the form. In the
+// shell header, below 769px, the search fills the screen while it holds the
+// focus. tabindex="-1" on the search keeps it open when a click lands inside
+// it. A button[data-show="focus"] directly before the search closes it.
+@layer alloy.components {
+  search {
+    position: relative;
+  }
+
+  search form:has(input[type="search"]) {
+    position: relative;
+  }
+  // The icon. A positioned pseudo-element paints above the field background.
+  search form:has(input[type="search"])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: 40px;
+    background-color: var(--color-text-muted);
+    mask: var(--search-icon) center / 20px no-repeat;
+    pointer-events: none;
+  }
+  search form:has(input[type="search"][data-size="sm"])::before {
+    inline-size: 32px;
+    mask-size: 16px;
+  }
+  search input[type="search"] {
+    padding-inline-start: 40px;
+  }
+  search input[type="search"][data-size="sm"] {
+    padding-inline-start: 32px;
+  }
+  // Forced colours replace the author's colours, and a background-colour
+  // mark would vanish. The user's text colour draws the icon.
+  @media (forced-colors: active) {
+    search form:has(input[type="search"])::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+
+  // The header search.
+  .shell > header search {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 480px;
+  }
+  .shell > header search input[type="search"] {
+    --field-bg: var(--color-bg-sunken);
+    --field-border: transparent;
+    border-radius: 20px;
+  }
+
+  // The panel of recent searches. What is inside it is not styled here.
+  search > [data-show="focus"] {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 4px);
+    z-index: 4;
+    padding: var(--space-2);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-3);
+  }
+
+  @media (width < 769px) {
+    .shell > header search:focus-within {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow-y: auto;
+      max-inline-size: none;
+      padding: var(--space-2) var(--space-3);
+      background-color: var(--color-bg-base);
+    }
+    .shell > header button[data-show="focus"] + search:focus-within {
+      padding-inline-start: 44px;
+    }
+    .shell > header search:focus-within > [data-show="focus"] {
+      position: static;
+      margin-top: var(--space-2);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: none;
+    }
+    body:has(.shell > header search:focus-within) {
+      overflow: hidden;
+    }
+    // The header comes up with the search, so a bar below it cannot cover the
+    // open search.
+    .shell > header:has(search:focus-within) {
+      z-index: 1000;
+    }
+    .shell > header button[data-show="focus"]:has(+ search:focus-within) {
+      position: fixed;
+      top: var(--space-2);
+      inset-inline-start: var(--space-1);
+      z-index: 1001;
+    }
+  }
+}
+
+@layer alloy.utilities {
+  // The close button shows only below 769px, and only while the search holds
+  // the focus. !important, because a page rule without a layer would show it
+  // (docs/plan.md section 5.1).
+  .shell > header button[data-show="focus"]:not(:has(+ search:focus-within)) {
+    display: none !important;
+  }
+  @media (width >= 769px) {
+    .shell > header button[data-show="focus"] {
+      display: none !important;
+    }
+  }
+}

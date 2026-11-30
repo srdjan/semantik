@@ -1,0 +1,48 @@
+// Toggle (docs/plan.md section 7.11). Show one thing or another by a
+// checkbox, with no script. .toggle goes on a <label> that holds a checkbox
+// (Save / Saved), or on any area with checkboxes in it (a bar that shows
+// while rows are picked). While any checkbox inside is checked, its
+// data-show="on" parts show; while none is, its data-show="off" parts show.
+// A part that appears goes inside an always-present <div role="status">, so
+// screen readers announce it. Toggles do not nest.
+//
+// data-show="on-narrow": below 769px it shows only while the toggle is on, or
+// while a link has jumped to something inside it; from 769px it always shows.
+@layer alloy.components {
+  // On a label the toggle is the button: its checkbox stays in the page for
+  // keyboards and screen readers, unseen, and keyboard focus rings the label.
+  label.toggle {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  label.toggle > input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    cursor: inherit;
+  }
+  label.toggle:has(> input:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer alloy.utilities {
+  // !important, because a page rule without a layer would show the part
+  // (docs/plan.md section 5.1).
+  .toggle:not(:has(input[type="checkbox"]:checked)) [data-show="on"],
+  .toggle:has(input[type="checkbox"]:checked) [data-show="off"] {
+    display: none !important;
+  }
+  @media (width < 769px) {
+    .toggle:not(:has(input[type="checkbox"]:checked, :target)) [data-show="on-narrow"] {
+      display: none !important;
+    }
+  }
+}

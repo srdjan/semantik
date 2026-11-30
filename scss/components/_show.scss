@@ -1,0 +1,18 @@
+// Parts that show by the state of their parent (docs/plan.md section 5.5,
+// change 2). data-show="hover" shows while the parent is hovered or holds the
+// focus, so a keyboard opens it too. data-show="focus" shows while the focus
+// is inside the search that holds it. The parent is the element directly
+// around the part.
+@layer alloy.utilities {
+  // Only inside the hover media query: with a touch screen there is no hover,
+  // so the part stays shown (change 2). !important, because a page rule
+  // without a layer would show the part (section 5.1).
+  @media (hover: hover) {
+    :not(:hover, :focus-within) > [data-show="hover"] {
+      display: none !important;
+    }
+  }
+  search:not(:focus-within) [data-show="focus"] {
+    display: none !important;
+  }
+}

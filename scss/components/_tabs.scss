@@ -1,0 +1,114 @@
+// Tabs (docs/plan.md section 7.10). Each tab is a <label> that holds a radio;
+// the radios share a name, so one is chosen at a time and the arrow keys move
+// between them. Panel n (a <section> child of .tabs) shows while tab n is
+// chosen, for up to 12 tabs. The row of tabs is the first child of .tabs, or
+// sits inside it (a sticky bar, a container). With none chosen, the first
+// panel shows.
+//
+// The utilities block at the end holds every rule that hides a panel, so no
+// rule sets display to show one.
+$row: "[role='radiogroup']";
+$rows: ".tabs > #{$row}:first-child, .tabs > :first-child #{$row}";
+
+@layer alloy.components {
+  .tabs {
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+  }
+
+  // The row scrolls sideways when the tabs do not fit, with no scrollbar.
+  #{$rows} {
+    display: flex;
+    gap: var(--space-6);
+    padding-inline: var(--space-5);
+    border-color: var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  // block, not flex: the text, the space and the count stay one inline flow,
+  // as in 1.x.
+  .tabs #{$row} > label {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    padding-block: var(--space-3);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+    border-bottom: 2px solid transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tabs #{$row} > label:hover {
+      color: var(--color-text-primary);
+    }
+  }
+  .tabs #{$row} > label:has(> input:checked) {
+    color: var(--ink-primary-1, var(--color-primary-1));
+    border-bottom-color: var(--color-primary-1);
+  }
+  .tabs #{$row} > label:has(> input:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  // Forced colours (Windows high contrast) give every border one colour, so
+  // the checked tab would look like the others. System colours stay.
+  @media (forced-colors: active) {
+    .tabs #{$row} > label {
+      border-bottom-color: Canvas;
+    }
+    .tabs #{$row} > label:has(> input:checked) {
+      border-bottom-color: Highlight;
+    }
+  }
+  // The count.
+  .tabs #{$row} > label > span {
+    margin-inline-start: var(--space-1);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  // The radio stays in the page for keyboards and screen readers, unseen,
+  // over the whole label.
+  .tabs #{$row} > label > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    cursor: inherit;
+  }
+}
+
+// Tab n is the n-th label of the row. The rules hide a panel; none shows one.
+@function checked($n: "") {
+  $label: if($n == "", "label", "label:nth-of-type(#{$n})");
+  @return "> #{$row} > #{$label} > input:checked, > :first-child #{$row} > #{$label} > input:checked";
+}
+
+@layer alloy.utilities {
+  // Panel 1 hides while some tab is chosen and it is not tab 1. With no tab
+  // chosen it shows.
+  .tabs:has(#{checked()}):not(:has(#{checked(1)})) > section:nth-of-type(1) {
+    display: none !important;
+  }
+  @for $n from 2 through 12 {
+    .tabs:not(:has(#{checked($n)})) > section:nth-of-type(#{$n}) {
+      display: none !important;
+    }
+  }
+  // Up to 12 tabs: a thirteenth panel never shows.
+  .tabs > section:nth-of-type(n + 13) {
+    display: none !important;
+  }
+}

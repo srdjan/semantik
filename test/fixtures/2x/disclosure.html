@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alloy CSS 2.0 disclosure</title>
+  <link rel="stylesheet" href="../../../dist/alloy.css">
+  <!-- Page CSS. The accordion section keeps the box of the 1.x accordion (1px
+       border, 20px side padding), so the text wraps at the same width as in 1.x.
+       The card rule belongs to U7. -->
+  <style>
+    #faq-card { padding-inline: var(--space-5); border: 1px solid var(--color-border-subtle); }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <button type="button" data-variant="ghost" data-show="focus" aria-label="Close search"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
+    <search tabindex="-1">
+      <form action="#">
+        <input type="search" name="q" placeholder="Search" aria-label="Search invoices and clients" autocomplete="off" enterkeyhint="search">
+      </form>
+      <div data-show="focus">
+        <p>Recent searches</p>
+        <a href="#">overdue</a>
+        <a href="#">Lumen Architects</a>
+        <a href="#">INV-0143</a>
+      </div>
+    </search>
+    <button type="button" data-variant="ghost" aria-label="Help"><i class="material-icons" aria-hidden="true">add</i></button>
+  </header>
+
+  <main class="center">
+    <div class="tabs">
+      <div role="radiogroup" aria-label="Invoices">
+        <label><input type="radio" name="status" checked>All <span>24</span></label>
+        <label><input type="radio" name="status" id="tab-overdue">Overdue <span>3</span></label>
+        <label><input type="radio" name="status">Paid <span>10</span></label>
+        <label><input type="radio" name="status">Drafts <span>2</span></label>
+      </div>
+      <section class="toggle" aria-label="All invoices">
+        <div class="cluster" data-show="off">
+          <search>
+            <form action="#">
+              <input type="search" name="q" data-size="sm" placeholder="Filter by client or number" aria-label="Filter invoices">
+            </form>
+          </search>
+        </div>
+        <div role="status">
+          <div class="cluster" data-show="on">
+            <span>Selected invoices</span>
+            <button type="button" data-size="sm">Remind</button>
+            <button type="button" data-size="sm">Download</button>
+          </div>
+        </div>
+        <table aria-label="All invoices">
+          <tbody>
+            <tr>
+              <td><label><input type="checkbox" name="ids" value="INV-0149" aria-label="Select INV-0149"></label></td>
+              <td>INV-0149</td>
+            </tr>
+            <tr>
+              <td><label><input type="checkbox" name="ids" value="INV-0148" aria-label="Select INV-0148"></label></td>
+              <td>INV-0148</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section><p>Three invoices are overdue.</p></section>
+      <section><p>Ten invoices are paid.</p></section>
+      <section><p>Two drafts are waiting.</p></section>
+    </div>
+
+    <section class="toggle" aria-label="Contents">
+      <label><input type="checkbox" name="contents">Contents</label>
+      <div data-show="on-narrow">
+        <p id="narrow-target">The contents of this page.</p>
+      </div>
+    </section>
+
+    <label class="toggle">
+      <input type="checkbox" aria-label="Save">
+      <span data-variant="secondary" data-show="off">Save</span>
+      <span data-variant="primary" data-show="on">Saved</span>
+    </label>
+
+    <details id="open-details" open>
+      <summary>An open row<span data-show="closed">Show</span><span data-show="open">Hide</span></summary>
+      <div>Details of the open row.</div>
+    </details>
+
+    <div id="hover-demo">
+      <button type="button" data-size="sm">Sort: Latest</button>
+      <div data-show="hover">
+        <a href="#">Latest</a>
+        <a href="#">Most read</a>
+      </div>
+    </div>
+
+    <section id="faq-card" aria-labelledby="questions">
+      <h2 id="questions" class="visually-hidden">Questions</h2>
+      <details name="faq">
+        <summary>When does a client get a reminder on their own?</summary>
+        <p>Three days before the due date, on the day, and every seven days after. Change it in Settings.</p>
+      </details>
+      <details name="faq">
+        <summary>Can a client pay part of an invoice?</summary>
+        <p>Yes. The invoice stays open, showing what's left, until the rest arrives.</p>
+      </details>
+    </section>
+  </main>
+</div>
+</body>
+</html>

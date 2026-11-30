@@ -1,0 +1,283 @@
+// Behaviour of the disclosure components: tabs, bulk bar, accordion, search and
+// hover reveal (docs/plan.md sections 7.10, 7.11, 7.13, 7.14, 9 and 11.5).
+// Expected values are literals, measured in the three bundled engines. The page
+// is test/fixtures/2x/disclosure.html. Every evaluate is synchronous, because a
+// promise evaluate never settles in Firefox with JavaScript off.
+import { test, expect } from '@playwright/test';
+import { blockRemote, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+
+test.use(pageOptions);
+
+const url = `file://${fixtures}2x/disclosure.html`;
+
+test.beforeEach(async ({ page }) => {
+  await blockRemote(page);
+  await openPage(page, url);
+});
+
+const panel = (page, n) => page.locator(`.tabs > section:nth-of-type(${n})`).first();
+const pseudo = (page, selector, pseudoElement, property) =>
+  page.evaluate(
+    ({ selector, pseudoElement, property }) =>
+      getComputedStyle(document.querySelector(selector), pseudoElement).getPropertyValue(property),
+    { selector, pseudoElement, property },
+  );
+const focusRing = 'rgb(54, 19, 134)'; // --color-focus-ring, hsl(258, 75%, 30%), in the light theme
+
+// Flow "Tabs".
+test.describe('tabs', () => {
+  test('at load panel 1 shows and panels 2 to 4 are hidden', async ({ page }) => {
+    await expect(panel(page, 1)).toHaveCSS('display', 'block');
+    await expect(panel(page, 2)).toHaveCSS('display', 'none');
+    await expect(panel(page, 3)).toHaveCSS('display', 'none');
+    await expect(panel(page, 4)).toHaveCSS('display', 'none');
+  });
+
+  test('a click on Overdue shows panel 2 and hides panel 1', async ({ page }) => {
+    await page.locator('#tab-overdue').click();
+    await expect(panel(page, 2)).toHaveCSS('display', 'block');
+    await expect(panel(page, 1)).toHaveCSS('display', 'none');
+  });
+
+  test('with no tab chosen panel 1 shows', async ({ page }) => {
+    await page.evaluate(() => (document.querySelector('input[name="status"]:checked').checked = false));
+    await expect(panel(page, 1)).toHaveCSS('display', 'block');
+    await expect(panel(page, 2)).toHaveCSS('display', 'none');
+  });
+
+  test('a row of 13 tabs with tab 13 chosen shows no panel', async ({ page }) => {
+    await page.evaluate(() => {
+      const tabs = '<label><input type="radio" name="many">Tab</label>'.repeat(12) + '<label><input type="radio" name="many" checked>Tab 13</label>';
+      const sections = '<section><p>Panel</p></section>'.repeat(13);
+      document.querySelector('main').insertAdjacentHTML('beforeend', `<div class="tabs" id="many"><div role="radiogroup" aria-label="Many">${tabs}</div>${sections}</div>`);
+    });
+    expect(
+      await page.evaluate(() => [...document.querySelectorAll('#many > section')].filter((s) => getComputedStyle(s).display !== 'none').length),
+    ).toBe(0);
+  });
+
+  test('a keyboard focus on a tab draws a 2px outline in the focus ring colour', async ({ page }) => {
+    // Bundled WebKit does not Tab to a radio. A key press before a script focus
+    // makes the focus a keyboard focus in all three engines.
+    await page.keyboard.press('Shift');
+    await page.locator('#tab-overdue').focus();
+    const tab = page.locator('.tabs label:has(#tab-overdue)');
+    await expect(tab).toHaveCSS('outline-color', focusRing);
+    await expect(tab).toHaveCSS('outline-style', 'solid');
+    await expect(tab).toHaveCSS('outline-width', '2px');
+    await expect(tab).toHaveCSS('outline-offset', '2px');
+  });
+});
+
+// Flow "Bulk bar".
+test('a checked row checkbox shows the bulk bar and hides the toolbar, and unchecking reverses it', async ({ page }) => {
+  const bar = page.locator('.tabs [data-show="on"]');
+  const toolbar = page.locator('.tabs [data-show="off"]');
+  await expect(bar).toHaveCSS('display', 'none');
+  await expect(toolbar).toHaveCSS('display', 'flex');
+  await page.getByRole('checkbox', { name: 'Select INV-0149' }).check();
+  await expect(bar).toHaveCSS('display', 'flex');
+  await expect(toolbar).toHaveCSS('display', 'none');
+  await page.getByRole('checkbox', { name: 'Select INV-0149' }).uncheck();
+  await expect(bar).toHaveCSS('display', 'none');
+  await expect(toolbar).toHaveCSS('display', 'flex');
+});
+
+// Flow "On narrow".
+test.describe('on-narrow', () => {
+  const part = (page) => page.locator('[data-show="on-narrow"]');
+
+  test('at 375px the part hides until its checkbox is checked', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect(part(page)).toHaveCSS('display', 'none');
+    await page.getByRole('checkbox', { name: 'Contents' }).check();
+    await expect(part(page)).toHaveCSS('display', 'block');
+  });
+
+  test('at 375px the part shows when the page opens at its target', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await openPage(page, `${url}#narrow-target`);
+    await expect(part(page)).toHaveCSS('display', 'block');
+  });
+
+  test('at 1280px the part shows', async ({ page }) => {
+    await expect(part(page)).toHaveCSS('display', 'block');
+  });
+});
+
+// Flow "Label toggle".
+test.describe('label toggle', () => {
+  test('a click swaps Save for Saved', async ({ page }) => {
+    await expect(page.getByText('Save', { exact: true })).toBeVisible();
+    await expect(page.getByText('Saved', { exact: true })).toBeHidden();
+    await page.getByRole('checkbox', { name: 'Save' }).click();
+    await expect(page.getByText('Save', { exact: true })).toBeHidden();
+    await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  });
+
+  test('a keyboard focus rings the label in the focus ring colour', async ({ page }) => {
+    await page.keyboard.press('Shift');
+    await page.getByRole('checkbox', { name: 'Save' }).focus();
+    const label = page.locator('label.toggle');
+    await expect(label).toHaveCSS('outline-color', focusRing);
+    await expect(label).toHaveCSS('outline-style', 'solid');
+    await expect(label).toHaveCSS('outline-width', '2px');
+    await expect(label).toHaveCSS('border-top-left-radius', '4px');
+  });
+});
+
+// Flow "Accordion".
+test.describe('accordion', () => {
+  const items = (page) => page.locator('details[name="faq"]');
+  const open = (page) => page.evaluate(() => [...document.querySelectorAll('details[name="faq"]')].map((d) => d.open));
+
+  test('opening item 2 closes item 1', async ({ page }) => {
+    await items(page).nth(0).locator('summary').click();
+    expect(await open(page)).toEqual([true, false]);
+    await items(page).nth(1).locator('summary').click();
+    expect(await open(page)).toEqual([false, true]);
+  });
+
+  test('the chevron is a 24px mask that turns 180 degrees while open', async ({ page }) => {
+    const summary = 'details[name="faq"] > summary';
+    expect(await pseudo(page, summary, '::after', 'width')).toBe('24px');
+    expect(await pseudo(page, summary, '::after', 'height')).toBe('24px');
+    expect(await pseudo(page, summary, '::after', 'mask-size')).toBe('20px auto');
+    expect(await pseudo(page, summary, '::after', 'mask-image')).toContain('data:image/svg+xml;base64');
+    expect(await pseudo(page, summary, '::after', 'transform')).toBe('none');
+    await page.locator(summary).first().click();
+    expect(await pseudo(page, summary, '::after', 'transform')).toBe('matrix(-1, 0, 0, -1, 0, 0)');
+  });
+
+  // The parity test skips these heights: its 1.x baseline draws the blocked icon
+  // font as the text "expand_more", which wraps the question to 3 lines.
+  test('at 375px the question wraps to 2 lines: the summary is 64px and the item 65px tall', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect(page.locator('details[name="faq"]:first-of-type > summary')).toHaveCSS('height', '64px');
+    await expect(page.locator('details[name="faq"]:first-of-type')).toHaveCSS('height', '65px');
+  });
+
+  test('the chevron has no transition with reduced motion, and 0.2s without', async ({ page }) => {
+    // Measured: without this reload, the switch to no-preference below does not
+    // reach the pseudo-element in any of the three engines.
+    await page.reload();
+    expect(await pseudo(page, 'details[name="faq"] > summary', '::after', 'transition-duration')).toBe('0s');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await pseudo(page, 'details[name="faq"] > summary', '::after', 'transition-duration')).toBe('0.2s');
+    expect(await pseudo(page, 'details[name="faq"] > summary', '::after', 'transition-property')).toBe('transform');
+  });
+
+  test('a summary with data-show parts draws no chevron and swaps Hide for Show', async ({ page }) => {
+    expect(await pseudo(page, '#open-details > summary', '::after', 'content')).toBe('none');
+    await expect(page.locator('#open-details [data-show="open"]')).toBeVisible();
+    await expect(page.locator('#open-details [data-show="closed"]')).toBeHidden();
+    await page.locator('#open-details > summary').click();
+    await expect(page.locator('#open-details [data-show="open"]')).toBeHidden();
+    await expect(page.locator('#open-details [data-show="closed"]')).toBeVisible();
+  });
+});
+
+// Flow "Search".
+test.describe('search', () => {
+  const input = (page) => page.getByRole('searchbox', { name: 'Search invoices and clients' });
+  const close = (page) => page.locator('button[aria-label="Close search"]');
+  const search = '.shell > header search';
+  const readSearch = (page) =>
+    page.evaluate(() => {
+      const box = document.querySelector('.shell > header search').getBoundingClientRect();
+      return { x: box.x, y: box.y, width: box.width, height: box.height };
+    });
+
+  test('at 375px focus fills the screen, shows the close button and locks the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect(close(page)).toHaveCSS('display', 'none');
+    await input(page).click();
+    expect(await readSearch(page)).toEqual({ x: 0, y: 0, width: 375, height: 900 });
+    await expect(page.locator(search)).toHaveCSS('position', 'fixed');
+    await expect(close(page)).toHaveCSS('display', 'flex');
+    await expect(close(page)).toHaveCSS('position', 'fixed');
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('position', 'static');
+  });
+
+  test('at 375px a click on the close button returns the header', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await input(page).click();
+    await close(page).click();
+    await expect(page.locator(search)).toHaveCSS('position', 'relative');
+    await expect(close(page)).toHaveCSS('display', 'none');
+    expect(await page.evaluate(() => document.querySelector('.shell > header search').contains(document.activeElement))).toBe(false);
+  });
+
+  test('at 1280px the close button stays hidden and the panel shows below the input', async ({ page }) => {
+    await input(page).click();
+    await expect(close(page)).toHaveCSS('display', 'none');
+    const panel = page.locator(`${search} > [data-show="focus"]`);
+    await expect(panel).toHaveCSS('display', 'block');
+    await expect(panel).toHaveCSS('position', 'absolute');
+    expect(
+      await page.evaluate(() => {
+        const field = document.querySelector('.shell > header search input').getBoundingClientRect();
+        const box = document.querySelector('.shell > header search > [data-show="focus"]').getBoundingClientRect();
+        return box.top - field.bottom;
+      }),
+    ).toBe(4);
+  });
+
+  test('the panel is hidden while the search has no focus', async ({ page }) => {
+    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('display', 'none');
+  });
+
+  test('the icon is 40px wide, and 32px wide beside a small field', async ({ page }) => {
+    expect(await pseudo(page, `${search} form`, '::before', 'width')).toBe('40px');
+    expect(await pseudo(page, `.tabs search form`, '::before', 'width')).toBe('32px');
+  });
+});
+
+// Flow "Hover reveal" (change 2).
+test.describe('hover reveal', () => {
+  const part = '#hover-demo > [data-show="hover"]';
+
+  test('with a mouse the part hides until hover or keyboard focus', async ({ page }) => {
+    await expect(page.locator(part)).toHaveCSS('display', 'none');
+    await page.locator('#hover-demo').hover();
+    await expect(page.locator(part)).toHaveCSS('display', 'block');
+    await page.mouse.move(0, 0);
+    await expect(page.locator(part)).toHaveCSS('display', 'none');
+    await page.getByRole('button', { name: 'Sort: Latest' }).focus();
+    await expect(page.locator(part)).toHaveCSS('display', 'block');
+  });
+
+  test.describe('with touch', () => {
+    test.use({ hasTouch: true });
+
+    test('the part shows without a tap', async ({ page }) => {
+      expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+      await expect(page.locator(part)).toHaveCSS('display', 'block');
+    });
+  });
+});
+
+// Flow "Forced colours": the system colours of each engine. Bundled WebKit
+// emulation does not replace author colours (measured in U4).
+const forcedTabs = {
+  chromium: { checked: 'rgba(5, 0, 73, 0.8)', unchecked: 'rgb(255, 255, 255)' },
+  firefox: { checked: 'rgb(51, 153, 255)', unchecked: 'rgb(255, 255, 255)' },
+  webkit: { checked: 'rgba(128, 188, 254, 0.6)', unchecked: 'rgb(255, 255, 255)' },
+};
+
+test.describe('with forced colours', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+  });
+
+  test('the checked tab and an unchecked tab draw their bottom borders in other colours', async ({ page, browserName }) => {
+    await expect(page.locator('.tabs label:has(> input[checked])')).toHaveCSS('border-bottom-color', forcedTabs[browserName].checked);
+    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('border-bottom-color', forcedTabs[browserName].unchecked);
+  });
+
+  test('the chevron and the search icon draw in CanvasText', async ({ page }) => {
+    expect(await pseudo(page, 'details[name="faq"] > summary', '::after', 'background-color')).toBe('rgb(0, 0, 0)');
+    expect(await pseudo(page, '.shell > header search form', '::before', 'background-color')).toBe('rgb(0, 0, 0)');
+  });
+});
