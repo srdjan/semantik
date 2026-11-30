@@ -1,0 +1,27 @@
+// Bombadil properties for test/fixtures/2x/layout.html. Bombadil clicks,
+// scrolls, types and presses Tab at random, and checks these properties in
+// every state. Each extractor runs in the page, so it must be self-contained.
+import { actions, always, extract, now } from '@antithesishq/bombadil';
+
+export * from '@antithesishq/bombadil/browser/defaults';
+
+// Tab moves the focus, so the focus property has states to check.
+export const tab = actions(() => [{ PressKey: { code: 9 } }]);
+
+// The page never scrolls sideways.
+const overflow = extract(({ document }) => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+export const noHorizontalOverflow = always(() => overflow.current <= 0);
+
+// After a Tab, the sticky header covers no part of the focused element.
+const lastKey = extract(({ lastAction }) =>
+  lastAction !== null && typeof lastAction === 'object' && 'PressKey' in lastAction ? lastAction.PressKey.code : null,
+);
+const focusUnderHeader = extract(({ document }) => {
+  const header = document.querySelector('.shell > header');
+  const focused = document.activeElement;
+  if (header === null || focused === null || focused === document.body || header.contains(focused)) return false;
+  const bar = header.getBoundingClientRect();
+  const box = focused.getBoundingClientRect();
+  return box.top < bar.bottom && box.bottom > bar.top;
+});
+export const focusClearOfHeader = always(now(() => lastKey.current === 9).implies(() => !focusUnderHeader.current));
