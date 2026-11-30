@@ -1,0 +1,43 @@
+{
+  "name": "@alloyhtml/css",
+  "version": "1.3.0",
+  "description": "A CSS kit for server-rendered apps: utilities, components and themes that work with JavaScript off.",
+  "style": "dist/alloy.css",
+  "files": [
+    "dist",
+    "scss",
+    "ai",
+    "bin",
+    "example.html"
+  ],
+  "bin": {
+    "css": "bin/cli.mjs",
+    "alloy-check": "bin/check.mjs"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "prepublishOnly": "node build.mjs"
+  },
+  "keywords": [
+    "css",
+    "scss",
+    "utility",
+    "design-system",
+    "no-javascript",
+    "html"
+  ],
+  "homepage": "https://alloyhtml.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alloyhtml/css.git"
+  },
+  "author": "Fandy Pradana",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "sass": "1.77.6"
+  }
+}

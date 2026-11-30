@@ -1,0 +1,61 @@
+// Show one thing or another by a checkbox, with no script. .toggle goes on
+// a <label> holding a checkbox (Save / Saved, Follow / Following), or on any
+// area with checkboxes in it (a bar that shows while rows are picked, a
+// monthly / yearly switch). While any checkbox inside is checked, its
+// .show-when-on parts show; while none is, its .show-when-off parts.
+//
+//   <label class="toggle">
+//     <input type="checkbox" aria-label="Save">
+//     <i class="show-when-off">favorite_border</i>
+//     <i class="show-when-on">favorite</i>
+//   </label>
+//
+// A part that appears (a bar of bulk actions) goes inside an always-present
+// <div role="status">, so screen readers announce it when it shows.
+//
+// Toggles don't nest: an area's checkboxes would reach a toggle inside it.
+.toggle:not(:has(input[type="checkbox"]:checked)) .show-when-on,
+.toggle:has(input[type="checkbox"]:checked) .show-when-off {
+  display: none;
+}
+
+// On a label the toggle is the button: its checkbox stays in the page for
+// keyboards and screen readers, unseen, and keyboard focus rings the label.
+:where(label).toggle {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+:where(label).toggle > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  z-index: 1;
+  cursor: inherit;
+}
+:where(label).toggle:has(> input:focus-visible) {
+  outline: 2px solid var(--color-primary-1);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// A checkbox in a <label> inside a toggle area (a close button, a section
+// heading): keyboard focus rings the label, as it does on a label toggle.
+:where(.toggle) label:has(> input[type="checkbox"]:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// .show-when-on-sm: up to 768px it shows only while the toggle is on, or
+// while a link has jumped to something inside it (contents, a footnote);
+// on a wider screen it always shows. Sections that fold to their heading
+// on a phone and stay open on a desktop.
+@media (max-width: 768px) {
+  .toggle:not(:has(input[type="checkbox"]:checked, :target)) .show-when-on-sm {
+    display: none;
+  }
+}
