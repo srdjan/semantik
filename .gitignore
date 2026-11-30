@@ -23,3 +23,8 @@ Thumbs.db
 
 # Misc
 *.local
+
+# Demos and Playwright output
+demos/
+test-results/
+playwright-report/

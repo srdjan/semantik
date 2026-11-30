@@ -63,7 +63,7 @@ Each decision has options and one recommendation. On 2026-11-30 the user confirm
 
 **D11. Migration tooling.** Option A: a migration guide plus the checker hints, and no codemod (recommended). Option B: a codemod for mechanical renames. Reason for A: most 1.x markup needs a decision about meaning, for example which tone a red pill has. A codemod handles only the easy part.
 
-**D12. Menu placement without anchor positioning, at 769px and wider.** Option A: the default placement of the browser (centred in the viewport) with the kit panel look (recommended). Option B: the bottom sheet at every width. Reason for A: the `viewport-aware-dropdowns` guide names centred placement as the fallback for a popover without anchor positioning. A bottom sheet on a wide screen is far from the button that opened it. The guide data lists anchor positioning in Chrome 157, Edge 157 and Safari 27, and not in Firefox. So every Firefox user gets this fallback. Earlier Chrome and Safari versions can pass the `@supports` test with partial support. U0 measures which bundled engines pass it.
+**D12. Menu placement without anchor positioning, at 769px and wider.** Option A: the default placement of the browser (centred in the viewport) with the kit panel look (recommended). Option B: the bottom sheet at every width. Reason for A: the `viewport-aware-dropdowns` guide names centred placement as the fallback for a popover without anchor positioning. A bottom sheet on a wide screen is far from the button that opened it. Per `@mdn/browser-compat-data` 8.1.11, the `@supports (position-area: block-end)` test passes from Chrome and Edge 144, Firefox 148 and Safari 26. Every browser at the floor gets this fallback. All three bundled engines pass the test (U0, `docs/reports/u0-platform.md`).
 
 **D13. Browser floor.** Option A: keep the 1.x floor (Chrome and Edge 123, Firefox 125, Safari 17.5) with its two documented exceptions (recommended). The exceptions: dialog command buttons need Chrome and Edge 135, Firefox 144 and Safari 26.2 (`README.md:202`), and exclusive accordions need Firefox 130. Below those versions, a dialog needs another way to open and close, and accordion items open independently. Option B: raise the floor to the versions that the exceptions need. Reason for A: the conversion must not change who can use the kit. 2.0 adds no new exception. Any 2.0 feature above the floor must degrade to a working result.
 
@@ -218,7 +218,7 @@ Per D13, the floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, with the
 | Feature | Support data | Use in 2.0 |
 | --- | --- | --- |
 | Popover | Baseline since 2025-01-27 (newly available); 1.x already depends on it | menus, drawer, toast |
-| Anchor positioning | Chrome 157, Edge 157, Safari 27; not Firefox | menu placement at 769px and wider, inside `@supports`; fallback per D12; earlier partial support: confirm with `CSS.supports` in each engine |
+| Anchor positioning | `anchor-name`: Chrome and Edge 125, Firefox 147, Safari 26; `position-area: block-end`: Chrome and Edge 144, Firefox 148, Safari 26 (U0) | menu placement at 769px and wider, inside `@supports (position-area: block-end)`; fallback per D12 |
 | Interest invokers; `popover="hint"` | Chrome and Edge 149; `hint`: Chrome and Edge 151, Firefox 153; neither in Safari | not used (D8) |
 | `switch` attribute | Safari 17.4 only | matched when present; styled through `role="switch"` |
 | `accent-color` | Chrome 93, Edge 93, Firefox 92, Safari 26.2 | not used (D9) |
@@ -229,8 +229,8 @@ Per D13, the floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, with the
 | Container size queries | Baseline since 2023-02-14 (widely available) | the table region only |
 | CSS masks | Baseline since 2023-12-07 (widely available) | checkbox, radio, chevron and search icons |
 | `transition-behavior` | Baseline since 2024-08-06 | overlay transitions (as in 1.x) |
-| `content: attr() / ""` | Firefox 128 (MDN data, per the astra review); others: confirm | tooltip text hidden from assistive technology; without it, a link shows no tip (section 7.2) |
-| `@layer`, `:has()`, `<search>`, `meter` styling | confirm | layers, state styles, search, share bars |
+| `content: attr() / ""` | Chrome 77, Edge 79, Firefox 128, Safari 17.4 (U0) | tooltip text hidden from assistive technology; without it, a link shows no tip (section 7.2) |
+| `@layer`, `:has()`, `<search>`, `meter` styling | `@layer`: Chrome and Edge 99, Firefox 97, Safari 15.4; `:has()`: Chrome and Edge 105, Firefox 121, Safari 15.4; `<search>`: Chrome, Edge and Firefox 118, Safari 17; `meter` pseudo-elements: all four (U0) | layers, state styles, search, share bars |
 
 ### 5.7 Build
 
@@ -446,7 +446,7 @@ A heading inside a `card` takes the card title size. Each `div` in `dl.stats` is
 
 The `meter` replaces three inline widths in the example. The 1.x bar is decorative, so 2.0 gives the meter an accessible name from the visible client name.
 
-Styling a `meter` differs between engines. Each engine has its own pseudo-elements, and Chrome drops the bar under `appearance: none`. U0 builds a prototype and measures whether the bar and its fill take the token colours in all three engines, without script. If the prototype fails in any engine, 2.0 uses the fallback: `<span class="share" style="--share: 67%" aria-hidden="true">`, a decorative bar as in 1.x. The `share` class then becomes the 15th component noun.
+Styling a `meter` differs between engines. Each engine has its own pseudo-elements, and Chrome drops the bar under `appearance: none`. U0 builds a prototype and measures whether the bar and its fill take the token colours in all three engines, without script. If the prototype fails in any engine, 2.0 uses the fallback: `<span class="share" style="--share: 67%" aria-hidden="true">`, a decorative bar as in 1.x. The `share` class then becomes the 15th component noun. Result (U0): the prototype passes in the three bundled engines with `appearance: auto` and with `appearance: none`. The fill and the track take the token colours, and each meter takes its name from `aria-labelledby`. Chromium 159 does not drop the bar under `appearance: none`. 2.0 uses `meter`, and the fallback is not used. The floor versions were not tested.
 
 ### 7.9 Shell, drawer and menu
 
@@ -644,8 +644,8 @@ Decorative identity colours, for example a violet avatar, have no tone. The exam
 
 The parity suite permits only the differences in this list. Each item states whether it is confirmed or probable.
 
-1. Menu without anchor positioning. Probable defect in 1.x: `_menu.scss:19-20` sets `margin: 0` at every width, and `_menu.scss:33-35` sets `position-area` inside a width query without `@supports`. A browser without anchor positioning then shows the menu at the top-left corner. U0 confirms the defect in each engine that lacks support. 2.0 uses the placement in section 7.9.
-2. Reveal on parent hover. Probable defect in 1.x: on a touch screen, `.show-on-parent-hover` parts stay hidden until a tap. U0 confirms with touch emulation on the 1.x fixture page. 2.0 hides these parts only inside the hover media query.
+1. Menu without anchor positioning. Defect in 1.x, confirmed by simulation: `_menu.scss:19-20` sets `margin: 0` at every width, and `_menu.scss:33-35` sets `position-area` inside a width query without `@supports`. A browser without anchor positioning then shows the menu at the top-left corner. All three bundled engines support anchor positioning, so U0 simulated its absence with `position-area: none`. The open 1.x menu then sat at (0, 4) in each engine, the top-left corner plus its 4px top margin. Its button was at (500, 300). Per `@mdn/browser-compat-data`, `position-area` is missing in Chrome 123 to 128, Firefox 125 to 146 and Safari 17.5 to 25. A run in one of these versions would observe the defect directly. 2.0 uses the placement in section 7.9.
+2. Reveal on parent hover. Defect in 1.x, confirmed with touch emulation in the three bundled engines: with `(hover: none)`, a `.show-on-parent-hover` part is hidden. A tap on its parent link shows the part and also follows the link, so a real address leaves the page. 2.0 hides these parts only inside the hover media query.
 3. Focus ring colour. Confirmed in source: tabs (`_tabs.scss:39`) and label toggles (`_toggle.scss:40`) use `--color-primary-1` for the ring. Other parts use `--color-focus-ring`. 2.0 uses `--color-focus-ring` everywhere.
 4. Link colour by default. Confirmed in source: 1.x resets every `a` to inherit its colour (`_reset.scss:41-44`) and needs the `.a` class for the link colour. 2.0 gives `a` the link colour by default. Component rules reset it.
 5. Table stacking. Confirmed by design: stacking follows the width of the table region, not the viewport.
@@ -694,7 +694,7 @@ Both the baseline run and every later run block remote requests, including the w
 
 A script loads the 1.x `example.html` and a 1.x fixture page with the 1.x `dist/alloy.css`. The fixture page `test/fixtures/1x/components.html` holds the components that the example does not have: skeleton, `float-label`, `expand-row`, `show-on-parent-hover` and `icon-until-focus-sm`.
 
-The script records computed styles for a fixed list of elements. The list covers at least one instance of every component. The file `test/fixtures/locators.json` holds one entry for each element. U0 writes the key, the 1.x locator and the owner unit of each entry. The owner unit adds the 2.0 locator when it writes its fixture page. An entry can also name a pseudo-element in an optional `pseudo` field, for example `::after` for a tooltip. A locator uses role and accessible name where the element has them, and a CSS selector otherwise, for example for a card or a badge. The script runs at 375, 768 and 1280 pixels, in the light, dark and midnight themes. The result is a committed JSON file per engine with literal values.
+The script records computed styles for a fixed list of elements. The list covers at least one instance of every component. The file `test/fixtures/locators.json` holds one entry for each element. U0 writes the key, the 1.x locator and the owner unit of each entry. The owner unit adds the 2.0 locator when it writes its fixture page. A locator can also name a pseudo-element in an optional `pseudo` field, so the 1.x locator and the 2.0 locator each name their own. For example, the 1.x tooltip is a `.tip` child element, and the 2.0 tooltip is `::after`. A locator uses role and accessible name where the element has them, and a CSS selector otherwise, for example for a card or a badge. The script runs at 375, 768 and 1280 pixels, in the light, dark and midnight themes. The result is a committed JSON file per engine with literal values.
 
 ### 11.4 Parity
 
@@ -766,7 +766,7 @@ When a unit reaches its turn budget, the executor stops and returns its status a
 1. Element defaults reach markup that the author did not write for Alloy, for example the tables of a Markdown renderer. Mitigation: page CSS without a layer wins, and shadow DOM content does not match document selectors. A full opt-out region (`@scope` with a limit) is out of scope, because `@scope` is above the Firefox floor.
 2. Containment. `container-type: inline-size` stops an element from taking its width from its content. In some engines at the floor, a query container is also the containing block for fixed-position descendants (WebKit bug 277122, per the astra review). Mitigation: the table region is the only container, and it is a block that fills its column. Its menus and dialogs are in the top layer. Check: the containment flow in U7.
 3. Style recalculation cost of `:has()`. The tabs use 12 `:has()` rules, and the toggle, table and fold rules add more. Check: U10 measures style recalculation time on a page with 1,000 table rows, for 1.x and for 2.0. This needs measurement.
-4. Assistive technology and the CSS tooltip. Firefox 125 to 127 do not parse the alt-text form of `content` (per the astra review). Mitigation: a button is not affected, because its children are presentational, and a link shows no tip in such a browser (section 7.2). Check: the tooltip flow in U6 asserts the accessibility snapshot in each bundled engine. If every bundled engine parses the alt-text form, no bundled engine runs the `@supports not` branch. U0 records whether this machine can drive Firefox 125 to test it. A VoiceOver check is manual and probably not available here.
+4. Assistive technology and the CSS tooltip. Firefox 125 to 127 do not parse the alt-text form of `content` (`@mdn/browser-compat-data`, U0). Mitigation: a button is not affected, because its children are presentational, and a link shows no tip in such a browser (section 7.2). Check: the tooltip flow in U6 asserts the accessibility snapshot in each bundled engine. If every bundled engine parses the alt-text form, no bundled engine runs the `@supports not` branch. U0 records whether this machine can drive Firefox 125 to test it. A VoiceOver check is manual and probably not available here.
 5. `appearance: none` on a Safari `switch` input. Check: U4 runs the switch flow in WebKit.
 6. Reset exception: `box-sizing` stays on `*`. A web component that sets another box model on `:host` loses. The README states this.
 7. Header shrink rule. `th:has(> .visually-hidden:only-child)` also matches a header with visible text plus a `visually-hidden` span, and that column then shrinks. The reference documents the rule.
@@ -781,7 +781,7 @@ These items have no value yet. The plan does not estimate them.
 2. Count of class tokens in the 2.0 example, compared with the 2,242 class tokens in 1.x.
 3. Count of page CSS rules that U8 needs for 1.x uses with no element or component mapping.
 4. Style recalculation time for risk 3.
-5. Anchor positioning, `<search>`, `content: attr() / ""` and `meter` styling support per bundled engine, from U0.
+5. Anchor positioning, `<search>`, `content: attr() / ""` and `meter` styling support per bundled engine, from U0. Measured: `docs/reports/u0-platform.md`.
 6. Default gap of each layout primitive, from U3.
 7. Turns used per unit compared with its budget, recorded for later planning.
 
@@ -854,4 +854,4 @@ During the round-2 source check, Opus found one more error. Draft 2 cited `_draw
 
 ### Unchecked reviewer claims
 
-Two statements in this log rest on the reviewers' sources and not on a check by Opus: Firefox 128 for the alt-text form of `content` (A7, A23), and WebKit bug 277122 with its fix after Safari 17.5 (A9, A22). U0 confirms the first. The second needs no action, because the table region is now the only container and the containment flow covers it.
+Two statements in this log rest on the reviewers' sources and not on a check by Opus: Firefox 128 for the alt-text form of `content` (A7, A23), and WebKit bug 277122 with its fix after Safari 17.5 (A9, A22). U0 confirmed the first from `@mdn/browser-compat-data` 8.1.11. The second needs no action, because the table region is now the only container and the containment flow covers it.

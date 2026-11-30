@@ -17,6 +17,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test \"test/**/*.test.mjs\"",
+    "test:e2e": "playwright test",
     "prepublishOnly": "node build.mjs"
   },
   "keywords": [
@@ -38,6 +39,8 @@
     "access": "public"
   },
   "devDependencies": {
+    "@mdn/browser-compat-data": "8.1.11",
+    "@playwright/test": "1.65.1",
     "sass": "1.77.6"
   }
 }

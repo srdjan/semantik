@@ -1,0 +1,70 @@
+{
+  "engine": "webkit",
+  "version": "27.2",
+  "supports": {
+    "anchor-name: --a": true,
+    "position-area: bottom": true,
+    "position-area: block-end": true,
+    "position-try-fallbacks: flip-block": true,
+    "top: anchor(bottom)": true,
+    "content: \"\" / \"\"": true,
+    "content: attr(data-tooltip) / \"\"": true,
+    "selector(:has(a))": true,
+    "container-type: inline-size": true,
+    "CSSLayerBlockRule": true,
+    "search element interface": "HTMLElement",
+    "search element display": "block",
+    "search role count": 1,
+    "unlayered beats layer": true
+  },
+  "meter": {
+    "appearance: auto": {
+      "size": "200x16",
+      "fillPixel": "rgb(118, 73, 223)",
+      "trackPixel": "rgb(236, 240, 243)",
+      "fillToken": "rgb(118, 73, 223)",
+      "trackToken": "rgb(236, 240, 243)",
+      "namedMeters": 1
+    },
+    "appearance: none": {
+      "size": "200x16",
+      "fillPixel": "rgb(118, 73, 223)",
+      "trackPixel": "rgb(236, 240, 243)",
+      "fillToken": "rgb(118, 73, 223)",
+      "trackToken": "rgb(236, 240, 243)",
+      "namedMeters": 1
+    }
+  },
+  "menu": {
+    "bundled": {
+      "anchorSupported": true,
+      "button": {
+        "x": 500,
+        "y": 300,
+        "height": 29
+      },
+      "menu": {
+        "x": 500,
+        "y": 333
+      }
+    },
+    "simulated: position-area none": {
+      "anchorSupported": true,
+      "button": {
+        "x": 500,
+        "y": 300,
+        "height": 29
+      },
+      "menu": {
+        "x": 0,
+        "y": 4
+      }
+    }
+  },
+  "touchHover": {
+    "hoverNone": true,
+    "displayBeforeTap": "none",
+    "displayAfterTap": "block",
+    "hashAfterTap": "#products"
+  }
+}
