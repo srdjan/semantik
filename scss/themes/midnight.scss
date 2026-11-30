@@ -5,16 +5,16 @@
 // or let the visitor's device decide:
 //   <link rel="stylesheet" href="/assets/css/themes/midnight.css" media="(prefers-color-scheme: dark)">
 
-@import "../variable";
-@import "../mixin";
+@use "../variable" as v;
+@use "dark-extras" as extras;
 
-:root {
-  @include midnight-theme-tokens;
+// The same layer as the kit's tokens, so the theme file wins by coming later.
+@layer alloy.tokens {
+  :root {
+    @include v.midnight-theme-tokens;
+  }
+
+  // Midnight's cards are lighter than Dark's, so its coloured text keeps less
+  // colour and more white to clear 4.5:1 on the tints.
+  @include extras.dark-extras(35%, 60%);
 }
-
-// Midnight's cards are lighter than Dark's, so its coloured text keeps less
-// colour and more white to clear 4.5:1 on the tints.
-$ink-hue-share: 35%;
-$ink-brand-share: 60%;
-
-@import "dark-extras";

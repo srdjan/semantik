@@ -17,7 +17,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test \"test/**/*.test.mjs\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "node build.mjs && playwright test",
     "prepublishOnly": "node build.mjs"
   },
   "keywords": [

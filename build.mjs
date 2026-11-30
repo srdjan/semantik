@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { compile } from 'sass';
 
 const files = {
-  alloy: 'scss/index.scss',
+  alloy: 'scss/alloy.scss',
   'themes/dark': 'scss/themes/dark.scss',
   'themes/midnight': 'scss/themes/midnight.scss',
 };

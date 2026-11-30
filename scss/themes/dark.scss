@@ -5,16 +5,16 @@
 // or let the visitor's device decide:
 //   <link rel="stylesheet" href="/assets/css/themes/dark.css" media="(prefers-color-scheme: dark)">
 
-@import "../variable";
-@import "../mixin";
+@use "../variable" as v;
+@use "dark-extras" as extras;
 
-// Lighter cards than a black theme, so text on a tint needs more lift (the
-// same shares as Midnight).
-$ink-hue-share: 35%;
-$ink-brand-share: 60%;
+// The same layer as the kit's tokens, so the theme file wins by coming later.
+@layer alloy.tokens {
+  :root {
+    @include v.dark-theme-tokens;
+  }
 
-:root {
-  @include dark-theme-tokens;
+  // Lighter cards than a black theme, so text on a tint needs more lift (the
+  // same shares as Midnight).
+  @include extras.dark-extras(35%, 60%);
 }
-
-@import "dark-extras";

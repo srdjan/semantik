@@ -1,0 +1,92 @@
+@use "../variable" as v;
+
+@layer alloy.tokens {
+  // The light theme's values on :root: the kit's built-in look. A theme file
+  // in themes/ (linked after this stylesheet) replaces them.
+  :root {
+    color-scheme: light;
+    @include v.light-theme-tokens;
+
+    // Space scale: the 1.x gap list $sizes-gutter.
+    --space-0: 0;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 40px;
+
+    // Radius: the 1.x classes rounded-N.
+    --radius-0: 0px;
+    --radius-4: 4px;
+    --radius-8: 8px;
+    --radius-12: 12px;
+    --radius-16: 16px;
+    --radius-20: 20px;
+
+    // Shadow: the 1.x classes shadow-N.
+    --shadow-1: 1px 1px 4px rgba(180, 187, 208, 0.2);
+    --shadow-2: 3px 3px 8px rgba(180, 187, 208, 0.4);
+    --shadow-3: 5px 5px 12px rgba(180, 187, 208, 0.6);
+    --shadow-4: 7px 7px 16px rgba(180, 187, 208, 0.8);
+
+    // Font size and line height: the 1.x base headings (h1 to h6) and the
+    // classes text-body-N.
+    --font-size-h1: 40px;
+    --line-height-h1: 48px;
+    --font-size-h2: 32px;
+    --line-height-h2: 42px;
+    --font-size-h3: 28px;
+    --line-height-h3: 36px;
+    --font-size-h4: 24px;
+    --line-height-h4: 34px;
+    --font-size-h5: 20px;
+    --line-height-h5: 28px;
+    --font-size-h6: 18px;
+    --line-height-h6: 28px;
+    --font-size-body-1: 16px;
+    --line-height-body-1: 24px;
+    --font-size-body-2: 14px;
+    --line-height-body-2: 20px;
+    --font-size-body-3: 12px;
+    --line-height-body-3: 16px;
+    --font-size-body-4: 10px;
+    --line-height-body-4: 16px;
+
+    // Component tokens that 1.x defines on :root. The dark themes swap them.
+    // The arrow on a <select>; a calendar on a date field and a clock on a
+    // time field, in place of the browser's own icon. (An arrow on an empty
+    // date field read as a broken select on a phone.) Variables, so a dark
+    // theme swaps in a lighter stroke.
+    --field-calendar: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cmVjdCB4PSIyLjY3IiB5PSIzLjMzIiB3aWR0aD0iMTAuNjciIGhlaWdodD0iMTAiIHJ4PSIxLjMzIiBzdHJva2U9IiM2NjY4NkIiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIvPjxwYXRoIGQ9Ik0yLjY3IDYuNjdIMTMuMzNNNS4zMyAyVjQuNjdNMTAuNjcgMlY0LjY3IiBzdHJva2U9IiM2NjY4NkIiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+");
+    --field-clock: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNS42NyIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiLz48cGF0aCBkPSJNOCA1VjhMMTAgOS4zMyIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+    --field-arrow: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cGF0aCBkPSJNNCA2TDggMTBMMTIgNiIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+    // Placeholder bar fill of a loading region.
+    --skeleton-color: #E7E7E7;
+  }
+
+  // The tone tier: three values for each meaning. A palette step reads its
+  // theme role variable first, as the 1.x utility of the same name does:
+  // --tint-* for a background (.bg-*), --ink-* for text (.text-*) and
+  // --tint-border-* for a border (.border-*). In light none of them exist,
+  // so each shows its palette value.
+  @each $tone, $bg, $fg, $border in (
+    ("accent", "primary-light-1", "primary-dark-1", "primary-light-3"),
+    ("info", "blue-light-1", "blue-dark-1", "blue-light-3"),
+    ("success", "green-light-1", "green-dark-2", "green-light-3"),
+    ("danger", "red-light-1", "red-dark-1", "red-light-3")
+  ) {
+    [data-tone="#{$tone}"] {
+      --tone-bg: var(--tint-#{$bg}, var(--color-#{$bg}));
+      --tone-fg: var(--ink-#{$fg}, var(--color-#{$fg}));
+      --tone-border: var(--tint-border-#{$border}, var(--color-#{$border}));
+    }
+  }
+  [data-tone="neutral"] {
+    --tone-bg: var(--color-bg-sunken);
+    --tone-fg: var(--color-text-secondary);
+    --tone-border: var(--color-border-subtle);
+  }
+}

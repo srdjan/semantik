@@ -129,6 +129,25 @@ The space scale comes from the 1.x gap list `$sizes-gutter` (`_flex.scss:51`):
 
 U1 writes the tables for radius, shadow and font size in the same form, with the 1.x values unchanged. Correction: `_variable.scss` has none of these values. They are literals in `_border-radius.scss`, `_shadow.scss`, `_typography-component.scss` and `_typography-utility.scss`. The control heights are the component token `--control-h` on `.button` and the fields in 1.x, so U4 keeps them with its components. A token name keeps the step of its 1.x class, for example `rounded-8` gives `--radius-8`, `shadow-3` gives `--shadow-3`, and `text-body-2` gives `--font-size-body-2` and `--line-height-body-2`.
 
+Radius (`_border-radius.scss`, classes `rounded-N`):
+
+| Token | `--radius-0` | `--radius-4` | `--radius-8` | `--radius-12` | `--radius-16` | `--radius-20` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Value | 0px | 4px | 8px | 12px | 16px | 20px |
+
+Shadow (`_shadow.scss`, classes `shadow-N`):
+
+| Token | `--shadow-1` | `--shadow-2` | `--shadow-3` | `--shadow-4` |
+| --- | --- | --- | --- | --- |
+| Value | 1px 1px 4px rgba(180, 187, 208, 0.2) | 3px 3px 8px rgba(180, 187, 208, 0.4) | 5px 5px 12px rgba(180, 187, 208, 0.6) | 7px 7px 16px rgba(180, 187, 208, 0.8) |
+
+Font size and line height. The heading rows come from the base `h1` to `h6` rules in `_typography-component.scss`. The body rows come from the classes `text-body-N` in `_typography-utility.scss`. The utility classes `h1` to `h6` have other line heights (44px, 36px, 32px, 28px, 24px, 22px), and 2.0 drops them.
+
+| Token step | `h1` | `h2` | `h3` | `h4` | `h5` | `h6` | `body-1` | `body-2` | `body-3` | `body-4` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `--font-size-*` | 40px | 32px | 28px | 24px | 20px | 18px | 16px | 14px | 12px | 10px |
+| `--line-height-*` | 48px | 42px | 36px | 34px | 28px | 28px | 24px | 20px | 16px | 16px |
+
 The tone tier gives each meaning three values: a background, a foreground and a border. The five tones are `accent`, `info`, `success`, `danger` and `neutral`. The `[data-tone]` attribute sets `--tone-bg`, `--tone-fg` and `--tone-border` from the tokens of its tone. Each component that supports a tone reads those three tokens. Any other element with `data-tone` reads only `--tone-fg` as its text colour.
 
 The tone table copies the colour classes that the 1.x example and the Pill section of `reference.md` use for each meaning:
@@ -702,7 +721,7 @@ The script records computed styles for a fixed list of elements. The list covers
 
 Each conversion unit writes a 2.0 fixture page for its components, for example `test/fixtures/2x/controls.html`. The fixture holds the same content as the 1.x elements in the locator map. The parity test compares properties that do not depend on the page layout: colours, font, padding, border, radius, height and gap. Each value must equal the baseline value exactly, except for the changes in section 9. Geometry parity (position and width) runs only on the full example page in U8. The parity test iterates the locator map, which is a census test and is permitted.
 
-U1 writes the parity test, `test/e2e/parity.spec.mjs`, and the shared reader, `test/support/styles.mjs`, which the baseline spec also uses. An owner unit adds a `v2` object to each of its entries: `page` (the fixture name in `test/fixtures/2x/`), the locator (`css`, or `role` and `name`) and an optional `pseudo`. Two optional fields hold the permitted differences. `changes` maps a property to the number of its section 9 change and a literal value for each theme. `skip` maps a property to the reason that it cannot be compared. Only `body` uses `skip`, for `height`, because the page height depends on the page content. Any other `skip` needs the approval of Opus. The parity test compares only entries that have a `v2` object.
+U1 writes the parity test, `test/e2e/parity.spec.mjs`, and the shared reader, `test/support/styles.mjs`, which the baseline spec also uses. An owner unit adds a `v2` object to each of its entries: `page` (the fixture name in `test/fixtures/2x/`), the locator (`css`, or `role` and `name`) and an optional `pseudo`. Two optional fields hold the permitted differences. `changes` maps a property to the number of its section 9 change and a literal value for each theme. A change to `color` also changes each `border-*-color` that computes to `currentcolor`, so `changes` lists those border colours under the same change. `base-a` is the first example. `skip` maps a property to the reason that it cannot be compared. Only `body` uses `skip`, for `height`, because the page height depends on the page content. Any other `skip` needs the approval of Opus. The parity test compares only entries that have a `v2` object.
 
 Before U1, five U1 entries on the example page got their look from utility classes, not from base element styles. U1 moves `h1`, `p`, `a` and `a-color-reset` to U8, which writes the 2.0 example markup, and `ul-unstyled` to U3, which owns the `stack` gap.
 

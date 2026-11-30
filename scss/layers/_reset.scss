@@ -1,0 +1,51 @@
+// The kit's layers, lowest priority first. This is the first module that
+// alloy.scss loads, so this statement is the first thing in alloy.css and
+// fixes the order for every rule after it. Sass allows no plain CSS before
+// @use, so the statement lives here, not in alloy.scss.
+@layer alloy.reset, alloy.tokens, alloy.base, alloy.layout, alloy.components, alloy.utilities;
+
+@layer alloy.reset {
+  // Universal box-sizing. The one rule on *: nearly every component depends
+  // on it. Margin and padding are reset by element type below, because a
+  // rule on * would override the styles inside a web component.
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  // Remove margins and padding from most elements
+  body, h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote, dl, dd {
+    margin: 0;
+    padding: 0;
+  }
+
+  // A fieldset groups fields without drawing a box; legend sits flush.
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+  }
+
+  // Images and media
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  // Form elements
+  button, input, textarea, select {
+    font: inherit;
+    margin: 0;
+  }
+
+  // Tables
+  table {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+}

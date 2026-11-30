@@ -8,11 +8,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../bin/check.mjs', import.meta.url));
+const css1x = fileURLToPath(new URL('./fixtures/1x/alloy.css', import.meta.url));
 
 function check(files, ...args) {
   const dir = mkdtempSync(join(tmpdir(), 'alloy-check-'));
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
-  const run = spawnSync(process.execPath, [cli, dir, ...args], { encoding: 'utf8', cwd: dir });
+  const run = spawnSync(process.execPath, [cli, '--css', css1x, dir, ...args], { encoding: 'utf8', cwd: dir });
   const unknown = [...run.stdout.matchAll(/:\d+ {2}\.(\S+)/g)].map((m) => m[1]);
   return { code: run.status, unknown, stdout: run.stdout, dir };
 }

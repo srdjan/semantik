@@ -1,36 +1,36 @@
 // _dark-extras.scss
 // What every dark theme sets besides its own token values. Only variables:
-// the core's classes read them, so a theme file never competes with the
-// utilities. Included by each dark theme (dark.scss, midnight.scss); a
-// light-only site never downloads any of it.
+// the kit's rules read them, so a theme file never competes with them.
+// Included by each dark theme (dark.scss, midnight.scss); a light-only site
+// never downloads any of it.
+@use "../variable" as v;
 
-// How much colour the inks keep; a theme with lighter cards sets less before
-// importing this file (midnight.scss).
-$ink-hue-share: 45% !default;
-$ink-brand-share: 70% !default;
+// $ink-hue-share and $ink-brand-share: how much colour the inks keep; a
+// theme with lighter cards sets less.
+@mixin dark-extras($ink-hue-share: 45%, $ink-brand-share: 70%) {
+  :root {
+    // Coloured tints, borders and text, mixed for dark surfaces.
+    @include v.dark-role-colors($ink-hue-share, $ink-brand-share);
 
-:root {
-  // Coloured tints, borders and text, mixed for dark surfaces.
-  @include dark-role-colors($ink-hue-share, $ink-brand-share);
+    // The neutral light steps map to the dark surfaces and the subtle border.
+    --tint-light-1: var(--color-bg-base);
+    --tint-light-2: var(--color-bg-base);
+    --tint-light-3: var(--color-bg-surface);
+    --tint-border-light-1: var(--color-border-subtle);
+    --tint-border-light-2: var(--color-border-subtle);
+    --tint-border-light-3: var(--color-border-subtle);
 
-  // The neutral light steps map to the dark surfaces and the subtle border.
-  --tint-light-1: var(--color-bg-base);
-  --tint-light-2: var(--color-bg-base);
-  --tint-light-3: var(--color-bg-surface);
-  --tint-border-light-1: var(--color-border-subtle);
-  --tint-border-light-2: var(--color-border-subtle);
-  --tint-border-light-3: var(--color-border-subtle);
+    // The default border (.border, <hr>, table lines) without a colour class:
+    // the light palette's light-3 would be a near-white line here.
+    --color-border-default: var(--color-border-subtle);
 
-  // The default border (.border, <hr>, table lines) without a colour class:
-  // the light palette's light-3 would be a near-white line here.
-  --color-border-default: var(--color-border-subtle);
-
-  // Form fields: a dark well below the card, instead of a white panel. The
-  // edge, text and placeholder follow the theme's own tokens already.
-  --field-bg: var(--color-bg-base);
-  // The arrow on selects, and the date and time fields' calendar and clock,
-  // light enough to see on the well.
-  --field-arrow: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cGF0aCBkPSJNNCA2TDggMTBMMTIgNiIgc3Ryb2tlPSIjQTFBMUFBIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
-  --field-calendar: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cmVjdCB4PSIyLjY3IiB5PSIzLjMzIiB3aWR0aD0iMTAuNjciIGhlaWdodD0iMTAiIHJ4PSIxLjMzIiBzdHJva2U9IiNBMUExQUEiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIvPjxwYXRoIGQ9Ik0yLjY3IDYuNjdIMTMuMzNNNS4zMyAyVjQuNjdNMTAuNjcgMlY0LjY3IiBzdHJva2U9IiNBMUExQUEiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+");
-  --field-clock: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNS42NyIgc3Ryb2tlPSIjQTFBMUFBIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiLz48cGF0aCBkPSJNOCA1VjhMMTAgOS4zMyIgc3Ryb2tlPSIjQTFBMUFBIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+    // Form fields: a dark well below the card, instead of a white panel. The
+    // edge, text and placeholder follow the theme's own tokens already.
+    --field-bg: var(--color-bg-base);
+    // The arrow on selects, and the date and time fields' calendar and clock,
+    // light enough to see on the well.
+    --field-arrow: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cGF0aCBkPSJNNCA2TDggMTBMMTIgNiIgc3Ryb2tlPSIjQTFBMUFBIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+    --field-calendar: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cmVjdCB4PSIyLjY3IiB5PSIzLjMzIiB3aWR0aD0iMTAuNjciIGhlaWdodD0iMTAiIHJ4PSIxLjMzIiBzdHJva2U9IiNBMUExQUEiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIvPjxwYXRoIGQ9Ik0yLjY3IDYuNjdIMTMuMzNNNS4zMyAyVjQuNjdNMTAuNjcgMlY0LjY3IiBzdHJva2U9IiNBMUExQUEiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+");
+    --field-clock: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNS42NyIgc3Ryb2tlPSIjQTFBMUFBIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiLz48cGF0aCBkPSJNOCA1VjhMMTAgOS4zMyIgc3Ryb2tlPSIjQTFBMUFBIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+  }
 }

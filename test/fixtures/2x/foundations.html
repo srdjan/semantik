@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alloy CSS 2.0 foundations</title>
+  <link rel="stylesheet" href="../../../dist/alloy.css">
+  <!-- Page CSS: the width and padding that .container-1320 and .padding-y-32 give the 1.x page. -->
+  <style>
+    main { width: 100%; max-width: 1320px; margin-inline: auto; padding: 32px 24px; }
+  </style>
+</head>
+<body>
+<main>
+
+  <section id="base">
+    <h1>Heading one</h1>
+    <h2>Heading two</h2>
+    <h3>Heading three</h3>
+    <p>Body text with <a href="#">a link</a> and <code>inline code</code>.</p>
+    <ul>
+      <li>First item</li>
+      <li>Second item</li>
+    </ul>
+    <ol>
+      <li>First step</li>
+      <li>Second step</li>
+    </ol>
+    <pre>npm run build</pre>
+    <hr>
+  </section>
+
+  <section id="extras">
+    <ul id="role-list" role="list">
+      <li>Role list item</li>
+    </ul>
+    <nav>
+      <ul id="nav-list">
+        <li><a href="#nav">Nav link</a></li>
+      </ul>
+    </nav>
+    <menu id="menu-list">
+      <li>Menu item</li>
+    </menu>
+
+    <p>
+      <small id="small-note">Side note</small>
+      <b id="bold-text">Bold text</b>
+      <strong id="strong-text">Strong text</strong>
+      <time id="time-text" datetime="2026-11-30">30 Nov 2026</time>
+      <data id="data-text" value="1250">$1,250.00</data>
+    </p>
+    <p><span id="tone-danger" data-tone="danger">Payment failed</span></p>
+
+    <div data-page-box><a href="#page-owned">Page-owned link</a></div>
+    <div id="hidden-box" data-page-flex hidden>Hidden box</div>
+
+    <button type="button"><span class="visually-hidden">Cart</span><span aria-hidden="true">+</span></button>
+
+    <button type="button" commandfor="sample-dialog" command="show-modal">Open dialog</button>
+    <dialog id="sample-dialog">
+      <p>Dialog text</p>
+      <button type="button" commandfor="sample-dialog" command="close">Close dialog</button>
+    </dialog>
+  </section>
+
+</main>
+</body>
+</html>
