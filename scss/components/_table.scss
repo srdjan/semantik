@@ -1,0 +1,194 @@
+// A table (docs/plan.md section 7.12, change 19). Every table has the look;
+// data-variant, data-size and data-stack change it. The base rules select at
+// zero weight (:where), so a variant or a stacked rule wins by one attribute.
+// The scroll region [role="region"][tabindex] is the only query container
+// (docs/plan.md section 5.4): a table stacks when its region is narrow, not
+// when the viewport is narrow. The markup keeps explicit table roles, because
+// Safari can drop table semantics when display changes.
+@layer alloy.components {
+  [role="region"][tabindex]:has(> table) {
+    container: alloy-table / inline-size;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  // The head is 12px on 16px, muted. The body is 14px on 20px.
+  thead tr {
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+    color: var(--color-text-muted);
+  }
+  tbody {
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+  }
+
+  // The 1.x row lines.
+  :where(table thead tr:last-child) {
+    border-bottom: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  :where(table tbody + tbody) {
+    border-top: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  :where(table tr:not(:first-child)) {
+    border-top: 1px solid var(--color-border-default, var(--color-light-2));
+  }
+
+  // 16px in a cell, 20px at the outer edge of a row, so the table lines up
+  // with the 20px padding of its card.
+  :where(th, td) {
+    padding: var(--space-4);
+    text-align: start;
+  }
+  :where(tr > :is(th, td):first-child) {
+    padding-inline-start: var(--space-5);
+  }
+  :where(tr > :is(th, td):last-child) {
+    padding-inline-end: var(--space-5);
+  }
+  // A header that holds only a visually-hidden name shrinks to its content.
+  th:has(> .visually-hidden:only-child) {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  // A cell that holds only a data element is a number.
+  td:has(> data:only-child) {
+    font-weight: 700;
+    text-align: end;
+    white-space: nowrap;
+  }
+  td > small {
+    display: block;
+  }
+  td > .cluster {
+    --gap: var(--space-1);
+    flex-wrap: nowrap;
+  }
+  // A ghost button or link in a cell is muted, and primary on hover
+  // (section 9, change 12).
+  td :is(button, a)[data-variant="ghost"] {
+    color: var(--color-text-muted);
+  }
+  // The fold summary holds only a hidden name and the chevron, so it needs
+  // no gap (the summary rule in _details.scss adds one).
+  details[data-fold] > summary {
+    gap: normal;
+  }
+  td > label > input:first-child {
+    margin-inline-end: 0;
+  }
+
+  // Variants.
+  table[data-size="sm"] :is(th, td) {
+    padding: var(--space-2) var(--space-3);
+  }
+  :where(table[data-variant="plain"] tr) {
+    border-top-style: none;
+  }
+  table[data-variant="bordered"] {
+    border: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  :where(table[data-variant="bordered"] :is(th, td):not(:last-child)) {
+    border-right: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  // A faint wash of the text colour on odd rows: darker on light, lighter on
+  // dark.
+  :where(table[data-variant="striped"] tbody tr:nth-of-type(odd)) {
+    background-color: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
+  }
+
+  // Hover is for a mouse only. A row that holds a link, a button or a form
+  // control lights up (section 9, change 8).
+  @media (hover: hover) and (pointer: fine) {
+    td :is(button, a)[data-variant="ghost"]:hover {
+      color: var(--color-text-primary);
+    }
+    tbody tr:has(a, button, input, select, textarea):hover {
+      background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+    }
+  }
+
+  // Stacked: in a narrow region each row becomes a card. The same tr and td,
+  // laid out again.
+  //   - A cell with data-label is a line of the card: the label at the start,
+  //     the value at the end.
+  //   - A cell without one stays on the top line of the card. A cell that
+  //     holds no control grows to fill the room (the 1.x equal).
+  //   - The header row stays for screen readers and does not show.
+  @container alloy-table (width <= 768px) {
+    table[data-stack] {
+      display: block;
+    }
+    table[data-stack] thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    table[data-stack] tbody {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+    table[data-stack] tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border-default, var(--color-light-3));
+      border-radius: var(--radius-8);
+    }
+    table[data-stack] td {
+      display: block;
+      padding: 0;
+    }
+    table[data-stack] td[data-label] {
+      order: 1;
+      flex-basis: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-block-start: var(--space-2);
+      text-align: end;
+    }
+    table[data-stack] td[data-label]::before {
+      content: attr(data-label);
+      color: var(--color-text-muted);
+      text-align: start;
+    }
+    table[data-stack] td:not([data-label], :has(input, select, textarea, button, details, > data:only-child)) {
+      flex: 1 0 0%;
+    }
+  }
+}
+
+// Hiding rules live in the last layer and use !important, so a page rule
+// without a layer cannot show the element (docs/plan.md section 5.1).
+@layer alloy.utilities {
+  // A cell or header for a wide table only.
+  @container alloy-table (width <= 768px) {
+    [data-hide="stacked"] {
+      display: none !important;
+    }
+    // A closed fold hides the labelled lines of its row.
+    tr:has(details[data-fold]:not([open])) > td[data-label] {
+      display: none !important;
+    }
+  }
+  // The fold cell shows only in a stacked table.
+  @container alloy-table (width > 768px) {
+    td:has(> details[data-fold]) {
+      display: none !important;
+    }
+  }
+}

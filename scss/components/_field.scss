@@ -241,7 +241,7 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   // field. The look of the 1.x dialog labels (example.html:539 and the other
   // seven in the dialog): block, 12px on 16px, weight 600, primary text, 4px
   // under it. Zero weight, so a float label and page CSS override it.
-  label:where(:not(:has(input:is([type="checkbox"], [type="radio"])))) {
+  label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant])) {
     display: block;
     margin-block-end: var(--space-1);
     font-size: var(--font-size-body-3);

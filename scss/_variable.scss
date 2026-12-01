@@ -231,7 +231,7 @@ $semantic-colors: map-merge(
 );
 
 // The light theme: the kit's built-in look, emitted on :root by
-// core/_tokens.scss. The brand colours read --brand-* first, so a product's
+// layers/_tokens.scss. The brand colours read --brand-* first, so a product's
 // brand (set by its own small stylesheet, in any order) wins over the kit's
 // violet. Theme files in scss/themes/ replace these values.
 @mixin light-theme-tokens {
@@ -359,7 +359,7 @@ $semantic-colors: map-merge(
   --color-link: hsl(258, 55%, 80%);
   --color-link-hover: hsl(256, 60%, 86%);
 
-  // Skeleton bars (default in core/_skeleton.scss). Same relationship to the
+  // Skeleton bars (default in layers/_tokens.scss). Same relationship to the
   // surface as the light-mode bar, a little lighter than what it sits on,
   // rebuilt from the dark end of the ramp rather than inverted.
   --skeleton-color: hsl(231, 18%, 34%);

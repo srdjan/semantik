@@ -452,7 +452,7 @@ The server template maps a domain status (overdue) to a tone (danger). The kit k
 </div>
 ```
 
-The callout text takes the tone colour (section 9, change 18). Its icon is 20px. The `p` grows and wraps as the 1.x text `div` did (`flex-grow: 1`, not `flex: 1`). A `b` or `strong` in a callout is 700, as in 1.x. A `label` with `data-variant` is a button, so the callout can pick a tab, as the 1.x banner does. A secondary button in a callout takes the text and border colours of the tone.
+The callout text takes the tone colour (section 9, change 18). Its icon is 20px. The `p` grows and wraps as the 1.x text `div` did (`flex-grow: 1`, not `flex: 1`). The `p` is 14px on 20px. The callout box keeps the body font, as the 1.x banner, because the box line height sets the callout height. A `b` or `strong` in a callout is 700, as in 1.x. A `label` with `data-variant` is a button, so the callout can pick a tab, as the 1.x banner does. A secondary button in a callout takes the text and border colours of the tone.
 
 ### 7.7 Card and stats
 
@@ -469,7 +469,7 @@ The callout text takes the tone colour (section 9, change 18). Its icon is 20px.
 </dl>
 ```
 
-A `card` has the raised background, a 1px subtle border, a 12px radius and 20px padding. A card is not a query container (risk 2). A heading inside a `card` takes the card title size: 16px on 24px, weight 700, with 16px under it.
+A `card` has the raised background, a 1px subtle border, a 12px radius and 20px padding. A card is not a query container (risk 2). A heading inside a `card` takes the card title size: 16px on 24px, weight 700, with 16px under it. A `header` in a card holds the heading and a note on one line, as the 1.x Top clients card, and the 16px is under the header.
 
 Each `div` in `dl.stats` is a stat card. HTML permits a `div` that groups each `dt` and `dd` pair in a `dl`. The 1.x numbers row has 2 columns up to 992px and 4 columns from 993px, with 8px between the cards, and `dl.stats` keeps these columns. A stat card has 16px padding up to 576px. The `dt` is 14px on 20px in the secondary colour. The value `data` is a block, weight 700, 4px under the `dt`: 20px on 24px up to 576px, and 24px on 28px from 577px. The `small` note is 4px under the value and lines up its icon (16px, 4px after it) with its text. In 1.x the danger colour is on the value, not on the note. A note with a tone is 600, as the 1.x trend note.
 
@@ -591,13 +591,13 @@ The markup keeps the explicit table roles, because Safari can drop table semanti
 
 A body row that holds a link, a button or a form control highlights on hover. `data-variant` takes one value: `striped`, `bordered` or `plain`.
 
-The fold column has no header. Its cell shows only in a stacked table, where the header row is hidden, so a header would show as an empty column in a wide table. The fold summary holds only a `visually-hidden` name, and the `summary` chevron (section 7.14) is its mark. The fold `details` has no box.
+The fold column has no header. Its cell shows only in a stacked table, where the header row is hidden, so a header would show as an empty column in a wide table. The fold summary holds only a `visually-hidden` name, and the `summary` chevron (section 7.14) is its mark. The fold `details` has no box, and its `summary` has no gap.
 
 The 1.x example sets the table text with utilities on each of its three tables. 2.0 moves this look into the table rule (section 9, change 19): the head is 12px on 16px in the muted colour, and the body is 14px on 20px. A `th` lines up at the start. The first and the last cell of a row have 20px at the outer edge, so the table lines up with the 20px padding of its card. A small table (`data-size="sm"`) has 8px by 12px in every cell. A `small` element in a cell is a line of its own, as the invoice date under the invoice number in the 1.x example.
 
 A cell that holds only a `data` element is a number: weight 700, at the end, on one line, as every 1.x amount cell. CSS cannot select a column, so a header over numbers needs page CSS to line up at the end. U8 records it in the mapping ledger. A ghost button or link in a cell is muted, and primary on hover (section 9, change 12). The row actions sit in a `cluster` that keeps one line with 4px between the buttons. A checkbox label in a cell has no end margin (section 14, item 9).
 
-In a stacked table, each labelled cell is a line of the card, as in 1.x. The other cells stay on the top line. On the top line, a cell grows to fill the room (the 1.x `equal`) unless it holds a form control, a button, a `details`, or only a `data` element.
+In a stacked table, each labelled cell is a line of the card, as in 1.x. A labelled cell that holds a value and a note wraps both in one `span`, as the 1.x late due date, so the label stays at the start and the value at the end. The other cells stay on the top line. On the top line, a cell grows to fill the room (the 1.x `equal`) unless it holds a form control, a button, a `details`, or only a `data` element.
 
 ### 7.13 Search
 
@@ -833,6 +833,8 @@ Before U7, Opus checked the 36 U7 entries. Three entries keep no `v2`:
 Seven entries list their differences under a change. `tooltip-host` lists its border widths and styles, its padding and its font weight under change 12. `avatar-initials` lists its border colours and its padding under change 12. `callout` lists its colour under change 18. `expand-row` and `table-stack-label` list their font size and line height under change 19. `expand-row-summary` lists its font under change 16. `avatar-icon` lists its font under change 20.
 
 Opus approves three `skip` cases for U7. First, the 1.x skeleton demo boxes `skeleton-area` and `skeleton-whole` take an 8px radius and 16px padding from utilities, and the 2.0 regions are cards. These two entries skip the four corner radii, the four paddings and `height`. Second, `skeleton-leaf` and `skeleton-area-bar` take 14px on 20px, weight 600, from utilities on a 1.x wrapper. These two entries skip `font-size`, `line-height` and `font-weight`. Third, the height of `card-section` comes from its share bars (U4) and, at 1280px, from the Recent activity card beside it. This entry skips `height`, and U8 compares its geometry. The heights of `table`, `table-row`, `card-stat` and `callout` depend on the content, so the U7 fixture copies the content of the 1.x example for them: all eight invoice rows, the four stat cards and the banner, with the same icon names.
+
+The user approved a fourth `skip` case after the U7 build. The 2.0 table has the visually hidden `caption` of section 7.12, and the 1.x table has none. Measured at 1280px in the three bundled engines: with a caption, each engine puts the collapsed border between the head and the body above the first body row box, not in it. The top edge of that row is 0.5px lower in Chromium and Firefox, and 1px lower in WebKit. The table height (600px) and every row bottom equal 1.x. So `table-row`, `table-td`, `table-td-amount` and `hidden-sm-cell` skip `height`. The `table` entry compares the table height, and `data.spec.mjs` asserts the 69px height of the second body row as a literal.
 
 Opus approves two `skip` cases for U3. First, the `height` of `shell`, `container`, `cluster-page-heading`, `stack-top-clients` and `ul-unstyled` depends on the content of the full example page, so these entries skip `height`, and U8 compares their geometry. Second, the 1.x shell header puts its padding and gap on an inner row (`example.html:61`). 2.0 has no inner row, so `sticky-header` skips its padding and gap, and `test/e2e/layout.spec.mjs` asserts the 2.0 values as literals.
 

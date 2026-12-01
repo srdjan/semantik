@@ -395,7 +395,7 @@
   }
 }
 @layer alloy.components {
-  :where(button, a[data-variant], span[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
     --control-h: 40px;
     --control-lh: 24px;
     display: inline-flex;
@@ -414,68 +414,68 @@
     line-height: var(--control-lh);
     font-weight: 600;
   }
-  :where(button, a[data-variant], span[data-variant])::before {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])::before {
     content: "";
     height: var(--control-lh);
   }
-  :where(button, a[data-variant], span[data-variant]):not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):not(:disabled, [aria-disabled=true]) {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]):not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):not(:disabled, [aria-disabled=true]) {
     cursor: pointer;
   }
-  :where(button, a[data-variant], span[data-variant]) > .material-icons {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons {
     font-size: 20px;
   }
-  :where(button, a[data-variant], span[data-variant]) > .material-icons:first-child {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons:first-child {
     margin-inline-end: var(--space-2);
   }
-  :where(button, a[data-variant], span[data-variant]) > .material-icons:last-child:not(:first-child) {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons:last-child:not(:first-child) {
     margin-inline-start: var(--space-1);
   }
-  :where(button, a[data-variant], span[data-variant])[data-size=sm] > .material-icons, input:where([type=submit], [type=button], [type=reset])[data-size=sm] > .material-icons {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm] > .material-icons, input:where([type=submit], [type=button], [type=reset])[data-size=sm] > .material-icons {
     font-size: 16px;
   }
-  :where(button, a[data-variant], span[data-variant])[data-variant=primary], input:where([type=submit], [type=button], [type=reset])[data-variant=primary] {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary], input:where([type=submit], [type=button], [type=reset])[data-variant=primary] {
     color: var(--color-on-primary, #fff);
     background-color: var(--color-primary-1);
     border-color: var(--color-primary-1);
   }
-  :where(button, a[data-variant], span[data-variant])[data-variant=ghost], input:where([type=submit], [type=button], [type=reset])[data-variant=ghost] {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=ghost], input:where([type=submit], [type=button], [type=reset])[data-variant=ghost] {
     background-color: transparent;
     border-color: transparent;
     padding-inline: var(--space-3);
   }
-  :where(button, a[data-variant], span[data-variant])[data-variant=danger], input:where([type=submit], [type=button], [type=reset])[data-variant=danger] {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=danger], input:where([type=submit], [type=button], [type=reset])[data-variant=danger] {
     color: var(--tone-fg);
     border-color: var(--tone-border);
   }
   @media (hover: hover) and (pointer: fine) {
-    button:where(:not([data-variant])):hover:not(:active, :disabled, [aria-disabled=true]),
+    button:where(:not([data-variant], .avatar)):hover:not(:active, :disabled, [aria-disabled=true]),
     input:where([type=submit], [type=button], [type=reset]):where(:not([data-variant])):hover:not(:active, :disabled, [aria-disabled=true]),
-    :where(button, a[data-variant], span[data-variant])[data-variant=secondary]:hover:not(:active, :disabled, [aria-disabled=true]),
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=secondary]:hover:not(:active, :disabled, [aria-disabled=true]),
     input:where([type=submit], [type=button], [type=reset])[data-variant=secondary]:hover:not(:active, :disabled, [aria-disabled=true]) {
       background-color: var(--color-bg-surface);
     }
-    :where(button, a[data-variant], span[data-variant])[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]) {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]) {
       background-color: var(--color-bg-surface);
     }
-    :where(button, a[data-variant], span[data-variant])[data-variant=danger]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=danger]:hover:not(:active, :disabled, [aria-disabled=true]) {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=danger]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=danger]:hover:not(:active, :disabled, [aria-disabled=true]) {
       background-color: var(--color-bg-surface);
     }
-    :where(button, a[data-variant], span[data-variant])[data-variant=primary]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:hover:not(:active, :disabled, [aria-disabled=true]) {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary]:hover:not(:active, :disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:hover:not(:active, :disabled, [aria-disabled=true]) {
       background-color: var(--color-primary-2);
       border-color: var(--color-primary-2);
     }
   }
-  :where(button, a[data-variant], span[data-variant])[data-variant=primary]:active:not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:active:not(:disabled, [aria-disabled=true]) {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary]:active:not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:active:not(:disabled, [aria-disabled=true]) {
     background-color: var(--color-primary-3);
     border-color: var(--color-primary-3);
   }
-  :where(button, a[data-variant], span[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
     --control-h: 32px;
     --control-lh: 20px;
     font-size: 14px;
     padding-inline: var(--space-3);
   }
-  :where(button, a[data-variant], span[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
     --control-h: 48px;
     padding-inline: var(--space-6);
   }
@@ -493,29 +493,29 @@
     font-size: 20px;
   }
   @media (pointer: coarse) {
-    :where(button, a[data-variant], span[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
+    :where(button, a[data-variant], span[data-variant], label[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
       --control-h: 48px;
     }
-    :where(button, a[data-variant], span[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
       --control-h: 40px;
     }
-    :where(button, a[data-variant], span[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
       --control-h: 56px;
     }
-    .shell > header :where(button, a[data-variant], span[data-variant]),
+    .shell > header :where(button, a[data-variant], span[data-variant], label[data-variant]),
     .shell > header input:where([type=submit], [type=button], [type=reset]) {
       --control-h: 40px;
     }
-    .shell > header :where(button, a[data-variant], span[data-variant])[data-size=sm],
+    .shell > header :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm],
     .shell > header input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
       --control-h: 32px;
     }
-    .shell > header :where(button, a[data-variant], span[data-variant])[data-size=lg],
+    .shell > header :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=lg],
     .shell > header input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
       --control-h: 48px;
     }
   }
-  :where(button, a[data-variant], span[data-variant]):is(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):is(:disabled, [aria-disabled=true]) {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]):is(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):is(:disabled, [aria-disabled=true]) {
     color: var(--color-text-muted);
     background-color: var(--color-bg-surface);
     border-color: var(--color-border-subtle);
@@ -683,7 +683,7 @@
       --control-h: 48px;
     }
   }
-  label:where(:not(:has(input:is([type=checkbox], [type=radio])))) {
+  label:where(:not(:has(input:is([type=checkbox], [type=radio])), [data-variant])) {
     display: block;
     margin-block-end: var(--space-1);
     font-size: var(--font-size-body-3);
@@ -1027,14 +1027,14 @@
     border-color: var(--color-border-subtle);
     border-bottom: 1px solid var(--color-border-subtle);
   }
-  details:not([name]) {
+  details:not([name], [data-fold]) {
     border: 1px solid var(--color-border-subtle);
     border-radius: 8px;
   }
-  details:not([name]) > summary {
+  details:not([name], [data-fold]) > summary {
     padding: var(--space-3);
   }
-  details:not([name]) > :not(summary) {
+  details:not([name], [data-fold]) > :not(summary) {
     padding-inline: var(--space-3);
   }
 }
@@ -1737,6 +1737,382 @@
   @media not (hover: hover) {
     [data-tooltip]:not(:focus-visible)::after {
       display: none !important;
+    }
+  }
+}
+@layer alloy.components {
+  [role=region][tabindex]:has(> table) {
+    container: alloy-table/inline-size;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead tr {
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+    color: var(--color-text-muted);
+  }
+  tbody {
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+  }
+  :where(table thead tr:last-child) {
+    border-bottom: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  :where(table tbody + tbody) {
+    border-top: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  :where(table tr:not(:first-child)) {
+    border-top: 1px solid var(--color-border-default, var(--color-light-2));
+  }
+  :where(th, td) {
+    padding: var(--space-4);
+    text-align: start;
+  }
+  :where(tr > :is(th, td):first-child) {
+    padding-inline-start: var(--space-5);
+  }
+  :where(tr > :is(th, td):last-child) {
+    padding-inline-end: var(--space-5);
+  }
+  th:has(> .visually-hidden:only-child) {
+    width: 1%;
+    white-space: nowrap;
+  }
+  td:has(> data:only-child) {
+    font-weight: 700;
+    text-align: end;
+    white-space: nowrap;
+  }
+  td > small {
+    display: block;
+  }
+  td > .cluster {
+    --gap: var(--space-1);
+    flex-wrap: nowrap;
+  }
+  td :is(button, a)[data-variant=ghost] {
+    color: var(--color-text-muted);
+  }
+  details[data-fold] > summary {
+    gap: normal;
+  }
+  td > label > input:first-child {
+    margin-inline-end: 0;
+  }
+  table[data-size=sm] :is(th, td) {
+    padding: var(--space-2) var(--space-3);
+  }
+  :where(table[data-variant=plain] tr) {
+    border-top-style: none;
+  }
+  table[data-variant=bordered] {
+    border: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  :where(table[data-variant=bordered] :is(th, td):not(:last-child)) {
+    border-right: 1px solid var(--color-border-default, var(--color-light-3));
+  }
+  :where(table[data-variant=striped] tbody tr:nth-of-type(odd)) {
+    background-color: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    td :is(button, a)[data-variant=ghost]:hover {
+      color: var(--color-text-primary);
+    }
+    tbody tr:has(a, button, input, select, textarea):hover {
+      background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+    }
+  }
+  @container alloy-table (width <= 768px) {
+    table[data-stack] {
+      display: block;
+    }
+    table[data-stack] thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    table[data-stack] tbody {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+    table[data-stack] tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border-default, var(--color-light-3));
+      border-radius: var(--radius-8);
+    }
+    table[data-stack] td {
+      display: block;
+      padding: 0;
+    }
+    table[data-stack] td[data-label] {
+      order: 1;
+      flex-basis: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-block-start: var(--space-2);
+      text-align: end;
+    }
+    table[data-stack] td[data-label]::before {
+      content: attr(data-label);
+      color: var(--color-text-muted);
+      text-align: start;
+    }
+    table[data-stack] td:not([data-label], :has(input, select, textarea, button, details, > data:only-child)) {
+      flex: 1 0 0%;
+    }
+  }
+}
+@layer alloy.utilities {
+  @container alloy-table (width <= 768px) {
+    [data-hide=stacked] {
+      display: none !important;
+    }
+    tr:has(details[data-fold]:not([open])) > td[data-label] {
+      display: none !important;
+    }
+  }
+  @container alloy-table (width > 768px) {
+    td:has(> details[data-fold]) {
+      display: none !important;
+    }
+  }
+}
+@layer alloy.components {
+  .card {
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-12);
+    padding: var(--space-5);
+  }
+  .card > :is(h1, h2, h3, h4, h5, h6),
+  .card > header > :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font-size: var(--font-size-body-1);
+    line-height: var(--line-height-body-1);
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .card > :is(h1, h2, h3, h4, h5, h6, header) {
+    margin-block-end: var(--space-4);
+  }
+  .card > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+}
+@layer alloy.components {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    block-size: 24px;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--tone-border);
+    border-radius: var(--radius-8);
+    background-color: var(--tone-bg);
+    color: var(--tone-fg);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 500;
+  }
+  .badge:not([data-tone]) {
+    --tone-bg: var(--color-bg-sunken);
+    --tone-fg: var(--color-text-secondary);
+    --tone-border: var(--color-border-subtle);
+  }
+  .badge > .material-icons {
+    font-size: 12px;
+    margin-inline-end: var(--space-1);
+  }
+}
+@layer alloy.components {
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    padding: 0;
+    border: 0;
+    background-color: var(--color-primary-1);
+    color: var(--color-on-primary, #fff);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 700;
+  }
+  .avatar[data-size=sm] {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  .avatar[data-tone] {
+    background-color: var(--tone-bg);
+    color: var(--tone-fg);
+  }
+  .avatar > .material-icons {
+    font-size: 16px;
+  }
+}
+@layer alloy.components {
+  .callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--tone-border);
+    border-radius: var(--radius-12);
+    background-color: var(--tone-bg);
+    color: var(--tone-fg);
+  }
+  .callout:not([data-tone]) {
+    --tone-bg: var(--color-bg-sunken);
+    --tone-fg: var(--color-text-secondary);
+    --tone-border: var(--color-border-subtle);
+  }
+  .callout > .material-icons {
+    font-size: 20px;
+  }
+  .callout > p {
+    flex-grow: 1;
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+  }
+  .callout :is(b, strong) {
+    font-weight: 700;
+  }
+  .callout [data-variant=secondary] {
+    color: var(--tone-fg);
+    border-color: var(--tone-border);
+  }
+}
+@layer alloy.components {
+  dl.stats {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (width >= 993px) {
+    dl.stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  dl.stats > div {
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-12);
+    padding: var(--space-4);
+  }
+  @media (width >= 577px) {
+    dl.stats > div {
+      padding: var(--space-5);
+    }
+  }
+  dl.stats dt {
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    color: var(--color-text-secondary);
+  }
+  dl.stats dd > data {
+    display: block;
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-h5);
+    line-height: 24px;
+    font-weight: 700;
+  }
+  @media (width >= 577px) {
+    dl.stats dd > data {
+      font-size: var(--font-size-h4);
+      line-height: 28px;
+    }
+  }
+  dl.stats dd > small {
+    display: flex;
+    align-items: center;
+    margin-block-start: var(--space-1);
+  }
+  dl.stats dd > small > .material-icons {
+    font-size: 16px;
+    margin-inline-end: var(--space-1);
+  }
+  dl.stats dd > small[data-tone] {
+    font-weight: 600;
+  }
+}
+@layer alloy.components {
+  @keyframes skeleton-pulse {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.5;
+    }
+  }
+  [aria-busy=true][inert]:not([aria-busy=true][inert] [aria-busy=true][inert]) {
+    animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
+  }
+  [aria-busy=true][inert] {
+    cursor: default;
+    user-select: none;
+    pointer-events: none;
+  }
+  [aria-busy=true][inert]:not(:has(*)),
+  [aria-busy=true][inert] :not([data-skeleton=none], [data-skeleton=none] *) {
+    color: transparent !important;
+  }
+  [aria-busy=true][inert]:not(:has(*))::placeholder,
+  [aria-busy=true][inert] :not([data-skeleton=none], [data-skeleton=none] *)::placeholder {
+    color: transparent !important;
+  }
+  [aria-busy=true][inert]:not(:has(*)),
+  [aria-busy=true][inert] *:not(:has(*)):not([data-skeleton=none]):not([data-skeleton=none] *),
+  [aria-busy=true][inert] :is(button, [data-variant], input, select, textarea, meter, .avatar), [aria-busy=true][inert][data-skeleton=whole],
+  [aria-busy=true][inert] [data-skeleton=whole] {
+    background-color: var(--skeleton-color) !important;
+    background-image: none !important;
+    border-color: transparent;
+  }
+  [aria-busy=true][inert] :is(td, th):not(:has(*)) {
+    background-clip: content-box;
+  }
+  [aria-busy=true][inert] :is(button, [data-variant], .avatar, [data-skeleton=whole]) *, [aria-busy=true][inert][data-skeleton=whole] * {
+    visibility: hidden;
+  }
+  [aria-busy=true][inert]:not(:has(*)):not(:is(button, [data-variant], input, select, textarea, meter, .avatar, .badge)),
+  [aria-busy=true][inert] *:not(:has(*)):not(:is(button, [data-variant], input, select, textarea, meter, .avatar, .badge)) {
+    border-radius: var(--radius-4);
+  }
+  [aria-busy=true][inert] img {
+    object-fit: none;
+    object-position: -99999px -99999px;
+  }
+  [aria-busy=true][inert] video,
+  [aria-busy=true][inert] iframe,
+  [aria-busy=true][inert] svg {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [aria-busy=true][inert] *,
+    [aria-busy=true][inert] {
+      animation: none !important;
     }
   }
 }

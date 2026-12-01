@@ -1,0 +1,31 @@
+// An avatar (docs/plan.md section 7.7, changes 12 and 20): a circle with
+// initials or an icon. A button can be an avatar (the account button).
+@layer alloy.components {
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    padding: 0;
+    border: 0;
+    background-color: var(--color-primary-1);
+    color: var(--color-on-primary, #fff);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 700;
+  }
+  .avatar[data-size="sm"] {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  .avatar[data-tone] {
+    background-color: var(--tone-bg);
+    color: var(--tone-fg);
+  }
+  .avatar > .material-icons {
+    font-size: 16px;
+  }
+}

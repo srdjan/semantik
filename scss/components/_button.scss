@@ -5,8 +5,8 @@
 // rules select at zero weight (:where). A variant, a size and a state add one
 // attribute or pseudo-class, so no page rule needs more than that to win, and
 // the order of the rules below cannot break a state.
-// A link or a span is a button only with a data-variant.
-$els: ":where(button, a[data-variant], span[data-variant])";
+// A link, a span or a label is a button only with a data-variant.
+$els: ":where(button, a[data-variant], span[data-variant], label[data-variant])";
 $inputs: "input:where([type='submit'], [type='button'], [type='reset'])";
 $base: "#{$els}, #{$inputs}";
 
@@ -18,7 +18,7 @@ $base: "#{$els}, #{$inputs}";
 }
 // A button that is secondary: no data-variant, or the explicit value.
 @mixin secondary($suffix: "") {
-  button:where(:not([data-variant]))#{$suffix},
+  button:where(:not([data-variant], .avatar))#{$suffix},
   #{$inputs}:where(:not([data-variant]))#{$suffix},
   #{$els}[data-variant="secondary"]#{$suffix},
   #{$inputs}[data-variant="secondary"]#{$suffix} {

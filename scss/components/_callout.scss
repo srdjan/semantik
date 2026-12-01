@@ -1,0 +1,39 @@
+// A callout (docs/plan.md section 7.6, change 18): a notice whose box, text
+// and button take the colours of one tone. A label with data-variant is a
+// button, so the callout can pick a tab.
+@layer alloy.components {
+  .callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--tone-border);
+    border-radius: var(--radius-12);
+    background-color: var(--tone-bg);
+    color: var(--tone-fg);
+  }
+  // The values of data-tone="neutral" (_tokens.scss).
+  .callout:not([data-tone]) {
+    --tone-bg: var(--color-bg-sunken);
+    --tone-fg: var(--color-text-secondary);
+    --tone-border: var(--color-border-subtle);
+  }
+  .callout > .material-icons {
+    font-size: 20px;
+  }
+  // The text is 14px on 20px, and it grows and wraps. flex-grow, not
+  // flex: 1, as the 1.x text div. The box keeps the body font, as in 1.x.
+  .callout > p {
+    flex-grow: 1;
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+  }
+  .callout :is(b, strong) {
+    font-weight: 700;
+  }
+  .callout [data-variant="secondary"] {
+    color: var(--tone-fg);
+    border-color: var(--tone-border);
+  }
+}

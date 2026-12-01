@@ -1,0 +1,106 @@
+// Skeleton (docs/plan.md section 7.16): a loading placeholder. A region with
+// aria-busy="true" and inert turns every innermost element inside it into a
+// bar. data-skeleton="whole" fills an element as one block;
+// data-skeleton="none" keeps a part readable. A region without element
+// children is itself the bar.
+//
+// Contract: the skeleton is LAYOUT-NEUTRAL. It never changes the display, the
+// size or the position of an element, so a component keeps one markup for its
+// loading state and its loaded state. Nothing below sets display, flex, width,
+// height, margin, padding or position.
+//
+// The colour is --skeleton-color (_tokens.scss and the dark themes).
+$region: "[aria-busy='true'][inert]";
+$none: "[data-skeleton='none']";
+$whole: "[data-skeleton='whole']";
+// Controls, avatars and meters are one bar whatever is inside them.
+$block: "button, [data-variant], input, select, textarea, meter, .avatar";
+
+@layer alloy.components {
+  // The loading area breathes: it dims and comes back, every bar together.
+  // One opacity animation on the outermost region, which the browser runs off
+  // the main thread, however many bars it holds.
+  @keyframes skeleton-pulse {
+    from { opacity: 1; }
+    to { opacity: 0.5; }
+  }
+
+  #{$region}:not(#{$region} #{$region}) {
+    animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
+  }
+
+  #{$region} {
+    // Real text stays in the DOM and keeps its exact height and width. It is
+    // only invisible, so no content swap is needed.
+    cursor: default;
+    user-select: none;
+    // A placeholder is not a link or a button yet: clicks go nowhere.
+    pointer-events: none;
+
+    // Text goes invisible on every element inside but the ignored ones, which
+    // keep their own colour. Placeholders too.
+    // !important here and on the bars below: a skeleton is a passing state
+    // that has to cover everything, including inline background images and
+    // text colours set by stronger kit rules.
+    &:not(:has(*)),
+    :not(#{$none}, #{$none} *) {
+      color: transparent !important;
+      &::placeholder { color: transparent !important; }
+    }
+
+    // Leaf elements (no element children) are the text runs and boxes, so
+    // they become the bars. Containers stay clear, which gives a bar per line.
+    // A control, an avatar, a meter and a whole block are one bar whatever is
+    // inside them.
+    &:not(:has(*)),
+    *:not(:has(*)):not(#{$none}):not(#{$none} *),
+    :is(#{$block}),
+    &#{$whole},
+    #{$whole} {
+      background-color: var(--skeleton-color) !important;
+      background-image: none !important;
+      border-color: transparent;
+    }
+    // A table cell holding its text directly is a bar inside its padding, so
+    // a row reads as separate bars rather than one solid strip.
+    :is(td, th):not(:has(*)) {
+      background-clip: content-box;
+    }
+
+    // Inside a control or a whole block, the parts stay out of sight: the bar
+    // is the control or the block.
+    :is(button, [data-variant], .avatar, #{$whole}) *,
+    &#{$whole} * {
+      visibility: hidden;
+    }
+
+    // Corners: a bar gets soft ones, unless it is a control, an avatar or a
+    // badge, which keeps its own shape. As in 1.x, a part inside
+    // data-skeleton="none" also gets the radius.
+    &:not(:has(*)):not(:is(#{$block}, .badge)),
+    *:not(:has(*)):not(:is(#{$block}, .badge)) {
+      border-radius: var(--radius-4);
+    }
+
+    // A picture is a bar too: the image is moved out of its own box, so the
+    // bar behind it shows, at the same size. Video and frames just hide.
+    img {
+      object-fit: none;
+      object-position: -99999px -99999px;
+    }
+    video,
+    iframe,
+    svg {
+      visibility: hidden;
+    }
+  }
+
+  // Honour a reader's reduced-motion preference: the placeholder still reads
+  // as a placeholder holding still.
+  @media (prefers-reduced-motion: reduce) {
+    #{$region} *,
+    #{$region} {
+      animation: none !important;
+    }
+  }
+}

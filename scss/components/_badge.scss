@@ -1,0 +1,29 @@
+// A badge (docs/plan.md section 7.6): a status label that takes its colours
+// from the tone tier. The server maps a domain status to a tone. A badge
+// without data-tone has the neutral tone.
+@layer alloy.components {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    block-size: 24px;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--tone-border);
+    border-radius: var(--radius-8);
+    background-color: var(--tone-bg);
+    color: var(--tone-fg);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 500;
+  }
+  // The values of data-tone="neutral" (_tokens.scss).
+  .badge:not([data-tone]) {
+    --tone-bg: var(--color-bg-sunken);
+    --tone-fg: var(--color-text-secondary);
+    --tone-border: var(--color-border-subtle);
+  }
+  .badge > .material-icons {
+    font-size: 12px;
+    margin-inline-end: var(--space-1);
+  }
+}

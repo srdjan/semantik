@@ -1,0 +1,228 @@
+// Behaviour of the data display: table, skeleton, containment, avatar and
+// callout (docs/plan.md sections 7.6, 7.7, 7.12, 7.16 and 11.5). Expected
+// values are literals, measured in the three bundled engines. The page is
+// test/fixtures/2x/data.html. Every evaluate is synchronous, because a promise
+// evaluate never settles in Firefox with JavaScript off.
+import { test, expect } from '@playwright/test';
+import { blockRemote, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+
+test.use(pageOptions);
+
+const url = `file://${fixtures}2x/data.html`;
+
+test.beforeEach(async ({ page }) => {
+  await blockRemote(page);
+});
+
+// The page with transitions and animations off, at one width.
+async function open(page, width) {
+  await page.setViewportSize({ width, height: 900 });
+  await openPage(page, url);
+}
+
+const style = (page, selector, property) =>
+  page.evaluate(({ selector, property }) => getComputedStyle(document.querySelector(selector)).getPropertyValue(property), {
+    selector,
+    property,
+  });
+const width = (page, selector) => page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().width, selector);
+const setAttribute = (page, selector, name, value) =>
+  page.evaluate(({ selector, name, value }) => document.querySelector(selector).setAttribute(name, value), { selector, name, value });
+
+const firstRow = '#invoices tbody tr:first-child';
+
+// Flow "Table", at a region width of 375px.
+test.describe('table in a narrow region', () => {
+  test('the rows of the invoices stack and the header row is visually hidden', async ({ page }) => {
+    await open(page, 375);
+    expect(await style(page, firstRow, 'display')).toBe('flex');
+    expect(await style(page, '#invoices thead', 'position')).toBe('absolute');
+    expect(await style(page, '#invoices thead', 'clip-path')).toBe('inset(50%)');
+    expect(await style(page, '#invoices', 'display')).toBe('block');
+  });
+
+  test('the actions cells are hidden', async ({ page }) => {
+    await open(page, 375);
+    expect(await style(page, `${firstRow} td[data-hide="stacked"]`, 'display')).toBe('none');
+    expect(await style(page, '#invoices th[data-hide="stacked"]', 'display')).toBe('none');
+  });
+
+  test('the labelled cells show a label before the value', async ({ page }) => {
+    await open(page, 375);
+    expect(await style(page, `${firstRow} td[data-label="Client"]`, 'display')).toBe('flex');
+    expect(await style(page, `${firstRow} td[data-label="Client"]`, 'padding-left')).toBe('0px');
+    expect(await page.evaluate((sel) => getComputedStyle(document.querySelector(sel), '::before').content, `${firstRow} td[data-label="Client"]`)).toBe('"Client"');
+  });
+
+  test('a closed fold hides the labelled cells and a click on the summary shows them', async ({ page }) => {
+    await open(page, 375);
+    expect(await style(page, '#orders td[data-label="Customer"]', 'display')).toBe('none');
+    expect(await style(page, '#orders td[data-label="Total"]', 'display')).toBe('none');
+    await page.locator('#orders summary').click();
+    expect(await style(page, '#orders td[data-label="Customer"]', 'display')).toBe('flex');
+    expect(await style(page, '#orders td[data-label="Total"]', 'display')).toBe('flex');
+  });
+});
+
+test.describe('table in a wide region', () => {
+  test('the fold cell is hidden and the actions cells show', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, '#orders td:last-child', 'display')).toBe('none');
+    expect(await style(page, `${firstRow} td[data-hide="stacked"]`, 'display')).toBe('table-cell');
+    expect(await style(page, firstRow, 'display')).toBe('table-row');
+  });
+
+  test('a labelled cell is a table cell with the edge padding', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, `${firstRow} td:first-child`, 'padding-left')).toBe('20px');
+    expect(await style(page, `${firstRow} td:last-child`, 'padding-right')).toBe('20px');
+    expect(await style(page, `${firstRow} td:nth-child(3)`, 'padding-left')).toBe('16px');
+  });
+
+  // The 1.x height of a body row. Parity skips the first row (plan 11.4).
+  test('a body row is 69px high', async ({ page }) => {
+    await open(page, 1280);
+    expect(await page.evaluate(() => document.querySelector('#invoices tbody tr:nth-child(2)').getBoundingClientRect().height)).toBe(69);
+  });
+});
+
+// The 1.x values of scss/core/_table.scss, per variant, in a wide region.
+test.describe('table variants', () => {
+  test('striped washes the odd rows', async ({ page }) => {
+    await open(page, 1280);
+    await setAttribute(page, '#invoices', 'data-variant', 'striped');
+    expect(await style(page, '#invoices tbody tr:nth-child(1)', 'background-color')).toBe('color(srgb 0.228 0.2496 0.372 / 0.03)');
+    expect(await style(page, '#invoices tbody tr:nth-child(2)', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('bordered draws an outer border and lines between columns', async ({ page }) => {
+    await open(page, 1280);
+    await setAttribute(page, '#invoices', 'data-variant', 'bordered');
+    expect(await style(page, '#invoices', 'border-top-width')).toBe('1px');
+    expect(await style(page, '#invoices', 'border-top-style')).toBe('solid');
+    expect(await style(page, '#invoices', 'border-top-color')).toBe('rgb(236, 240, 243)');
+    expect(await style(page, '#invoices td:nth-child(3)', 'border-right-style')).toBe('solid');
+    expect(await style(page, '#invoices td:last-child', 'border-right-width')).toBe('0px');
+  });
+
+  test('plain draws no line between rows', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, '#invoices tbody tr:nth-child(2)', 'border-top-style')).toBe('solid');
+    await setAttribute(page, '#invoices', 'data-variant', 'plain');
+    expect(await style(page, '#invoices tbody tr:nth-child(2)', 'border-top-style')).toBe('none');
+  });
+
+  test('sm has 8px by 12px in every cell', async ({ page }) => {
+    await open(page, 1280);
+    await setAttribute(page, '#invoices', 'data-size', 'sm');
+    expect(await style(page, '#invoices td:nth-child(3)', 'padding-top')).toBe('8px');
+    expect(await style(page, '#invoices td:nth-child(3)', 'padding-left')).toBe('12px');
+    expect(await style(page, '#invoices td:first-child', 'padding-left')).toBe('12px');
+    expect(await style(page, '#invoices td:last-child', 'padding-right')).toBe('12px');
+  });
+
+  test('a row that holds a link lights up under a mouse', async ({ page }) => {
+    await open(page, 1280);
+    await page.locator('#invoices tbody tr:nth-child(2) td:nth-child(3)').hover();
+    expect(await style(page, '#invoices tbody tr:nth-child(2)', 'background-color')).toBe('color(srgb 0.228 0.2496 0.372 / 0.05)');
+  });
+});
+
+// Flow "Skeleton".
+// Bundled WebKit does not move the focus to a link on Tab, as Safari. Alt+Tab
+// does.
+const tabKey = { chromium: 'Tab', firefox: 'Tab', webkit: 'Alt+Tab' };
+
+test.describe('skeleton', () => {
+  test('an innermost element is a bar and the kept part keeps its colour', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, '#sk-area-title > span', 'background-color')).toBe('rgb(231, 231, 231)');
+    expect(await style(page, '#sk-area-title > span', 'color')).toBe('rgba(0, 0, 0, 0)');
+    expect(await style(page, '#sk-none', 'color')).toBe('rgb(95, 109, 129)');
+    expect(await style(page, '#sk-none', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('Tab skips the loading region, and a busy region without inert stays usable', async ({ page }, testInfo) => {
+    await open(page, 1280);
+    await page.evaluate(() => {
+      const probe = document.createElement('button');
+      probe.id = 'before-skeleton';
+      probe.textContent = 'Before';
+      document.querySelector('#sk-area').before(probe);
+      probe.focus();
+    });
+    await page.keyboard.press(tabKey[testInfo.project.name.replace(/-nojs$/, '')]);
+    expect(await page.evaluate(() => document.activeElement.id)).toBe('sk-busy-link');
+    expect(await style(page, '#sk-busy-link', 'color')).toBe('rgb(66, 28, 156)');
+    expect(await style(page, '#sk-busy-link', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('with reduced motion the region holds still', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, '#sk-area', 'animation-name')).toBe('none');
+  });
+
+  test('without reduced motion the outermost region pulses for 0.7s, and a lone leaf pulses', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(url, { waitUntil: 'load' });
+    expect(await style(page, '#sk-area', 'animation-name')).toBe('skeleton-pulse');
+    expect(await style(page, '#sk-area', 'animation-duration')).toBe('0.7s');
+    expect(await style(page, '#sk-leaf', 'animation-name')).toBe('skeleton-pulse');
+    expect(await style(page, '#sk-area-title > span', 'animation-name')).toBe('none');
+  });
+});
+
+// Flow "Containment".
+test.describe('containment', () => {
+  test('a card in a shrink-to-fit flex item keeps the width of its content', async ({ page }) => {
+    await open(page, 375);
+    expect(await width(page, '#fit-card')).toBe(242);
+    await open(page, 1280);
+    expect(await width(page, '#fit-card')).toBe(242);
+  });
+
+  test('a table region in a grid column fills the column', async ({ page }) => {
+    await open(page, 375);
+    expect(await width(page, '#contained')).toBe(327);
+    await open(page, 1280);
+    expect(await width(page, '#contained')).toBe(972);
+  });
+
+  // The viewport is the containing block of a popover. At 375px the menu is a
+  // bottom sheet below the region. At 1280px the button is near the bottom of
+  // the viewport, so the menu opens above it and above the region.
+  test('a menu opened from a row action reaches below the region at 375px', async ({ page }) => {
+    await open(page, 375);
+    await page.getByRole('button', { name: 'Row actions', exact: true }).click();
+    expect(await page.evaluate(() => document.querySelector('#row-menu').matches(':popover-open'))).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.querySelector('#row-menu').getBoundingClientRect().bottom > document.querySelector('#contained').parentElement.getBoundingClientRect().bottom,
+      ),
+    ).toBe(true);
+  });
+
+  test('a menu opened from a row action reaches above the region at 1280px', async ({ page }) => {
+    await open(page, 1280);
+    await page.getByRole('button', { name: 'Row actions', exact: true }).click();
+    expect(await page.evaluate(() => document.querySelector('#row-menu').matches(':popover-open'))).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.querySelector('#row-menu').getBoundingClientRect().top < document.querySelector('#contained').parentElement.getBoundingClientRect().top,
+      ),
+    ).toBe(true);
+  });
+});
+
+test('the account avatar keeps its background on hover', async ({ page }) => {
+  await open(page, 1280);
+  await page.getByRole('button', { name: 'Account', exact: true }).hover();
+  expect(await style(page, 'header .avatar', 'background-color')).toBe('rgb(118, 73, 223)');
+});
+
+test('a click on Review them checks the Overdue tab', async ({ page }) => {
+  await open(page, 1280);
+  await page.getByText('Review them', { exact: true }).click();
+  await expect(page.locator('#tab-overdue')).toBeChecked();
+});

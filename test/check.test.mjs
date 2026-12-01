@@ -41,7 +41,7 @@ const W1 = ['', `0 problems, 1 warning. ${TAIL}`];
 const W3 = ['', `0 problems, 3 warnings. ${TAIL}`];
 const WARN_TD = 'warning: td in table[data-stack] has no data-label, data-hide="stacked" or details[data-fold]';
 
-const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap tabular-nums a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
+const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap tabular-nums a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
 const HINT_LINES = [
   'hints.html:1  .text-muted  2.0: small, or the muted part of a component',
   'hints.html:1  .text-secondary  2.0: the secondary part of a component, small, or page CSS',
@@ -68,7 +68,8 @@ const HINT_LINES = [
   'hints.html:1  .hidden-xs  2.0: data-hide="xs"',
   'hints.html:1  .hidden-md-greater  2.0: data-hide="md-up"',
   'hints.html:1  .hidden-sm  2.0: data-hide="stacked" in a stacked table, page CSS elsewhere',
-  'hints.html:1  .hidden-sm-greater  2.0: data-hide="stacked" in a stacked table, page CSS elsewhere',
+  'hints.html:1  .hidden-sm-greater  2.0: the cell that holds details data-fold',
+  'hints.html:1  .expand-row  2.0: details data-fold in the fold cell',
   'hints.html:1  .hidden-lg  2.0: page CSS',
   'hints.html:1  .container-1320  2.0: center',
   'hints.html:1  .container-960  2.0: center with data-width="narrow"',
@@ -111,6 +112,7 @@ const HINT_LINES = [
   'hints.html:1  .tooltip-up  2.0: data-placement="up"',
   'hints.html:1  .tooltip-end  2.0: data-placement="end"',
   'hints.html:1  .tooltip-down  2.0: no class: below is the default',
+  'hints.html:1  .tip  2.0: removed: data-tooltip holds the text',
   'hints.html:1  .skeleton  2.0: aria-busy="true" and inert on the region',
   'hints.html:1  .skeleton-whole  2.0: data-skeleton="whole"',
   'hints.html:1  .no-skeleton  2.0: data-skeleton="none"',
@@ -264,13 +266,13 @@ test('a class in a page <style> block counts for that page only', () => {
 // Hints
 
 test('a 1.x class gets its 2.0 replacement', () => {
-  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `121 problems, 0 warnings. ${TAIL}`]);
+  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `123 problems, 0 warnings. ${TAIL}`]);
 });
 
 test('a 1.x class that no hint covers is reported plainly', () => {
-  assert.deepEqual(check({ 'a.html': '<p class="tip expand-row">x</p>' }).lines, [
-    'a.html:1  .tip',
-    'a.html:1  .expand-row',
+  assert.deepEqual(check({ 'a.html': '<p class="gutter gutter-row">x</p>' }).lines, [
+    'a.html:1  .gutter',
+    'a.html:1  .gutter-row',
     ...P2,
   ]);
 });
