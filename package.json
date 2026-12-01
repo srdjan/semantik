@@ -1,13 +1,14 @@
 {
   "name": "alloy-sem",
-  "version": "1.3.0",
-  "description": "A CSS kit for server-rendered apps: utilities, components and themes that work with JavaScript off.",
+  "version": "2.0.0",
+  "description": "One stylesheet for server-rendered HTML: elements, a few component classes and data attributes. Dialogs, menus, tabs and toasts work with JavaScript off.",
   "style": "dist/alloy.css",
   "files": [
     "dist",
     "scss",
     "ai",
     "bin",
+    "docs",
     "example.html"
   ],
   "bin": {
@@ -25,7 +26,7 @@
   "keywords": [
     "css",
     "scss",
-    "utility",
+    "semantic-html",
     "design-system",
     "no-javascript",
     "html"
