@@ -931,7 +931,7 @@ When a unit reaches its turn budget, the executor stops and returns its status a
 
 1. Element defaults reach markup that the author did not write for Alloy, for example the tables of a Markdown renderer. Mitigation: page CSS without a layer wins, and shadow DOM content does not match document selectors. A full opt-out region (`@scope` with a limit) is out of scope, because `@scope` is above the Firefox floor.
 2. Containment. `container-type: inline-size` stops an element from taking its width from its content. In some engines at the floor, a query container is also the containing block for fixed-position descendants (WebKit bug 277122, per the astra review). Mitigation: the table region is the only container, and it is a block that fills its column. Its menus and dialogs are in the top layer. Check: the containment flow in U7.
-3. Style recalculation cost of `:has()`. The tabs use 12 `:has()` rules, and the toggle, table and fold rules add more. Check: U10 measures style recalculation time on a page with 1,000 table rows, for 1.x and for 2.0. This needs measurement.
+3. Style recalculation cost of `:has()`. The tabs use 12 `:has()` rules, and the toggle, table and fold rules add more. Check: U10 measures style recalculation time on a page with 1,000 table rows, for 1.x and for 2.0. Measured in U10: a full restyle costs 2.4 to 2.9 times the 1.x cost, and a Chromium checkbox change takes 55 ms against 23 ms. At 8 rows every median stays below 3.2 ms. Measured: `docs/reports/verification.md`.
 4. Assistive technology and the CSS tooltip. Firefox 125 to 127 do not parse the alt-text form of `content` (`@mdn/browser-compat-data`, U0). Mitigation: a button is not affected, because its children are presentational, and a link shows no tip in such a browser (section 7.2). Check: the tooltip flow in U6 asserts the accessibility snapshot in each bundled engine. If every bundled engine parses the alt-text form, no bundled engine runs the `@supports not` branch. U0 records whether this machine can drive Firefox 125 to test it. A VoiceOver check is manual and probably not available here.
 5. `appearance: none` on a Safari `switch` input. Check: U4 runs the switch flow in WebKit.
 6. Reset exception: `box-sizing` stays on `*`. A web component that sets another box model on `:host` loses. The README states this.
@@ -943,13 +943,13 @@ When a unit reaches its turn budget, the executor stops and returns its status a
 
 These items have no value yet. The plan does not estimate them.
 
-1. Size of `dist/alloy.css`, expanded, minified and gzipped, after U10.
+1. Size of `dist/alloy.css`, expanded, minified and gzipped, after U10. Measured in U10: 75,627 bytes expanded, 62,871 minified, 11,066 and 10,388 with `gzip -9`. 1.x has 214,905, 167,840, 26,305 and 24,203. Measured: `docs/reports/verification.md`.
 2. Count of class tokens in the 2.0 example, compared with the 2,242 class tokens in 1.x. Measured in U8: the 2.0 example has 123 class tokens of 15 distinct classes. Without the icon font class `material-icons` (66 in 1.x, 61 in 2.0), the counts are 62 and 2,176. Measured: `docs/reports/example-mapping.md`.
 3. Count of page CSS rules that U8 needs for 1.x uses with no element or component mapping. Measured in U8: 73 rules, 68 at the top level and 5 inside `@media`. After U9, the page scrollbar rule makes 74 rules, 69 at the top level. Measured: `docs/reports/example-mapping.md`.
-4. Style recalculation time for risk 3.
+4. Style recalculation time for risk 3. Measured in U10, median ms at 1,000 rows, 1.x against 2.0: full restyle 25.9 against 62.3 (Chromium), 17.7 against 43.0 (Firefox), 56.0 against 163.0 (WebKit); checkbox change 23.4 against 55.0, 4.0 against 4.7, 6.8 against 12.3. Measured: `docs/reports/verification.md`.
 5. Anchor positioning, `<search>`, `content: attr() / ""` and `meter` styling support per bundled engine, from U0. Measured: `docs/reports/u0-platform.md`.
 6. Default gap of each layout primitive, from U3.
-7. Turns used per unit compared with its budget, recorded for later planning.
+7. Turns used per unit compared with its budget, recorded for later planning. Recorded in U10: 10 of the 11 recorded units used more than the budget. Most executors reported tool calls, not turns, so the comparison is approximate. Recorded: `docs/reports/verification.md`.
 8. Block label and a layout class. Measured in U4 in the three bundled engines: a block label has `display: block` in `alloy.components`, so it beats a layout class on the same label, for example `label.cluster`. The 1.x example has no such label. U5 or U8 sets the rule when a page needs one.
 9. Checkbox margin in a table cell. A checkbox at the start of its label gets a 12px end margin, also in a table cell. U7 resets it in the table rule.
 10. Invalid field on hover. As in 1.x, the hover border replaces the red border of an invalid field, because the hover rule has a higher specificity. U4 keeps the 1.x behavior. A later unit decides on a fix.
