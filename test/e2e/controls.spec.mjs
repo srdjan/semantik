@@ -33,6 +33,16 @@ test('a default button, a small button, a field and a submit input have the 1.x 
   await expect(page.locator('#remember-label')).toHaveCSS('height', '24px');
 });
 
+test('the icon of an icon-only button is 24px with no margin, and 20px in a small one', async ({ page }) => {
+  const icon = page.getByRole('button', { name: 'Notifications, 3 new' }).locator('.material-icons');
+  await expect(icon).toHaveCSS('font-size', '24px');
+  await expect(icon).toHaveCSS('margin-inline-end', '0px');
+  await page.evaluate(() =>
+    document.querySelector('header').insertAdjacentHTML('beforeend', '<button type="button" aria-label="Close" data-size="sm"><i class="material-icons" aria-hidden="true">close</i></button>'),
+  );
+  await expect(page.getByRole('button', { name: 'Close', exact: true }).locator('.material-icons')).toHaveCSS('font-size', '20px');
+});
+
 test.describe('with a coarse pointer', () => {
   test.use({ hasTouch: true });
 

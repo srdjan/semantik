@@ -485,11 +485,11 @@
     padding: 0;
     border-radius: var(--radius-8);
   }
-  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) > .material-icons {
+  :is(button, a[data-variant])[aria-label] > .material-icons:only-child {
     font-size: 24px;
     margin: 0;
   }
-  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child)[data-size=sm] > .material-icons {
+  :is(button, a[data-variant])[aria-label][data-size=sm] > .material-icons:only-child {
     font-size: 20px;
   }
   @media (pointer: coarse) {
@@ -2094,7 +2094,7 @@
   [aria-busy=true][inert] :not([data-skeleton=none], [data-skeleton=none] *) {
     color: transparent !important;
   }
-  [aria-busy=true][inert]:not(:has(*))::placeholder,
+  [aria-busy=true][inert]::placeholder,
   [aria-busy=true][inert] :not([data-skeleton=none], [data-skeleton=none] *)::placeholder {
     color: transparent !important;
   }

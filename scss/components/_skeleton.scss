@@ -45,7 +45,14 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     &:not(:has(*)),
     :not(#{$none}, #{$none} *) {
       color: transparent !important;
-      &::placeholder { color: transparent !important; }
+    }
+    // Only input and textarea have a placeholder, and the parser gives them no
+    // element children, so the region needs no :has() here. With :has() and
+    // ::placeholder in one selector, Chromium restyles the whole document on
+    // a checkbox change (docs/reports/verification.md section 4.6).
+    &::placeholder,
+    :not(#{$none}, #{$none} *)::placeholder {
+      color: transparent !important;
     }
 
     // Leaf elements (no element children) are the text runs and boxes, so

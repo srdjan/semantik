@@ -145,18 +145,23 @@ $base: "#{$els}, #{$inputs}";
   // A button with an aria-label and one icon is a square, as tall as the other
   // buttons. The size is explicit: a hidden 1.x menu button still reads 40px.
   // The icon keeps 24px, and 20px in a small button.
-  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) {
-    inline-size: var(--control-h);
-    block-size: var(--control-h);
-    padding: 0;
-    border-radius: var(--radius-8);
+  :is(button, a[data-variant])[aria-label] {
+    &:has(> .material-icons:only-child) {
+      inline-size: var(--control-h);
+      block-size: var(--control-h);
+      padding: 0;
+      border-radius: var(--radius-8);
+    }
 
-    > .material-icons {
+    // The icon rules select the icon itself, not through :has(): a :has()
+    // rule that styles a descendant makes Chromium restyle more elements on
+    // each checkbox change (docs/reports/verification.md section 4.6).
+    > .material-icons:only-child {
       font-size: 24px;
       margin: 0;
     }
     // 18 of the 25 icons in the 32px icon buttons of 1.x are 20px.
-    &[data-size="sm"] > .material-icons {
+    &[data-size="sm"] > .material-icons:only-child {
       font-size: 20px;
     }
   }

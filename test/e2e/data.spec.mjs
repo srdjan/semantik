@@ -25,6 +25,8 @@ const style = (page, selector, property) =>
     selector,
     property,
   });
+const placeholderColor = (page, selector) =>
+  page.evaluate((sel) => getComputedStyle(document.querySelector(sel), '::placeholder').getPropertyValue('color'), selector);
 const width = (page, selector) => page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().width, selector);
 const setAttribute = (page, selector, name, value) =>
   page.evaluate(({ selector, name, value }) => document.querySelector(selector).setAttribute(name, value), { selector, name, value });
@@ -149,6 +151,18 @@ test.describe('skeleton', () => {
     expect(await style(page, '#sk-area-title > span', 'color')).toBe('rgba(0, 0, 0, 0)');
     expect(await style(page, '#sk-none', 'color')).toBe('rgb(95, 109, 129)');
     expect(await style(page, '#sk-none', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('a placeholder in a loading field or region is invisible, and one in a kept part keeps its colour', async ({ page }) => {
+    await open(page, 1280);
+    await page.evaluate(() => {
+      document.querySelector('#sk-leaf').insertAdjacentHTML('afterend', '<input id="sk-ph-self" aria-busy="true" inert placeholder="Name">');
+      document.querySelector('#sk-area-title').insertAdjacentHTML('beforeend', '<textarea id="sk-ph-in" placeholder="Name"></textarea>');
+      document.querySelector('#sk-none').insertAdjacentHTML('afterend', '<input id="sk-ph-kept" placeholder="Name">');
+    });
+    expect(await placeholderColor(page, '#sk-ph-self')).toBe('rgba(0, 0, 0, 0)');
+    expect(await placeholderColor(page, '#sk-ph-in')).toBe('rgba(0, 0, 0, 0)');
+    expect(await placeholderColor(page, '#sk-ph-kept')).toBe('rgb(95, 109, 129)');
   });
 
   test('Tab skips the loading region, and a busy region without inert stays usable', async ({ page }, testInfo) => {

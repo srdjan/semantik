@@ -4,7 +4,7 @@ U10 checks the 2.0 kit as a whole: the full test suite, the size of `dist/`, the
 
 ## 1. Result
 
-The full suite passes in the three engines. The 2.0 kit CSS is 35 % of the 1.x size expanded, 37 % minified and 42 % to 43 % gzipped. Style recalculation is slower: at 1,000 table rows a full restyle costs 2.4 to 2.9 times the 1.x cost, and a checkbox change in Chromium takes 55 ms against 23 ms. U11f makes the costliest selector 34 % cheaper, but each operation changes by less than 1 ms (section 4.5). Section 4.6 measures the cause of the Chromium checkbox cost. In 1.x and 2.0, one skeleton selector with `:has()` and `::placeholder` makes Chromium restyle nearly the whole document. In 2.0, two more `:has()` rules add most of the rest. The review found 54 issues. Section 5 lists them. None stops a page from working, but a probe page confirms 10 CSS defects in the browser engines.
+The full suite passes in the three engines. The 2.0 kit CSS is 35 % of the 1.x size expanded, 37 % minified and 42 % to 43 % gzipped. Style recalculation is slower: at 1,000 table rows a full restyle costs 2.4 to 2.9 times the 1.x cost, and a checkbox change in Chromium takes 55 ms against 23 ms. U11f makes the costliest selector 34 % cheaper, but each operation changes by less than 1 ms (section 4.5). Section 4.6 measures the cause of the Chromium checkbox cost. In 1.x and 2.0, one skeleton selector with `:has()` and `::placeholder` makes Chromium restyle nearly the whole document. In 2.0, two more `:has()` rules add most of the rest. U12 rewrites the skeleton selector and the icon rules (section 4.7). A Chromium checkbox change then takes 9 to 10 ms, against 23 to 26 ms in 1.x. The review found 54 issues. Section 5 lists them. None stops a page from working, but a probe page confirms 10 CSS defects in the browser engines.
 
 ## 2. Test suite
 
@@ -173,7 +173,69 @@ Findings:
 3. Observed: the set for a `:checked` change holds `data-label` and `material-icons`. These features come from `:has()` rules whose arguments do not contain `:checked`. So Chromium probably keeps one invalidation set for all `:has()` rules. The Chromium source can confirm this.
 4. Not analyzed: the cause of the 2,023 restyles that remain in 1.x with variant B. Firefox and WebKit are not traced.
 
-Two of the changes probably keep the matched elements the same. Only `input` and `textarea` have a `::placeholder`, and in HTML neither has child elements. So `:not(:has(*))` is always true in the skeleton selector. The icon rule `X:has(> .material-icons:only-child) > .material-icons` probably matches the same icons as `X > .material-icons:only-child`. The fold rule needs the `:has()` on the row. The cost of a kit with only these two rewrites is not measured.
+Two of the changes probably keep the matched elements the same. Only `input` and `textarea` have a `::placeholder`, and in HTML neither has child elements. So `:not(:has(*))` is always true in the skeleton selector. The icon rule `X:has(> .material-icons:only-child) > .material-icons` probably matches the same icons as `X > .material-icons:only-child`. The fold rule needs the `:has()` on the row. The cost of a kit with only these two rewrites is not measured. Section 4.7 measures it.
+
+### 4.7 The skeleton and icon selectors after U12
+
+After section 4.6, the user chose to rewrite the skeleton selector and the icon rules (decision 1A of the report message). U12 changes three selectors in `dist/alloy.css`:
+
+| Before | After |
+| --- | --- |
+| `[aria-busy=true][inert]:not(:has(*))::placeholder` | `[aria-busy=true][inert]::placeholder` |
+| `:is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) > .material-icons` | `:is(button, a[data-variant])[aria-label] > .material-icons:only-child` |
+| `:is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child)[data-size=sm] > .material-icons` | `:is(button, a[data-variant])[aria-label][data-size=sm] > .material-icons:only-child` |
+
+The rule for the box of the icon button keeps its `:has()`, because that rule styles the button itself. The fold rule stays as it is.
+
+The new icon selectors match the same elements as the old ones. Both forms select an icon that is the only child element of a labelled button or link. The new skeleton selector matches the same elements, with one exception. A script can append an element to an `input` or a `textarea`, but the HTML parser cannot. For such a busy and inert field, the old selector kept the placeholder colour, and the new selector makes it transparent.
+
+The skeleton selector keeps its specificity, (0,2,1). The icon selectors fall to (0,4,1) and (0,5,1). Every other kit rule that sets the size or the margin of a button icon has a lower specificity. The highest is `menu[popover] > li > a > .material-icons`, at (0,2,3). One menu rule has (0,4,3), but it sets only the colour.
+
+Two new e2e tests ran in the 6 projects before and after the change, with the same result:
+
+- `data.spec.mjs`: a placeholder in a busy and inert field and in a busy and inert region is `rgba(0, 0, 0, 0)`. A placeholder in a part with `data-skeleton="none"` keeps `rgb(95, 109, 129)`.
+- `controls.spec.mjs`: the icon of an icon-only button is 24px with no end margin, and 20px in a small icon-only button.
+
+Five broken copies of the old `dist/alloy.css` each fail one of these tests in Chromium. Each copy removes one of the two skeleton selectors or one of the three icon declarations.
+
+The counter-test script of section 4.6 measures the new kit as a variant, at 1,000 rows in Chromium. The variant CSS is equal byte for byte to the new `dist/alloy.css`. The variants alternate in two rounds, with 15 samples each per round. The load average was 15.3 to 16.2, against 8.6 to 8.7 in section 4.6. So only the times within this table compare. Median ms of a checkbox change, p90 in brackets:
+
+| Kit | Variant | Restyled elements and pseudo-elements | Checkbox change |
+| --- | --- | --- | --- |
+| 1.x | as shipped | 23,804 | 25.50 (26.15) |
+| 2.0 | before U12 | 30,810 | 57.50 (61.50) |
+| 2.0 | B of section 4.6 | 11,024 | 30.80 (32.35) |
+| 2.0 | after U12 | 6,024 | 10.23 (10.67) |
+| 2.0 | D of section 4.6 | 23 | 2.09 (2.18) |
+
+In the invalidation trace of the new kit, no invalidation set has the whole-subtree flag. The trace names one selector 3,000 times: `table[data-stack] tr:has(details[data-fold]:not([open])) > td[data-label]`. These are the 3,000 labelled cells of the 1,000 rows. The source of the other 3,024 restyles is not analyzed.
+
+A second script uses the method of section 4.5 on the 2.0 page: the old and the new `dist/alloy.css` alternate in three rounds, with 30 samples for each operation. The load average was 14.1 to 17.4. Median ms, p90 in brackets:
+
+| Engine | Operation | Before U12 | After U12 |
+| --- | --- | --- | --- |
+| Chromium | full | 66.50 (68.60) | 64.50 (68.15) |
+| Chromium | check | 57.00 (63.30) | 10.15 (11.53) |
+| Firefox | full | 47.00 (50.50) | 47.00 (53.00) |
+| Firefox | check | 7.67 (10.75) | 7.17 (8.20) |
+| WebKit | full | 182.0 (196.0) | 186.0 (206.0) |
+| WebKit | check | 14.50 (16.67) | 14.25 (17.67) |
+
+After the change, the U10 script ran again with a third kit, the 2.0 page with the old CSS. The kits ran in a fixed order: 1.x, 2.0 before U12, 2.0 after U12. The load average was 10.9 to 12.4. Median ms per operation at 1,000 rows, p90 in brackets:
+
+| Engine | 1.x full | 2.0 full | ratio | 1.x check | 2.0 check before U12 | 2.0 check | ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Chromium | 26.05 (27.0) | 59.65 (62.85) | 2.29 | 23.15 (24.0) | 52.55 (57.15) | 9.28 (9.84) | 0.40 |
+| Firefox | 15.33 (16.33) | 41.5 (45.0) | 2.71 | 3.0 (3.08) | 5.71 (6.67) | 6.14 (7.17) | 2.05 |
+| WebKit | 58.5 (59.0) | 168.0 (171.0) | 2.87 | 7.83 (8.33) | 13.0 (13.25) | 13.25 (13.75) | 1.69 |
+
+The 2.0 full column and the ratios use the new CSS. At 8 rows, the same run gives full and check medians from 0.161 ms to 3.333 ms for the new kit. The 3.333 ms is the WebKit full restyle, which was 3.154 ms in section 4.2.
+
+Findings:
+
+1. Measured: in Chromium at 1,000 rows, a checkbox change in 2.0 now restyles 6,024 elements and takes 9 to 10 ms. Before U12, it restyled 30,810 elements and took 52 to 57 ms. In 1.x, it takes 23 to 26 ms.
+2. Measured: in Firefox and WebKit, the checkbox time changes by at most 0.5 ms in both runs. The sign is not the same in the two runs, so the change is within the run-to-run variation. The full restyle changes by at most 4 ms in each engine, with no consistent sign.
+3. Observed: the fold rule causes the 3,000 invalidations that remain. Variant D of section 4.6 shows that without it and the other changes, 23 restyles remain.
 
 ## 5. Diff review
 

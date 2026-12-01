@@ -179,9 +179,9 @@ Other features above the floor degrade to a working page. A menu at 769px and wi
 
 ## Performance
 
-The kit uses `:has()` for tabs, toggles, folds and stacked tables. On a large page, this makes a style update slower than in 1.x. In a table of 1,000 rows, a full style update takes 2.4 to 2.9 times as long as in 1.x. In Chromium, a checkbox change in that table takes 51 to 55 ms, against 20 to 23 ms in 1.x. This is more than 50 ms, the limit for a long task.
+The kit uses `:has()` for tabs, toggles, folds and stacked tables. On a large page, this makes a full style update slower than in 1.x. In a table of 1,000 rows, a full style update takes 2.3 to 2.9 times as long as in 1.x. A checkbox change in that table takes 9 ms in Chromium, against 23 ms in 1.x. In Firefox it takes 6 ms against 3 ms, and in WebKit 13 ms against 8 ms.
 
-At the 8 rows of the example page, each measured update takes less than 3.2 ms. All times come from one shared machine. [docs/reports/verification.md](docs/reports/verification.md) gives the method and the numbers.
+At the 8 rows of the example page, each measured update takes less than 3.4 ms. All times come from one shared machine. [docs/reports/verification.md](docs/reports/verification.md) gives the method and the numbers.
 
 ## Licence
 
