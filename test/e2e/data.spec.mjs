@@ -62,6 +62,15 @@ test.describe('table in a narrow region', () => {
     expect(await style(page, '#orders td[data-label="Customer"]', 'display')).toBe('flex');
     expect(await style(page, '#orders td[data-label="Total"]', 'display')).toBe('flex');
   });
+
+  test('a closed fold and its summary are 20px high, the size of the chevron, at 375px and 768px', async ({ page }) => {
+    await open(page, 375);
+    expect(await style(page, '#orders details[data-fold]', 'height')).toBe('20px');
+    expect(await style(page, '#orders details[data-fold] > summary', 'height')).toBe('20px');
+    await page.setViewportSize({ width: 768, height: 900 });
+    expect(await style(page, '#orders details[data-fold]', 'height')).toBe('20px');
+    expect(await style(page, '#orders details[data-fold] > summary', 'height')).toBe('20px');
+  });
 });
 
 test.describe('table in a wide region', () => {

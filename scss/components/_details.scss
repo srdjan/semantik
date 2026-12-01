@@ -19,16 +19,17 @@
     display: none;
   }
 
-  // The chevron sits 12px after the text. A summary with data-show parts has
-  // no chevron and no gap: space-between spaces its parts, as in 1.x.
+  // The chevron sits 12px after the text, in a 20px box: the 1.x icon-20
+  // (example.html:505). A summary with data-show parts has no chevron and no
+  // gap: space-between spaces its parts, as in 1.x.
   summary:not(:has([data-show])) {
     gap: var(--space-3);
   }
   summary:not(:has([data-show]))::after {
     content: "";
     flex: none;
-    inline-size: 24px;
-    block-size: 24px;
+    inline-size: 20px;
+    block-size: 20px;
     background-color: var(--color-text-secondary);
     mask: var(--field-arrow) center / 20px no-repeat;
   }

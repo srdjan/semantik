@@ -1,6 +1,7 @@
 // Census over the locator map: each example entry with a `v2` locator on the root
 // example.html and no `pseudo` must have the same box (x, y, width, height in page
-// coordinates) at every width as in the 1.x geometry baseline. Both runs add the icon
+// coordinates) at every width as in the 1.x geometry baseline, except for the box
+// values that the entry lists in `geometrySkip`. Both runs add the icon
 // box in place of the blocked icon font: the 2.0 run puts it first in `head` in the
 // `icons` layer. Section 11.4 of docs/plan.md describes the comparison.
 import { test, expect } from '@playwright/test';
@@ -25,6 +26,13 @@ const baselines = {};
 const baselineFor = (engine) =>
   (baselines[engine] ??= JSON.parse(readFileSync(`${fixtures}baseline/geometry-${engine}.json`, 'utf8')));
 
+// The box without the values that the entry skips.
+const compared = (entry, box) => {
+  const kept = { ...box };
+  for (const value of Object.keys(entry.v2.geometrySkip ?? {})) delete kept[value];
+  return kept;
+};
+
 for (const entry of locators.filter(
   (l) => l.page === 'example' && l.v2?.page === 'example' && !l.v1.pseudo && !l.v2.pseudo,
 )) {
@@ -38,7 +46,7 @@ for (const entry of locators.filter(
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       const [box] = await readBoxes(page, handles);
-      expect(box, `${entry.key} ${width}`).toEqual(baseline[width][entry.key]);
+      expect(compared(entry, box), `${entry.key} ${width}`).toEqual(compared(entry, baseline[width][entry.key]));
     }
   });
 }

@@ -995,8 +995,8 @@
   summary:not(:has([data-show]))::after {
     content: "";
     flex: none;
-    inline-size: 24px;
-    block-size: 24px;
+    inline-size: 20px;
+    block-size: 20px;
     background-color: var(--color-text-secondary);
     mask: var(--field-arrow) center/20px no-repeat;
   }

@@ -138,10 +138,10 @@ test.describe('accordion', () => {
     expect(await open(page)).toEqual([false, true]);
   });
 
-  test('the chevron is a 24px mask that turns 180 degrees while open', async ({ page }) => {
+  test('the chevron is a 20px mask, the size of the 1.x icon-20, that turns 180 degrees while open', async ({ page }) => {
     const summary = 'details[name="faq"] > summary';
-    expect(await pseudo(page, summary, '::after', 'width')).toBe('24px');
-    expect(await pseudo(page, summary, '::after', 'height')).toBe('24px');
+    expect(await pseudo(page, summary, '::after', 'width')).toBe('20px');
+    expect(await pseudo(page, summary, '::after', 'height')).toBe('20px');
     expect(await pseudo(page, summary, '::after', 'mask-size')).toBe('20px auto');
     expect(await pseudo(page, summary, '::after', 'mask-image')).toContain('data:image/svg+xml;base64');
     expect(await pseudo(page, summary, '::after', 'transform')).toBe('none');
