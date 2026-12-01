@@ -1,21 +1,30 @@
-# alloy-sem
+# semantic
 
-One stylesheet for HTML that a server renders. The elements carry the look: a `button` is a button without a class. The kit adds a small vocabulary of 16 classes and 12 data attributes. Dialogs, menus, drawers, tabs, tooltips and toasts work with scripts off.
+One stylesheet for HTML that a server renders. The elements carry the look: a
+`button` is a button without a class. The kit adds a small vocabulary of 16
+classes and 12 data attributes. Dialogs, menus, drawers, tabs, tooltips and
+toasts work with scripts off.
 
-alloy-sem is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The upstream project is at [github.com/alloyhtml/css](https://github.com/alloyhtml/css). The package is not published yet.
+semantic is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The
+upstream project is at
+[github.com/alloyhtml/css](https://github.com/alloyhtml/css). The package is not
+published yet.
 
-[![An invoicing app built with alloy-sem: its menus, dialog, toast and tabs open with JavaScript turned off](media/example.gif)](example.html)
+[![An invoicing app built with semantic: its menus, dialog, toast and tabs open with JavaScript turned off](media/example.gif)](example.html)
 
-The page in the picture is [example.html](example.html): one HTML file, this stylesheet and no script.
+The page in the picture is [example.html](example.html): one HTML file, this
+stylesheet and no script.
 
 ## Install
 
 The package is not published. Take the files from a clone of this repository:
 
-- `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified kit. The minified file is 63,952 bytes, or 10,555 bytes after `gzip`.
+- `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified
+  kit. The minified file is 63,952 bytes, or 10,555 bytes after `gzip`.
 - `dist/themes/` holds the two dark themes.
 
-To rebuild the files, run `npm install` and then `npm run build`. A Sass project can `@use` the entry file `scss/alloy.scss`.
+To rebuild the files, run `npm install` and then `npm run build`. A Sass project
+can `@use` the entry file `scss/alloy.scss`.
 
 ## A first page
 
@@ -26,7 +35,8 @@ To rebuild the files, run `npm install` and then `npm run build`. A Sass project
   <section class="card stack" aria-labelledby="settings-title">
     <h1 id="settings-title">Settings</h1>
     <p>Changes save when you press the button.</p>
-    <button type="button" data-variant="primary" commandfor="saved" command="show-modal">Save</button>
+    <button type="button" data-variant="primary" commandfor="saved"
+      command="show-modal">Save</button>
   </section>
 </main>
 
@@ -45,22 +55,25 @@ To rebuild the files, run `npm install` and then `npm run build`. A Sass project
 </dialog>
 ```
 
-The Save button opens the dialog. The Close button and the Esc key close it. The page has no script. The full vocabulary is in [ai/alloy-css/reference.md](ai/alloy-css/reference.md).
+The Save button opens the dialog. The Close button and the Esc key close it. The
+page has no script. The full vocabulary is in
+[ai/alloy-css/reference.md](ai/alloy-css/reference.md).
 
 ## Make it yours
 
-Put your brand in one file that the page links after the kit. The kit reads these custom properties. Each value below is the default in `dist/alloy.css`.
+Put your brand in one file that the page links after the kit. The kit reads
+these custom properties. Each value below is the default in `dist/alloy.css`.
 
-| Custom property | Default | Sets |
-| --- | --- | --- |
-| `--brand-primary-1` | `hsl(258, 70%, 58%)` | fills and brand text |
-| `--brand-primary-2` | `hsl(257, 72%, 52%)` | hover |
-| `--brand-primary-3` | `hsl(256, 75%, 46%)` | pressed |
-| `--font-family-base` | `"Plus Jakarta Sans", system-ui, sans-serif` | body text |
-| `--font-family-heading` | the value of `--font-family-base` | headings |
-| `--control-radius` | no declared value; each rule falls back to `4px` | corners of fields and buttons |
-| `--color-link` | `hsl(258, 70%, 36%)` | links |
-| `--color-focus-ring` | `hsl(258, 75%, 30%)` | the keyboard focus ring |
+| Custom property         | Default                                          | Sets                          |
+| ----------------------- | ------------------------------------------------ | ----------------------------- |
+| `--brand-primary-1`     | `hsl(258, 70%, 58%)`                             | fills and brand text          |
+| `--brand-primary-2`     | `hsl(257, 72%, 52%)`                             | hover                         |
+| `--brand-primary-3`     | `hsl(256, 75%, 46%)`                             | pressed                       |
+| `--font-family-base`    | `"Plus Jakarta Sans", system-ui, sans-serif`     | body text                     |
+| `--font-family-heading` | the value of `--font-family-base`                | headings                      |
+| `--control-radius`      | no declared value; each rule falls back to `4px` | corners of fields and buttons |
+| `--color-link`          | `hsl(258, 70%, 36%)`                             | links                         |
+| `--color-focus-ring`    | `hsl(258, 75%, 30%)`                             | the keyboard focus ring       |
 
 ```css
 /* my-brand.css */
@@ -73,115 +86,189 @@ Put your brand in one file that the page links after the kit. The kit reads thes
 }
 ```
 
-The dark themes set their own `--color-link` and `--color-focus-ring`, and a `:root` rule in your CSS wins over a theme. When you set these two tokens, also set a lighter value under the same condition as the theme link, for example `@media (prefers-color-scheme: dark)`. The section "Tokens and themes" of [ai/alloy-css/reference.md](ai/alloy-css/reference.md) shows an example.
+The dark themes set their own `--color-link` and `--color-focus-ring`, and a
+`:root` rule in your CSS wins over a theme. When you set these two tokens, also
+set a lighter value under the same condition as the theme link, for example
+`@media (prefers-color-scheme: dark)`. The section "Tokens and themes" of
+[ai/alloy-css/reference.md](ai/alloy-css/reference.md) shows an example.
 
-The kit does not load fonts. A full brand also sets tints and dark shades. The section "Tokens and themes" of [ai/alloy-css/reference.md](ai/alloy-css/reference.md) lists them.
+The kit does not load fonts. A full brand also sets tints and dark shades. The
+section "Tokens and themes" of
+[ai/alloy-css/reference.md](ai/alloy-css/reference.md) lists them.
 
 ### Dark mode
 
-Link a theme after the kit. The themes are `dist/themes/dark.css`, a soft graphite, and `dist/themes/midnight.css`, a soft navy. Each file has a `.min.css` copy.
+Link a theme after the kit. The themes are `dist/themes/dark.css`, a soft
+graphite, and `dist/themes/midnight.css`, a soft navy. Each file has a
+`.min.css` copy.
 
 To follow the device of the visitor:
 
 ```html
 <link rel="stylesheet" href="/assets/css/alloy.css">
-<link rel="stylesheet" href="/assets/css/themes/dark.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="/assets/css/themes/dark.css"
+  media="(prefers-color-scheme: dark)">
 ```
 
-To make the page always dark, omit the `media` attribute. A theme is a file of custom property values. To make your own, copy one of these files and change the values.
+To make the page always dark, omit the `media` attribute. A theme is a file of
+custom property values. To make your own, copy one of these files and change the
+values.
 
 ### Icons
 
-The kit includes no icons. A page that uses the Material Icons font imports its sheet into `layer(icons)`, before the kit link:
+The kit includes no icons. A page that uses the Material Icons font imports its
+sheet into `layer(icons)`, before the kit link:
 
 ```html
-<style>@import url("https://fonts.googleapis.com/icon?family=Material+Icons") layer(icons);</style>
+<style>
+@import url("https://fonts.googleapis.com/icon?family=Material+Icons")
+  layer(icons);
+</style>
 <link rel="stylesheet" href="/assets/css/alloy.css">
 ```
 
-The layer is necessary. The sheet sets `font-size: 24px` on `.material-icons`. A sheet without a layer beats every kit icon size.
+The layer is necessary. The sheet sets `font-size: 24px` on `.material-icons`. A
+sheet without a layer beats every kit icon size.
 
 The kit has no icon size classes. The parent of an icon sets its size:
 
 - 12px in a `.badge`.
-- 16px in a `.avatar`, in a small button, and in the small text of a `.stats` value.
+- 16px in a `.avatar`, in a small button, and in the small text of a `.stats`
+  value.
 - 20px in a button, in a `.callout` and in a menu item.
-- 24px in a button with an `aria-label` that holds only an icon, and 20px when that button is small.
+- 24px in a button with an `aria-label` that holds only an icon, and 20px when
+  that button is small.
 
-An icon in another place keeps the 24px of the sheet. Another icon font needs `--allow` in the checker.
+An icon in another place keeps the 24px of the sheet. Another icon font needs
+`--allow` in the checker.
 
 ### Scrollbars
 
-The browser draws its own scrollbars. The kit changes two. A table region has a thin scrollbar. The tab row of `.tabs` scrolls without a scrollbar.
+The browser draws its own scrollbars. The kit changes two. A table region has a
+thin scrollbar. The tab row of `.tabs` scrolls without a scrollbar.
 
 ## Adding it to an existing app
 
-Some of the kit applies before you write a class. In an app that has its own CSS, these change:
+Some of the kit applies before you write a class. In an app that has its own
+CSS, these change:
 
-- The reset: `body`, headings, paragraphs, figures, quotes and definition lists have no margin and no padding. Lists have no margin. All elements use `border-box` sizing. A `fieldset` has no border. Images and video are at most as wide as their box. Form controls inherit the font. Tables have collapsed borders.
-- `body` takes the kit background, text colour and font. `h1` to `h6` take the kit sizes, so an `h1` is 40px.
-- Links take the link colour and have no underline. In 1.x, links took the colour of the text around them.
-- A `ul` or `ol` keeps its markers and a 20px start padding, except with `role="list"`, inside `nav`, and as `menu`.
+- The reset: `body`, headings, paragraphs, figures, quotes and definition lists
+  have no margin and no padding. Lists have no margin. All elements use
+  `border-box` sizing. A `fieldset` has no border. Images and video are at most
+  as wide as their box. Form controls inherit the font. Tables have collapsed
+  borders.
+- `body` takes the kit background, text colour and font. `h1` to `h6` take the
+  kit sizes, so an `h1` is 40px.
+- Links take the link colour and have no underline. In 1.x, links took the
+  colour of the text around them.
+- A `ul` or `ol` keeps its markers and a 20px start padding, except with
+  `role="list"`, inside `nav`, and as `menu`.
 - Keyboard focus shows the kit ring.
 - The page stops scrolling while a modal `dialog` is open.
-- A `summary` loses the browser marker. It draws a chevron, unless it holds a `data-show` part.
+- A `summary` loses the browser marker. It draws a chevron, unless it holds a
+  `data-show` part.
 - The page uses the light colour scheme. A dark theme changes it.
-- These elements have the kit look without a class: `button`, `input`, `select`, `textarea`, `label`, `table`, `details`, `summary`, `dialog`, `search`, `menu` and `meter`, and each element with the `popover` attribute, except a manual popover that is not a toast.
+- These elements have the kit look without a class: `button`, `input`, `select`,
+  `textarea`, `label`, `table`, `details`, `summary`, `dialog`, `search`, `menu`
+  and `meter`, and each element with the `popover` attribute, except a manual
+  popover that is not a toast.
 
-Your own CSS without a layer wins over every kit rule. The exception is a rule that hides an element: `hidden` and `data-hide` use `!important`. The kit puts its rules in six layers, `alloy.reset`, `alloy.tokens`, `alloy.base`, `alloy.layout`, `alloy.components` and `alloy.utilities`.
+Your own CSS without a layer wins over every kit rule. The exception is a rule
+that hides an element: `hidden` and `data-hide` use `!important`. The kit puts
+its rules in six layers, `alloy.reset`, `alloy.tokens`, `alloy.base`,
+`alloy.layout`, `alloy.components` and `alloy.utilities`.
 
 These names can collide with the names in your app:
 
-- The classes `.avatar`, `.badge`, `.callout`, `.card`, `.center`, `.choices`, `.cluster`, `.float-label`, `.grid`, `.material-icons`, `.shell`, `.stack`, `.stats`, `.tabs`, `.toggle` and `.visually-hidden`.
-- The data attributes `data-fold`, `data-hide`, `data-label`, `data-placement`, `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-tone`, `data-tooltip`, `data-variant` and `data-width`.
-- The custom properties that start with `--color-`, `--font-`, `--space-`, `--radius-`, `--shadow-`, `--line-`, `--tone-`, `--tint-`, `--ink-`, `--brand-`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`, `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`, `--dash-`, `--choice-` or `--button-`.
+- The classes `.avatar`, `.badge`, `.callout`, `.card`, `.center`, `.choices`,
+  `.cluster`, `.float-label`, `.grid`, `.material-icons`, `.shell`, `.stack`,
+  `.stats`, `.tabs`, `.toggle` and `.visually-hidden`.
+- The data attributes `data-fold`, `data-hide`, `data-label`, `data-placement`,
+  `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-tone`,
+  `data-tooltip`, `data-variant` and `data-width`.
+- The custom properties that start with `--color-`, `--font-`, `--space-`,
+  `--radius-`, `--shadow-`, `--line-`, `--tone-`, `--tint-`, `--ink-`,
+  `--brand-`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,
+  `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`,
+  `--dash-`, `--choice-` or `--button-`.
 - The keyframes `skeleton-pulse`.
 
 ## With AI
 
-An AI tool writes better pages when it reads the rules first. The package has a skill for this: `ai/alloy-css/SKILL.md` holds the rules, and `reference.md` holds the markup of each part.
+An AI tool writes better pages when it reads the rules first. The package has a
+skill for this: `ai/alloy-css/SKILL.md` holds the rules, and `reference.md`
+holds the markup of each part.
 
 ```
-npx alloy-sem skill
+npx semantic skill
 ```
 
-The command copies `ai/alloy-css` to `.claude/skills/alloy-css`, where Claude Code finds it. The option `--to folder` picks another folder. Other tools can read the same two files. Point your `AGENTS.md` or rules file at `.claude/skills/alloy-css/SKILL.md`.
+The command copies `ai/alloy-css` to `.claude/skills/alloy-css`, where Claude
+Code finds it. The option `--to folder` picks another folder. Other tools can
+read the same two files. Point your `AGENTS.md` or rules file at
+`.claude/skills/alloy-css/SKILL.md`.
 
 Then check what the AI wrote:
 
 ```
-npx alloy-sem check templates/
+npx semantic check templates/
 ```
 
-The checker reads HTML and template files. It prints each problem with its file and line, and it exits with code 1 when it finds a problem. A usage error, such as a path that does not exist, gives exit code 2. It reports these problems:
+The checker reads HTML and template files. It prints each problem with its file
+and line, and it exits with code 1 when it finds a problem. A usage error, such
+as a path that does not exist, gives exit code 2. It reports these problems:
 
-- A class that the kit does not define. For a 1.x class, the report gives the 2.0 replacement.
-- A `data-*` value that is not in the vocabulary, or an attribute or value on an element that never uses it, for example `data-stack` on a `div`.
-- A broken markup rule. One example is `data-tooltip` without `aria-label`. Another is a child of `menu[popover]` that is not an `li`. Others are a skeleton region without `inert` and a `style` attribute that sets more than a custom property.
-- A page-owned data attribute whose name starts with the name of a kit attribute, for example `data-tones`.
+- A class that the kit does not define. For a 1.x class, the report gives the
+  2.0 replacement.
+- A `data-*` value that is not in the vocabulary, or an attribute or value on an
+  element that never uses it, for example `data-stack` on a `div`.
+- A broken markup rule. One example is `data-tooltip` without `aria-label`.
+  Another is a child of `menu[popover]` that is not an `li`. Others are a
+  skeleton region without `inert` and a `style` attribute that sets more than a
+  custom property.
+- A page-owned data attribute whose name starts with the name of a kit
+  attribute, for example `data-tones`.
 
-The option `--css your.css` adds the classes of your own stylesheet. The option `--allow name,name` skips the classes in a comma-separated list, such as the classes of an icon font.
+The option `--css your.css` adds the classes of your own stylesheet. The option
+`--allow name,name` skips the classes in a comma-separated list, such as the
+classes of an icon font.
 
-Until the package is published, run `node path/to/alloy-sem/bin/cli.mjs` where these commands say `npx alloy-sem`.
+Until the package is published, run `node path/to/semantic/bin/cli.mjs` where
+these commands say `npx semantic`.
 
 ## Migrating from 1.x
 
-2.0 replaces the 1.x utility classes with elements, a few classes and data attributes. A 1.x page needs new markup. [docs/migration.md](docs/migration.md) lists each change and tells you what to do.
+2.0 replaces the 1.x utility classes with elements, a few classes and data
+attributes. A 1.x page needs new markup. [docs/migration.md](docs/migration.md)
+lists each change and tells you what to do.
 
 ## Browsers
 
-The floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, and every newer version. Two features need newer versions:
+The floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, and every newer
+version. Two features need newer versions:
 
-- The buttons that open and close a dialog use `commandfor` and `command`. They need Chrome and Edge 135, Firefox 144 or Safari 26.2. In an older browser, a dialog needs another way to open and close.
-- An accordion that opens one item at a time needs Firefox 130. In an older Firefox, each item opens on its own.
+- The buttons that open and close a dialog use `commandfor` and `command`. They
+  need Chrome and Edge 135, Firefox 144 or Safari 26.2. In an older browser, a
+  dialog needs another way to open and close.
+- An accordion that opens one item at a time needs Firefox 130. In an older
+  Firefox, each item opens on its own.
 
-Other features above the floor degrade to a working page. A menu at 769px and wider uses anchor positioning from Chrome and Edge 144, Firefox 148 and Safari 26. Without it, the browser centres the menu in the viewport.
+Other features above the floor degrade to a working page. A menu at 769px and
+wider uses anchor positioning from Chrome and Edge 144, Firefox 148 and
+Safari 26. Without it, the browser centres the menu in the viewport.
 
 ## Performance
 
-The kit uses `:has()` for tabs, toggles, folds and stacked tables. On a large page, this makes a full style update slower than in 1.x. In a table of 1,000 rows, a full style update takes 2.3 to 2.9 times as long as in 1.x. A checkbox change in that table takes 9 ms in Chromium, against 23 ms in 1.x. In Firefox it takes 6 ms against 3 ms, and in WebKit 13 ms against 8 ms.
+The kit uses `:has()` for tabs, toggles, folds and stacked tables. On a large
+page, this makes a full style update slower than in 1.x. In a table of 1,000
+rows, a full style update takes 2.3 to 2.9 times as long as in 1.x. A checkbox
+change in that table takes 9 ms in Chromium, against 23 ms in 1.x. In Firefox it
+takes 6 ms against 3 ms, and in WebKit 13 ms against 8 ms.
 
-At the 8 rows of the example page, each measured update takes less than 3.4 ms. All times come from one shared machine. [docs/reports/verification.md](docs/reports/verification.md) gives the method and the numbers.
+At the 8 rows of the example page, each measured update takes less than 3.4 ms.
+All times come from one shared machine.
+[docs/reports/verification.md](docs/reports/verification.md) gives the method
+and the numbers.
 
 ## Licence
 

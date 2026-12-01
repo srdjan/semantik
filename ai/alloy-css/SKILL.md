@@ -1,6 +1,6 @@
 ---
 name: alloy-css
-description: Write semantic HTML for alloy.css, the Alloy CSS 2.0 kit in the alloy-sem package. Use when building or editing pages in a project that links alloy.css, or when asked to style markup with Alloy.
+description: Write semantic HTML for alloy.css, the Alloy CSS 2.0 kit in the semantic package. Use when building or editing pages in a project that links alloy.css, or when asked to style markup with Alloy.
 ---
 
 # Alloy CSS
@@ -95,9 +95,9 @@ value that the kit does not define, and each markup rule that fails, with its
 file and line:
 
 ```
-npx alloy-sem check templates/
+npx semantic check templates/
 ```
 
 Pass `--css` for the project stylesheet and `--allow` for an icon font class.
 Fix everything that the checker lists before you finish. To add this skill to
-a project, run `npx alloy-sem skill`.
+a project, run `npx semantic skill`.
