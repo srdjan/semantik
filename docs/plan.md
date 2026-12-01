@@ -284,7 +284,7 @@ The "Unit" column names the unit that converts the file and deletes the 1.x file
 | `_container.scss` | `center` with `data-width="narrow"` | U3 |
 | `_flex.scss` | `stack`, `cluster` and `grid` with `--gap` | U3 |
 | `_spacing.scss`, `_size.scss`, `_border-radius.scss`, `_shadow.scss`, `_opacity.scss` | component rules and tokens; no classes | U3 to U7 |
-| `_positioning.scss` | component rules (sticky header, sticky table head, sticky first column); no classes | U3, U7 |
+| `_positioning.scss` | component rules (sticky header, sticky drawer column); no classes. The example uses `.sticky` for these two only, so 2.0 has no sticky table rule | U3, U6 |
 | `_overflow.scss` | the table region and the drawer own their overflow; they get `scrollbar-width: thin` | U3, U7 |
 | `_scroll-snap.scss` | removed; page CSS sets snap where a page needs it | U3 |
 | `_animate.scss` | removed; components animate themselves with `@starting-style` | U3 |
@@ -441,7 +441,18 @@ The radio stays in the page, unseen, as in 1.x. The picked label reads `--choice
 <span class="badge" data-tone="danger">Overdue</span>
 ```
 
-The server template maps a domain status (overdue) to a tone (danger). The kit knows tones only.
+The server template maps a domain status (overdue) to a tone (danger). The kit knows tones only. A badge without `data-tone` has the neutral tone. An icon in a badge is 12px, with 4px after it.
+
+```html
+<!-- 2.0 -->
+<div class="callout" data-tone="danger">
+  <i class="material-icons" aria-hidden="true">error_outline</i>
+  <p><b>3 invoices are overdue</b>, $4,860 in total. A friendly reminder usually does it.</p>
+  <label for="tab-overdue" data-variant="secondary" data-size="sm">Review them</label>
+</div>
+```
+
+The callout text takes the tone colour (section 9, change 18). Its icon is 20px. The `p` grows and wraps as the 1.x text `div` did (`flex-grow: 1`, not `flex: 1`). A `b` or `strong` in a callout is 700, as in 1.x. A `label` with `data-variant` is a button, so the callout can pick a tab, as the 1.x banner does. A secondary button in a callout takes the text and border colours of the tone.
 
 ### 7.7 Card and stats
 
@@ -453,12 +464,16 @@ The server template maps a domain status (overdue) to a tone (danger). The kit k
 </section>
 
 <dl class="stats">
-  <div><dt>Outstanding</dt><dd><data value="48200">$48,200</data></dd></div>
-  <div><dt>Overdue</dt><dd><data value="9450">$9,450</data> <small data-tone="danger">3 invoices</small></dd></div>
+  <div><dt>Outstanding</dt><dd><data value="18240">$18,240</data> <small>12 invoices</small></dd></div>
+  <div><dt>Overdue</dt><dd><data value="4860" data-tone="danger">$4,860</data> <small>3 invoices</small></dd></div>
 </dl>
 ```
 
-A heading inside a `card` takes the card title size. Each `div` in `dl.stats` is a stat card. HTML permits a `div` that groups each `dt` and `dd` pair in a `dl`.
+A `card` has the raised background, a 1px subtle border, a 12px radius and 20px padding. A card is not a query container (risk 2). A heading inside a `card` takes the card title size: 16px on 24px, weight 700, with 16px under it.
+
+Each `div` in `dl.stats` is a stat card. HTML permits a `div` that groups each `dt` and `dd` pair in a `dl`. The 1.x numbers row has 2 columns up to 992px and 4 columns from 993px, with 8px between the cards, and `dl.stats` keeps these columns. A stat card has 16px padding up to 576px. The `dt` is 14px on 20px in the secondary colour. The value `data` is a block, weight 700, 4px under the `dt`: 20px on 24px up to 576px, and 24px on 28px from 577px. The `small` note is 4px under the value and lines up its icon (16px, 4px after it) with its text. In 1.x the danger colour is on the value, not on the note. A note with a tone is 600, as the 1.x trend note.
+
+An `avatar` is a 40px circle: primary background, `--color-on-primary` text (as the primary button), 14px on 20px, weight 700, no border and no padding. `data-size="sm"` makes it 32px. `data-tone` gives it the background and text colour of the tone. An icon in an avatar is 16px. A `button` can be an avatar, for example the account button, and it keeps the avatar look on hover.
 
 ### 7.8 Share bars
 
@@ -544,14 +559,13 @@ The mechanism is the 1.x one: panel n shows while radio n is checked, for up to 
 <!-- 2.0 -->
 <div role="region" aria-labelledby="inv-caption" tabindex="0">
   <table role="table" data-stack>
-    <caption id="inv-caption">All invoices</caption>
+    <caption id="inv-caption" class="visually-hidden">All invoices</caption>
     <thead role="rowgroup"><tr role="row">
       <th role="columnheader"><span class="visually-hidden">Select</span></th>
       <th role="columnheader">Client</th>
       <th role="columnheader">Due</th>
       <th role="columnheader">Amount</th>
       <th role="columnheader" data-hide="stacked"><span class="visually-hidden">Actions</span></th>
-      <th role="columnheader"><span class="visually-hidden">More</span></th>
     </tr></thead>
     <tbody role="rowgroup"><tr role="row">
       <td role="cell"><input type="checkbox" name="ids" value="149" aria-label="Select INV-0149"></td>
@@ -559,7 +573,7 @@ The mechanism is the 1.x one: panel n shows while radio n is checked, for up to 
       <td role="cell" data-label="Due"><time datetime="2026-11-02">Nov 2</time></td>
       <td role="cell" data-label="Amount"><data value="14200">$14,200</data></td>
       <td role="cell" data-hide="stacked">... row action buttons ...</td>
-      <td role="cell"><details data-fold><summary>More</summary></details></td>
+      <td role="cell"><details data-fold><summary><span class="visually-hidden">Details of INV-0149</span></summary></details></td>
     </tr></tbody>
   </table>
 </div>
@@ -576,6 +590,14 @@ A `th` that holds only a `visually-hidden` span shrinks to its content: `th:has(
 The markup keeps the explicit table roles, because Safari can drop table semantics when `display` changes (`_table.scss:67-69`). U8 writes them in the example. The checker reports a `table[data-stack]` without `role="table"`.
 
 A body row that holds a link, a button or a form control highlights on hover. `data-variant` takes one value: `striped`, `bordered` or `plain`.
+
+The fold column has no header. Its cell shows only in a stacked table, where the header row is hidden, so a header would show as an empty column in a wide table. The fold summary holds only a `visually-hidden` name, and the `summary` chevron (section 7.14) is its mark. The fold `details` has no box.
+
+The 1.x example sets the table text with utilities on each of its three tables. 2.0 moves this look into the table rule (section 9, change 19): the head is 12px on 16px in the muted colour, and the body is 14px on 20px. A `th` lines up at the start. The first and the last cell of a row have 20px at the outer edge, so the table lines up with the 20px padding of its card. A small table (`data-size="sm"`) has 8px by 12px in every cell. A `small` element in a cell is a line of its own, as the invoice date under the invoice number in the 1.x example.
+
+A cell that holds only a `data` element is a number: weight 700, at the end, on one line, as every 1.x amount cell. CSS cannot select a column, so a header over numbers needs page CSS to line up at the end. U8 records it in the mapping ledger. A ghost button or link in a cell is muted, and primary on hover (section 9, change 12). The row actions sit in a `cluster` that keeps one line with 4px between the buttons. A checkbox label in a cell has no end margin (section 14, item 9).
+
+In a stacked table, each labelled cell is a line of the card, as in 1.x. The other cells stay on the top line. On the top line, a cell grows to fill the room (the 1.x `equal`) unless it holds a form control, a button, a `details`, or only a `data` element.
 
 ### 7.13 Search
 
@@ -650,6 +672,8 @@ The loading state needs both `aria-busy="true"` and `inert`. 1.x already advises
 
 Each innermost element in the region becomes a bar. `data-skeleton="whole"` fills an element as one block (replaces `.skeleton-whole`). `data-skeleton="none"` keeps an element visible (replaces `.no-skeleton`). Media, controls, `avatar` and `meter` fill as one block by default. A bar gets the skeleton radius unless the element is a component or a control, which keeps its own shape. This replaces the 1.x `.circle` and `[class*="rounded-"]` exceptions.
 
+A region without element children is itself the bar, so `<span aria-busy="true" inert>` makes one line a bar. Apart from the names, the 2.0 rules are the 1.x rules: the same colours, the 4px radius, the same `!important` declarations, and the same 0.7s pulse on the outermost region only, which stops with reduced motion. As in 1.x, the skeleton never changes the display, size or position of an element.
+
 ### 7.17 Dialog and toast
 
 ```html
@@ -719,12 +743,15 @@ The parity suite permits only the differences in this list. Each item states whe
 9. Coarse-pointer labels. Confirmed by design: with a coarse pointer, a label around a checkbox or a radio is at least 44px tall.
 10. Hidden beats page CSS. Confirmed in source: 1.x has no `[hidden]` rule, so a page rule that sets `display` shows a hidden element. In 2.0, `hidden` and every kit hiding rule win over page CSS (section 5.1).
 11. Link tips in old browsers. Confirmed by design: a browser without the alt-text form of `content` shows no tip on a link (section 7.2). 1.x shows the tip there.
-12. Icon button box. Confirmed in the U0 baseline: the two 1.x header icon buttons (`example.html:62`, `:86`) have no `.button` class. They keep the browser default border (2px, `outset`, transparent), padding (1px or 2px by 4px or 6px, by engine) and font weight (400). 2.0 draws them with the button rules. The change is not visible: the border is transparent, the box is 40px square, and the icon has its own font. The 32px close buttons of the dialog and the toast (`example.html:532`, `:614`) change in the same way. They are small 2.0 buttons, so their font is 14px on 20px, which is also not visible. One part of this change is visible: the dialog close button takes the ghost button colour (the primary text colour), not the secondary text colour. U7 decides the colour of the table row actions.
+12. Icon button box. Confirmed in the U0 baseline: the two 1.x header icon buttons (`example.html:62`, `:86`) have no `.button` class. They keep the browser default border (2px, `outset`, transparent), padding (1px or 2px by 4px or 6px, by engine) and font weight (400). 2.0 draws them with the button rules. The change is not visible: the border is transparent, the box is 40px square, and the icon has its own font. The 32px close buttons of the dialog and the toast (`example.html:532`, `:614`) change in the same way. They are small 2.0 buttons, so their font is 14px on 20px, which is also not visible. One part of this change is visible: the dialog close button takes the ghost button colour (the primary text colour), not the secondary text colour. U7 keeps the muted colour of the 1.x table row actions (`example.html:245`): a ghost button or link in a table cell is muted, and primary on hover. Their box changes in the same way as the header icon buttons. The 1.x account button (`example.html:113`) has the browser default padding and border colour, and the 2.0 avatar button has no padding and no border, which is also not visible.
 13. Button labels do not wrap. Confirmed by design (section 6, `text-nowrap`): a 1.x button label wraps when its row is too narrow. At 375px, "Export" and "New invoice" are 64px tall, and "Last 90 days" is 72px tall. A 2.0 button keeps one line.
 14. One disabled look. Confirmed in source: a disabled 1.x button keeps its variant colours under a wash of the base colour (`_mixin.scss:22-26`). The example draws its disabled pagination `span` with utilities instead: surface background, subtle border, muted text. Every disabled 2.0 button takes the look of that `span`, with the same wash.
 15. File input. Confirmed in source: 1.x gives `.field[type="file"]` the field look with 6px block padding (`_form.scss:100-104`). The 2.0 field selector excludes the file input (section 7.3), so the browser draws it.
 16. Summary text. Confirmed in source: the 1.x example puts the summary text in a `span` with 14px on 20px, weight 600 (`example.html:504`). In 2.0 the text sits directly in `summary`, so `summary` carries this font, and the visible text keeps its look. The `data-show="open"` and `data-show="closed"` parts inherit this font instead of 16px on 24px, weight 400. A summary without the chevron can be shorter than in 1.x. The parity entries record the measured values.
 17. Toast text. Confirmed in source: the 1.x toast puts its text in a `span` with 14px on 20px (`example.html:613`). In 2.0 the toast itself carries this font, so its text needs no class. The visible text keeps its look.
+18. Callout text. Confirmed in source: the 1.x banner (`example.html:184-185`) has the primary text colour, and its icon and its text `div` have the danger colour. In 2.0 the callout itself has the tone colour, so its parts need no colour. The visible text keeps its look.
+19. Table text. Confirmed in source: 1.x `.table` sets no font, and the example sets 12px on 16px in the muted colour on each head row and 14px on 20px on each body with utilities (`example.html:226`, `:236`). 2.0 puts this look in the table rule, so a table without those utilities changes from 16px on 24px to these sizes. In the test fixture, the 1.x orders table (`test/fixtures/1x/components.html`) changes in this way.
+20. Avatar font. Confirmed in source: the 1.x icon avatars (`example.html:475`) inherit 16px on 24px, weight 400, from their list item. The 2.0 avatar has 14px on 20px, weight 700, the font of the 1.x initials avatar. The change is not visible: the icon has its own size.
 
 ## 10. Checker, AI skill, documents and example
 
@@ -797,6 +824,15 @@ Before U6, Opus checked the 12 U6 entries. `tooltip-host` goes to U7: its muted 
 Opus approves one `skip` case for U6. The 1.x drawer is 900px tall below 993px (`100dvh` of a closed popover) and 1668px tall at 1280px, where it stretches to the height of the example page. The `drawer` entry skips `height`. `overlays.spec.mjs` asserts the 2.0 drawer height as a literal, and U8 compares its geometry.
 
 Opus approves one `skip` case for U4. At 375px, the 1.x example squeezes `button-default`, `button-primary` and `button-sm`, and their labels wrap to two or three lines (64px and 72px tall). 2.0 button labels do not wrap (section 9, change 13). These three entries skip `height`, and `controls.spec.mjs` asserts the 2.0 heights as literals. `button-icon` and `hidden-md-greater-button` list their box under change 12.
+
+Before U7, Opus checked the 36 U7 entries. Three entries keep no `v2`:
+
+- `grid-numbers` and `grid-numbers-column`: the 1.x numbers row is a gutter row (-4px margins, 4px column padding). `dl.stats` has a gap and no such boxes, so U8 compares its geometry.
+- `hidden-sm-greater-header`: 2.0 writes no header for the fold column (section 7.12).
+
+Seven entries list their differences under a change. `tooltip-host` lists its border widths and styles, its padding and its font weight under change 12. `avatar-initials` lists its border colours and its padding under change 12. `callout` lists its colour under change 18. `expand-row` and `table-stack-label` list their font size and line height under change 19. `expand-row-summary` lists its font under change 16. `avatar-icon` lists its font under change 20.
+
+Opus approves three `skip` cases for U7. First, the 1.x skeleton demo boxes `skeleton-area` and `skeleton-whole` take an 8px radius and 16px padding from utilities, and the 2.0 regions are cards. These two entries skip the four corner radii, the four paddings and `height`. Second, `skeleton-leaf` and `skeleton-area-bar` take 14px on 20px, weight 600, from utilities on a 1.x wrapper. These two entries skip `font-size`, `line-height` and `font-weight`. Third, the height of `card-section` comes from its share bars (U4) and, at 1280px, from the Recent activity card beside it. This entry skips `height`, and U8 compares its geometry. The heights of `table`, `table-row`, `card-stat` and `callout` depend on the content, so the U7 fixture copies the content of the 1.x example for them: all eight invoice rows, the four stat cards and the banner, with the same icon names.
 
 Opus approves two `skip` cases for U3. First, the `height` of `shell`, `container`, `cluster-page-heading`, `stack-top-clients` and `ul-unstyled` depends on the content of the full example page, so these entries skip `height`, and U8 compares their geometry. Second, the 1.x shell header puts its padding and gap on an inner row (`example.html:61`). 2.0 has no inner row, so `sticky-header` skips its padding and gap, and `test/e2e/layout.spec.mjs` asserts the 2.0 values as literals.
 
