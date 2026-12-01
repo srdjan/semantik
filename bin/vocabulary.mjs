@@ -45,7 +45,7 @@ export const HINTS = [
   ['align-.*', 'stack, cluster or grid, or page CSS'],
   ['(block|inline)(-.*)?', 'stack, cluster or grid, or component rules'],
   ['(fill|grow|shrink|order)(-.*)?', 'component rules, or page CSS'],
-  ['scrollbar-thin', 'removed: the table region and the drawer set a thin scrollbar'],
+  ['scrollbar-thin', 'removed: the table region sets a thin scrollbar'],
   ['button', 'no class: the button element'],
   ['button-sm|field-sm', 'data-size="sm"'],
   ['button-lg|field-lg', 'data-size="lg"'],

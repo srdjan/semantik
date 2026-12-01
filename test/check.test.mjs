@@ -163,7 +163,7 @@ const HINT_LINES = [
   'hints.html:1  .grow-1  2.0: component rules, or page CSS',
   'hints.html:1  .shrink-0  2.0: component rules, or page CSS',
   'hints.html:1  .order-1  2.0: component rules, or page CSS',
-  'hints.html:1  .scrollbar-thin  2.0: removed: the table region and the drawer set a thin scrollbar',
+  'hints.html:1  .scrollbar-thin  2.0: removed: the table region sets a thin scrollbar',
   'hints.html:1  .cursor-pointer  2.0: the component sets the cursor',
   'hints.html:1  .icon-20  2.0: the component sets the icon size, or page CSS',
 ];

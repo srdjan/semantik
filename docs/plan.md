@@ -287,7 +287,7 @@ The "Unit" column names the unit that converts the file and deletes the 1.x file
 | `_flex.scss` | `stack`, `cluster` and `grid` with `--gap` | U3 |
 | `_spacing.scss`, `_size.scss`, `_border-radius.scss`, `_shadow.scss`, `_opacity.scss` | component rules and tokens; no classes | U3 to U7 |
 | `_positioning.scss` | component rules (sticky header, sticky drawer column); no classes. The example uses `.sticky` for these two only, so 2.0 has no sticky table rule | U3, U6 |
-| `_overflow.scss` | the table region and the drawer own their overflow; they get `scrollbar-width: thin` | U3, U7 |
+| `_overflow.scss` | the table region and the drawer own their overflow; the table region gets `scrollbar-width: thin` | U3, U7 |
 | `_scroll-snap.scss` | removed; page CSS sets snap where a page needs it | U3 |
 | `_animate.scss` | removed; components animate themselves with `@starting-style` | U3 |
 | `_background-image.scss` | removed; page CSS sets a background image | U7 |
