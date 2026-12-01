@@ -69,6 +69,35 @@ export const injectStyle = (page, css) =>
     document.head.append(style);
   }, css);
 
+// Add page CSS as the first element of head. A synchronous evaluate, as injectStyle.
+export const prependStyle = (page, css) =>
+  page.evaluate((text) => {
+    const style = document.createElement('style');
+    style.textContent = text;
+    document.head.prepend(style);
+  }, css);
+
+// The Google Material Icons rule plus a 1em box. The tests block the remote icon
+// sheet and font, so this rule stands in for them and gives each icon a fixed size.
+export const iconBox =
+  ".material-icons{font-family:'Material Icons';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;width:1em;height:1em;overflow:hidden}";
+
+const rootExample = fileURLToPath(new URL('../../example.html', import.meta.url));
+
+// The file URL of a 2.0 page: the root example.html, or a fixture in test/fixtures/2x/.
+export const pageUrl = (name) => (name === 'example' ? `file://${rootExample}` : `file://${fixtures}2x/${name}.html`);
+
+// The box of each element in page coordinates. A synchronous evaluate.
+export const readBoxes = (page, handles) =>
+  page.evaluate(
+    (els) =>
+      els.map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height };
+      }),
+    handles,
+  );
+
 export const locate = (page, loc) =>
   'css' in loc ? page.locator(loc.css) : page.getByRole(loc.role, { name: loc.name, exact: true });
 
@@ -108,9 +137,13 @@ export async function applyTheme(page, href) {
 // in Node and set as the text of a <style> element after the kit's <link>:
 // the same position in the cascade as a theme linked after alloy.css.
 // root: the folder that holds the theme files (`dist` or `fixtures1x`).
+// The function also removes each theme <link>. The 2.0 example links
+// dist/themes/dark.css with media `(prefers-color-scheme: dark)`, and the dark
+// scheme of the theme switch would apply that link under the switched theme.
 export async function applyThemeFile(page, root, href) {
   await page.emulateMedia({ colorScheme: href ? 'dark' : 'light' });
   await page.evaluate((css) => {
+    document.querySelectorAll('link[href*="themes/"]').forEach((link) => link.remove());
     document.querySelectorAll('style[data-theme]').forEach((style) => style.remove());
     if (css) {
       const style = document.createElement('style');

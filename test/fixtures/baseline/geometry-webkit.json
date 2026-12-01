@@ -1,0 +1,1610 @@
+{
+  "375": {
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 375,
+      "height": 3028
+    },
+    "h1": {
+      "x": 24,
+      "y": 133,
+      "width": 194.859375,
+      "height": 28
+    },
+    "p": {
+      "x": 24,
+      "y": 165,
+      "width": 194.859375,
+      "height": 20
+    },
+    "a": {
+      "x": 206.08206176757812,
+      "y": 2976.93359375,
+      "width": 83.26736450195312,
+      "height": 14.1328125
+    },
+    "a-color-reset": {
+      "x": 196.25405883789062,
+      "y": 24.93359375,
+      "width": 29.76751708984375,
+      "height": 14.1328125
+    },
+    "ul-unstyled": {
+      "x": 45,
+      "y": 2540,
+      "width": 285,
+      "height": 232
+    },
+    "shell": {
+      "x": 0,
+      "y": 48,
+      "width": 375,
+      "height": 2980
+    },
+    "container": {
+      "x": 0,
+      "y": 113,
+      "width": 375,
+      "height": 2915
+    },
+    "cluster-page-heading": {
+      "x": 24,
+      "y": 133,
+      "width": 327,
+      "height": 108
+    },
+    "stack-top-clients": {
+      "x": 45,
+      "y": 2274,
+      "width": 285,
+      "height": 176
+    },
+    "grid-numbers": {
+      "x": 20,
+      "y": 261,
+      "width": 335,
+      "height": 236
+    },
+    "grid-numbers-column": {
+      "x": 20,
+      "y": 261,
+      "width": 167.5,
+      "height": 110
+    },
+    "hidden-sm-cell": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "hidden-xs-button": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "hidden-md-greater-button": {
+      "x": 16,
+      "y": 60,
+      "width": 40,
+      "height": 40
+    },
+    "visually-hidden": {
+      "x": 44,
+      "y": 850,
+      "width": 1,
+      "height": 1
+    },
+    "sticky-header": {
+      "x": 0,
+      "y": 48,
+      "width": 375,
+      "height": 65
+    },
+    "overflow-scroll-hidden": {
+      "x": 25,
+      "y": 672,
+      "width": 325,
+      "height": 47
+    },
+    "button-default": {
+      "x": 24,
+      "y": 201,
+      "width": 112.046875,
+      "height": 40
+    },
+    "button-primary": {
+      "x": 144.046875,
+      "y": 201,
+      "width": 153.03125,
+      "height": 40
+    },
+    "button-sm": {
+      "x": 173.75,
+      "y": 779,
+      "width": 156.25,
+      "height": 32
+    },
+    "button-icon": {
+      "x": 271,
+      "y": 60,
+      "width": 40,
+      "height": 40
+    },
+    "button-ghost": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "button-submit": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "button-disabled-span": {
+      "x": 180.125,
+      "y": 2152,
+      "width": 84.453125,
+      "height": 32
+    },
+    "button-link": {
+      "x": 272.578125,
+      "y": 2152,
+      "width": 57.421875,
+      "height": 32
+    },
+    "field-select": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-date": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-text": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-number": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-textarea": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-sm": {
+      "x": 45,
+      "y": 735,
+      "width": 285,
+      "height": 32
+    },
+    "check-fill-label": {
+      "x": 54,
+      "y": 860,
+      "width": 20,
+      "height": 20
+    },
+    "check-fill-input": {
+      "x": 54,
+      "y": 860,
+      "width": 20,
+      "height": 20
+    },
+    "check-fill-box": {
+      "x": 54,
+      "y": 860,
+      "width": 20,
+      "height": 20
+    },
+    "switch-input": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "switch-track": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "choice-checked": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "choice-unchecked": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "share-track": {
+      "x": 45,
+      "y": 2350,
+      "width": 285,
+      "height": 4
+    },
+    "share-fill": {
+      "x": 45,
+      "y": 2350,
+      "width": 256.5,
+      "height": 4
+    },
+    "details-closed": {
+      "x": 45,
+      "y": 2810,
+      "width": 285,
+      "height": 65
+    },
+    "details-summary": {
+      "x": 45,
+      "y": 2810,
+      "width": 285,
+      "height": 64
+    },
+    "details-chevron": {
+      "x": 314.109375,
+      "y": 2832,
+      "width": 15.890625,
+      "height": 20
+    },
+    "details-body": {
+      "x": 45,
+      "y": 2874,
+      "width": 285,
+      "height": 72
+    },
+    "toggle-off-part": {
+      "x": 25,
+      "y": 719,
+      "width": 325,
+      "height": 108
+    },
+    "toggle-on-part": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tabs": {
+      "x": 24,
+      "y": 671,
+      "width": 327,
+      "height": 1530
+    },
+    "tab-checked": {
+      "x": 45,
+      "y": 672,
+      "width": 42.34375,
+      "height": 46
+    },
+    "tab-unchecked": {
+      "x": 111.34375,
+      "y": 672,
+      "width": 73.6875,
+      "height": 46
+    },
+    "tab-panel-shown": {
+      "x": 25,
+      "y": 719,
+      "width": 325,
+      "height": 1481
+    },
+    "tab-panel-hidden": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "search-input": {
+      "x": 68,
+      "y": 60,
+      "width": 191,
+      "height": 40
+    },
+    "search-fullscreen": {
+      "x": 68,
+      "y": 60,
+      "width": 191,
+      "height": 40
+    },
+    "search-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "show-on-parent-focus": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog-title": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "drawer": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu-end-wide": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu-item": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "toast": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "toast-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-host": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-tip": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-tip-inverse": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "table": {
+      "x": 25,
+      "y": 827,
+      "width": 325,
+      "height": 1308
+    },
+    "table-head-row": {
+      "x": 25,
+      "y": 827,
+      "width": 385.171875,
+      "height": 48
+    },
+    "table-th": {
+      "x": 61,
+      "y": 827,
+      "width": 75.046875,
+      "height": 48
+    },
+    "table-row": {
+      "x": 37,
+      "y": 839,
+      "width": 301,
+      "height": 150
+    },
+    "table-td": {
+      "x": 54,
+      "y": 896,
+      "width": 267,
+      "height": 20
+    },
+    "table-td-amount": {
+      "x": 261.53125,
+      "y": 860,
+      "width": 59.46875,
+      "height": 20
+    },
+    "badge-draft": {
+      "x": 253.421875,
+      "y": 952,
+      "width": 67.578125,
+      "height": 24
+    },
+    "badge-sent": {
+      "x": 256.671875,
+      "y": 1276,
+      "width": 64.328125,
+      "height": 24
+    },
+    "badge-paid": {
+      "x": 258.46875,
+      "y": 1600,
+      "width": 62.53125,
+      "height": 24
+    },
+    "badge-overdue": {
+      "x": 230.875,
+      "y": 1762,
+      "width": 90.125,
+      "height": 24
+    },
+    "card-stat": {
+      "x": 24,
+      "y": 265,
+      "width": 159.5,
+      "height": 102
+    },
+    "card-section": {
+      "x": 24,
+      "y": 2213,
+      "width": 327,
+      "height": 258
+    },
+    "card-title": {
+      "x": 45,
+      "y": 2234,
+      "width": 83.984375,
+      "height": 24
+    },
+    "stat-label": {
+      "x": 41,
+      "y": 282,
+      "width": 125.5,
+      "height": 20
+    },
+    "stat-value": {
+      "x": 41,
+      "y": 306,
+      "width": 125.5,
+      "height": 24
+    },
+    "stat-value-danger": {
+      "x": 208.5,
+      "y": 306,
+      "width": 125.5,
+      "height": 24
+    },
+    "stat-note": {
+      "x": 41,
+      "y": 334,
+      "width": 125.5,
+      "height": 16
+    },
+    "callout": {
+      "x": 24,
+      "y": 513,
+      "width": 327,
+      "height": 142
+    },
+    "callout-button": {
+      "x": 45,
+      "y": 610,
+      "width": 112.1875,
+      "height": 32
+    },
+    "avatar-initials": {
+      "x": 319,
+      "y": 60,
+      "width": 40,
+      "height": 40
+    },
+    "avatar-icon": {
+      "x": 45,
+      "y": 2540,
+      "width": 32,
+      "height": 32
+    }
+  },
+  "768": {
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 768,
+      "height": 2788
+    },
+    "h1": {
+      "x": 24,
+      "y": 129,
+      "width": 194.859375,
+      "height": 32
+    },
+    "p": {
+      "x": 24,
+      "y": 165,
+      "width": 194.859375,
+      "height": 20
+    },
+    "a": {
+      "x": 521.4903564453125,
+      "y": 2724.93359375,
+      "width": 83.267333984375,
+      "height": 14.1328125
+    },
+    "a-color-reset": {
+      "x": 561.8545532226562,
+      "y": 8.93359375,
+      "width": 29.76751708984375,
+      "height": 14.1328125
+    },
+    "ul-unstyled": {
+      "x": 45,
+      "y": 2364,
+      "width": 678,
+      "height": 192
+    },
+    "shell": {
+      "x": 0,
+      "y": 32,
+      "width": 768,
+      "height": 2756
+    },
+    "container": {
+      "x": 0,
+      "y": 97,
+      "width": 768,
+      "height": 2691
+    },
+    "cluster-page-heading": {
+      "x": 24,
+      "y": 129,
+      "width": 720,
+      "height": 56
+    },
+    "stack-top-clients": {
+      "x": 45,
+      "y": 2098,
+      "width": 678,
+      "height": 176
+    },
+    "grid-numbers": {
+      "x": 20,
+      "y": 205,
+      "width": 728,
+      "height": 244
+    },
+    "grid-numbers-column": {
+      "x": 20,
+      "y": 205,
+      "width": 364,
+      "height": 122
+    },
+    "hidden-sm-cell": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "hidden-xs-button": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "hidden-md-greater-button": {
+      "x": 24,
+      "y": 44,
+      "width": 40,
+      "height": 40
+    },
+    "visually-hidden": {
+      "x": 44,
+      "y": 674,
+      "width": 1,
+      "height": 1
+    },
+    "sticky-header": {
+      "x": 0,
+      "y": 32,
+      "width": 768,
+      "height": 65
+    },
+    "overflow-scroll-hidden": {
+      "x": 25,
+      "y": 540,
+      "width": 718,
+      "height": 47
+    },
+    "button-default": {
+      "x": 470.921875,
+      "y": 145,
+      "width": 112.046875,
+      "height": 40
+    },
+    "button-primary": {
+      "x": 590.96875,
+      "y": 145,
+      "width": 153.03125,
+      "height": 40
+    },
+    "button-sm": {
+      "x": 566.75,
+      "y": 603,
+      "width": 156.25,
+      "height": 32
+    },
+    "button-icon": {
+      "x": 656,
+      "y": 44,
+      "width": 40,
+      "height": 40
+    },
+    "button-ghost": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "button-submit": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "button-disabled-span": {
+      "x": 573.125,
+      "y": 1976,
+      "width": 84.453125,
+      "height": 32
+    },
+    "button-link": {
+      "x": 665.578125,
+      "y": 1976,
+      "width": 57.421875,
+      "height": 32
+    },
+    "field-select": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-date": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-text": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-number": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-textarea": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-sm": {
+      "x": 45,
+      "y": 603,
+      "width": 320,
+      "height": 32
+    },
+    "check-fill-label": {
+      "x": 54,
+      "y": 684,
+      "width": 20,
+      "height": 20
+    },
+    "check-fill-input": {
+      "x": 54,
+      "y": 684,
+      "width": 20,
+      "height": 20
+    },
+    "check-fill-box": {
+      "x": 54,
+      "y": 684,
+      "width": 20,
+      "height": 20
+    },
+    "switch-input": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "switch-track": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "choice-checked": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "choice-unchecked": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "share-track": {
+      "x": 45,
+      "y": 2174,
+      "width": 678,
+      "height": 4
+    },
+    "share-fill": {
+      "x": 45,
+      "y": 2174,
+      "width": 610.1875,
+      "height": 4
+    },
+    "details-closed": {
+      "x": 45,
+      "y": 2594,
+      "width": 678,
+      "height": 45
+    },
+    "details-summary": {
+      "x": 45,
+      "y": 2594,
+      "width": 678,
+      "height": 44
+    },
+    "details-chevron": {
+      "x": 703,
+      "y": 2606,
+      "width": 20,
+      "height": 20
+    },
+    "details-body": {
+      "x": 45,
+      "y": 2638,
+      "width": 678,
+      "height": 32
+    },
+    "toggle-off-part": {
+      "x": 25,
+      "y": 587,
+      "width": 718,
+      "height": 64
+    },
+    "toggle-on-part": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tabs": {
+      "x": 24,
+      "y": 539,
+      "width": 720,
+      "height": 1486
+    },
+    "tab-checked": {
+      "x": 45,
+      "y": 540,
+      "width": 42.34375,
+      "height": 46
+    },
+    "tab-unchecked": {
+      "x": 111.34375,
+      "y": 540,
+      "width": 73.6875,
+      "height": 46
+    },
+    "tab-panel-shown": {
+      "x": 25,
+      "y": 587,
+      "width": 718,
+      "height": 1437
+    },
+    "tab-panel-hidden": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "search-input": {
+      "x": 76,
+      "y": 44,
+      "width": 480,
+      "height": 40
+    },
+    "search-fullscreen": {
+      "x": 76,
+      "y": 44,
+      "width": 480,
+      "height": 40
+    },
+    "search-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "show-on-parent-focus": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog-title": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "drawer": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu-end-wide": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu-item": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "toast": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "toast-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-host": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-tip": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-tip-inverse": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "table": {
+      "x": 25,
+      "y": 651,
+      "width": 718,
+      "height": 1308
+    },
+    "table-head-row": {
+      "x": 25,
+      "y": 651,
+      "width": 385.171875,
+      "height": 48
+    },
+    "table-th": {
+      "x": 61,
+      "y": 651,
+      "width": 75.046875,
+      "height": 48
+    },
+    "table-row": {
+      "x": 37,
+      "y": 663,
+      "width": 694,
+      "height": 150
+    },
+    "table-td": {
+      "x": 54,
+      "y": 720,
+      "width": 660,
+      "height": 20
+    },
+    "table-td-amount": {
+      "x": 654.53125,
+      "y": 684,
+      "width": 59.46875,
+      "height": 20
+    },
+    "badge-draft": {
+      "x": 646.421875,
+      "y": 776,
+      "width": 67.578125,
+      "height": 24
+    },
+    "badge-sent": {
+      "x": 649.671875,
+      "y": 1100,
+      "width": 64.328125,
+      "height": 24
+    },
+    "badge-paid": {
+      "x": 651.46875,
+      "y": 1424,
+      "width": 62.53125,
+      "height": 24
+    },
+    "badge-overdue": {
+      "x": 623.875,
+      "y": 1586,
+      "width": 90.125,
+      "height": 24
+    },
+    "card-stat": {
+      "x": 24,
+      "y": 209,
+      "width": 356,
+      "height": 114
+    },
+    "card-section": {
+      "x": 24,
+      "y": 2037,
+      "width": 720,
+      "height": 258
+    },
+    "card-title": {
+      "x": 45,
+      "y": 2058,
+      "width": 83.984375,
+      "height": 24
+    },
+    "stat-label": {
+      "x": 45,
+      "y": 230,
+      "width": 314,
+      "height": 20
+    },
+    "stat-value": {
+      "x": 45,
+      "y": 254,
+      "width": 314,
+      "height": 28
+    },
+    "stat-value-danger": {
+      "x": 409,
+      "y": 254,
+      "width": 314,
+      "height": 28
+    },
+    "stat-note": {
+      "x": 45,
+      "y": 286,
+      "width": 314,
+      "height": 16
+    },
+    "callout": {
+      "x": 24,
+      "y": 465,
+      "width": 720,
+      "height": 58
+    },
+    "callout-button": {
+      "x": 610.8125,
+      "y": 478,
+      "width": 112.1875,
+      "height": 32
+    },
+    "avatar-initials": {
+      "x": 704,
+      "y": 44,
+      "width": 40,
+      "height": 40
+    },
+    "avatar-icon": {
+      "x": 45,
+      "y": 2364,
+      "width": 32,
+      "height": 32
+    }
+  },
+  "1280": {
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 1676
+    },
+    "h1": {
+      "x": 284,
+      "y": 129,
+      "width": 194.859375,
+      "height": 32
+    },
+    "p": {
+      "x": 284,
+      "y": 165,
+      "width": 194.859375,
+      "height": 20
+    },
+    "a": {
+      "x": 869.8761596679688,
+      "y": 1628.93359375,
+      "width": 83.26739501953125,
+      "height": 14.1328125
+    },
+    "a-color-reset": {
+      "x": 817.8545532226562,
+      "y": 8.93359375,
+      "width": 29.76751708984375,
+      "height": 14.1328125
+    },
+    "ul-unstyled": {
+      "x": 795,
+      "y": 1268,
+      "width": 440,
+      "height": 192
+    },
+    "shell": {
+      "x": 0,
+      "y": 32,
+      "width": 1280,
+      "height": 1644
+    },
+    "container": {
+      "x": 260,
+      "y": 97,
+      "width": 1020,
+      "height": 1579
+    },
+    "cluster-page-heading": {
+      "x": 284,
+      "y": 129,
+      "width": 972,
+      "height": 56
+    },
+    "stack-top-clients": {
+      "x": 305,
+      "y": 1268,
+      "width": 440,
+      "height": 176
+    },
+    "grid-numbers": {
+      "x": 280,
+      "y": 205,
+      "width": 980,
+      "height": 122
+    },
+    "grid-numbers-column": {
+      "x": 280,
+      "y": 205,
+      "width": 245,
+      "height": 122
+    },
+    "hidden-sm-cell": {
+      "x": 1151.03125,
+      "y": 577,
+      "width": 104,
+      "height": 69
+    },
+    "hidden-xs-button": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "hidden-md-greater-button": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "visually-hidden": {
+      "x": 314,
+      "y": 552,
+      "width": 1,
+      "height": 1
+    },
+    "sticky-header": {
+      "x": 260,
+      "y": 32,
+      "width": 1020,
+      "height": 65
+    },
+    "overflow-scroll-hidden": {
+      "x": 285,
+      "y": 418,
+      "width": 970,
+      "height": 47
+    },
+    "button-default": {
+      "x": 982.921875,
+      "y": 145,
+      "width": 112.046875,
+      "height": 40
+    },
+    "button-primary": {
+      "x": 1102.96875,
+      "y": 145,
+      "width": 153.03125,
+      "height": 40
+    },
+    "button-sm": {
+      "x": 1078.75,
+      "y": 481,
+      "width": 156.25,
+      "height": 32
+    },
+    "button-icon": {
+      "x": 1168,
+      "y": 44,
+      "width": 40,
+      "height": 40
+    },
+    "button-ghost": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "button-submit": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "button-disabled-span": {
+      "x": 1085.125,
+      "y": 1146,
+      "width": 84.453125,
+      "height": 32
+    },
+    "button-link": {
+      "x": 1177.578125,
+      "y": 1146,
+      "width": 57.421875,
+      "height": 32
+    },
+    "field-select": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-date": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-text": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-number": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-textarea": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "field-sm": {
+      "x": 305,
+      "y": 481,
+      "width": 320,
+      "height": 32
+    },
+    "check-fill-label": {
+      "x": 305,
+      "y": 602,
+      "width": 20,
+      "height": 20
+    },
+    "check-fill-input": {
+      "x": 305,
+      "y": 602,
+      "width": 20,
+      "height": 20
+    },
+    "check-fill-box": {
+      "x": 305,
+      "y": 602,
+      "width": 20,
+      "height": 20
+    },
+    "switch-input": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "switch-track": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "choice-checked": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "choice-unchecked": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "share-track": {
+      "x": 305,
+      "y": 1344,
+      "width": 440,
+      "height": 4
+    },
+    "share-fill": {
+      "x": 305,
+      "y": 1344,
+      "width": 396,
+      "height": 4
+    },
+    "details-closed": {
+      "x": 305,
+      "y": 1498,
+      "width": 930,
+      "height": 45
+    },
+    "details-summary": {
+      "x": 305,
+      "y": 1498,
+      "width": 930,
+      "height": 44
+    },
+    "details-chevron": {
+      "x": 1215,
+      "y": 1510,
+      "width": 20,
+      "height": 20
+    },
+    "details-body": {
+      "x": 305,
+      "y": 1542,
+      "width": 930,
+      "height": 32
+    },
+    "toggle-off-part": {
+      "x": 285,
+      "y": 465,
+      "width": 970,
+      "height": 64
+    },
+    "toggle-on-part": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tabs": {
+      "x": 284,
+      "y": 417,
+      "width": 972,
+      "height": 778
+    },
+    "tab-checked": {
+      "x": 305,
+      "y": 418,
+      "width": 42.34375,
+      "height": 46
+    },
+    "tab-unchecked": {
+      "x": 371.34375,
+      "y": 418,
+      "width": 73.6875,
+      "height": 46
+    },
+    "tab-panel-shown": {
+      "x": 285,
+      "y": 465,
+      "width": 970,
+      "height": 729
+    },
+    "tab-panel-hidden": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "search-input": {
+      "x": 284,
+      "y": 44,
+      "width": 480,
+      "height": 40
+    },
+    "search-fullscreen": {
+      "x": 284,
+      "y": 44,
+      "width": 480,
+      "height": 40
+    },
+    "search-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "show-on-parent-focus": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog-title": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "dialog-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "drawer": {
+      "x": 0,
+      "y": 32,
+      "width": 260,
+      "height": 1644
+    },
+    "menu": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu-end-wide": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "menu-item": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "toast": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "toast-close": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-host": {
+      "x": 1167.03125,
+      "y": 596,
+      "width": 32,
+      "height": 32
+    },
+    "tooltip-tip": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "tooltip-tip-inverse": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "table": {
+      "x": 285,
+      "y": 529,
+      "width": 970,
+      "height": 600
+    },
+    "table-head-row": {
+      "x": 285,
+      "y": 529,
+      "width": 970,
+      "height": 48
+    },
+    "table-th": {
+      "x": 341,
+      "y": 529,
+      "width": 127.375,
+      "height": 48
+    },
+    "table-row": {
+      "x": 285,
+      "y": 577,
+      "width": 970,
+      "height": 69
+    },
+    "table-td": {
+      "x": 468.375,
+      "y": 577,
+      "width": 191.34375,
+      "height": 69
+    },
+    "table-td-amount": {
+      "x": 1012.515625,
+      "y": 577,
+      "width": 138.515625,
+      "height": 69
+    },
+    "badge-draft": {
+      "x": 867.71875,
+      "y": 600,
+      "width": 67.578125,
+      "height": 24
+    },
+    "badge-sent": {
+      "x": 867.71875,
+      "y": 738,
+      "width": 64.328125,
+      "height": 24
+    },
+    "badge-paid": {
+      "x": 867.71875,
+      "y": 876,
+      "width": 62.53125,
+      "height": 24
+    },
+    "badge-overdue": {
+      "x": 867.71875,
+      "y": 945,
+      "width": 90.125,
+      "height": 24
+    },
+    "card-stat": {
+      "x": 284,
+      "y": 209,
+      "width": 237,
+      "height": 114
+    },
+    "card-section": {
+      "x": 284,
+      "y": 1207,
+      "width": 482,
+      "height": 274
+    },
+    "card-title": {
+      "x": 305,
+      "y": 1228,
+      "width": 83.984375,
+      "height": 24
+    },
+    "stat-label": {
+      "x": 305,
+      "y": 230,
+      "width": 195,
+      "height": 20
+    },
+    "stat-value": {
+      "x": 305,
+      "y": 254,
+      "width": 195,
+      "height": 28
+    },
+    "stat-value-danger": {
+      "x": 550,
+      "y": 254,
+      "width": 195,
+      "height": 28
+    },
+    "stat-note": {
+      "x": 305,
+      "y": 286,
+      "width": 195,
+      "height": 16
+    },
+    "callout": {
+      "x": 284,
+      "y": 343,
+      "width": 972,
+      "height": 58
+    },
+    "callout-button": {
+      "x": 1122.8125,
+      "y": 356,
+      "width": 112.1875,
+      "height": 32
+    },
+    "avatar-initials": {
+      "x": 1216,
+      "y": 44,
+      "width": 40,
+      "height": 40
+    },
+    "avatar-icon": {
+      "x": 795,
+      "y": 1268,
+      "width": 32,
+      "height": 32
+    }
+  }
+}

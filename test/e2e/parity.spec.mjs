@@ -12,6 +12,7 @@ import {
   locators,
   openPage,
   pageOptions,
+  pageUrl,
   properties,
   readStyles,
   resolve,
@@ -36,7 +37,7 @@ for (const entry of locators.filter((l) => l.v2)) {
   test(`parity ${entry.key}`, async ({ page }, testInfo) => {
     const baseline = baselineFor(testInfo.project.name.replace(/-nojs$/, ''));
     await blockRemote(page);
-    await openPage(page, `file://${fixtures}2x/${entry.v2.page}.html`);
+    await openPage(page, pageUrl(entry.v2.page));
     const [handle] = await resolve(page, [{ key: entry.key, loc: entry.v2 }]);
 
     for (const [theme, href] of Object.entries(themes)) {
