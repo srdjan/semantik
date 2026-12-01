@@ -1,215 +1,179 @@
-# Alloy CSS
+# alloy-sem
 
-One stylesheet for HTML your server renders. Utilities, plus the parts you'd
-usually pull in a JavaScript library for: dialogs, menus, drawers, tabs,
-tooltips and toasts, all working with scripts turned off.
+One stylesheet for HTML that a server renders. The elements carry the look: a `button` is a button without a class. The kit adds a small vocabulary of 16 classes and 12 data attributes. Dialogs, menus, drawers, tabs, tooltips and toasts work with scripts off.
 
-[![An invoicing app built with Alloy CSS: its menus, dialog, toast and tabs open with JavaScript turned off](media/example.gif)](https://alloyhtml.com/example.html)
+alloy-sem is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The upstream project is at [github.com/alloyhtml/css](https://github.com/alloyhtml/css). The package is not published yet.
 
-That's [example.html](example.html): one HTML file, this stylesheet, no
-script. **[Open it live](https://alloyhtml.com/example.html)**, use it, then
-view its source.
+[![An invoicing app built with alloy-sem: its menus, dialog, toast and tabs open with JavaScript turned off](media/example.gif)](example.html)
 
-Or watch the whole idea in a minute and a half, with captions:
-
-[![Every menu needs a library? The opening of the Alloy CSS video](https://alloyhtml.com/video/alloy-css.jpg)](https://alloyhtml.com/video/alloy-css.mp4)
-
-Dark mode is included: two dark themes, ready to link.
-
-The kit holds the structure: spacing, sizes, breakpoints and the parts. Your
-taste (colours, fonts, corner radius) goes in one small file of your own.
-
-No build step and no framework. It fits Rails, Django, Laravel, htmx or a
-folder of HTML files as it is.
-
-It's plain CSS, so it works in React, Vue or Svelte too. The interactive
-parts just don't need their JavaScript.
-
-Docs, with every class and a live example: **[alloyhtml.com/docs](https://alloyhtml.com/docs)**
+The page in the picture is [example.html](example.html): one HTML file, this stylesheet and no script.
 
 ## Install
 
-From a CDN:
+The package is not published. Take the files from a clone of this repository:
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@alloyhtml/css@1/dist/alloy.min.css">
-```
+- `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified kit. The minified file is 62,871 bytes, or 10,461 bytes after `gzip`.
+- `dist/themes/` holds the two dark themes.
 
-Or from npm:
-
-```
-npm install @alloyhtml/css
-```
-
-and link `node_modules/@alloyhtml/css/dist/alloy.min.css`, or import the Sass
-source with `@use "@alloyhtml/css/scss/index"`.
-
-`dist/` has each file readable (`alloy.css`) and minified (`alloy.min.css`,
-about 24KB gzipped).
+To rebuild the files, run `npm install` and then `npm run build`. A Sass project can `@use` the entry file `scss/alloy.scss`.
 
 ## A first page
 
 ```html
-<div class="container-960 padding-y-40">
-  <div class="bg-raised border border-subtle rounded-8 padding-24">
-    <h1 class="h4 font-weight-700 text-primary margin-bottom-8">Settings</h1>
-    <p class="text-body-2 text-secondary margin-bottom-20">Changes save when you press the button.</p>
-    <button type="button" commandfor="saved" command="show-modal"
-        class="button bg-primary-1 border-primary-1 text-white hover-bg-primary-2 hover-border-primary-2">Save</button>
-  </div>
-</div>
+<link rel="stylesheet" href="/assets/css/alloy.css">
 
-<dialog id="saved" closedby="any" class="dialog bg-raised rounded-8 padding-24">
-  <p class="text-body-1 text-primary margin-bottom-16">Saved.</p>
-  <button type="button" commandfor="saved" command="close" class="button bg-surface border-subtle text-primary">Close</button>
+<main class="center" data-width="narrow">
+  <section class="card stack" aria-labelledby="settings-title">
+    <h1 id="settings-title">Settings</h1>
+    <p>Changes save when you press the button.</p>
+    <button type="button" data-variant="primary" commandfor="saved" command="show-modal">Save</button>
+  </section>
+</main>
+
+<dialog id="saved" closedby="any" aria-labelledby="saved-title">
+  <form method="dialog">
+    <section>
+      <header>
+        <h2 id="saved-title">Saved</h2>
+      </header>
+      <p>Your settings are saved.</p>
+      <footer>
+        <button type="button" commandfor="saved" command="close">Close</button>
+      </footer>
+    </section>
+  </form>
 </dialog>
 ```
 
-The button opens the dialog, and Esc or a click outside closes it. There's
-no script on the page.
+The Save button opens the dialog. The Close button and the Esc key close it. The page has no script. The full vocabulary is in [ai/alloy-css/reference.md](ai/alloy-css/reference.md).
 
 ## Make it yours
 
-Put your taste in one file, linked after the kit. Every colour, font and
-corner radius in the kit reads from these tokens, so the markup never
-changes:
+Put your brand in one file that the page links after the kit. The kit reads these custom properties. Each value below is the default in `dist/alloy.css`.
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@alloyhtml/css@1/dist/alloy.min.css">
-<link rel="stylesheet" href="/my-brand.css">
-```
+| Custom property | Default | Sets |
+| --- | --- | --- |
+| `--brand-primary-1` | `hsl(258, 70%, 58%)` | fills and brand text |
+| `--brand-primary-2` | `hsl(257, 72%, 52%)` | hover |
+| `--brand-primary-3` | `hsl(256, 75%, 46%)` | pressed |
+| `--font-family-base` | `"Plus Jakarta Sans", system-ui, sans-serif` | body text |
+| `--font-family-heading` | the value of `--font-family-base` | headings |
+| `--control-radius` | no declared value; each rule falls back to `4px` | corners of fields and buttons |
+| `--color-link` | `hsl(258, 70%, 36%)` | links |
+| `--color-focus-ring` | `hsl(258, 75%, 30%)` | the keyboard focus ring |
 
 ```css
 /* my-brand.css */
 :root {
-  /* Your brand: buttons, fills and brand text. 2 is hover, 3 pressed. */
   --brand-primary-1: hsl(158, 80%, 29%);
   --brand-primary-2: hsl(158, 82%, 25%);
   --brand-primary-3: hsl(158, 85%, 21%);
-
-  /* Your fonts: load them yourself, then name them here. */
   --font-family-base: 'Inter', system-ui, sans-serif;
-  --font-family-heading: 'Inter', system-ui, sans-serif;
-
-  /* Fields and buttons: their corners. 999px makes pills. */
   --control-radius: 8px;
 }
 ```
 
-That's the short version: a full brand also sets its tints and its
-dark-mode shades. Skip the file and you get the kit's defaults: a violet brand, the system
-font (Plus Jakarta Sans, if you load it) and 8px corners. The
-[Themes & Brands](https://alloyhtml.com/docs#themes-brands) page lists every
-token, and the theme builder at [alloyhtml.com/themes](https://alloyhtml.com/themes)
-writes the file for you.
+The kit does not load fonts. A full brand also sets tints and dark shades. The section "Tokens and themes" of [ai/alloy-css/reference.md](ai/alloy-css/reference.md) lists them.
 
 ### Dark mode
 
-Two dark themes come in the package, in `dist/themes/`: `dark`, a soft
-graphite, and `midnight`, a soft navy. Link one after the kit.
+Link a theme after the kit. The themes are `dist/themes/dark.css`, a soft graphite, and `dist/themes/midnight.css`, a soft navy. Each file has a `.min.css` copy.
 
-To follow the visitor's device:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@alloyhtml/css@1/dist/themes/dark.min.css" media="(prefers-color-scheme: dark)">
-```
-
-Always dark, in midnight:
+To follow the device of the visitor:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@alloyhtml/css@1/dist/themes/midnight.min.css">
+<link rel="stylesheet" href="/assets/css/alloy.css">
+<link rel="stylesheet" href="/assets/css/themes/dark.css" media="(prefers-color-scheme: dark)">
 ```
 
-A theme is a file of token values, like your brand file. To make your own,
-copy one of these and change the values.
+To make the page always dark, omit the `media` attribute. A theme is a file of custom property values. To make your own, copy one of these files and change the values.
 
 ### Icons
 
-Icons aren't included. The sizes (`icon-16`, `icon-24`) work with any icon
-font.
+The kit includes no icons. A page that uses the Material Icons font imports its sheet into `layer(icons)`, before the kit link:
+
+```html
+<style>@import url("https://fonts.googleapis.com/icon?family=Material+Icons") layer(icons);</style>
+<link rel="stylesheet" href="/assets/css/alloy.css">
+```
+
+The layer is necessary. The sheet sets `font-size: 24px` on `.material-icons`. A sheet without a layer beats every kit icon size.
+
+The kit has no icon size classes. The parent of an icon sets its size:
+
+- 12px in a `.badge`.
+- 16px in a `.avatar`, in a small button, and in the small text of a `.stats` value.
+- 20px in a button, in a `.callout` and in a menu item.
+- 24px in a button with an `aria-label` that holds only an icon, and 20px when that button is small.
+
+An icon in another place keeps the 24px of the sheet. Another icon font needs `--allow` in the checker.
 
 ### Scrollbars
 
-The browser's own scrollbars stay unless you ask. For thin ones in the
-theme's colours, put `.scrollbar-thin` on `<html>`, or on one scrolling box.
+The browser draws its own scrollbars. The kit changes two. A table region has a thin scrollbar. The tab row of `.tabs` scrolls without a scrollbar.
 
 ## Adding it to an existing app
 
-Some of the kit applies before you use a single class. In an app that already
-has its own CSS, these change:
+Some of the kit applies before you write a class. In an app that has its own CSS, these change:
 
-- The reset: no margins on `body`, headings, paragraphs and lists,
-  `border-box` sizing everywhere, images no wider than their box, tables with
-  collapsed borders.
-- `body` takes the kit's background, text colour and font, and `h1` to `h6`
-  take its sizes, so an `h1` is 40px.
-- Links have no underline and take the colour of the text around them. Add
-  `.a` to a link to make it look like one.
-- Keyboard focus shows the kit's ring.
-- The page stops scrolling while a modal `<dialog>` is open.
-- A `<summary>` that draws its own icon loses the browser's marker.
-- The page uses the light colour scheme, so the browser's own form controls
-  stay light unless you link a dark theme.
+- The reset: `body`, headings, paragraphs, lists, figures, quotes and definition lists have no margin and no padding. All elements use `border-box` sizing. A `fieldset` has no border. Images and video are at most as wide as their box. Form controls inherit the font. Tables have collapsed borders.
+- `body` takes the kit background, text colour and font. `h1` to `h6` take the kit sizes, so an `h1` is 40px.
+- Links take the link colour and have no underline. In 1.x, links took the colour of the text around them.
+- A `ul` or `ol` keeps its markers, except with `role="list"`, inside `nav`, and as `menu`.
+- Keyboard focus shows the kit ring.
+- The page stops scrolling while a modal `dialog` is open.
+- A `summary` loses the browser marker. It draws a chevron, unless it holds a `data-show` part.
+- The page uses the light colour scheme. A dark theme changes it.
+- These elements have the kit look without a class: `button`, `input`, `select`, `textarea`, `label`, `table`, `details`, `summary`, `dialog`, `search`, `menu` and `meter`, and each element with the `popover` attribute.
 
-Some names are common enough that your app may use them already: the classes
-`.button`, `.dialog`, `.field`, `.flex`, `.hidden`, `.tab`, `.tooltip` and
-`.text-center`, the animations `fade-in`, `slide-in-up` and `zoom-in`, and CSS variables
-starting with `--color-` and `--font-`.
-Where both define one, the stylesheet linked last wins.
+Your own CSS without a layer wins over every kit rule. The exception is a rule that hides an element: `hidden`, `data-hide` and `.visually-hidden` use `!important`. The kit puts its rules in six layers, `alloy.reset`, `alloy.tokens`, `alloy.base`, `alloy.layout`, `alloy.components` and `alloy.utilities`.
+
+These names can collide with the names in your app:
+
+- The classes `.avatar`, `.badge`, `.callout`, `.card`, `.center`, `.choices`, `.cluster`, `.float-label`, `.grid`, `.material-icons`, `.shell`, `.stack`, `.stats`, `.tabs`, `.toggle` and `.visually-hidden`.
+- The data attributes `data-fold`, `data-hide`, `data-label`, `data-placement`, `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-tone`, `data-tooltip`, `data-variant` and `data-width`.
+- The custom properties that start with `--color-`, `--font-`, `--space-`, `--radius-`, `--shadow-`, `--line-`, `--tone-`, `--tint-`, `--ink-`, `--brand-`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`, `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`, `--dash-`, `--choice-` or `--button-`.
+- The keyframes `skeleton-pulse`.
 
 ## With AI
 
-Without Alloy, ask AI for ten pages and you get ten ideas of what a button
-is. With it, every page is written from the same classes and values.
-
-The quick way, in any AI chat or agent:
+An AI tool writes better pages when it reads the rules first. The package has a skill for this: `ai/alloy-css/SKILL.md` holds the rules, and `reference.md` holds the markup of each part.
 
 ```
-Build an invoice page with Alloy CSS. Read alloyhtml.com/llms.txt first.
+npx alloy-sem skill
 ```
 
-[llms.txt](https://alloyhtml.com/llms.txt) is the rules and every class in
-one plain text file. To keep it in a project for good, use the skill:
+The command copies `ai/alloy-css` to `.claude/skills/alloy-css`, where Claude Code finds it. The option `--to folder` picks another folder. Other tools can read the same two files. Point your `AGENTS.md` or rules file at `.claude/skills/alloy-css/SKILL.md`.
 
-`ai/alloy-css/` is a Claude skill: the same rules in `SKILL.md`, and every
-class with examples in `reference.md`. Add it to your project from its root:
+Then check what the AI wrote:
 
 ```
-npx @alloyhtml/css skill
+npx alloy-sem check templates/
 ```
 
-That copies it into `.claude/skills/alloy-css/`, where Claude Code finds it.
-Other tools (Cursor, Copilot, Codex) can read the same two files. Point your
-`AGENTS.md` or rules file at `.claude/skills/alloy-css/SKILL.md`.
+The checker reads HTML and template files. It prints each problem with its file and line, and it exits with code 1 when it finds a problem. It reports these problems:
 
-Then check what was written. `alloy-check` lists every class the kit
-doesn't define, with its file and line, and fails when it finds one:
+- A class that the kit does not define. For a 1.x class, the report gives the 2.0 replacement.
+- A `data-*` value that is not in the vocabulary, or a value on an element that never uses it.
+- A broken markup rule. One example is `data-tooltip` without `aria-label`. Another is a child of `menu[popover]` that is not an `li`. Others are a skeleton region without `inert` and a `style` attribute that sets more than a custom property.
+- A page-owned data attribute whose name starts with the name of a kit attribute, for example `data-tones`.
 
-```
-npx @alloyhtml/css check templates/
-```
+The option `--css your.css` adds the classes of your own stylesheet. The option `--allow name` skips one class, such as a class of an icon font.
 
-`--css your.css` adds your own stylesheet's classes, and `--allow name`
-skips one, such as an icon font's.
+Until the package is published, run `node path/to/alloy-sem/bin/cli.mjs` where these commands say `npx alloy-sem`.
+
+## Migrating from 1.x
+
+2.0 replaces the 1.x utility classes with elements, a few classes and data attributes. A 1.x page needs new markup. [docs/migration.md](docs/migration.md) lists each change and tells you what to do.
 
 ## Browsers
 
-Chrome and Edge 123, Firefox 125, Safari 17.5, and anything newer. The
-interactive parts are built on popover, `:has()`, `color-mix()` and
-`light-dark()`, which older browsers don't have.
+The floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, and every newer version. Two features need newer versions:
 
-Dialogs need newer still: the buttons that open and close them use
-`command` and `commandfor`, from Chrome and Edge 135, Firefox 144 and
-Safari 26.2. On an older browser the button that opens a dialog does
-nothing. A click outside closes a dialog (`closedby="any"`) from Safari
-27.3; Esc and its close button work everywhere.
+- The buttons that open and close a dialog use `commandfor` and `command`. They need Chrome and Edge 135, Firefox 144 or Safari 26.2. In an older browser, a dialog needs another way to open and close.
+- An accordion that opens one item at a time needs Firefox 130. In an older Firefox, each item opens on its own.
 
-## Pages built with it
-
-[Alloy Templates](https://alloyhtml.com/templates) are more than 80 pages built only with this kit: a shop
-and its back office, a blog, e-learning, news, healthcare booking, event
-tickets, a job portal and a company site. They're sold separately; the CSS
-is free.
+Other features above the floor degrade to a working page. A menu at 769px and wider uses anchor positioning from Chrome and Edge 144, Firefox 148 and Safari 26. Without it, the browser centres the menu in the viewport.
 
 ## Licence
 
