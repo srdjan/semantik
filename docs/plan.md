@@ -329,7 +329,7 @@ These 1.x classes need a mapping by use, not by file:
 | `hidden`, `hidden-print` | the `hidden` attribute; `data-hide="print"` |
 | `hidden-sm`, `hidden-sm-greater` in a table | `data-hide="stacked"`; the `details[data-fold]` cell rule (section 7.12) |
 | `hidden-xs`, `hidden-md-greater` | `data-hide="xs"`, `data-hide="md-up"` (section 8) |
-| the other six `hidden-*` classes | page CSS |
+| the other five `hidden-*` classes | page CSS |
 
 U1 gives the text-level elements these base styles. `small` takes the muted text colour and the `text-body-3` size (12px on 16px). In the 1.x example, 43 elements of type `span`, `p` or `div` carry `text-muted`, and 31 of them also carry `text-body-3` (measured before U1). `b` and `strong` take weight 600. `time` and `data` do not wrap and use tabular figures. `code`, `kbd` and `pre` keep the 1.x rules only.
 
@@ -714,7 +714,7 @@ Some 1.x features have no semantic replacement. The kit keeps a small residue or
 
 `visually-hidden` stays a class. No element or attribute means "hidden on screen but read by assistive technology".
 
-Two viewport visibility hooks stay: `data-hide="xs"` and `data-hide="md-up"`. The drawer button must hide where the drawer docks. A dialog footer button hides on phones. CSS cannot link a button to the drawer that its `popovertarget` names, so the hook stays. `_hidden.scss` generates 11 classes. Section 6 maps 5 of them to the `hidden` attribute, `data-hide` or the table rules. The other six map to page CSS. In the example, 13 of the 15 `hidden-*` uses hide the action columns of two tables. `data-hide="stacked"` replaces them, because it follows the table state, not the viewport.
+Two viewport visibility hooks stay: `data-hide="xs"` and `data-hide="md-up"`. The drawer button must hide where the drawer docks. A dialog footer button hides on phones. CSS cannot link a button to the drawer that its `popovertarget` names, so the hook stays. `_hidden.scss` generates 11 classes. Section 6 maps 6 of them to the `hidden` attribute, `data-hide` or the table rules. The other five map to page CSS. In the example, 13 of the 15 `hidden-*` uses hide the action columns of two tables. `data-hide="stacked"` replaces them, because it follows the table state, not the viewport.
 
 The skeleton keeps `!important`. A loading region must hide text and colours from all page styles, and page CSS without a layer wins over the kit layers. An important declaration in a layer beats normal page styles.
 
