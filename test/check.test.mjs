@@ -25,21 +25,18 @@ function run(files, makeArgs) {
 
 const check = (files, ...args) => run(files, (dir) => ['--css', kit, dir, ...args]);
 const checkHere = (files) => run(files, () => ['--css', kit]);
+// Without the kit stand-in, so the values come from dist/alloy.css alone.
+const checkDist = (files) => run(files, (dir) => [dir]);
 
 const NONE = ['No problems found.'];
 const TAIL = 'Pass --css for your own stylesheet, or --allow for other classes.';
-const P1 = ['', `1 problem, 0 warnings. ${TAIL}`];
-const P2 = ['', `2 problems, 0 warnings. ${TAIL}`];
-const P3 = ['', `3 problems, 0 warnings. ${TAIL}`];
-const P4 = ['', `4 problems, 0 warnings. ${TAIL}`];
-const P5 = ['', `5 problems, 0 warnings. ${TAIL}`];
-const P6 = ['', `6 problems, 0 warnings. ${TAIL}`];
-const P1W1 = ['', `1 problem, 1 warning. ${TAIL}`];
-const P1W2 = ['', `1 problem, 2 warnings. ${TAIL}`];
-const P2W1 = ['', `2 problems, 1 warning. ${TAIL}`];
-const W1 = ['', `0 problems, 1 warning. ${TAIL}`];
-const W3 = ['', `0 problems, 3 warnings. ${TAIL}`];
-const WARN_TD = 'warning: td in table[data-stack] has no data-label, data-hide="stacked" or details[data-fold]';
+const P1 = ['', `1 problem. ${TAIL}`];
+const P2 = ['', `2 problems. ${TAIL}`];
+const P3 = ['', `3 problems. ${TAIL}`];
+const P4 = ['', `4 problems. ${TAIL}`];
+const P5 = ['', `5 problems. ${TAIL}`];
+const P6 = ['', `6 problems. ${TAIL}`];
+const USAGE = 'usage: alloy-check [paths...] [--css your.css ...] [--allow name,name]';
 
 const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap tabular-nums a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
 const HINT_LINES = [
@@ -266,7 +263,7 @@ test('a class in a page <style> block counts for that page only', () => {
 // Hints
 
 test('a 1.x class gets its 2.0 replacement', () => {
-  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `123 problems, 0 warnings. ${TAIL}`]);
+  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `123 problems. ${TAIL}`]);
 });
 
 test('a 1.x class that no hint covers is reported plainly', () => {
@@ -315,7 +312,7 @@ test('a value outside the vocabulary, or on the wrong element, fails', () => {
       'a.html:4  data-variant="primary"  is not used on <div>',
       'a.html:5  data-variant="bare"  is not used on <table>',
       'a.html:6  data-tone=""  is not in the vocabulary',
-      ...['', `6 problems, 0 warnings. ${TAIL}`],
+      ...['', `6 problems. ${TAIL}`],
     ],
   });
 });
@@ -380,7 +377,8 @@ test('boolean attributes take no value, free-text and value-less attributes take
 <table data-stack="" role="table"></table>
 <table data-stack="yes" role="table"></table>
 <details data-fold="open"></details>
-<button data-tooltip="Save" aria-label="Save" data-label="Any text">x</button>
+<button data-tooltip="Save" aria-label="Save">x</button>
+<td data-label="Any text"></td>
 <div class="row" data-flag="whatever"></div>`;
   assert.deepEqual(check({ 'a.html': html }).lines, [
     'a.html:3  data-stack="yes"  takes no value',
@@ -446,19 +444,9 @@ test('table[data-stack] needs role="table"', () => {
   ]);
 });
 
-test('a td with content in table[data-stack] warns and the exit code stays 0', () => {
-  const html = `<table data-stack role="table"><tbody>
-<tr><td>a<td><details data-fold><summary>m</summary></details></tr>
-<tr><td data-label="B">b</td><td data-hide="stacked">c</td><td></td><td>  </td></tr>
-<tr><td><b>x</b></td></tr>
-<tr><td data-hide="print">y</td></tr>
-<tr><td data-label="N"><table><tr><td>inner</td></tr></table></td></tr>
-</tbody></table>
-<table><tr><td>free</td></tr></table>`;
-  assert.deepEqual(check({ 'a.html': html }), {
-    code: 0,
-    lines: [`a.html:2  ${WARN_TD}`, `a.html:4  ${WARN_TD}`, `a.html:5  ${WARN_TD}`, ...W3],
-  });
+test('a td without data-label in table[data-stack] is not a problem', () => {
+  const html = '<table data-stack role="table"><tbody><tr><td>title</td><td>a</td></tr></tbody></table>';
+  assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
 });
 
 test('a region with data-skeleton children needs inert when aria-busy is true', () => {
@@ -510,21 +498,6 @@ test('a markup rule reports the line of the start tag, an attribute its own line
 
 // Summary and exit code
 
-test('the summary counts problems and warnings', () => {
-  const stacked = '<table data-stack><tr><td>a</td><td>b</td></tr></table>';
-  assert.deepEqual(check({ 'a.html': stacked }), {
-    code: 1,
-    lines: ['a.html:1  table[data-stack] has no role="table"', `a.html:1  ${WARN_TD}`, `a.html:1  ${WARN_TD}`, ...P1W2],
-  });
-  const mixed = '<table data-stack role="table"><tr><td>a</td></tr></table>\n<p class="made-up other-up">x</p>';
-  assert.deepEqual(check({ 'a.html': mixed }), {
-    code: 1,
-    lines: [`a.html:1  ${WARN_TD}`, 'a.html:2  .made-up', 'a.html:2  .other-up', ...P2W1],
-  });
-  const warned = '<table data-stack role="table"><tr><td>a</td></tr></table>';
-  assert.deepEqual(check({ 'a.html': warned }), { code: 0, lines: [`a.html:1  ${WARN_TD}`, ...W1] });
-});
-
 // Tree builder
 
 test('an implied end tag closes an open element of the same name', () => {
@@ -555,7 +528,7 @@ test('an implied end tag closes an open element of the same name', () => {
     'a.html:9  <dd> in menu[popover] is not li',
     'a.html:10  <i> in menu[popover] is not li',
     '',
-    `15 problems, 0 warnings. ${TAIL}`,
+    `15 problems. ${TAIL}`,
   ]);
 });
 
@@ -581,7 +554,7 @@ test('a void element has no children, and a self-closing tag closes itself', () 
     'a.html:3  <x-item> in menu[popover] is not li',
     'a.html:4  <i> in menu[popover] is not li',
     '',
-    `15 problems, 0 warnings. ${TAIL}`,
+    `15 problems. ${TAIL}`,
   ]);
 });
 
@@ -591,8 +564,8 @@ test('script, style, textarea and title keep no markup', () => {
 <textarea><u data-tooltip="x"></textarea>
 <title><u data-tooltip="x"></title>
 <SCRIPT type="module"><u data-tooltip="x"></SCRIPT >
-<p data-tooltip="x">after</p>`;
-  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:6  <p> has data-tooltip but no aria-label', ...P1]);
+<button data-tooltip="x">after</button>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:6  <button> has data-tooltip but no aria-label', ...P1]);
 });
 
 test('comments, doctypes and stray end tags do not change the tree', () => {
@@ -638,12 +611,12 @@ test('a string, a bracket, an escape or a ";" in parentheses keeps its text out 
   const css = `.sa:lang(".fake-a"), .sb:lang('.fake-b') { color: red }
 .sc[x=.fake-c "xy"], .sd[x=.fake-d 'xy'], .se[x=.fake-e] { color: red }
 .sf"xy" { color: red }
-.sg\\{h { color: red }
+.sg\\{h, .sh { color: red }
 .u1 { background: url(a.png); &:hover { color: red } }
 .u2:not(.u3; .u4) { color: red }
 .qs[title="x;y"] { color: red }
 .qt[title='x;y'] { color: red }`;
-  const html = '<p class="sa sb sc sd se sf sg{h u1 u2 u3 u4 qs qt fake-a fake-b fake-c fake-d fake-e png">x</p>';
+  const html = '<p class="sa sb sc sd se sf sh u1 u2 u3 u4 qs qt fake-a fake-b fake-c fake-d fake-e png">x</p>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
     'a.html:1  .fake-a',
     'a.html:1  .fake-b',
@@ -754,32 +727,12 @@ test('a comment that starts with "<!-->" runs to the next "-->"', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:3  .after-up', ...P1]);
 });
 
-test('a stray "<", a stray end tag or a comment in a td changes only whether the td has content', () => {
-  const html = `<table data-stack role="table"><tbody>
-<tr><td><!-- hello --></td></tr>
-<tr><td></x></td></tr>
-<tr><td></y ></td></tr>
-<tr><td>< </td></tr>
-<tr><td>x<details><summary>m</summary></details></td></tr>
-<tr><td><span data-fold>x</span></td></tr>
-</tbody></table>`;
-  assert.deepEqual(check({ 'a.html': html }), {
-    code: 0,
-    lines: [`a.html:5  ${WARN_TD}`, `a.html:6  ${WARN_TD}`, `a.html:7  ${WARN_TD}`, ...W3],
-  });
-});
-
 test('menu[popover] needs the popover on the menu itself, and a header child before search must be a button', () => {
   const html = `<div popover><p>x</p></div>
 <header><span data-show="focus">x</span><search></search></header>
 <header><button data-show="focus" aria-label="x">x</button></header>`;
   const message = 'data-show="focus" is not inside search or a button directly before it';
   assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:2  ${message}`, `a.html:3  ${message}`, ...P2]);
-});
-
-test('a problem and a warning together still fail', () => {
-  const html = '<table data-stack role="table"><tr><td>a</td></tr></table>\n<p class="made-up">x</p>';
-  assert.deepEqual(check({ 'a.html': html }), { code: 1, lines: [`a.html:1  ${WARN_TD}`, 'a.html:2  .made-up', ...P1W1] });
 });
 
 // Files and options
@@ -827,7 +780,7 @@ test('each markup extension is checked, and a text file is not', () => {
     'f.twig:1  .made-up',
     'f.vue:1  .made-up',
     '',
-    `18 problems, 0 warnings. ${TAIL}`,
+    `18 problems. ${TAIL}`,
   ]);
 });
 
@@ -842,7 +795,142 @@ test('without a path, the current folder is checked', () => {
 });
 
 test('--help and -h print the usage and exit 0', () => {
-  const usage = ['usage: alloy-check [paths...] [--css your.css ...] [--allow name,name]'];
-  assert.deepEqual(check({}, '--help'), { code: 0, lines: usage });
-  assert.deepEqual(check({}, '-h'), { code: 0, lines: usage });
+  assert.deepEqual(check({}, '--help'), { code: 0, lines: [USAGE] });
+  assert.deepEqual(check({}, '-h'), { code: 0, lines: [USAGE] });
+});
+
+// Fixes after the verification report (U11c)
+
+test('a free-text or boolean attribute on an element that the kit does not style with it fails', () => {
+  const html = `<div data-stack>a</div>
+<div data-fold>b</div>
+<span data-label>c</span>
+<div data-tooltip aria-label="x">d</div>`;
+  assert.deepEqual(check({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  data-stack  is not used on <div>',
+      'a.html:2  data-fold  is not used on <div>',
+      'a.html:3  data-label  is not used on <span>',
+      'a.html:4  data-tooltip  is not used on <div>',
+      ...P4,
+    ],
+  });
+});
+
+test('a free-text or boolean attribute on the element that the kit styles it on passes', () => {
+  const html = `<table data-stack role="table"></table>
+<details data-fold></details>
+<td data-label="x"></td>
+<button data-tooltip aria-label="x"></button>
+<a href="#" data-tooltip aria-label="x"></a>`;
+  assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
+test('a compound inside :not() takes the element types of the compound that holds it', () => {
+  const css = 'p:not([data-label]) { color: red }';
+  assert.deepEqual(check({ 'a.html': '<p data-label>1</p>\n<div data-label>2</div>', 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:2  data-label  is not used on <div>',
+    ...P1,
+  ]);
+});
+
+test('the element types of a selector are all kept, and a :has() argument has its own', () => {
+  const css = 'p[data-label], b[data-label] { color: red }\nul:has(> i[data-pick=one]) { color: red }';
+  assert.deepEqual(check({ 'a.html': '<p data-label>1</p>\n<b data-label>2</b>\n<td data-label>3</td>\n<i data-pick="one">4</i>\n<ul data-pick="one">5</ul>', 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:5  data-pick="one"  is not used on <ul>',
+    ...P1,
+  ]);
+});
+
+test('a page <style> block can style a free-text or boolean attribute on any element, for that page only', () => {
+  const styled = '<style>[data-stack] { color: red }</style>\n<div data-stack>x</div>';
+  assert.deepEqual(check({ 'a.html': styled, 'b.html': '<div data-stack>x</div>' }).lines, ['b.html:1  data-stack  is not used on <div>', ...P1]);
+});
+
+test('a value that the kit limits to some elements fails on another element', () => {
+  const html = `<div data-tooltip aria-label="x" data-placement="up">1</div>
+<div data-variant="secondary">2</div>
+<div data-hide="stacked">3</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }).lines, [
+    'a.html:1  data-tooltip  is not used on <div>',
+    'a.html:1  data-placement="up"  is not used on <div>',
+    'a.html:2  data-variant="secondary"  is not used on <div>',
+    'a.html:3  data-hide="stacked"  is not used on <div>',
+    ...P4,
+  ]);
+});
+
+test('a value that the kit limits to some elements passes on those elements', () => {
+  const html = `<button data-tooltip aria-label="x" data-placement="up">1</button>
+<a href="#" data-tooltip aria-label="x" data-placement="end">2</a>
+<a href="#" data-variant="secondary">3</a>
+<button data-variant="secondary">4</button>
+<label data-variant="secondary">5</label>
+<span data-variant="secondary">6</span>
+<table data-stack role="table"><tr><td data-hide="stacked">7</td><th data-hide="stacked">8</th></tr></table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
+test('PHP and Svelte expressions in a class or data value are skipped', () => {
+  const php = `<div class="card <?php echo $x; ?>">1</div>
+<div class="<?= $c ?>">2</div>
+<div data-tone="<?= $t ?>">3</div>
+<?php if ($ok) { ?>
+<p class="stack">4</p>
+<?php } ?>
+<p class="stack">5</p>`;
+  assert.deepEqual(check({ 'a.php': php }), { code: 0, lines: NONE });
+  const svelte = `<div class="card {active ? 'on' : ''}" data-tone={tone}>1</div>
+<div class="stack">2</div>`;
+  assert.deepEqual(check({ 'a.svelte': svelte }), { code: 0, lines: NONE });
+});
+
+test('a named file is checked whatever its extension, and a folder walk keeps the extension list', () => {
+  const bad = '<p class="made-up">x</p>';
+  assert.deepEqual(run({ 'page.ejs': bad }, (dir) => ['--css', kit, join(dir, 'page.ejs')]), { code: 1, lines: ['page.ejs:1  .made-up', ...P1] });
+  assert.deepEqual(run({ 'notes.txt': bad }, (dir) => ['--css', kit, join(dir, 'notes.txt')]), { code: 1, lines: ['notes.txt:1  .made-up', ...P1] });
+  assert.deepEqual(check({ 'page.ejs': bad, 'page.html': bad }), { code: 1, lines: ['page.html:1  .made-up', ...P1] });
+});
+
+test('a Vue bound aria-label counts as an aria-label', () => {
+  const vue = `<button data-tooltip :aria-label="name">a</button>
+<button data-tooltip v-bind:aria-label="name">b</button>
+<button data-tooltip>c</button>`;
+  assert.deepEqual(check({ 'a.vue': vue }).lines, ['a.vue:3  <button> has data-tooltip but no aria-label', ...P1]);
+});
+
+test('a JSX component keeps its case, so it is not a void or raw text element', () => {
+  const nested = '<Link to="/"><span class="card">x</span></Link>\n<menu popover><li>a</li></menu>';
+  assert.deepEqual(check({ 'a.jsx': nested }), { code: 0, lines: NONE });
+  const inMenu = '<menu popover><Link to="/"><div>x</div></Link></menu>';
+  assert.deepEqual(check({ 'a.jsx': inMenu }).lines, ['a.jsx:1  <Link> in menu[popover] is not li', ...P1]);
+  const digit = '<menu popover><H1Title>x</H1Title></menu>\n<dIv data-variant="primary">y</dIv>';
+  assert.deepEqual(check({ 'a.jsx': digit }).lines, ['a.jsx:1  <H1Title> in menu[popover] is not li', 'a.jsx:2  data-variant="primary"  is not used on <div>', ...P2]);
+  const raw = '<Title>x<b class="made-up">y</b></Title>';
+  assert.deepEqual(check({ 'a.jsx': raw }).lines, ['a.jsx:1  .made-up', ...P1]);
+});
+
+test('page CSS comes from the style elements of the tree', () => {
+  const outside = '<style>.mine{}</style>\n<p class="mine made-up">x.made-up {}</p>';
+  assert.deepEqual(check({ 'a.html': outside }).lines, ['a.html:2  .made-up', ...P1]);
+  const commented = '<!-- <style>.mine{}</style> -->\n<p class="mine">x</p>';
+  assert.deepEqual(check({ 'a.html': commented }).lines, ['a.html:2  .mine', ...P1]);
+  const upper = '<STYLE>.mine{}</STYLE>\n<p class="mine">x</p>';
+  assert.deepEqual(check({ 'a.html': upper }), { code: 0, lines: NONE });
+});
+
+// A usage error goes to stderr with exit code 2, and nothing goes to stdout.
+function usageError(args) {
+  const dir = mkdtempSync(join(tmpdir(), 'alloy-check-'));
+  const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd: dir });
+  rmSync(dir, { recursive: true });
+  return { code: result.status, stdout: result.stdout, stderr: result.stderr.trimEnd().split('\n') };
+}
+
+test('a usage error prints the reason and the usage to stderr and exits with code 2', () => {
+  assert.deepEqual(usageError(['missing.html']), { code: 2, stdout: '', stderr: ['alloy-check: missing.html does not exist', USAGE] });
+  assert.deepEqual(usageError(['--css']), { code: 2, stdout: '', stderr: ['alloy-check: --css needs a file', USAGE] });
+  assert.deepEqual(usageError(['--css', 'missing.css']), { code: 2, stdout: '', stderr: ['alloy-check: missing.css does not exist', USAGE] });
+  assert.deepEqual(usageError(['--allow']), { code: 2, stdout: '', stderr: ['alloy-check: --allow needs a list of class names', USAGE] });
 });

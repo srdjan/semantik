@@ -1700,18 +1700,18 @@
   }
 }
 @layer alloy.components {
-  :where([data-tooltip]) {
+  :where(button[data-tooltip], a[data-tooltip]) {
     position: relative;
   }
-  [data-tooltip]::after {
+  :where(button, a)[data-tooltip]::after {
     content: attr(data-tooltip);
     content: attr(data-tooltip)/"";
   }
-  [data-tooltip=""]::after {
+  :where(button, a)[data-tooltip=""]::after {
     content: attr(aria-label);
     content: attr(aria-label)/"";
   }
-  [data-tooltip]::after {
+  :where(button, a)[data-tooltip]::after {
     position: absolute;
     z-index: 10;
     top: calc(100% + 6px);
@@ -1729,11 +1729,11 @@
     line-height: var(--line-height-body-3);
     font-weight: 500;
   }
-  [data-tooltip][data-placement~=up]::after {
+  :where(button, a)[data-tooltip][data-placement~=up]::after {
     top: auto;
     bottom: calc(100% + 6px);
   }
-  [data-tooltip][data-placement~=end]::after {
+  :where(button, a)[data-tooltip][data-placement~=end]::after {
     left: auto;
     inset-inline-end: 0;
     translate: none;
@@ -1746,12 +1746,12 @@
 }
 @layer alloy.utilities {
   @media (hover: hover) {
-    [data-tooltip]:not(:hover, :focus-visible)::after {
+    :where(button, a)[data-tooltip]:not(:hover, :focus-visible)::after {
       display: none !important;
     }
   }
   @media not (hover: hover) {
-    [data-tooltip]:not(:focus-visible)::after {
+    :where(button, a)[data-tooltip]:not(:focus-visible)::after {
       display: none !important;
     }
   }
@@ -2015,7 +2015,7 @@
   .callout :is(b, strong) {
     font-weight: 700;
   }
-  .callout [data-variant=secondary] {
+  .callout :where(button, a, span, label)[data-variant=secondary] {
     color: var(--tone-fg);
     border-color: var(--tone-border);
   }

@@ -153,10 +153,10 @@ Then check what the AI wrote:
 npx alloy-sem check templates/
 ```
 
-The checker reads HTML and template files. It prints each problem with its file and line, and it exits with code 1 when it finds a problem. It reports these problems:
+The checker reads HTML and template files. It prints each problem with its file and line, and it exits with code 1 when it finds a problem. A usage error, such as a path that does not exist, gives exit code 2. It reports these problems:
 
 - A class that the kit does not define. For a 1.x class, the report gives the 2.0 replacement.
-- A `data-*` value that is not in the vocabulary, or a value on an element that never uses it.
+- A `data-*` value that is not in the vocabulary, or an attribute or value on an element that never uses it, for example `data-stack` on a `div`.
 - A broken markup rule. One example is `data-tooltip` without `aria-label`. Another is a child of `menu[popover]` that is not an `li`. Others are a skeleton region without `inert` and a `style` attribute that sets more than a custom property.
 - A page-owned data attribute whose name starts with the name of a kit attribute, for example `data-tones`.
 

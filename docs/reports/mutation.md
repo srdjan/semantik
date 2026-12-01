@@ -65,7 +65,21 @@ No input can change the output of the checker under these mutants.
 
 One survivor is not equivalent, but no test on macOS can kill it.
 
-- `bin/check.mjs:357:25`, MethodExpression: the mutant removes `.sort()` from `readdirSync(path).sort()`. On APFS, `readdirSync` already returns sorted names. On ext4, `readdir` returns names in hash order, so the test "each markup extension is checked, and a text file is not" probably kills the mutant there. This is not measured, because no Linux runtime is available on the development machine. The publish workflow runs the tests on Linux.
+- `bin/check.mjs:375:25` (357:25 before U11c), MethodExpression: the mutant removes `.sort()` from `readdirSync(path).sort()`. On APFS, `readdirSync` already returns sorted names. On ext4, `readdir` returns names in hash order, so the test "each markup extension is checked, and a text file is not" probably kills the mutant there. This is not measured, because no Linux runtime is available on the development machine. The publish workflow runs the tests on Linux.
+
+## U11c: checker fixes
+
+U11c changed `bin/check.mjs` for the findings K1 to K5 and K7 to K9 of `docs/reports/verification.md`. A run on the changed lines gave 139 mutants: 136 killed, 2 timeouts and 1 survivor, a score of 99.28. The command is `npx stryker run --concurrency 4 --mutate` with the changed line ranges of `bin/check.mjs`. The run took 1 minute 56 seconds.
+
+The survivor is the `.sort()` mutant, now at `bin/check.mjs:375:25`. It is the same mutant as in the section above, and the same reason applies.
+
+The first run of U11c left 6 survivors. The list gives the outcome for each.
+
+- `:not` test in `scanCompound`, StringLiteral: killed by the test "the element types of a selector are all kept, and a :has() argument has its own".
+- `if (!vocab.types.has(name))`, ConditionalExpression: killed by the same test, which reads two selectors of one attribute.
+- `tagName`, ConditionalExpression and MethodExpression: these two mutants were equivalent, because a lowercase name is the same when it keeps its case. The code now uses the pattern `COMPONENT`, and the mutants are gone. The test "a JSX component keeps its case, so it is not a void or raw text element" kills the mutants of the pattern. A second run found that removing `^` survived. The tag `dIv` kills it.
+- `element.raw` in `parse`, MethodExpression: killed by the test "page CSS comes from the style elements of the tree", which puts a rule-like text outside the style element.
+- `?? []` in `checkValue`, ArrayDeclaration: an extra type that no tag has changes nothing, so the mutant was equivalent. The code now reads `vocab.types.get(name)?.has(...)`, and the mutant is gone.
 
 ## Run time
 

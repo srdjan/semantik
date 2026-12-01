@@ -8,21 +8,21 @@
 // it would be cut off by the scroll box); "end" lines it up with the end edge
 // (an icon at the end of a header, so it stays on screen); "up end" does both.
 @layer alloy.components {
-  :where([data-tooltip]) {
+  :where(button[data-tooltip], a[data-tooltip]) {
     position: relative;
   }
   // The second declaration uses the alt-text form, which hides the generated
   // text from assistive technology. A browser that does not parse it keeps the
   // first one.
-  [data-tooltip]::after {
+  :where(button, a)[data-tooltip]::after {
     content: attr(data-tooltip);
     content: attr(data-tooltip) / "";
   }
-  [data-tooltip=""]::after {
+  :where(button, a)[data-tooltip=""]::after {
     content: attr(aria-label);
     content: attr(aria-label) / "";
   }
-  [data-tooltip]::after {
+  :where(button, a)[data-tooltip]::after {
     position: absolute;
     z-index: 10;
     top: calc(100% + 6px);
@@ -40,11 +40,11 @@
     line-height: var(--line-height-body-3);
     font-weight: 500;
   }
-  [data-tooltip][data-placement~="up"]::after {
+  :where(button, a)[data-tooltip][data-placement~="up"]::after {
     top: auto;
     bottom: calc(100% + 6px);
   }
-  [data-tooltip][data-placement~="end"]::after {
+  :where(button, a)[data-tooltip][data-placement~="end"]::after {
     left: auto;
     inset-inline-end: 0;
     translate: none;
@@ -64,12 +64,12 @@
 // (section 5.1). A touch screen has no hover, so there it shows on focus only.
 @layer alloy.utilities {
   @media (hover: hover) {
-    [data-tooltip]:not(:hover, :focus-visible)::after {
+    :where(button, a)[data-tooltip]:not(:hover, :focus-visible)::after {
       display: none !important;
     }
   }
   @media not (hover: hover) {
-    [data-tooltip]:not(:focus-visible)::after {
+    :where(button, a)[data-tooltip]:not(:focus-visible)::after {
       display: none !important;
     }
   }

@@ -9,11 +9,11 @@
 // vocabulary comes from dist/alloy.css, so it grows with the kit. --css adds
 // the classes and data values your own stylesheets define. --allow names
 // classes to skip, such as an icon font's. A value written with template
-// syntax (class="{{ x }}", <%= %>, {% %}) is skipped, since only the server
-// knows what it becomes. Exits 1 when it finds a problem. A warning does not
-// change the exit code.
+// syntax (class="{{ x }}", <%= %>, <?= ?>, {expr}) is skipped, since only the
+// server knows what it becomes. A path that does not exist, or an option
+// without its value, exits 2. A problem exits 1.
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOLEAN, FREE_TEXT, HINTS, PERMITTED_LISTS } from './vocabulary.mjs';
@@ -25,7 +25,7 @@ const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
 // A start tag of one of these closes an open element of the same name.
 const IMPLIED_END = new Set(['li', 'td', 'th', 'tr', 'p', 'option', 'dt', 'dd']);
 
-const TEMPLATE = /\{\{|\{%|<%|\$\{|@\{|\{#/;
+const TEMPLATE = /\{|<[%?]/;
 // A class name starts with a letter, _ or -, so .5rem isn't one.
 const CLASS = /\.(-?(?:[_a-zA-Z]|\\.)(?:\\.|[\w-])*)/g;
 const STRINGS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
@@ -95,8 +95,10 @@ function typesOf(compound) {
   return [TYPE_NAME.exec(compound)?.[0].toLowerCase() ?? '*'];
 }
 
-function scanCompound(compound, vocab) {
-  const types = typesOf(compound);
+// A compound inside :not() takes the element types of the compound that holds
+// the :not(), so td:not([data-label]) is about td, not about any element.
+function scanCompound(compound, vocab, inherited) {
+  const types = inherited ?? typesOf(compound);
   let depth = 0;
   let open = 0;
   let quote = '';
@@ -111,14 +113,14 @@ function scanCompound(compound, vocab) {
     } else if ((c === ')' || c === ']') && --depth === 0) {
       const inner = compound.slice(open + 1, i);
       if (c === ']') addAttribute(inner, types, vocab);
-      else if (SELECTOR_ARGUMENTS.test(compound.slice(0, open))) scanList(inner, vocab);
+      else if (SELECTOR_ARGUMENTS.test(compound.slice(0, open))) scanList(inner, vocab, compound.slice(0, open).endsWith(':not') ? types : undefined);
     }
   }
 }
 
-function scanList(list, vocab) {
+function scanList(list, vocab, inherited) {
   for (const selector of splitTop(list, (c) => c === ',')) {
-    for (const compound of splitTop(selector, (c) => /[\s>+~]/.test(c))) scanCompound(compound, vocab);
+    for (const compound of splitTop(selector, (c) => /[\s>+~]/.test(c))) scanCompound(compound, vocab, inherited);
   }
 }
 
@@ -128,6 +130,8 @@ function addAttribute(text, types, vocab) {
   const [, rawName, op, double, single, bare] = match;
   const name = rawName.toLowerCase();
   vocab.names.add(name);
+  if (!vocab.types.has(name)) vocab.types.set(name, new Set());
+  for (const type of types) vocab.types.get(name).add(type);
   const value = double ?? single ?? bare;
   if (op !== '' && op !== '~') return;
   if (!vocab.values.has(name)) vocab.values.set(name, new Map());
@@ -136,10 +140,11 @@ function addAttribute(text, types, vocab) {
   for (const type of types) byValue.get(value).add(type);
 }
 
-const newVocabulary = () => ({ classes: new Set(), names: new Set(), values: new Map() });
+const newVocabulary = () => ({ classes: new Set(), names: new Set(), types: new Map(), values: new Map() });
 
-// Reads a stylesheet into a vocabulary: its classes, its data attribute names,
-// and each data value with the element types that carry it. Sass writes
+// Reads a stylesheet into a vocabulary: its classes, its data attribute names
+// with the element types of their selectors, and each data value with the
+// element types that carry it. Sass writes
 // attribute values without quotes, so both forms count.
 function readCss(css, vocab) {
   for (const selector of selectorsIn(css)) {
@@ -149,8 +154,13 @@ function readCss(css, vocab) {
   }
 }
 
+// A tag name that starts with a capital and has a lowercase letter, such as
+// Link, is a component and keeps its case. HTML names are read as lowercase.
+const COMPONENT = /^[A-Z].*[a-z]/;
+const tagName = (name) => (COMPONENT.test(name) ? name : name.toLowerCase());
+
 // The HTML tree, as far as the markup rules need it. Start tags carry their
-// attributes and line; raw-text elements keep no content.
+// attributes and line; a raw-text element keeps its text as raw.
 function parse(text) {
   const root = { parent: null, children: [] };
   const elements = [];
@@ -164,17 +174,15 @@ function parse(text) {
   };
   const tagStart = /<(\/?)([a-zA-Z][\w:.-]*)/y;
   for (let i = text.indexOf('<'); i >= 0; i = text.indexOf('<', position)) {
-    if (text.slice(position, i).trim()) current.hasText = true;
     tagStart.lastIndex = i;
     const start = tagStart.exec(text);
     if (text.startsWith('<!--', i)) {
       const end = text.indexOf('-->', i + 4);
       position = end < 0 ? text.length : end + 3;
     } else if (!start) {
-      current.hasText = true;
       position = i + 1;
     } else if (start[1]) {
-      const tag = start[2].toLowerCase();
+      const tag = tagName(start[2]);
       for (let open = current; open.parent; open = open.parent) {
         if (open.tag === tag) {
           current = open.parent;
@@ -184,11 +192,11 @@ function parse(text) {
       const end = text.indexOf('>', tagStart.lastIndex);
       position = end < 0 ? text.length : end + 1;
     } else {
-      const tag = start[2].toLowerCase();
+      const tag = tagName(start[2]);
       const elementLine = lineAt(i);
       const { attrs, end, selfClosing } = readAttributes(text, tagStart.lastIndex, lineAt);
       if (IMPLIED_END.has(tag) && current.tag === tag) current = current.parent;
-      const element = { tag, attrs, line: elementLine, parent: current, children: [], hasText: false };
+      const element = { tag, attrs, line: elementLine, parent: current, children: [] };
       current.children.push(element);
       elements.push(element);
       position = end;
@@ -196,7 +204,9 @@ function parse(text) {
       if (RAW_TEXT.has(tag)) {
         const close = new RegExp(`</${tag}[^>]*>`, 'ig');
         close.lastIndex = position;
-        position = close.exec(text) ? close.lastIndex : text.length;
+        const closing = close.exec(text);
+        element.raw = text.slice(position, closing ? closing.index : text.length);
+        position = closing ? close.lastIndex : text.length;
       } else current = element;
     }
   }
@@ -256,8 +266,11 @@ function ancestor(element, tag) {
 }
 
 function checkValue(name, value, tag, kit, page) {
-  if (FREE_TEXT.includes(name)) return undefined;
-  if (BOOLEAN.includes(name)) return value ? `${name}="${value}"  takes no value` : undefined;
+  if (FREE_TEXT.includes(name) || BOOLEAN.includes(name)) {
+    const styled = [kit, page].some((vocab) => vocab.types.get(name)?.has('*') || vocab.types.get(name)?.has(tag));
+    if (!styled) return `${name}  is not used on <${tag}>`;
+    return BOOLEAN.includes(name) && value ? `${name}="${value}"  takes no value` : undefined;
+  }
   const known = kit.values.get(name);
   if (!known || page.values.get(name)?.has(value) || PERMITTED_LISTS[name]?.includes(value)) return undefined;
   const types = known.get(value);
@@ -268,18 +281,13 @@ function checkValue(name, value, tag, kit, page) {
 // What the markup rules say about one element.
 function markupRules(element, report) {
   const { tag } = element;
-  if (attrOf(element, 'data-tooltip') && !attrOf(element, 'aria-label')) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
+  const labelled = ['aria-label', ':aria-label', 'v-bind:aria-label'].some((name) => attrOf(element, name));
+  if (attrOf(element, 'data-tooltip') && !labelled) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
   if (element.parent.tag === 'menu' && attrOf(element.parent, 'popover') && !['li', 'script', 'template'].includes(tag)) {
     report(element.line, `<${tag}> in menu[popover] is not li`);
   }
   if (tag === 'table' && attrOf(element, 'data-stack') && attrOf(element, 'role')?.value !== 'table') {
     report(element.line, 'table[data-stack] has no role="table"');
-  }
-  const stacked = tag === 'td' && ancestor(element, 'table');
-  if (stacked && attrOf(stacked, 'data-stack') && (element.hasText || element.children.length)
-    && !attrOf(element, 'data-label') && attrOf(element, 'data-hide')?.value !== 'stacked'
-    && !below(element).some((inner) => inner.tag === 'details' && attrOf(inner, 'data-fold'))) {
-    report(element.line, 'warning: td in table[data-stack] has no data-label, data-hide="stacked" or details[data-fold]');
   }
   if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && below(element).some((inner) => attrOf(inner, 'data-skeleton'))) {
     report(element.line, 'aria-busy="true" region has data-skeleton children but no inert');
@@ -295,10 +303,11 @@ function problemsIn(text, kit) {
   const report = (line, message) => found.push({ line, message });
   // A page's own <style> block counts as defined, for that page.
   const page = newVocabulary();
-  for (const [, css] of text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) readCss(css, page);
+  const elements = parse(text);
+  for (const element of elements) if (element.tag === 'style') readCss(element.raw, page);
   const kitNames = [...kit.names].sort((a, b) => b.length - a.length);
   const seen = new Set();
-  for (const element of parse(text)) {
+  for (const element of elements) {
     for (const attr of element.attrs) {
       const { name, value, line } = attr;
       const plain = value !== null && !attr.expr && !TEMPLATE.test(value);
@@ -337,43 +346,50 @@ const sheets = [join(dirname(fileURLToPath(import.meta.url)), '../dist/alloy.css
 // known. Without this, the kit's own example failed its first check.
 const allowed = new Set(['material-icons', 'material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
   'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp']);
+const USAGE = 'usage: alloy-check [paths...] [--css your.css ...] [--allow name,name]';
+// A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
+function fail(reason) {
+  console.error(`alloy-check: ${reason}\n${USAGE}`);
+  process.exit(2);
+}
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--css') sheets.push(args[++i]);
-  else if (args[i] === '--allow') args[++i].split(',').forEach((name) => allowed.add(name.trim()));
+  if (args[i] === '--css') sheets.push(args[++i] ?? fail('--css needs a file'));
+  else if (args[i] === '--allow') (args[++i] ?? fail('--allow needs a list of class names')).split(',').forEach((name) => allowed.add(name.trim()));
   else if (args[i] === '--help' || args[i] === '-h') {
-    console.log('usage: alloy-check [paths...] [--css your.css ...] [--allow name,name]');
+    console.log(USAGE);
     process.exit(0);
   } else paths.push(args[i]);
 }
 if (!paths.length) paths.push('.');
+for (const path of [...sheets, ...paths]) if (!existsSync(path)) fail(`${path} does not exist`);
 
 const kit = newVocabulary();
 for (const sheet of sheets) readCss(readFileSync(sheet, 'utf8'), kit);
 for (const name of [...FREE_TEXT, ...BOOLEAN, ...Object.keys(PERMITTED_LISTS)]) kit.names.add(name);
 
-function* files(path) {
+// A file that the command names is checked whatever its extension. A folder
+// walk checks the markup extensions only.
+function* files(path, named) {
   if (statSync(path).isDirectory()) {
     // Sorted, so the output order is the same on every file system.
     for (const entry of readdirSync(path).sort()) {
-      if (!SKIP_DIRS.has(entry) && !entry.startsWith('.')) yield* files(join(path, entry));
+      if (!SKIP_DIRS.has(entry) && !entry.startsWith('.')) yield* files(join(path, entry), false);
     }
-  } else if (MARKUP.has(extname(path))) yield path;
+  } else if (named || MARKUP.has(extname(path))) yield path;
 }
 
 let problems = 0;
-let warnings = 0;
 for (const path of paths) {
-  for (const file of files(path)) {
+  for (const file of files(path, true)) {
     for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit)) {
       console.log(`${file}:${line}  ${message}`);
-      if (message.startsWith('warning:')) warnings++;
-      else problems++;
+      problems++;
     }
   }
 }
 
-if (problems + warnings) {
-  console.log(`\n${problems} problem${problems === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
-  process.exit(problems ? 1 : 0);
+if (problems) {
+  console.log(`\n${problems} problem${problems === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
+  process.exit(1);
 }
 console.log('No problems found.');

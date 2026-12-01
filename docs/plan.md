@@ -758,21 +758,20 @@ The parity suite permits only the differences in this list. Each item states whe
 
 ## 10. Checker, AI skill, documents and example
 
-The checker (`bin/check.mjs`, per D10) reads `dist/alloy.css` once. It collects the class names and every `[data-*="value"]` and `[data-*~="value"]` selector, together with the element type in the same compound selector, if any. A small typed list in `bin/vocabulary.mjs` names the free-text attributes (`data-tooltip`, `data-label`), the boolean attributes (`data-stack`, `data-fold`) and the one permitted list (`data-placement="up end"`). The checker then reports these problems in HTML and template files:
+The checker (`bin/check.mjs`, per D10) reads `dist/alloy.css` once. It collects the class names and every `data-*` attribute selector, with or without a value, together with the element types of its compound selector, if any. A compound inside `:not()` takes the element types of the compound that holds the `:not()`. A small typed list in `bin/vocabulary.mjs` names the free-text attributes (`data-tooltip`, `data-label`), the boolean attributes (`data-stack`, `data-fold`) and the one permitted list (`data-placement="up end"`). The checker then reports these problems in HTML and template files:
 
 1. A class that is not in the vocabulary. For a known 1.x class, the report gives the 2.0 replacement from a hint table. Each conversion unit adds the hints for the 1.x classes that it replaces. U3 also adds the hints for the text families that U1 replaced: `font-family-*`, `font-style-*`, `font-weight-*`, `letter-spacing-*`, `line-height-*` and the responsive forms of `h1` to `h6`. U4 adds `cursor-*` and `icon-*`, U6 adds `tip`, and U7 adds `expand-row`.
-2. A `data-*` value that is not in the list, or a value on an element where the stylesheet never uses it, for example `data-variant="stroke"` on a `button`.
+2. A `data-*` value that is not in the list, or a value on an element where the stylesheet never uses it, for example `data-variant="stroke"` on a `button`. A free-text or boolean attribute on an element where the stylesheet never uses it is a problem too, for example `data-stack` on a `div`.
 3. A markup rule failure:
    - `data-tooltip` without `aria-label`.
    - A child of `menu[popover]` that is not `li`.
    - A `table[data-stack]` without `role="table"`.
-   - A `td` with content in `table[data-stack]` without `data-label`, `data-hide="stacked"` or a `details[data-fold]`. This is a warning only.
    - A `[aria-busy="true"]` region with `data-skeleton` children but no `inert`.
    - A `data-show="focus"` element that is not inside a `search` and not a `button` directly before the shell header `search`.
    - A `style` attribute that sets a property other than a custom property.
 4. A page-owned `data-*` name that starts with a kit attribute name, for example `data-tones`.
 
-The checker keeps its 1.x options (`--css`, `--allow`), its skip of template syntax and its zero-dependency design.
+The checker keeps its 1.x options (`--css`, `--allow`), its skip of template syntax and its zero-dependency design. A value that holds `{`, `<%` or `<?` is template syntax. The checker reads each file that the command names, whatever its extension. A folder walk reads the markup extensions only. A problem gives exit code 1. A usage error, such as a path that does not exist or an option without its value, gives exit code 2.
 
 The AI skill gets new rules: elements first; ARIA for state; component nouns only; `data-*` values only from the vocabulary; layout primitives for gaps; page CSS for one-offs, with every selector started at a page-owned data attribute (section 5.8); no script; mobile-first. The quick map from Tailwind names becomes a map from intent to element, for example "muted note" to `small`, "date" to `time` and "amount" to `data`.
 

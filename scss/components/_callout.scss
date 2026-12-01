@@ -32,7 +32,7 @@
   .callout :is(b, strong) {
     font-weight: 700;
   }
-  .callout [data-variant="secondary"] {
+  .callout :where(button, a, span, label)[data-variant="secondary"] {
     color: var(--tone-fg);
     border-color: var(--tone-border);
   }
