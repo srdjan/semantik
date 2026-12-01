@@ -1,96 +1,102 @@
 ---
 name: alloy-css
-description: Write HTML with Alloy CSS classes. Use when building or editing pages in a project that links Alloy CSS (alloy.css, @alloyhtml/css), or when asked to style markup with Alloy.
+description: Write semantic HTML for alloy.css, the Alloy CSS 2.0 kit in the alloy-sem package. Use when building or editing pages in a project that links alloy.css, or when asked to style markup with Alloy.
 ---
 
 # Alloy CSS
 
-Alloy CSS is one stylesheet of utilities and parts (buttons, fields, dialogs,
-menus, tabs) for HTML a server renders. Every page you write with it must
-look like it belongs with the others, so you write with the kit's classes
-and values and nothing else.
+Alloy CSS is one stylesheet for HTML that a server renders. It styles
+elements, ARIA states and a few component nouns. A page that uses it has few
+classes and no utility classes. Every page must look like it belongs with the
+others, so write only the elements, classes and values that the kit defines.
 
-`reference.md`, next to this file, lists every class with examples. Read the
-topic you need before you write a part you haven't written in this project
-yet: a modal, a menu, tabs, a form field.
+`reference.md`, next to this file, lists each topic with markup to copy. Read
+the topic that you need before you write a part that is new in this project:
+a dialog, a menu, tabs, a table, a form field.
 
 ## Rules
 
-1. **Only classes the kit defines.** Never invent one, and never bring
-   Tailwind or Bootstrap names (`mt-4`, `btn`, `p-4`, `text-sm`). If no
-   class does what you need, see rule 6.
-2. **Only the kit's values.** Spacing is 0, 2, 4, 8, 12, 16, 20, 24, 32, 40,
-   48, 60, 80, 100, 120, 140 (px). Gaps and gutters are 0, 4, 8, 12, 16, 20,
-   24, 32, 40. Radius is 0, 4, 8, 12, 16, 20. Widths are percentages
-   (`width-50`) or fractions (`width-1-3`). There is no `padding-15`.
-3. **Semantic colours for the page, palette colours for meaning.** Surfaces
-   are `bg-base` (the page), `bg-surface`, `bg-raised` (cards, dialogs),
-   `bg-sunken`, `bg-inverse`. Text is `text-primary`, `text-secondary`,
-   `text-muted`, `text-inverse`. Borders are `border-subtle`, `border-strong`.
-   These follow the theme. A fill must step off what it sits on: on the page
-   (`bg-base`) use `bg-surface` or `bg-raised`; on a card or a white page
-   (`bg-raised`) use `bg-base` or `bg-sunken`. `bg-surface` on `bg-raised`
-   is nearly invisible. The brand is `primary-1`; red, green, orange and
-   the rest are for status. A tint is `-light-1`, text on a tint `-dark-1`.
-4. **No JavaScript for interactions.** A modal is a `<dialog>` opened with
-   `commandfor` and `command="show-modal"`. A menu or drawer is a `popover`.
-   An accordion is a `<details>`. Tabs are radio buttons. Look each one up in
-   `reference.md` and copy its markup.
-5. **Breakpoints go down.** A suffix applies at that width and below: `-lg`
-   1200px, `-md` 992px, `-sm` 768px, `-xs` 576px. Write the desktop class
-   first, then the smaller ones: `width-50 width-100-sm`. Not every family
-   has them; the reference says which.
-6. **One-offs go inline.** A size or position the kit doesn't have (a 420px
-   panel, a 3/4 image ratio) goes in a `style` attribute. A colour, radius,
-   shadow or spacing never does: pick the nearest kit value; a site's own
-   colour or font is a brand value (see Themes & Brands). CSS of your own
-   is only for what inline can't do (a media query, `:hover` on a child,
-   `::before`), in the page's `<style>` block, on elements and attributes,
-   never a new class. Start every selector at a data attribute on the
-   part's root (`[data-tree] li`), so the rules reach nothing else on the
-   page.
-7. **No state classes.** There is no `.active`. A current link swaps
-   utilities in the markup (`text-primary-1` instead of `text-secondary`)
-   and carries `aria-current="page"`.
-8. **Two page widths.** `container-1320` for headers and pages you browse,
-   `container-960` for pages you read or fill in.
-
-## Names
-
-A class says what it does, and its prefix says where it goes. Anything on
-the flex container starts with `flex-` (`flex-wrap`, `flex-gap-16`,
-`flex-items-center`). Anything on a child has its own prefix (`grow-1`,
-`shrink-0`, `align-center`, `order-1`). States are prefixes: `hover-`,
-`active-` (`hover-bg-primary-2`).
+1. **Elements first.** Use the element that has the meaning: `button`,
+   `table`, `dialog`, `details`, `small`, `time`, `data`, `meter`. The kit
+   styles each element without a class.
+2. **ARIA for state.** Use `aria-current`, `aria-invalid`, `aria-disabled`,
+   `aria-busy` and `role="switch"`. Do not add a state class such as
+   active.
+3. **Component nouns only.** The kit has 16 classes, for example `.card`,
+   `.badge`, `.stack` and `.cluster`. Never invent a class. Never use
+   Tailwind or Bootstrap names such as `mt-4`, `btn` or `text-sm`.
+4. **Values from the vocabulary only.** A `data-*` attribute takes only the
+   values that `reference.md` lists. For example, `data-tone="danger"` is
+   valid, and a colour name such as red is not a tone. A `data-*` attribute never takes a
+   list of values, except `data-placement="up end"`.
+5. **Layout primitives for gaps.** Use `.stack`, `.cluster` and `.grid`. For
+   a one-off gap, set the custom property in a `style` attribute:
+   `style="--gap: var(--space-2)"`. The spacing tokens are `--space-0` to
+   `--space-8`.
+6. **Page CSS for one-offs.** Put a size, a position or a look that the kit
+   does not have in the page `<style>` block. Start every selector at a
+   data attribute that the page owns, for example `[data-page-note] a`, so
+   the rule reaches nothing else. Do not start that name with a kit attribute
+   name. A `style` attribute may set a custom property only. A colour, a
+   radius or a shadow comes from a token, such as `--color-bg-surface` or
+   `--radius-8`.
+7. **No script.** A modal is a `dialog` that a button opens with `commandfor`
+   and `command="show-modal"`. A menu or a drawer is a `popover`. An accordion
+   is a `details`. Tabs are radio buttons. Copy the markup from
+   `reference.md`.
+8. **Mobile-first.** Write the phone layout first. The primitives wrap and
+   resize without breakpoints. In page CSS, use `min-width` queries.
 
 ## Quick map
 
-| You'd write | Alloy |
+From an intent to the 2.0 form:
+
+| You want | Write |
 |---|---|
-| `p-4`, `px-4`, `mt-2` | `padding-16`, `padding-x-16`, `margin-top-8` |
-| `gap-4` | `flex-gap-16` |
-| `items-center`, `justify-between` | `flex-items-center`, `flex-justify-between` |
-| `flex-1` | `grow-1` (or `equal` for equal columns) |
-| `w-full`, `w-1/2` | `width-100`, `width-50` |
-| `text-sm`, `text-xs` | `text-body-2`, `text-body-3` |
-| `text-2xl font-bold` | `h4 font-weight-700` (`h1` to `h6` work on any element) |
-| `text-gray-500` | `text-secondary` or `text-muted` |
-| `bg-white`, `bg-gray-50` | `bg-raised`, `bg-base` |
-| `rounded-lg`, `rounded-full` | `rounded-8`, `circle` |
-| `shadow`, `shadow-lg` | `shadow-1`, `shadow-3` |
-| `hidden md:block`, `md:hidden` | `hidden-sm` (hidden at 768px and below), `hidden-sm-greater` (hidden above it) |
-| `sr-only` | `visually-hidden` |
-| `btn btn-primary` | `button bg-primary-1 border-primary-1 text-white hover-bg-primary-2 hover-border-primary-2` |
-| a grid of cards | `flex flex-wrap flex-gutter-12` with `width-1-3 width-100-sm` wrappers |
+| A muted note | `small` |
+| A date or a time | `time` with `datetime` |
+| An amount or a number | `data` with `value` |
+| Weight, or importance | `b`, or `strong` |
+| Inline code | `code` |
+| A status label | `<span class="badge" data-tone="success">` |
+| Error text under a field | `<p data-tone="danger">`, linked with `aria-describedby` |
+| A primary button | `<button data-variant="primary">` |
+| A link that looks like a button | `<a data-variant="secondary">` |
+| A small or large control | `data-size="sm"` or `data-size="lg"` |
+| An icon button with a tip | `<button data-variant="ghost" aria-label="Edit" data-tooltip="Edit">` |
+| A list without markers | `<ul role="list">` |
+| The current page link | `aria-current="page"` |
+| Text for a screen reader only | `.visually-hidden` |
+| A loading region | `aria-busy="true"` and `inert` |
+| A hidden element | the `hidden` attribute |
+
+From common Tailwind names:
+
+| Tailwind | Alloy |
+|---|---|
+| `flex flex-col gap-4` | `.stack` |
+| `flex items-center gap-2` | `.cluster`, with `--gap` for the gap |
+| `grid grid-cols-3 gap-4` | `.grid` |
+| `container mx-auto` | `.center`, or `data-width="narrow"` |
+| `p-4 rounded-lg shadow border` | `.card` |
+| `text-sm text-gray-500` | `small` |
+| `font-bold`, `font-semibold` | `b`, `strong` |
+| `rounded-full` | `.avatar` |
+| `bg-red-100 text-red-800` | `data-tone="danger"` |
+| `btn btn-primary` | `<button data-variant="primary">` |
+| `lg:hidden` | `data-hide="md-up"` (hides at 993px and wider) |
+| `sr-only` | `.visually-hidden` |
 
 ## Check your work
 
-Run the checker on what you wrote. It lists every class the kit doesn't
-define, with its file and line:
+Run the checker on what you wrote. It lists each class and each `data-*`
+value that the kit does not define, and each markup rule that fails, with its
+file and line:
 
 ```
-npx @alloyhtml/css check templates/
+npx alloy-sem check templates/
 ```
 
-Pass `--css` for the project's own stylesheet and `--allow` for an icon
-font's class. Fix everything it lists before you finish.
+Pass `--css` for the project stylesheet and `--allow` for an icon font class.
+Fix everything that the checker lists before you finish. To add this skill to
+a project, run `npx alloy-sem skill`.

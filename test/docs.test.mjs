@@ -1,0 +1,87 @@
+// Checks the code in the documents (plan section 10). For each document in
+// DOCUMENTS, three checks:
+//   1. Each fenced block with the info string `html` passes bin/check.mjs.
+//   2. Each inline span that is an HTML start tag passes bin/check.mjs.
+//   3. Each inline span that is a class selector (.card) or a data attribute
+//      (data-tone="danger", [data-tone="danger"]) names something that
+//      dist/alloy.css or bin/vocabulary.mjs defines.
+// A 1.x sample uses the info string `html 1.x`, and a 1.x class in prose is a
+// bare word, for example text-muted. The test skips both, because neither is
+// an `html` block or an inline code span of the forms above.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BOOLEAN, FREE_TEXT, PERMITTED_LISTS } from '../bin/vocabulary.mjs';
+
+const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const cli = fromRoot('bin/check.mjs');
+const kitCss = readFileSync(fromRoot('dist/alloy.css'), 'utf8');
+
+const DOCUMENTS = ['ai/alloy-css/SKILL.md', 'ai/alloy-css/reference.md'];
+const PASS = { code: 0, output: 'No problems found.' };
+
+// Fenced blocks open and close with three backticks. The info string is the
+// text after the opening backticks. Inline spans are single-backtick spans in
+// the text outside the blocks.
+function readMarkdown(text) {
+  const blocks = [];
+  const prose = [];
+  let open = null;
+  for (const line of text.split('\n')) {
+    if (open) {
+      if (line.trimEnd() === '```') {
+        blocks.push({ info: open.info, text: open.lines.join('\n') });
+        open = null;
+      } else open.lines.push(line);
+    } else if (line.startsWith('```')) open = { info: line.slice(3).trim(), lines: [] };
+    else prose.push(line);
+  }
+  const spans = prose.flatMap((line) => [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1]));
+  return { blocks, spans };
+}
+
+function checkFiles(files) {
+  const folder = mkdtempSync(join(tmpdir(), 'alloy-docs-'));
+  try {
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
+    const result = spawnSync(process.execPath, [cli, folder], { encoding: 'utf8' });
+    return { code: result.status, output: result.stdout.trim().replaceAll(`${folder}/`, '') };
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+}
+
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function isDefined(span) {
+  const className = /^\.([A-Za-z_-][\w-]*)$/.exec(span)?.[1];
+  if (className) return new RegExp(`\\.${escape(className)}(?![\\w-])`).test(kitCss);
+  const [, name, value] = /^\[?(data-[\w-]+)="([^"]*)"\]?$/.exec(span) ?? [];
+  if (!name) return true;
+  return FREE_TEXT.includes(name) || BOOLEAN.includes(name) || PERMITTED_LISTS[name]?.includes(value)
+    || new RegExp(`\\[${name}~?=["']?${escape(value)}["']?\\]`).test(kitCss);
+}
+
+const CHECKS = [
+  ['each html block passes the checker', ({ blocks }) => {
+    const samples = blocks.filter((block) => block.info === 'html');
+    const files = Object.fromEntries(samples.map((block, index) => [`${index + 1}.html`, block.text]));
+    assert.deepEqual(checkFiles(files), PASS);
+  }],
+  ['each inline start tag passes the checker', ({ spans }) => {
+    const tags = spans.filter((span) => /^<[a-zA-Z]/.test(span));
+    assert.deepEqual(checkFiles({ 'tags.html': tags.join('\n') }), PASS);
+  }],
+  ['each inline class and data value is defined', ({ spans }) => {
+    assert.deepEqual(spans.filter((span) => !isDefined(span)), []);
+  }],
+];
+
+for (const path of DOCUMENTS) {
+  const document = readMarkdown(readFileSync(fromRoot(path), 'utf8'));
+  for (const [check, run] of CHECKS) test(`${path}: ${check}`, () => run(document));
+}
