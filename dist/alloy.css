@@ -216,7 +216,7 @@
     --tone-fg: var(--ink-green-dark-2, var(--color-green-dark-2));
     --tone-border: var(--tint-border-green-light-3, var(--color-green-light-3));
   }
-  [data-tone=danger], :where(button, a, span, input)[data-variant=danger] {
+  [data-tone=danger], :where(button, a, span, input, label)[data-variant=danger] {
     --tone-bg: var(--tint-red-light-1, var(--color-red-light-1));
     --tone-fg: var(--ink-red-dark-1, var(--color-red-dark-1));
     --tone-border: var(--tint-border-red-light-3, var(--color-red-light-3));
@@ -585,8 +585,10 @@
   }
   :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), textarea):read-only:not(:disabled) {
     background-color: transparent;
-    border-color: transparent;
     padding-inline: 0;
+  }
+  :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), textarea):read-only:not(:disabled, :focus) {
+    border-color: transparent;
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], select[data-size=sm], textarea[data-size=sm] {
     --control-h: 32px;
@@ -615,6 +617,9 @@
     background-repeat: no-repeat;
     background-position: right 8px center;
     padding-inline-end: 28px;
+  }
+  select:dir(rtl) {
+    background-position: left 8px center;
   }
   input:where([type=date], [type=datetime-local], [type=month], [type=week], [type=time]) {
     padding-inline-end: var(--space-2);
@@ -745,14 +750,14 @@
     --check-bg: var(--field-bg, var(--color-bg-raised));
     --check-mark: var(--color-primary-1);
   }
-  input:where([type=checkbox], [type=radio]):disabled {
+  input:where([type=checkbox], [type=radio]):is(:disabled, [aria-disabled=true]) {
     cursor: not-allowed;
   }
-  input:where([type=checkbox], [type=radio]):disabled:not(:is(:checked, [type=checkbox]:indeterminate)) {
+  input:where([type=checkbox], [type=radio]):is(:disabled, [aria-disabled=true]):not(:is(:checked, [type=checkbox]:indeterminate)) {
     --check-bg: var(--field-disabled-bg, var(--color-bg-sunken));
     --check-border: var(--color-border-subtle);
   }
-  input:where([type=checkbox], [type=radio]):disabled:is(:checked, [type=checkbox]:indeterminate) {
+  input:where([type=checkbox], [type=radio]):is(:disabled, [aria-disabled=true]):is(:checked, [type=checkbox]:indeterminate) {
     opacity: 0.5;
   }
   input[type=checkbox]:is([role=switch], [switch]) {
@@ -782,11 +787,11 @@
   input[type=checkbox]:is([role=switch], [switch]):checked::before {
     inset-inline-start: calc(26px - var(--switch-edge));
   }
-  input[type=checkbox]:is([role=switch], [switch]):disabled {
+  input[type=checkbox]:is([role=switch], [switch]):is(:disabled, [aria-disabled=true]) {
     --check-bg: var(--switch-off, var(--color-border-subtle));
     opacity: 0.5;
   }
-  input[type=checkbox]:is([role=switch], [switch]):disabled:checked {
+  input[type=checkbox]:is([role=switch], [switch]):is(:disabled, [aria-disabled=true]):checked {
     --check-bg: var(--color-primary-1);
   }
   label:where(:has(input:is([type=checkbox], [type=radio]))) {
@@ -794,7 +799,7 @@
     align-items: center;
     cursor: pointer;
   }
-  label:where(:has(input:is([type=checkbox], [type=radio]):disabled)) {
+  label:where(:has(input:is([type=checkbox], [type=radio]):is(:disabled, [aria-disabled=true]))) {
     cursor: not-allowed;
   }
   label > input:where([type=checkbox], [type=radio]):first-child {
@@ -820,7 +825,7 @@
       --check-bg: Canvas;
       --check-mark: Highlight;
     }
-    input:where([type=checkbox], [type=radio]):disabled:not(:is(:checked, [type=checkbox]:indeterminate)) {
+    input:where([type=checkbox], [type=radio]):is(:disabled, [aria-disabled=true]):not(:is(:checked, [type=checkbox]:indeterminate)) {
       --check-border: GrayText;
     }
     input:where([type=checkbox], [type=radio]):focus-visible {
@@ -836,11 +841,11 @@
       --check-bg: Highlight;
       --check-mark: HighlightText;
     }
-    input[type=checkbox]:is([role=switch], [switch]):disabled {
+    input[type=checkbox]:is([role=switch], [switch]):is(:disabled, [aria-disabled=true]) {
       --check-border: GrayText;
       --check-mark: GrayText;
     }
-    input[type=checkbox]:is([role=switch], [switch]):disabled:checked {
+    input[type=checkbox]:is([role=switch], [switch]):is(:disabled, [aria-disabled=true]):checked {
       --check-bg: Highlight;
       --check-mark: HighlightText;
     }
@@ -883,7 +888,7 @@
     pointer-events: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    fieldset.choices > label:hover:not(:has(input:disabled)) {
+    fieldset.choices > label:hover:not(:has(input:is(:checked, :disabled, [aria-disabled=true]))) {
       border-color: var(--color-border-strong);
     }
   }
@@ -903,7 +908,7 @@
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
-  fieldset.choices > label:has(input:disabled) {
+  fieldset.choices > label:has(input:is(:disabled, [aria-disabled=true])) {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -972,6 +977,12 @@
   meter::-moz-meter-bar {
     border-radius: var(--radius-4);
     background: var(--color-primary-1);
+  }
+  @media (forced-colors: active) {
+    meter::-moz-meter-bar {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
   }
 }
 @layer alloy.components {
@@ -1271,7 +1282,7 @@
       box-shadow: none;
       background: none;
     }
-    body:has(.shell > header search:focus-within) {
+    html:has(.shell > header search:focus-within) {
       overflow: hidden;
     }
     .shell > header:has(search:focus-within) {

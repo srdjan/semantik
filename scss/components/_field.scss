@@ -103,12 +103,15 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     cursor: not-allowed;
   }
   // Read-only: a value to read (and select, and copy), not a locked box: no
-  // fill, no edge, lined up with its label. Focus still shows. A select is
-  // never :read-write, so it is left out.
+  // fill, no edge, lined up with its label. With focus the edge comes back,
+  // as on an editable field, so focus still shows. A select is never
+  // :read-write, so it is left out.
   :is(#{$text-input}, textarea):read-only:not(:disabled) {
     background-color: transparent;
-    border-color: transparent;
     padding-inline: 0;
+  }
+  :is(#{$text-input}, textarea):read-only:not(:disabled, :focus) {
+    border-color: transparent;
   }
 
   // Sizes. Compact for dense desktop screens (table filters, toolbars, a
@@ -151,6 +154,11 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     background-repeat: no-repeat;
     background-position: right 8px center;
     padding-inline-end: 28px; // 12px of padding and 16px of arrow
+  }
+  // A right-to-left page puts the room for the arrow on the left, so the
+  // arrow goes there too.
+  select:dir(rtl) {
+    background-position: left 8px center;
   }
 
   // Date and time fields: a calendar (a clock on a time field) where a select

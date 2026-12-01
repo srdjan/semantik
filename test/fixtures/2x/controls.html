@@ -111,6 +111,31 @@
         <label><input id="alerts" type="checkbox" switch> Push alerts</label>
         <label><input id="muted" type="checkbox" role="switch" disabled> Muted</label>
       </div>
+      <div id="u11" class="stack">
+        <label id="danger-label" data-variant="danger" data-size="sm">Danger label</label>
+        <input id="ro-text" value="Frozen" readonly aria-label="Frozen text field">
+        <textarea id="ro-area" readonly aria-label="Frozen notes field">Frozen</textarea>
+        <input id="rw-text" value="Open" aria-label="Open text field">
+        <div class="cluster" style="--gap: var(--space-6)">
+          <label><input id="off-check" type="checkbox" disabled> Off box</label>
+          <label><input id="aria-check" type="checkbox" aria-disabled="true"> Aria box</label>
+          <label><input id="off-check-on" type="checkbox" checked disabled> Off box on</label>
+          <label><input id="aria-check-on" type="checkbox" checked aria-disabled="true"> Aria box on</label>
+          <label><input id="off-radio" type="radio" name="u11-radio" disabled> Off radio</label>
+          <label><input id="aria-radio" type="radio" name="u11-radio" aria-disabled="true"> Aria radio</label>
+          <label><input id="off-switch" type="checkbox" role="switch" disabled> Off switch</label>
+          <label><input id="aria-switch" type="checkbox" role="switch" aria-disabled="true"> Aria switch</label>
+        </div>
+        <fieldset id="u11-chips" class="choices">
+          <legend>Chip states</legend>
+          <label id="chip-picked"><input type="radio" name="u11-chip" value="a" checked>Picked chip</label>
+          <label id="chip-off"><input type="radio" name="u11-chip" value="b" disabled>Off chip</label>
+          <label id="chip-aria"><input type="radio" name="u11-chip" value="c" aria-disabled="true">Aria chip</label>
+          <label id="chip-plain"><input type="radio" name="u11-chip" value="d">Plain chip</label>
+        </fieldset>
+        <select id="ltr-select" aria-label="Left to right select"><option>One</option></select>
+        <div dir="rtl"><select id="rtl-select" aria-label="Right to left select"><option>One</option></select></div>
+      </div>
     </section>
   </main>
 </div>

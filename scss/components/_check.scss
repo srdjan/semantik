@@ -70,14 +70,14 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
 
   // Disabled: a sunken box that says "you can't use this". A box that is
   // checked keeps its fill, under a veil.
-  #{$box}:disabled {
+  #{$box}:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
   }
-  #{$box}:disabled:not(#{$picked}) {
+  #{$box}:is(:disabled, [aria-disabled="true"]):not(#{$picked}) {
     --check-bg: var(--field-disabled-bg, var(--color-bg-sunken));
     --check-border: var(--color-border-subtle);
   }
-  #{$box}:disabled#{$picked} {
+  #{$box}:is(:disabled, [aria-disabled="true"])#{$picked} {
     opacity: 0.5;
   }
 
@@ -112,11 +112,11 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   #{$switch}:checked::before {
     inset-inline-start: calc(26px - var(--switch-edge));
   }
-  #{$switch}:disabled {
+  #{$switch}:is(:disabled, [aria-disabled="true"]) {
     --check-bg: var(--switch-off, var(--color-border-subtle));
     opacity: 0.5;
   }
-  #{$switch}:disabled:checked {
+  #{$switch}:is(:disabled, [aria-disabled="true"]):checked {
     --check-bg: var(--color-primary-1);
   }
 
@@ -129,7 +129,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     align-items: center;
     cursor: pointer;
   }
-  label:where(:has(input:is([type="checkbox"], [type="radio"]):disabled)) {
+  label:where(:has(input:is([type="checkbox"], [type="radio"]):is(:disabled, [aria-disabled="true"]))) {
     cursor: not-allowed;
   }
   label > input:where([type="checkbox"], [type="radio"]):first-child {
@@ -161,7 +161,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       --check-bg: Canvas;
       --check-mark: Highlight;
     }
-    #{$box}:disabled:not(#{$picked}) {
+    #{$box}:is(:disabled, [aria-disabled="true"]):not(#{$picked}) {
       --check-border: GrayText;
     }
     // forced-color-adjust: none keeps the author colour of the focus ring too.
@@ -178,11 +178,11 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       --check-bg: Highlight;
       --check-mark: HighlightText;
     }
-    #{$switch}:disabled {
+    #{$switch}:is(:disabled, [aria-disabled="true"]) {
       --check-border: GrayText;
       --check-mark: GrayText;
     }
-    #{$switch}:disabled:checked {
+    #{$switch}:is(:disabled, [aria-disabled="true"]):checked {
       --check-bg: Highlight;
       --check-mark: HighlightText;
     }

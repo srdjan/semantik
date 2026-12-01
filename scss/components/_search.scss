@@ -87,7 +87,7 @@
       box-shadow: none;
       background: none;
     }
-    body:has(.shell > header search:focus-within) {
+    html:has(.shell > header search:focus-within) {
       overflow: hidden;
     }
     // The header comes up with the search, so a bar below it cannot cover the

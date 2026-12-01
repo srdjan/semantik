@@ -53,7 +53,7 @@
     pointer-events: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    fieldset.choices > label:hover:not(:has(input:disabled)) {
+    fieldset.choices > label:hover:not(:has(input:is(:checked, :disabled, [aria-disabled="true"]))) {
       border-color: var(--color-border-strong);
     }
   }
@@ -75,7 +75,7 @@
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
-  fieldset.choices > label:has(input:disabled) {
+  fieldset.choices > label:has(input:is(:disabled, [aria-disabled="true"])) {
     opacity: 0.5;
     cursor: not-allowed;
   }

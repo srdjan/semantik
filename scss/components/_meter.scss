@@ -30,4 +30,14 @@
     border-radius: var(--radius-4);
     background: var(--color-primary-1);
   }
+
+  // Forced colours: Firefox draws the fill transparent, so the value would not
+  // show. The fill keeps its own colour choice: the system highlight. The other
+  // engines already show the fill.
+  @media (forced-colors: active) {
+    meter::-moz-meter-bar {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
 }

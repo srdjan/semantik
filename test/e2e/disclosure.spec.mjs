@@ -196,7 +196,7 @@ test.describe('search', () => {
     await expect(page.locator(search)).toHaveCSS('position', 'fixed');
     await expect(close(page)).toHaveCSS('display', 'flex');
     await expect(close(page)).toHaveCSS('position', 'fixed');
-    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
     await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('position', 'static');
   });
 
@@ -279,5 +279,31 @@ test.describe('with forced colours', () => {
   test('the chevron and the search icon draw in CanvasText', async ({ page }) => {
     expect(await pseudo(page, 'details[name="faq"] > summary', '::after', 'background-color')).toBe('rgb(0, 0, 0)');
     expect(await pseudo(page, '.shell > header search form', '::before', 'background-color')).toBe('rgb(0, 0, 0)');
+  });
+});
+
+// Plan section 5.5 permits body class="shell". The page behind the open search must lock there too.
+test.describe('search with the shell on the body', () => {
+  const bodyUrl = `file://${fixtures}2x/shell-body.html`;
+  const scrollY = (page) => page.evaluate(() => window.scrollY);
+
+  test.beforeEach(async ({ page }) => {
+    await openPage(page, bodyUrl);
+    await page.setViewportSize({ width: 375, height: 900 });
+  });
+
+  test('at 375px, without focus, a wheel scrolls the page', async ({ page }) => {
+    await page.mouse.move(187, 450);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => scrollY(page)).toBe(300);
+  });
+
+  test('at 375px focus on the search locks the html element and the page does not scroll', async ({ page }) => {
+    await page.getByRole('searchbox', { name: 'Search invoices and clients' }).click();
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await page.mouse.move(187, 450);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(300);
+    expect(await scrollY(page)).toBe(0);
   });
 });

@@ -283,3 +283,118 @@ test('a disabled button on a page without the kit has the computed opacity 1', a
   await page.goto('data:text/html,<button disabled>Disabled</button>');
   await expect(page.locator('button')).toHaveCSS('opacity', '1');
 });
+
+// U11a findings. Light theme, desktop pointer, values measured in the three bundled engines.
+test.describe('a label with the danger variant', () => {
+  for (const [theme, { href, color, border, background }] of Object.entries(dangerColours)) {
+    test(`has the danger text, the danger border and a raised fill in ${theme}`, async ({ page }) => {
+      await applyThemeFile(page, dist, href);
+      const label = page.locator('#danger-label');
+      await expect(label).toHaveCSS('color', color);
+      await expect(label).toHaveCSS('border-top-color', border);
+      await expect(label).toHaveCSS('background-color', background);
+    });
+  }
+});
+
+test.describe('a read-only field with focus', () => {
+  test('a read-only text field shows the border of a focused editable field', async ({ page }) => {
+    await expect(page.locator('#ro-text')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await page.locator('#ro-text').focus();
+    await expect(page.locator('#ro-text')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
+  });
+
+  test('a read-only textarea shows the border of a focused editable field', async ({ page }) => {
+    await expect(page.locator('#ro-area')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await page.locator('#ro-area').focus();
+    await expect(page.locator('#ro-area')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
+  });
+
+  test('an editable text field shows the same border with focus', async ({ page }) => {
+    await page.locator('#rw-text').focus();
+    await expect(page.locator('#rw-text')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
+  });
+});
+
+// aria-disabled gives the same look as :disabled (plan section 5.3).
+const offLooks = [
+  { id: 'off-check', opacity: '1', cursor: 'not-allowed', background: 'rgb(236, 240, 243)', border: 'rgb(221, 227, 233)' },
+  { id: 'aria-check', opacity: '1', cursor: 'not-allowed', background: 'rgb(236, 240, 243)', border: 'rgb(221, 227, 233)' },
+  { id: 'off-check-on', opacity: '0.5', cursor: 'not-allowed', background: 'rgb(118, 73, 223)', border: 'rgb(118, 73, 223)' },
+  { id: 'aria-check-on', opacity: '0.5', cursor: 'not-allowed', background: 'rgb(118, 73, 223)', border: 'rgb(118, 73, 223)' },
+  { id: 'off-radio', opacity: '1', cursor: 'not-allowed', background: 'rgb(236, 240, 243)', border: 'rgb(221, 227, 233)' },
+  { id: 'aria-radio', opacity: '1', cursor: 'not-allowed', background: 'rgb(236, 240, 243)', border: 'rgb(221, 227, 233)' },
+  { id: 'off-switch', opacity: '0.5', cursor: 'not-allowed', background: 'rgb(221, 227, 233)', border: 'rgb(58, 64, 95)' },
+  { id: 'aria-switch', opacity: '0.5', cursor: 'not-allowed', background: 'rgb(221, 227, 233)', border: 'rgb(58, 64, 95)' },
+];
+test.describe('a disabled box, radio, switch and chip', () => {
+  for (const { id, opacity, cursor, background, border } of offLooks) {
+    test(`#${id} has opacity ${opacity}, the not-allowed cursor and a disabled fill`, async ({ page }) => {
+      const box = page.locator(`#${id}`);
+      await expect(box).toHaveCSS('opacity', opacity);
+      await expect(box).toHaveCSS('cursor', cursor);
+      await expect(box).toHaveCSS('background-color', background);
+      await expect(box).toHaveCSS('border-top-color', border);
+      await expect(page.locator(`label:has(#${id})`)).toHaveCSS('cursor', 'not-allowed');
+    });
+  }
+
+  const chips = [
+    { id: 'chip-off', opacity: '0.5', cursor: 'not-allowed', border: 'rgb(221, 227, 233)' },
+    { id: 'chip-aria', opacity: '0.5', cursor: 'not-allowed', border: 'rgb(221, 227, 233)' },
+    { id: 'chip-plain', opacity: '1', cursor: 'pointer', border: 'rgb(221, 227, 233)' },
+  ];
+  for (const { id, opacity, cursor, border } of chips) {
+    test(`#${id} has opacity ${opacity} and the ${cursor} cursor`, async ({ page }) => {
+      await expect(page.locator(`#${id}`)).toHaveCSS('opacity', opacity);
+      await expect(page.locator(`#${id}`)).toHaveCSS('cursor', cursor);
+      await expect(page.locator(`#${id}`)).toHaveCSS('border-top-color', border);
+    });
+  }
+});
+
+// With a mouse: a picked chip keeps the brand edge, a disabled chip keeps its edge, a plain chip turns grey.
+test.describe('a chip under the mouse', () => {
+  const hovered = [
+    { id: 'chip-picked', border: 'rgb(118, 73, 223)' },
+    { id: 'chip-off', border: 'rgb(221, 227, 233)' },
+    { id: 'chip-aria', border: 'rgb(221, 227, 233)' },
+    { id: 'chip-plain', border: 'rgb(123, 137, 157)' },
+  ];
+  for (const { id, border } of hovered) {
+    test(`#${id} has the border ${border} with the mouse over it`, async ({ page }) => {
+      await page.locator(`#${id}`).hover();
+      await expect(page.locator(`#${id}`)).toHaveCSS('border-top-color', border);
+    });
+  }
+});
+
+// A select keeps its arrow on the end side: padding 12px and 28px, arrow 8px from the edge.
+test.describe('the select arrow', () => {
+  test('in a left-to-right page the arrow is 8px from the right edge', async ({ page }) => {
+    await expect(page.locator('#ltr-select')).toHaveCSS('background-position', 'calc(100% - 8px) 50%');
+    await expect(page.locator('#ltr-select')).toHaveCSS('padding-left', '12px');
+    await expect(page.locator('#ltr-select')).toHaveCSS('padding-right', '28px');
+  });
+
+  test('in a right-to-left page the arrow is 8px from the left edge', async ({ page }) => {
+    await expect(page.locator('#rtl-select')).toHaveCSS('background-position', '8px 50%');
+    await expect(page.locator('#rtl-select')).toHaveCSS('padding-left', '28px');
+    await expect(page.locator('#rtl-select')).toHaveCSS('padding-right', '12px');
+  });
+});
+
+// Forced colours: the fill shows in the system highlight against the track. Read by pixel,
+// because each engine draws the fill in its own pseudo-element. Bundled WebKit keeps the author colours.
+const forcedMeter = {
+  chromium: { fill: 'rgb(5, 0, 73)', track: 'rgb(255, 255, 255)' },
+  firefox: { fill: 'rgb(51, 153, 255)', track: 'rgb(255, 255, 255)' },
+  webkit: { fill: 'rgb(118, 73, 223)', track: 'rgb(236, 240, 243)' },
+};
+test('a meter at 50 of 100 shows its fill against the track with forced colours', async ({ page, browserName }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  const png = decodePng(await page.locator('#share-half').screenshot());
+  const { fill, track } = forcedMeter[browserName];
+  expect([png.colorAt(50, 2), png.colorAt(98, 2)]).toEqual([fill, fill]);
+  expect([png.colorAt(100, 2), png.colorAt(150, 2)]).toEqual([track, track]);
+});
