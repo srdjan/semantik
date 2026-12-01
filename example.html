@@ -97,6 +97,8 @@
 
     /* 301, 313, 361, 368, 375: the late note keeps 4px before it. */
     [data-page-late] { margin-inline-start: var(--space-1); }
+    /* 232, 353, 395: the Amount header lines up at the end, over its numbers. */
+    [data-page-amount] { text-align: end; }
     /* 200, 217: the toolbar and the bulk bar have 16px by 20px of padding. */
     [data-page-toolbar], [data-page-bulk] { padding: var(--space-4) var(--space-5); }
     /* 201: the filter field grows up to 320px. */
@@ -317,7 +319,7 @@
                 <th role="columnheader">Client</th>
                 <th role="columnheader">Due</th>
                 <th role="columnheader">Status</th>
-                <th role="columnheader">Amount</th>
+                <th role="columnheader" data-page-amount>Amount</th>
                 <th role="columnheader" data-hide="stacked"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
@@ -441,7 +443,7 @@
                 <th role="columnheader">Invoice</th>
                 <th role="columnheader">Client</th>
                 <th role="columnheader">Due</th>
-                <th role="columnheader">Amount</th>
+                <th role="columnheader" data-page-amount>Amount</th>
                 <th role="columnheader" data-hide="stacked"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
@@ -486,7 +488,7 @@
                 <th role="columnheader">Invoice</th>
                 <th role="columnheader">Client</th>
                 <th role="columnheader">Paid on</th>
-                <th role="columnheader">Amount</th>
+                <th role="columnheader" data-page-amount>Amount</th>
               </tr>
             </thead>
             <tbody role="rowgroup">
