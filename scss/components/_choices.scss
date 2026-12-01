@@ -28,8 +28,10 @@
   }
 
   fieldset.choices > label {
-    // The compact control size (a small button): 32px with a mouse, 40px with
-    // a thumb, and the brand's corner radius.
+    // The compact control size (a small button): 32px with a mouse, and the
+    // brand's corner radius. With a thumb the chip is 44px high: the
+    // coarse-pointer rule for a label with a radio (_check.scss) sets that
+    // minimum.
     --control-h: 32px;
     --control-lh: 20px;
     position: relative;

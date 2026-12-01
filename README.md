@@ -73,6 +73,8 @@ Put your brand in one file that the page links after the kit. The kit reads thes
 }
 ```
 
+The dark themes set their own `--color-link` and `--color-focus-ring`, and a `:root` rule in your CSS wins over a theme. When you set these two tokens, also set a lighter value under the same condition as the theme link, for example `@media (prefers-color-scheme: dark)`. The section "Tokens and themes" of [ai/alloy-css/reference.md](ai/alloy-css/reference.md) shows an example.
+
 The kit does not load fonts. A full brand also sets tints and dark shades. The section "Tokens and themes" of [ai/alloy-css/reference.md](ai/alloy-css/reference.md) lists them.
 
 ### Dark mode
@@ -116,17 +118,17 @@ The browser draws its own scrollbars. The kit changes two. A table region has a 
 
 Some of the kit applies before you write a class. In an app that has its own CSS, these change:
 
-- The reset: `body`, headings, paragraphs, lists, figures, quotes and definition lists have no margin and no padding. All elements use `border-box` sizing. A `fieldset` has no border. Images and video are at most as wide as their box. Form controls inherit the font. Tables have collapsed borders.
+- The reset: `body`, headings, paragraphs, figures, quotes and definition lists have no margin and no padding. Lists have no margin. All elements use `border-box` sizing. A `fieldset` has no border. Images and video are at most as wide as their box. Form controls inherit the font. Tables have collapsed borders.
 - `body` takes the kit background, text colour and font. `h1` to `h6` take the kit sizes, so an `h1` is 40px.
 - Links take the link colour and have no underline. In 1.x, links took the colour of the text around them.
-- A `ul` or `ol` keeps its markers, except with `role="list"`, inside `nav`, and as `menu`.
+- A `ul` or `ol` keeps its markers and a 20px start padding, except with `role="list"`, inside `nav`, and as `menu`.
 - Keyboard focus shows the kit ring.
 - The page stops scrolling while a modal `dialog` is open.
 - A `summary` loses the browser marker. It draws a chevron, unless it holds a `data-show` part.
 - The page uses the light colour scheme. A dark theme changes it.
-- These elements have the kit look without a class: `button`, `input`, `select`, `textarea`, `label`, `table`, `details`, `summary`, `dialog`, `search`, `menu` and `meter`, and each element with the `popover` attribute.
+- These elements have the kit look without a class: `button`, `input`, `select`, `textarea`, `label`, `table`, `details`, `summary`, `dialog`, `search`, `menu` and `meter`, and each element with the `popover` attribute, except a manual popover that is not a toast.
 
-Your own CSS without a layer wins over every kit rule. The exception is a rule that hides an element: `hidden`, `data-hide` and `.visually-hidden` use `!important`. The kit puts its rules in six layers, `alloy.reset`, `alloy.tokens`, `alloy.base`, `alloy.layout`, `alloy.components` and `alloy.utilities`.
+Your own CSS without a layer wins over every kit rule. The exception is a rule that hides an element: `hidden` and `data-hide` use `!important`. The kit puts its rules in six layers, `alloy.reset`, `alloy.tokens`, `alloy.base`, `alloy.layout`, `alloy.components` and `alloy.utilities`.
 
 These names can collide with the names in your app:
 
@@ -158,7 +160,7 @@ The checker reads HTML and template files. It prints each problem with its file 
 - A broken markup rule. One example is `data-tooltip` without `aria-label`. Another is a child of `menu[popover]` that is not an `li`. Others are a skeleton region without `inert` and a `style` attribute that sets more than a custom property.
 - A page-owned data attribute whose name starts with the name of a kit attribute, for example `data-tones`.
 
-The option `--css your.css` adds the classes of your own stylesheet. The option `--allow name` skips one class, such as a class of an icon font.
+The option `--css your.css` adds the classes of your own stylesheet. The option `--allow name,name` skips the classes in a comma-separated list, such as the classes of an icon font.
 
 Until the package is published, run `node path/to/alloy-sem/bin/cli.mjs` where these commands say `npx alloy-sem`.
 

@@ -5,11 +5,10 @@ $breakpoints: (
   "xs": 576px,   // Phones in portrait
 );
 
-// Brand, neutral and black/white colours get hover and active variants
-// (.hover-bg-light-1, .active-bg-primary-2 ...). Decoration hues
-// (red, green, violet ...) get only .bg-, .text- and .border-: nothing hovers
-// into a decoration colour, and skipping those variants keeps the stylesheet
-// small.
+// The brand and neutral families. dark-role-colors below makes an --ink-*
+// text variable only for the other families, the hues: the brand gets its own
+// ink steps there. The name comes from 1.x, where these families also had
+// hover and active utility classes.
 $stateful-prefixes: ("primary", "light", "gray", "dark", "white", "black", "transparent");
 @function is-stateful($color) {
   @each $prefix in $stateful-prefixes {
@@ -32,10 +31,8 @@ $colors: (
 
   // Alternate brand ramps -- same hue/saturation/lightness recipe as
   // primary-* above (hue drifts -1/-5 per step for the base-light-dark
-  // runs), just centered on a different hue. Used by the landing page's
-  // live variant switcher (accent-color axis) and, as a side effect of
-  // sharing the primary-* generator loop, available as plain .bg-violet-1
-  // / .text-amber-dark-1 / etc. utility classes too.
+  // runs), just centered on a different hue. The kit does not read them;
+  // they stay public tokens, for example --color-violet-1, for page CSS.
   "violet-1": hsl(255, 70%, 50%),
   "violet-2": hsl(254, 75%, 45%),
   "violet-3": hsl(253, 80%, 40%),
@@ -67,18 +64,12 @@ $colors: (
   "dark-2": hsl(233, 18%, 25%),
   "dark-3": hsl(235, 12%, 20%),
 
-  // Feedback colors
-
-  // Utility colors
-
-  // Numbered steps (-1/2/3, -light-1/2/3, -dark-1/2/3) for the 7 utility
-  // colors above, added so Chip's soft/solid variants (which build
-  // bg-#{colorClass}-1 / bg-#{colorClass}-light-3 / text-#{colorClass}-dark-3)
-  // work for every colorClass, not just "primary". Same hue/saturation/lightness recipe as the
+  // Hue colors: red, magenta, blue, cyan, green and orange, each in numbered
+  // steps (-1/2/3, -light-1/2/3, -dark-1/2/3). The tone tier in
+  // layers/_tokens.scss reads the blue, green and red steps; the others stay
+  // public tokens. Same hue/saturation/lightness recipe as the
   // primary-*/violet-*/amber-* ramps: hue drifts -1/-2 across the base steps,
   // +3/+6/+9 across the light steps, saturation/lightness fixed per step.
-  // Coexist with the plain "red"/"red-light"/"red-dark" keys above (used
-  // elsewhere as single-step literals) without colliding -- different map keys.
   "red-1": hsl(350, 70%, 50%),
   "red-2": hsl(349, 75%, 45%),
   "red-3": hsl(348, 80%, 40%),
@@ -169,15 +160,15 @@ $colors: (
 // mid-grey, and elevation changes which direction it points. A literal colour
 // name cannot express any of that; a role name can.
 //
-// Literals are deliberately retained alongside these: `bg-white` keeps meaning
-// white in both themes, forever. Use a SEMANTIC class when the surface's role
-// is what matters (a card, the page, a well); use a LITERAL class when the
-// colour is what matters (a white logo, a brand-coloured button).
+// The palette tokens stay beside these: --color-white is white in both
+// themes. Use a role token when the role of the surface matters (a card, the
+// page, a well). Use a palette token when the colour itself matters (a white
+// logo, a brand-coloured button).
 //
-// Keys are the full utility-class name, so each map feeds exactly one utility
-// family and nothing else. That is what keeps `bg-inverse` (a dark panel) and
-// `text-inverse` (the light text that reads on it) independent — they are a
-// pair, not a synonym, and a shared "inverse" key would collapse them.
+// Each key becomes the token name after --color-. That keeps --color-bg-inverse
+// (a dark panel) and --color-text-inverse (the light text that reads on it)
+// apart: they are a pair, not a synonym, and a shared "inverse" key would
+// collapse them.
 //
 // Values are palette steps wherever a palette step exists. Where one does not,
 // the value is a new hsl() step in the same neutral ramp, and it is there
@@ -192,16 +183,10 @@ $semantic-backgrounds: (
 );
 
 $semantic-borders: (
-  // "subtle" was light-3, matching the unlabelled default border colour in
-  // _border.scss. Measured, that is a mistake: bg-sunken is also light-3, so
-  // `.bg-sunken.border-subtle` -- an input well with a subtle border, the
-  // canonical use of both tokens together -- rendered at exactly 1.000:1.
-  // Not faint: absent. This is one step darker, which keeps it a hairline
-  // (1.13:1 on bg-sunken, 1.29:1 on bg-raised) while making it exist.
-  // Consequence worth knowing: `border-subtle` is no longer the same value as
-  // the default border, so migrating a `.border` to `.border-subtle` in Plan 2
-  // will slightly darken it. The existing default at 1.047:1 on the page
-  // canvas is arguably too faint to see either; that is Plan 2's call.
+  // Not light-3: bg-sunken is also light-3, so a subtle border on a sunken
+  // well measured exactly 1.000:1 and did not show. This is one step darker,
+  // which keeps it a hairline (1.13:1 on bg-sunken, 1.29:1 on bg-raised)
+  // while making it exist.
   "border-subtle": hsl(210, 22%, 89%),
   // Field edges and other borders that must be seen. As light as the 3:1
   // rule for a control's edge allows on every light surface: 3.56:1 on
@@ -246,8 +231,7 @@ $semantic-colors: map-merge(
     --color-#{$token}: #{$value};
   }
 
-  // Typography axis. Family only -- the type scale stays fixed because 49
-  // inline pixel heights in the markup would clip if it changed.
+  // Typography axis. Family only -- the type scale stays fixed, as in 1.x.
   // 'Plus Jakarta Sans' is not bundled: load it yourself (the README says
   // how), or the stack falls back to the system font.
   // `system-ui` is every current browser's own UI font, so the usual
@@ -257,13 +241,13 @@ $semantic-colors: map-merge(
   // The serif for mastheads and editorial names. Not bundled either; point
   // this at any serif to swap it.
   --font-family-serif: 'Merriweather', Georgia, serif;
-  // The code face, for ids and values outside <code> (.font-family-mono):
-  // the system's own monospace, so nothing extra to load.
+  // The code face: the system's own monospace, so nothing extra to load.
+  // The kit does not read this token or the serif one; page CSS can.
   --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  // Focus ring. Its own token rather than the brand, and deliberately not a
-  // member of $semantic-backgrounds/-borders/-text: those maps each generate a
-  // utility family, and .bg-focus-ring is not something anyone should write.
+  // Focus ring. Its own token rather than the brand, so a light brand cannot
+  // take the ring under its contrast floor. Not a member of the role maps
+  // above: a ring is not a background, a border or a text colour.
   // A ring is chrome, so it uses the darkest brand step: well past the 3:1
   // WCAG 2.1 SC 1.4.11 asks of a non-text indicator, on every light surface.
   // Enforced by the contrast check in both themes.
@@ -274,7 +258,7 @@ $semantic-colors: map-merge(
   // clear 4.5:1 on every light surface; enforced by the contrast check.
   --color-link: #{map-get($colors, "primary-dark-2")};
   --color-link-hover: #{map-get($colors, "primary-dark-3")};
-  // Text on a brand fill (.bg-primary-1.text-white). White in light; the dark
+  // Text on a brand fill, for example a primary button. White in light; the dark
   // themes set a dark colour, because their lifted brand is too light for
   // white text.
   --color-on-primary: #{map-get($colors, "white")};
@@ -406,8 +390,9 @@ $semantic-colors: map-merge(
 
 // Dark colour roles. In the dark themes a palette colour needs a different
 // value depending on its job, so each job gets its own variable, defined
-// once here and read by the utilities with the palette as the fallback (in
-// light none of these exist, so every class shows its palette value):
+// once here. The tone tier and a few components read it with the palette
+// as the fallback (in light none of these exist, so each shows its palette
+// value):
 //   --tint-*        pale tints as backgrounds: the hue mixed into the raised
 //                   surface, so they are not bright patches on a dark page
 //   --tint-border-* the same tints as borders, one step stronger

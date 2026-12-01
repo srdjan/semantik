@@ -18,9 +18,8 @@
     @include m.text-wrap();
   }
 
-  // Headings. The family comes from the typography axis; the SIZES
-  // deliberately do not: a type-scale variant would clip the fixed pixel
-  // heights still inlined in the markup.
+  // Headings. The family comes from the typography axis. The sizes stay
+  // fixed, as in 1.x.
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-family-heading);
   }
@@ -109,9 +108,9 @@
 
   // Visible keyboard focus for every interactive element.
   // :focus-visible only matches keyboard/AT focus, so mouse clicks stay clean.
-  // --color-focus-ring, not --color-primary-1: the brand teal measures 1.68:1 on
-  // the light page canvas, under the 3:1 WCAG 2.1 SC 1.4.11 asks of a non-text
-  // indicator. See the token's declaration in _variable.scss.
+  // --color-focus-ring, not --color-primary-1: the ring has its own token, so
+  // a light brand cannot take it under the 3:1 that WCAG 2.1 SC 1.4.11 asks of
+  // a non-text indicator. See the token's declaration in _variable.scss.
   :focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;

@@ -1,9 +1,9 @@
-// themes/dark.scss -> assets/css/themes/dark.css
+// themes/dark.scss -> dist/themes/dark.css
 // The Dark theme. Soft graphite: a mid-dark grey page, lighter grey cards, near-black accents.
 // Link it after the kit's stylesheet and it is on:
-//   <link rel="stylesheet" href="/assets/css/themes/dark.css">
+//   <link rel="stylesheet" href="dist/themes/dark.css">
 // or let the visitor's device decide:
-//   <link rel="stylesheet" href="/assets/css/themes/dark.css" media="(prefers-color-scheme: dark)">
+//   <link rel="stylesheet" href="dist/themes/dark.css" media="(prefers-color-scheme: dark)">
 
 @use "../variable" as v;
 @use "dark-extras" as extras;

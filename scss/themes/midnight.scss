@@ -1,9 +1,9 @@
-// themes/midnight.scss -> assets/css/themes/midnight.css
+// themes/midnight.scss -> dist/themes/midnight.css
 // The Midnight theme. A soft navy dark.
 // Link it after the kit's stylesheet and it is on:
-//   <link rel="stylesheet" href="/assets/css/themes/midnight.css">
+//   <link rel="stylesheet" href="dist/themes/midnight.css">
 // or let the visitor's device decide:
-//   <link rel="stylesheet" href="/assets/css/themes/midnight.css" media="(prefers-color-scheme: dark)">
+//   <link rel="stylesheet" href="dist/themes/midnight.css" media="(prefers-color-scheme: dark)">
 
 @use "../variable" as v;
 @use "dark-extras" as extras;

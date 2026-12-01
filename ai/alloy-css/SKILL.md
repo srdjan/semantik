@@ -44,8 +44,9 @@ a dialog, a menu, tabs, a table, a form field.
    and `command="show-modal"`. A menu or a drawer is a `popover`. An accordion
    is a `details`. Tabs are radio buttons. Copy the markup from
    `reference.md`.
-8. **Mobile-first.** Write the phone layout first. The primitives wrap and
-   resize without breakpoints. In page CSS, use `min-width` queries.
+8. **Few breakpoints.** The primitives wrap and resize without breakpoints.
+   Add a width query in page CSS only for a part that they cannot adapt.
+   Write it in range syntax, for example `(width <= 576px)`.
 
 ## Quick map
 

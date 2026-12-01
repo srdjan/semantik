@@ -64,7 +64,18 @@ A brand sets the product colour, the fonts and the corners of fields and buttons
   --control-radius: 0;
   --field-bg: var(--color-bg-base);
 }
+
+/* A :root rule wins over a theme, so give the dark themes a lighter link
+   and ring, under the same condition as the theme link. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-link: hsl(158, 55%, 60%);
+    --color-focus-ring: hsl(158, 55%, 60%);
+  }
+}
 ```
+
+The dark link value has a contrast of 5.41:1 or more on every surface of the two dark themes (computed). Without the `@media` block, the light value has 2.79:1 on the dark page and 1.86:1 on a dark raised surface.
 
 Keep white button text at 4.5:1 or more against `--brand-primary-1`. The kit does not load fonts. Add the `@font-face` rules of your fonts in your own stylesheet.
 
@@ -119,7 +130,7 @@ A primitive lays out its children with one gap. Each primitive reads the `--gap`
 
 The class `.stack` is a vertical flow, and its default gap is `--space-4`. The class `.cluster` is a wrapping row of centred items, and its default gap is `--space-3`. The class `.grid` has auto-fit columns, and its default gap is `--space-2`. The custom property `--grid-min` sets the minimum column width of a grid. Its default is `24rem`.
 
-The class `.center` is a centred column. Its width is 1320px. The value `data-width="narrow"` makes it 960px.
+The class `.center` is a centred column. Its maximum width is 1320px. The value `data-width="narrow"` makes the maximum 960px.
 
 ```html
 <main class="center">
@@ -226,7 +237,7 @@ Values: `data-show="open"` and `data-show="closed"`.
 
 ### Tabs
 
-The class `.tabs` holds a radio row and one panel for each radio. Panel n shows while radio n is checked. A `tabs` element takes up to 12 tabs. The radios keep their arrow-key behaviour. A panel can also be a `.toggle`.
+The class `.tabs` holds a radio row and one panel for each radio. Panel n shows while radio n is checked. An element with the class `tabs` takes up to 12 tabs. The radios keep their arrow-key behaviour. A panel can also be a `.toggle`.
 
 ```html
 <div class="tabs">
@@ -376,7 +387,7 @@ A popover with `role="status"` or `role="alert"` is a toast. A button with `popo
 
 ### Table
 
-A `table` needs no class. A wide table goes in a `div` with `role="region"`, `aria-labelledby` and `tabindex="0"`. The region scrolls. With `data-stack`, the rows become cards when the region is narrower than 769px. A stacked table keeps its `role` attributes. A `td` with content takes `data-label`, `data-hide="stacked"` or a `details` with `data-fold`.
+A `table` needs no class. A wide table goes in a `div` with `role="region"`, `aria-labelledby` and `tabindex="0"`. The region scrolls. With `data-stack`, the rows become cards when the region is narrower than 769px. A stacked table keeps its `role` attributes. In a stacked row, a `td` with `data-label` is a line of the card, with the label at the start. A `td` with `data-hide="stacked"` hides. Each other `td` stays on the top line, for example the checkbox, the title and the amount. A top-line cell grows to fill the room, unless it holds a form control, a button, a `details` or only a `data` element.
 
 ```html
 <div role="region" aria-labelledby="inv-caption" tabindex="0">

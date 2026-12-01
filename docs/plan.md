@@ -216,7 +216,7 @@ The second table lists the `data-*` vocabulary. The checker rejects any value th
 | `data-variant` | `stroke` | checkbox, radio (the default is fill) |
 | `data-variant` | `bare` | input, select, textarea |
 | `data-variant` | one of `striped`, `bordered`, `plain` | table |
-| `data-size` | `sm`, `lg` | button, input, select, textarea, `choices`; table takes `sm` only (compact) |
+| `data-size` | `sm`, `lg` | button, input, select, textarea; table takes `sm` only (compact) |
 | `data-tone` | `accent`, `info`, `success`, `danger`, `neutral` | `badge`, `callout`, `avatar`, any text element |
 | `data-placement` | `up`, `end`, or `up end` | tooltip (the default is below and centred); menu, dialog and drawer take `end` only |
 | `data-tooltip` | free text, or empty for the `aria-label` | a button or link that has an `aria-label` |

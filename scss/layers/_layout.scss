@@ -34,8 +34,10 @@
   // (720 - 8) / 2 = 356px. At 1280px the docked drawer is 260px, so the row is
   // 1280 - 260 - 48 = 972px wide, and two columns need a minimum of at most
   // (972 - 8) / 2 = 482px. 384px is inside the range 356px to 482px. Between
-  // 993px and about 1112px the 2.0 grid shows one column where 1.x shows two:
-  // the accepted trade-off of D5.
+  // 993px and 1083px the 2.0 grid shows one column where 1.x shows two: the
+  // accepted trade-off of D5. Two columns need a 776px row (2 x 384 + 8), so
+  // they start at 1084px (measured in the 3 engines with overlay scrollbars).
+  // A classic scrollbar adds its width to that limit.
   :where(.grid) {
     --gap: var(--space-2);
     --grid-min: 24rem;

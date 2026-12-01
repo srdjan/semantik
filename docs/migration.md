@@ -239,7 +239,7 @@ The element rules in 2.0 give `small` the muted colour and the 12px size. They g
 | Scroll snap classes | Removed. Page CSS sets snap. |
 | `icon-until-focus-sm` | Removed. Write it in page CSS with a `:focus-within` rule. |
 | Material Icons classes | Stay allowed. They belong to the icon font. |
-| Decorative identity colours, for example a violet avatar | No tone. Set `--tone-bg`, `--tone-fg` and `--tone-border` on the element in page CSS. The palette tokens stay public. |
+| Decorative identity colours, for example a violet avatar | No tone. Set `background-color` and `color` on the element in page CSS. The palette tokens stay public. |
 
 ## Deliberate changes
 
