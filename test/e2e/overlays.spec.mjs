@@ -1,0 +1,353 @@
+// Behaviour of the overlays: dialog, menu, drawer, toast, tooltip and reduced
+// motion (docs/plan.md sections 7.2, 7.9, 7.17, 9 and 11.5). Expected values are
+// literals, measured in the three bundled engines. The page is
+// test/fixtures/2x/overlays.html. Every evaluate is synchronous, because a
+// promise evaluate never settles in Firefox with JavaScript off.
+import { test, expect } from '@playwright/test';
+import { blockRemote, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+
+test.use(pageOptions);
+
+const url = `file://${fixtures}2x/overlays.html`;
+
+test.beforeEach(async ({ page }) => {
+  await blockRemote(page);
+});
+
+// The page with transitions off, at one width.
+async function open(page, width) {
+  await page.setViewportSize({ width, height: 900 });
+  await openPage(page, url);
+}
+
+// [left, top, right, bottom] of an element, rounded to whole pixels.
+const rect = (page, selector) =>
+  page.evaluate((sel) => {
+    const box = document.querySelector(sel).getBoundingClientRect();
+    return [box.left, box.top, box.right, box.bottom].map(Math.round);
+  }, selector);
+const style = (page, selector, property, pseudoElement = null) =>
+  page.evaluate(
+    ({ selector, property, pseudoElement }) => getComputedStyle(document.querySelector(selector), pseudoElement).getPropertyValue(property),
+    { selector, property, pseudoElement },
+  );
+const button = (page, name) => page.getByRole('button', { name, exact: true });
+const focusInside = (page, selector) =>
+  page.evaluate((sel) => document.querySelector(sel).contains(document.activeElement), selector);
+const activeName = (page) =>
+  page.evaluate(() =>
+    document.activeElement === document.body
+      ? 'BODY'
+      : (document.activeElement.getAttribute('aria-label') ?? document.activeElement.getAttribute('commandfor') ?? document.activeElement.textContent.trim()),
+  );
+
+// Flow "Dialog".
+test.describe('dialog', () => {
+  test('a click on New invoice opens the modal dialog with the focus inside it', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'New invoice').click();
+    expect(await page.evaluate(() => document.querySelector('#new-invoice').matches(':modal'))).toBe(true);
+    expect(await focusInside(page, '#new-invoice')).toBe(true);
+  });
+
+  test('Escape closes the dialog', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'New invoice').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#new-invoice')).toHaveCSS('display', 'none');
+  });
+
+  // Bundled WebKit does not focus a button on a click, as Safari. There the
+  // focus returns to body, not to the button.
+  const afterMouse = { chromium: 'new-invoice', firefox: 'new-invoice', webkit: 'BODY' };
+  test('Escape after a click returns the focus to the opener, in WebKit to body', async ({ page, browserName }) => {
+    await open(page, 1280);
+    await button(page, 'New invoice').click();
+    await page.keyboard.press('Escape');
+    await expect.poll(() => activeName(page)).toBe(afterMouse[browserName]);
+  });
+
+  test('Escape after a keyboard open returns the focus to New invoice', async ({ page }) => {
+    await open(page, 1280);
+    await page.keyboard.press('Shift');
+    await button(page, 'New invoice').focus();
+    await page.keyboard.press('Enter');
+    expect(await focusInside(page, '#new-invoice')).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => activeName(page)).toBe('new-invoice');
+  });
+
+  test('at 375px the open dialog fills the screen with no radius', async ({ page }) => {
+    await open(page, 375);
+    await button(page, 'New invoice').click();
+    expect(await rect(page, '#new-invoice')).toEqual([0, 0, 375, 900]);
+    expect(await style(page, '#new-invoice', 'border-top-left-radius')).toBe('0px');
+  });
+
+  test('at 1280px the open dialog is 512px wide and centred, with a 12px radius', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'New invoice').click();
+    expect(await rect(page, '#new-invoice')).toEqual([384, 327, 896, 573]);
+    expect(await style(page, '#new-invoice', 'border-top-left-radius')).toBe('12px');
+  });
+
+  test('the side panel is 400px wide and 900px tall at the end edge at 1280px', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'Filters').click();
+    expect(await rect(page, '#filters')).toEqual([880, 0, 1280, 900]);
+  });
+
+  test('the side panel is 375px wide at 375px', async ({ page }) => {
+    await open(page, 375);
+    await button(page, 'Filters').click();
+    expect(await rect(page, '#filters')).toEqual([0, 0, 375, 900]);
+  });
+
+  test('the open dialog holds no banner and no contentinfo landmark', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'New invoice').click();
+    await expect(page.locator('#new-invoice')).toMatchAriaSnapshot(`
+      - dialog "New invoice":
+        - heading "New invoice" [level=2]
+        - button "Close"
+        - text: Client
+        - textbox "Client":
+          - /placeholder: Brightline Studio
+        - button "Cancel"
+        - button "Save draft"
+        - button "Send invoice"
+    `);
+  });
+
+  test('the close icon is 20px, a header icon is 24px, and the Download link is a 32px square', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, '#new-invoice button[aria-label="Close"] > i', 'font-size')).toBe('20px');
+    expect(await style(page, 'button[aria-label="Menu"] > i', 'font-size')).toBe('24px');
+    expect(await style(page, '#tips a', 'width')).toBe('32px');
+    expect(await style(page, '#tips a', 'height')).toBe('32px');
+  });
+});
+
+// Flow "Menu".
+test.describe('menu', () => {
+  test('at 375px the account menu opens as a bottom sheet', async ({ page }) => {
+    await open(page, 375);
+    await button(page, 'Account').click();
+    const [left, , right, bottom] = await rect(page, '#account');
+    expect([left, right, bottom]).toEqual([12, 363, 888]);
+  });
+
+  test('at 1280px the account menu opens 4px below its button, end edges aligned', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'Account').click();
+    expect(await rect(page, '[popovertarget="account"]')).toEqual([336, 12, 376, 52]);
+    expect(await rect(page, '#account')).toEqual([156, 56, 376, 230]);
+  });
+
+  test('the export menu opens below its button with the end edges aligned', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'Export').click();
+    expect(await rect(page, '#export')).toEqual([197, 141, 418, 231]);
+  });
+
+  test('the notifications panel is 340px wide at 1280px', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'Notifications, 3 new').click();
+    expect(await style(page, '#notifications', 'width')).toBe('340px');
+  });
+
+  test('in the range menu the current item has weight 600 and the primary colour, with its icon at the end', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'Last 90 days').click();
+    expect(await style(page, '#range a[aria-current]', 'font-weight')).toBe('600');
+    expect(await style(page, '#range a:not([aria-current])', 'font-weight')).toBe('400');
+    expect(await style(page, '#range a[aria-current]', 'color')).toBe('rgb(118, 73, 223)');
+    expect(await style(page, '#range a[aria-current] > i', 'color')).toBe('rgb(118, 73, 223)');
+    // The row ends at 619, and its 12px end padding puts the icon's end at 607.
+    expect(await rect(page, '#range a[aria-current]')).toEqual([417, 182, 619, 218]);
+    expect((await rect(page, '#range a[aria-current] > i'))[2]).toBe(607);
+  });
+});
+
+// Flow "Drawer".
+test.describe('drawer', () => {
+  test('at 1280px the closed popover is displayed, docked at x 0, 260px wide and 900px tall', async ({ page }) => {
+    await open(page, 1280);
+    expect(await page.evaluate(() => document.querySelector('#nav').matches(':popover-open'))).toBe(false);
+    await expect(page.locator('#nav')).toHaveCSS('display', 'block');
+    expect(await rect(page, '#nav')).toEqual([0, 0, 260, 900]);
+  });
+
+  test('at 1280px the drawer stays at the top when the page scrolls', async ({ page }) => {
+    await open(page, 1280);
+    await page.evaluate(() => {
+      document.querySelector('.shell').style.minHeight = '3000px';
+      window.scrollTo(0, 600);
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBe(600);
+    expect(await rect(page, '#nav')).toEqual([0, 0, 260, 900]);
+  });
+
+  test('at 375px the drawer is display none until Menu opens it at (0, 0), 260px by 900px', async ({ page }) => {
+    await open(page, 375);
+    await expect(page.locator('#nav')).toHaveCSS('display', 'none');
+    await button(page, 'Menu').click();
+    expect(await rect(page, '#nav')).toEqual([0, 0, 260, 900]);
+  });
+
+  test('the current link has the light primary background and the dark primary text', async ({ page }) => {
+    await open(page, 1280);
+    await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('background-color', 'rgb(248, 245, 255)');
+    await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('color', 'rgb(79, 37, 177)');
+    await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('font-weight', '600');
+  });
+});
+
+// Flow "Toast".
+test.describe('toast', () => {
+  test('at 1280px the end and bottom edges are 24px from the viewport edges', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'Send reminder').click();
+    const [, , right, bottom] = await rect(page, '#sent');
+    expect([1280 - right, 900 - bottom]).toEqual([24, 24]);
+  });
+
+  test('at 375px the start, end and bottom edges are 16px from the viewport edges', async ({ page }) => {
+    await open(page, 375);
+    await button(page, 'Send reminder').click();
+    const [left, , right, bottom] = await rect(page, '#sent');
+    expect([left, 375 - right, 900 - bottom]).toEqual([16, 16, 16]);
+  });
+
+  test('the close button hides the toast', async ({ page }) => {
+    await open(page, 1280);
+    await button(page, 'Send reminder').click();
+    await expect(page.locator('#sent')).toHaveCSS('display', 'flex');
+    await page.locator('#sent button').click();
+    await expect(page.locator('#sent')).toHaveCSS('display', 'none');
+  });
+});
+
+// Flow "Tooltip". The tip is the ::after of the control, so the tests read its
+// computed style. A 32px control has a 30px padding box, so the tip is 36px
+// from its edge.
+const tip = (page, label, property) => style(page, `[aria-label="${label}"]`, property, '::after');
+
+test.describe('tooltip', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page, 1280);
+  });
+
+  for (const label of ['Edit INV-0149', 'Download INV-0149', 'Archive INV-0149', 'Duplicate INV-0149']) {
+    test(`at rest the tip of ${label} has display none`, async ({ page }) => {
+      expect(await tip(page, label, 'display')).toBe('none');
+    });
+  }
+
+  test('a hover on Edit shows its tip below, centred', async ({ page }) => {
+    await button(page, 'Edit INV-0149').hover();
+    expect(await tip(page, 'Edit INV-0149', 'display')).toBe('block');
+    expect(await tip(page, 'Edit INV-0149', 'content')).toBe('"Edit" / ""');
+    expect(await tip(page, 'Edit INV-0149', 'top')).toBe('36px');
+    expect(await tip(page, 'Edit INV-0149', 'translate')).toBe('-50%');
+  });
+
+  test('a keyboard focus on Download shows its tip above, at the end', async ({ page }) => {
+    // Bundled WebKit does not Tab to a link, as Safari without full keyboard
+    // access. A key press before a script focus makes the focus a keyboard
+    // focus in all three engines.
+    await page.keyboard.press('Shift');
+    await page.locator('#tips a').focus();
+    expect(await tip(page, 'Download INV-0149', 'display')).toBe('block');
+    expect(await tip(page, 'Download INV-0149', 'bottom')).toBe('36px');
+    expect(await tip(page, 'Download INV-0149', 'right')).toBe('0px');
+    expect(await tip(page, 'Download INV-0149', 'translate')).toBe('none');
+  });
+
+  test('an empty data-tooltip shows the aria-label', async ({ page }) => {
+    await page.keyboard.press('Shift');
+    await button(page, 'Duplicate INV-0149').focus();
+    expect(await tip(page, 'Duplicate INV-0149', 'content')).toBe('"Duplicate INV-0149" / ""');
+  });
+
+  test('in the hover state each control has its aria-label as its name, and no tip text is in the tree', async ({ page }) => {
+    await button(page, 'Edit INV-0149').hover();
+    await expect(page.getByRole('button', { name: 'Edit INV-0149', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'Download INV-0149', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Archive INV-0149', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Duplicate INV-0149', exact: true })).toHaveCount(1);
+    await expect(page.locator('#tips')).toMatchAriaSnapshot(`
+      - button "Edit INV-0149"
+      - link "Download INV-0149":
+        - /url: "#"
+      - button "Archive INV-0149"
+      - button "Duplicate INV-0149"
+    `);
+  });
+
+  test.describe('with touch', () => {
+    test.use({ hasTouch: true });
+
+    test('a tap on Edit shows no tip', async ({ page }) => {
+      expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
+      await button(page, 'Edit INV-0149').tap();
+      expect(await tip(page, 'Edit INV-0149', 'display')).toBe('none');
+    });
+  });
+});
+
+// Flow "Reduced motion". The transform of a closed element has no box in
+// Chromium and WebKit, so each test opens the element and reads its transform in
+// the same task: the transition has then run no frame, and the value is the
+// starting state. Without a transition the value is none.
+const startingTransform = (page, show, selector) =>
+  page.evaluate(
+    ({ show, selector }) => {
+      const element = document.querySelector(selector);
+      element[show]();
+      const value = getComputedStyle(element).transform;
+      if (show === 'showModal') element.close();
+      else element.hidePopover();
+      return value;
+    },
+    { show, selector },
+  );
+
+test.describe('reduced motion', () => {
+  test('the drawer at 375px has transition-duration 0s', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto(url);
+    expect(await style(page, '#nav', 'transition-duration')).toBe('0s');
+  });
+
+  test('a dialog, a menu and a toast open without a transform', async ({ page }) => {
+    await page.goto(url);
+    expect(await startingTransform(page, 'showModal', '#new-invoice')).toBe('none');
+    expect(await startingTransform(page, 'showPopover', '#account')).toBe('none');
+    expect(await startingTransform(page, 'showPopover', '#sent')).toBe('none');
+  });
+
+  // The reload follows the switch. In U5, without the reload, the switch did
+  // not reach a pseudo-element; the reload keeps these reads on a fresh page.
+  async function noPreference(page, width) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(url);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+  }
+
+  test.describe('with no preference', () => {
+    test('the drawer at 375px has the transition-duration 0.25s and starts 260px to the start side', async ({ page }) => {
+      await noPreference(page, 375);
+      expect(await style(page, '#nav', 'transition-duration')).toBe('0.25s, 0.25s, 0.25s');
+      expect(await startingTransform(page, 'showPopover', '#nav')).toBe('matrix(1, 0, 0, 1, -260, 0)');
+    });
+
+    test('a dialog starts 12px low, a menu 4px high, and a toast at 96%', async ({ page }) => {
+      await noPreference(page, 1280);
+      expect(await startingTransform(page, 'showModal', '#new-invoice')).toBe('matrix(1, 0, 0, 1, 0, 12)');
+      expect(await startingTransform(page, 'showPopover', '#account')).toBe('matrix(1, 0, 0, 1, 0, -4)');
+      expect(await startingTransform(page, 'showPopover', '#sent')).toBe('matrix(0.96, 0, 0, 0.96, 0, 0)');
+    });
+  });
+});

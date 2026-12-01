@@ -1,0 +1,124 @@
+// The drawer (docs/plan.md section 7.9): a nav or an aside with popover, as a
+// direct child of .shell. At 993px and wider it docks beside main and stays
+// visible while it is a closed popover. Below that width it is a panel that
+// slides in from the start edge (the end edge with data-placement="end"), and
+// a button with popovertarget="id" opens it. No script.
+@layer alloy.components {
+  .shell > :is(nav, aside)[popover] {
+    padding: 0;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 0;
+    // The 1.x utility sets the colour of all four sides.
+    border-color: var(--color-border-subtle);
+    border-inline-end: 1px solid var(--color-border-subtle);
+    overflow-y: auto;
+  }
+  .shell > :is(nav, aside)[popover][data-placement="end"] {
+    border-inline-end: 0;
+    border-inline-start: 1px solid var(--color-border-subtle);
+  }
+
+  @media (width < 993px) {
+    .shell > :is(nav, aside)[popover] {
+      position: fixed;
+      inset: var(--drawer-inset, 0 auto 0 0);
+      margin: 0;
+      inline-size: var(--drawer-width, 260px);
+      max-inline-size: 85vw;
+      // On a phone, 100vh runs on behind the browser's toolbar. 100dvh is the
+      // height you can see. The first line is for a browser without it.
+      block-size: 100vh;
+      block-size: 100dvh;
+      max-block-size: none;
+      transform: translateX(var(--drawer-from, -100%));
+      transition: transform 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+    }
+    .shell > :is(nav, aside)[popover][data-placement="end"] {
+      --drawer-inset: 0 0 0 auto;
+      --drawer-from: 100%;
+    }
+    .shell > :is(nav, aside)[popover]:popover-open {
+      transform: translateX(0);
+    }
+    @starting-style {
+      .shell > :is(nav, aside)[popover]:popover-open {
+        transform: translateX(var(--drawer-from, -100%));
+      }
+    }
+    .shell > :is(nav, aside)[popover]::backdrop {
+      background-color: rgba(0, 0, 0, 0.4);
+      transition: background-color 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+    }
+    .shell > :is(nav, aside)[popover]:not(:popover-open)::backdrop {
+      background-color: transparent;
+    }
+    @starting-style {
+      .shell > :is(nav, aside)[popover]:popover-open::backdrop {
+        background-color: transparent;
+      }
+    }
+  }
+  // Less motion asked for: the drawer appears in place instead of sliding.
+  @media (width < 993px) and (prefers-reduced-motion: reduce) {
+    .shell > :is(nav, aside)[popover] {
+      transition: none;
+    }
+  }
+
+  // Docked: a column of the shell, as tall as the window, sticky while the
+  // page scrolls. It has no transform, no transition and no backdrop.
+  @media (width >= 993px) {
+    .shell > :is(nav, aside)[popover] {
+      display: block;
+      position: sticky;
+      inset: auto;
+      inset-block-start: 0;
+      align-self: start;
+      margin: 0;
+      inline-size: var(--drawer-width, 260px);
+      block-size: 100vh;
+      block-size: 100dvh;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  // The links of the drawer navigation.
+  .shell > nav[popover] li > a,
+  .shell > aside[popover] nav li > a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-8);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    color: inherit;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .shell > nav[popover] li > a:hover,
+    .shell > aside[popover] nav li > a:hover {
+      background-color: var(--color-bg-surface);
+    }
+  }
+  // The current page: the light primary background and the dark primary text.
+  .shell > nav[popover] li > a[aria-current]:not([aria-current="false"]),
+  .shell > aside[popover] nav li > a[aria-current]:not([aria-current="false"]) {
+    font-weight: 600;
+    color: var(--color-primary-dark-1);
+    background-color: var(--color-primary-light-1);
+  }
+}
+
+// The closed drawer is hidden below 993px. The drawer sets display where it
+// docks, and a page rule that sets display must not show a closed panel, so the
+// rule is important in the last layer (section 5.1). It stays inside the media
+// query: a docked drawer is a closed popover that remains visible.
+@layer alloy.utilities {
+  @media (width < 993px) {
+    .shell > :is(nav, aside)[popover]:not(:popover-open) {
+      display: none !important;
+    }
+  }
+}

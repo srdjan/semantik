@@ -1,0 +1,136 @@
+// A native dialog (docs/plan.md section 7.17). A button with commandfor="id"
+// command="show-modal" opens it; Escape, a click outside it (closedby="any")
+// or a command="close" button closes it. The page behind it stops scrolling
+// (alloy.base). The browser hides a closed dialog, and this partial never
+// sets display, so it needs no hiding rule in alloy.utilities.
+//
+// A dialog holds a section with a header, one body element and a footer. The
+// section keeps the header and the footer from becoming landmarks.
+$part: ":where(dialog > section, dialog > form > section)";
+
+@layer alloy.components {
+  dialog {
+    padding: 0;
+    border: 0;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    box-shadow: var(--shadow-4);
+    // Opens and closes with motion, no script: it rises in and drops out while
+    // the page dims. allow-discrete keeps the dialog on screen until the close
+    // has played; @starting-style gives the opening its first frame.
+    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  dialog:not([open]) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.4);
+    transition: background-color 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  dialog:not([open])::backdrop {
+    background-color: transparent;
+  }
+  @starting-style {
+    dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  // Below 577px the dialog fills the screen, and its foot clears the home bar.
+  @media (width < 577px) {
+    dialog {
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      border-radius: 0;
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+    }
+  }
+  @media (width >= 577px) {
+    dialog {
+      inline-size: min(var(--dialog-width, 512px), 90%);
+      block-size: fit-content;
+      max-inline-size: 100vw;
+      max-block-size: 100vh;
+      max-block-size: 100dvh;
+      border-radius: var(--radius-12);
+    }
+  }
+
+  // A side panel: docked to the end edge at full height, 400px wide
+  // (--dialog-width), sliding in from the side. On a phone it fills the screen.
+  dialog[data-placement="end"] {
+    inline-size: min(var(--dialog-width, 400px), 100%);
+    max-inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
+    margin: 0;
+    // Pinned to the edge of the window, over the scrollbar's reserved strip
+    // too (100vw counts it, 100% doesn't), so no sliver of page shows beside
+    // it on a computer with a classic scrollbar.
+    inset: 0 calc(100% - 100vw) 0 auto;
+    border-radius: 0;
+  }
+  dialog[data-placement="end"]:not([open]) {
+    transform: translateX(24px);
+  }
+  @starting-style {
+    dialog[data-placement="end"][open] {
+      transform: translateX(24px);
+    }
+  }
+  @media (width < 577px) {
+    dialog[data-placement="end"] {
+      inline-size: 100vw;
+      max-inline-size: none;
+    }
+  }
+
+  // Less motion asked for: the dialog fades, without moving.
+  @media (prefers-reduced-motion: reduce) {
+    dialog, dialog:not([open]),
+    dialog[data-placement="end"], dialog[data-placement="end"]:not([open]) {
+      transform: none;
+    }
+    @starting-style {
+      dialog[open], dialog[data-placement="end"][open] {
+        transform: none;
+      }
+    }
+  }
+
+  // The parts.
+  #{$part} > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  #{$part} > header > :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font-size: var(--font-size-h5);
+    line-height: 24px;
+    font-weight: 700;
+  }
+  #{$part} > footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  #{$part} > :not(header, footer) {
+    padding: var(--space-6);
+  }
+}

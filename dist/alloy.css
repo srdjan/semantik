@@ -479,15 +479,18 @@
     --control-h: 48px;
     padding-inline: var(--space-6);
   }
-  button[aria-label]:has(> .material-icons:only-child) {
+  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) {
     inline-size: var(--control-h);
     block-size: var(--control-h);
     padding: 0;
     border-radius: var(--radius-8);
   }
-  button[aria-label]:has(> .material-icons:only-child) > .material-icons {
+  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) > .material-icons {
     font-size: 24px;
     margin: 0;
+  }
+  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child)[data-size=sm] > .material-icons {
+    font-size: 20px;
   }
   @media (pointer: coarse) {
     :where(button, a[data-variant], span[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
@@ -1288,6 +1291,451 @@
   }
   @media (width >= 769px) {
     .shell > header button[data-show=focus] {
+      display: none !important;
+    }
+  }
+}
+@layer alloy.components {
+  :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+    padding: 0;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-12);
+    box-shadow: var(--shadow-3);
+    overflow-y: auto;
+    transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+  }
+  :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+      opacity: 0;
+    }
+  }
+  @media (width < 769px) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+      inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
+      margin: 0;
+      inline-size: auto;
+      max-block-size: 70vh;
+    }
+    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+      transform: translateY(12px);
+    }
+    @starting-style {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+        transform: translateY(12px);
+      }
+    }
+    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside)))::backdrop {
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+  }
+  @media (width >= 769px) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+      inline-size: var(--popover-width, fit-content);
+      min-inline-size: 220px;
+      max-block-size: 70vh;
+    }
+    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+      transform: translateY(-4px);
+    }
+    @starting-style {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+        transform: translateY(-4px);
+      }
+    }
+    @supports (position-area: block-end) {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+        inset: auto;
+        margin: 0;
+        margin-block-start: var(--space-1);
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+        min-inline-size: max(220px, anchor-size(width));
+      }
+      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside)))[data-placement=end] {
+        position-area: block-end span-inline-start;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))), :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+      transform: none;
+    }
+    @starting-style {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+        transform: none;
+      }
+    }
+  }
+  menu[popover] {
+    padding: var(--space-2);
+  }
+  menu[popover] > li > a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-8);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 400;
+    color: var(--color-text-primary);
+  }
+  menu[popover] > li > a > .material-icons {
+    font-size: 20px;
+    color: var(--color-text-secondary);
+  }
+  menu[popover] > li > a > .material-icons:last-child:not(:first-child) {
+    margin-inline-start: auto;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    menu[popover] > li > a:hover {
+      background-color: var(--color-bg-surface);
+    }
+  }
+  menu[popover] > li > a[aria-current]:not([aria-current=false]) {
+    font-weight: 600;
+    color: var(--ink-primary-1, var(--color-primary-1));
+  }
+  menu[popover] > li > a[aria-current]:not([aria-current=false]) > .material-icons {
+    color: inherit;
+  }
+}
+@layer alloy.components {
+  dialog {
+    padding: 0;
+    border: 0;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    box-shadow: var(--shadow-4);
+    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  dialog:not([open]) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.4);
+    transition: background-color 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  dialog:not([open])::backdrop {
+    background-color: transparent;
+  }
+  @starting-style {
+    dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+  @media (width < 577px) {
+    dialog {
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      border-radius: 0;
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+    }
+  }
+  @media (width >= 577px) {
+    dialog {
+      inline-size: min(var(--dialog-width, 512px), 90%);
+      block-size: fit-content;
+      max-inline-size: 100vw;
+      max-block-size: 100vh;
+      max-block-size: 100dvh;
+      border-radius: var(--radius-12);
+    }
+  }
+  dialog[data-placement=end] {
+    inline-size: min(var(--dialog-width, 400px), 100%);
+    max-inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
+    margin: 0;
+    inset: 0 calc(100% - 100vw) 0 auto;
+    border-radius: 0;
+  }
+  dialog[data-placement=end]:not([open]) {
+    transform: translateX(24px);
+  }
+  @starting-style {
+    dialog[data-placement=end][open] {
+      transform: translateX(24px);
+    }
+  }
+  @media (width < 577px) {
+    dialog[data-placement=end] {
+      inline-size: 100vw;
+      max-inline-size: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog, dialog:not([open]),
+    dialog[data-placement=end], dialog[data-placement=end]:not([open]) {
+      transform: none;
+    }
+    @starting-style {
+      dialog[open], dialog[data-placement=end][open] {
+        transform: none;
+      }
+    }
+  }
+  :where(dialog > section, dialog > form > section) > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  :where(dialog > section, dialog > form > section) > header > :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font-size: var(--font-size-h5);
+    line-height: 24px;
+    font-weight: 700;
+  }
+  :where(dialog > section, dialog > form > section) > footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  :where(dialog > section, dialog > form > section) > :not(header, footer) {
+    padding: var(--space-6);
+  }
+}
+@layer alloy.components {
+  .shell > :is(nav, aside)[popover] {
+    padding: 0;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 0;
+    border-color: var(--color-border-subtle);
+    border-inline-end: 1px solid var(--color-border-subtle);
+    overflow-y: auto;
+  }
+  .shell > :is(nav, aside)[popover][data-placement=end] {
+    border-inline-end: 0;
+    border-inline-start: 1px solid var(--color-border-subtle);
+  }
+  @media (width < 993px) {
+    .shell > :is(nav, aside)[popover] {
+      position: fixed;
+      inset: var(--drawer-inset, 0 auto 0 0);
+      margin: 0;
+      inline-size: var(--drawer-width, 260px);
+      max-inline-size: 85vw;
+      block-size: 100vh;
+      block-size: 100dvh;
+      max-block-size: none;
+      transform: translateX(var(--drawer-from, -100%));
+      transition: transform 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+    }
+    .shell > :is(nav, aside)[popover][data-placement=end] {
+      --drawer-inset: 0 0 0 auto;
+      --drawer-from: 100%;
+    }
+    .shell > :is(nav, aside)[popover]:popover-open {
+      transform: translateX(0);
+    }
+    @starting-style {
+      .shell > :is(nav, aside)[popover]:popover-open {
+        transform: translateX(var(--drawer-from, -100%));
+      }
+    }
+    .shell > :is(nav, aside)[popover]::backdrop {
+      background-color: rgba(0, 0, 0, 0.4);
+      transition: background-color 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+    }
+    .shell > :is(nav, aside)[popover]:not(:popover-open)::backdrop {
+      background-color: transparent;
+    }
+    @starting-style {
+      .shell > :is(nav, aside)[popover]:popover-open::backdrop {
+        background-color: transparent;
+      }
+    }
+  }
+  @media (width < 993px) and (prefers-reduced-motion: reduce) {
+    .shell > :is(nav, aside)[popover] {
+      transition: none;
+    }
+  }
+  @media (width >= 993px) {
+    .shell > :is(nav, aside)[popover] {
+      display: block;
+      position: sticky;
+      inset: auto;
+      inset-block-start: 0;
+      align-self: start;
+      margin: 0;
+      inline-size: var(--drawer-width, 260px);
+      block-size: 100vh;
+      block-size: 100dvh;
+      transform: none;
+      transition: none;
+    }
+  }
+  .shell > nav[popover] li > a,
+  .shell > aside[popover] nav li > a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-8);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    color: inherit;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .shell > nav[popover] li > a:hover,
+    .shell > aside[popover] nav li > a:hover {
+      background-color: var(--color-bg-surface);
+    }
+  }
+  .shell > nav[popover] li > a[aria-current]:not([aria-current=false]),
+  .shell > aside[popover] nav li > a[aria-current]:not([aria-current=false]) {
+    font-weight: 600;
+    color: var(--color-primary-dark-1);
+    background-color: var(--color-primary-light-1);
+  }
+}
+@layer alloy.utilities {
+  @media (width < 993px) {
+    .shell > :is(nav, aside)[popover]:not(:popover-open) {
+      display: none !important;
+    }
+  }
+}
+@layer alloy.components {
+  [popover]:is([role=status], [role=alert]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-12);
+    box-shadow: var(--shadow-3);
+    color: var(--color-text-inverse);
+    background-color: var(--color-bg-inverse);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    position: fixed;
+    inset: auto 0 0 auto;
+    margin: var(--space-6);
+    max-inline-size: calc(100vw - 48px);
+    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  [popover]:is([role=status], [role=alert]):not(:popover-open) {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  @starting-style {
+    [popover]:is([role=status], [role=alert]):popover-open {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @media (width < 577px) {
+    [popover]:is([role=status], [role=alert]) {
+      inset: auto 0 0 0;
+      inline-size: auto;
+      margin: var(--space-4);
+      max-inline-size: none;
+    }
+  }
+  [popover]:is([role=status], [role=alert]) > p {
+    flex-grow: 1;
+  }
+  [popover]:is([role=status], [role=alert]) button[data-variant=ghost] {
+    color: inherit;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [popover]:is([role=status], [role=alert]) button[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]) {
+      background-color: transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [popover]:is([role=status], [role=alert]), [popover]:is([role=status], [role=alert]):not(:popover-open) {
+      transform: none;
+    }
+    @starting-style {
+      [popover]:is([role=status], [role=alert]):popover-open {
+        transform: none;
+      }
+    }
+  }
+}
+@layer alloy.utilities {
+  [popover]:is([role=status], [role=alert]):not(:popover-open) {
+    display: none !important;
+  }
+}
+@layer alloy.components {
+  :where([data-tooltip]) {
+    position: relative;
+  }
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    content: attr(data-tooltip)/"";
+  }
+  [data-tooltip=""]::after {
+    content: attr(aria-label);
+    content: attr(aria-label)/"";
+  }
+  [data-tooltip]::after {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 6px);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-4);
+    box-shadow: var(--shadow-2);
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+    font-weight: 500;
+  }
+  [data-tooltip][data-placement~=up]::after {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  [data-tooltip][data-placement~=end]::after {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    translate: none;
+  }
+  @supports not (content: ""/"") {
+    a[data-tooltip]::after {
+      content: none;
+    }
+  }
+}
+@layer alloy.utilities {
+  @media (hover: hover) {
+    [data-tooltip]:not(:hover, :focus-visible)::after {
+      display: none !important;
+    }
+  }
+  @media not (hover: hover) {
+    [data-tooltip]:not(:focus-visible)::after {
       display: none !important;
     }
   }

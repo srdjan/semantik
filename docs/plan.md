@@ -510,7 +510,7 @@ Placement of an anchored panel:
 
 From 769px, an anchored panel is `var(--popover-width, fit-content)` wide. It is at least 220px wide, and with anchor positioning at least as wide as its button, as in 1.x (`_menu.scss`). The example notifications panel sets `--popover-width: 340px`, which replaces its 1.x inline width.
 
-A link in the `nav` of the drawer is a row with 8px by 12px padding, an 8px radius and 14px on 20px text. A navigation link with `aria-current="page"` shows the current page, with the light primary background and the dark primary text of the 1.x example (`example.html:46`). This replaces the 1.x practice of a server that swaps utility classes for the current item. A menu item with `[aria-current]` has weight 600 and the primary colour, as the picked item of the 1.x range menu (`example.html:210`). An icon after the text of a menu item goes to the end of the row.
+A link in the `nav` of the drawer is a row with 8px by 12px padding, an 8px radius and 14px on 20px text. A navigation link with `aria-current="page"` shows the current page, with the light primary background and the dark primary text of the 1.x example (`example.html:46`). This replaces the 1.x practice of a server that swaps utility classes for the current item. A menu item with `[aria-current]` has weight 600 and the primary colour, as the picked item of the 1.x range menu (`example.html:210`). An icon after the text of a menu item goes to the end of the row. CSS cannot select a text node, so this text must be in a `span`: `<a><span>Last 90 days</span><i class="material-icons">check</i></a>`.
 
 ### 7.10 Tabs
 
@@ -680,7 +680,7 @@ Below 577px, the dialog fills the screen and has no radius. From 577px, the dial
 
 A popover with `role="status"` or `role="alert"` is a toast. It has the inverse look and sits at the bottom end corner, 24px from the edges. Below 577px, it fills the width of the bottom edge, 16px from the edges. A ghost button in a toast takes the colour of the toast and has no hover background.
 
-The motion stays as in 1.x. A dialog fades and moves up 12px in 0.2s, a menu fades and moves 4px in 0.15s, and a toast fades and grows from 96% in 0.2s. The drawer slides in 0.25s. With reduced motion, the dialog, the menu and the toast fade only, and the drawer has no transition.
+The motion stays as in 1.x. A dialog fades and moves up 12px in 0.2s, a menu fades and moves 4px in 0.15s, and a toast fades and grows from 96% in 0.2s. The drawer slides in 0.25s. With reduced motion, the dialog, the menu and the toast fade only, and the drawer has no transition. Measured in U6: Chromium plays the closing motion of each overlay. This includes the toast and the drawer, because a running transition beats their important hiding rule (5.1). Bundled Firefox 159 and WebKit 27.2 play only the opening motion, and hide an overlay at once when it closes.
 
 ## 8. What does not convert, and why
 

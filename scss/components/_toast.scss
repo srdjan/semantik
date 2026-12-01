@@ -1,0 +1,77 @@
+// A toast (docs/plan.md section 7.17): a manual popover with role="status" or
+// role="alert". It stays until its close button (or a script) hides it, and it
+// never blocks the page. When to show it is the decision of the app. A button
+// with popovertarget="id" opens it.
+$toast: '[popover]:is([role="status"], [role="alert"])';
+
+@layer alloy.components {
+  #{$toast} {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-12);
+    box-shadow: var(--shadow-3);
+    color: var(--color-text-inverse);
+    background-color: var(--color-bg-inverse);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    position: fixed;
+    inset: auto 0 0 auto;
+    margin: var(--space-6);
+    max-inline-size: calc(100vw - 48px);
+    // It comes in with a small fade and grow, which reads the same from any edge.
+    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  #{$toast}:not(:popover-open) {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  @starting-style {
+    #{$toast}:popover-open {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  // Below 577px it fills the width of the bottom edge.
+  @media (width < 577px) {
+    #{$toast} {
+      inset: auto 0 0 0;
+      inline-size: auto;
+      margin: var(--space-4);
+      max-inline-size: none;
+    }
+  }
+  #{$toast} > p {
+    flex-grow: 1;
+  }
+  // A ghost button takes the colour of the toast and has no hover background.
+  #{$toast} button[data-variant="ghost"] {
+    color: inherit;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #{$toast} button[data-variant="ghost"]:hover:not(:active, :disabled, [aria-disabled="true"]) {
+      background-color: transparent;
+    }
+  }
+  // Less motion asked for: it fades, without growing.
+  @media (prefers-reduced-motion: reduce) {
+    #{$toast}, #{$toast}:not(:popover-open) {
+      transform: none;
+    }
+    @starting-style {
+      #{$toast}:popover-open {
+        transform: none;
+      }
+    }
+  }
+}
+
+// The toast sets display, which beats the browser's own rule for a closed
+// popover. A closed toast is hidden here, in the last layer (section 5.1).
+@layer alloy.utilities {
+  #{$toast}:not(:popover-open) {
+    display: none !important;
+  }
+}

@@ -1,0 +1,76 @@
+// A small label for an icon-only button or link (docs/plan.md section 7.2),
+// shown under it while a pointer rests on it, and on keyboard focus. The words
+// are the ::after of the element, so the markup holds no tip. A button has
+// presentational children, so its name stays the aria-label.
+//
+// data-tooltip="Archive" shows that text. data-tooltip="" shows the aria-label.
+// data-placement="up" shows it above (a table's row actions: below the last row
+// it would be cut off by the scroll box); "end" lines it up with the end edge
+// (an icon at the end of a header, so it stays on screen); "up end" does both.
+@layer alloy.components {
+  :where([data-tooltip]) {
+    position: relative;
+  }
+  // The second declaration uses the alt-text form, which hides the generated
+  // text from assistive technology. A browser that does not parse it keeps the
+  // first one.
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    content: attr(data-tooltip) / "";
+  }
+  [data-tooltip=""]::after {
+    content: attr(aria-label);
+    content: attr(aria-label) / "";
+  }
+  [data-tooltip]::after {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 6px);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-4);
+    box-shadow: var(--shadow-2);
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+    font-weight: 500;
+  }
+  [data-tooltip][data-placement~="up"]::after {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  [data-tooltip][data-placement~="end"]::after {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    translate: none;
+  }
+  // A link has no presentational children. Without the alt-text form, a screen
+  // reader could read the tip of a link in addition to its name, so such a
+  // browser shows no tip on a link.
+  @supports not (content: "" / "") {
+    a[data-tooltip]::after {
+      content: none;
+    }
+  }
+}
+
+// The tip is hidden until hover or keyboard focus. The tip sets position, and
+// a page rule must not show it at rest, so the rules are in the last layer
+// (section 5.1). A touch screen has no hover, so there it shows on focus only.
+@layer alloy.utilities {
+  @media (hover: hover) {
+    [data-tooltip]:not(:hover, :focus-visible)::after {
+      display: none !important;
+    }
+  }
+  @media not (hover: hover) {
+    [data-tooltip]:not(:focus-visible)::after {
+      display: none !important;
+    }
+  }
+}

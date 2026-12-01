@@ -1,0 +1,136 @@
+// The anchored panel (docs/plan.md section 7.9, D12, change 1): every popover
+// that is not manual, not a toast and not the drawer. A button with
+// popovertarget="id" opens it. The `menu` element adds list item styles.
+// The browser closes a popover with display: none, and this partial never sets
+// display, so it needs no hiding rule in alloy.utilities.
+//
+// The selector weighs nothing, so a component rule or a page rule overrides it.
+$panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"], .shell > :is(nav, aside)))';
+
+@layer alloy.components {
+  #{$panel} {
+    padding: 0;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-12);
+    box-shadow: var(--shadow-3);
+    overflow-y: auto;
+    // Motion of the 1.x menu: it fades, and it moves a few pixels. allow-discrete
+    // keeps the panel on screen until the close has played.
+    transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+  }
+  #{$panel}:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    #{$panel}:popover-open {
+      opacity: 0;
+    }
+  }
+
+  // Below 769px the panel is a sheet that rises from the bottom, so it fits
+  // whichever side its button is on.
+  @media (width < 769px) {
+    #{$panel} {
+      inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
+      margin: 0;
+      inline-size: auto;
+      max-block-size: 70vh;
+    }
+    #{$panel}:not(:popover-open) {
+      transform: translateY(12px);
+    }
+    @starting-style {
+      #{$panel}:popover-open {
+        transform: translateY(12px);
+      }
+    }
+    #{$panel}::backdrop {
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  @media (width >= 769px) {
+    #{$panel} {
+      inline-size: var(--popover-width, fit-content);
+      min-inline-size: 220px;
+      max-block-size: 70vh;
+    }
+    #{$panel}:not(:popover-open) {
+      transform: translateY(-4px);
+    }
+    @starting-style {
+      #{$panel}:popover-open {
+        transform: translateY(-4px);
+      }
+    }
+    // Under the button, lined up with its start edge (its end edge with
+    // data-placement="end"), and turned to the other side when there is no
+    // room. Without anchor positioning no rule applies: the browser centres
+    // the panel (D12). The resets of inset and margin stay in this block, so
+    // that a browser without it keeps the centred placement.
+    @supports (position-area: block-end) {
+      #{$panel} {
+        inset: auto;
+        margin: 0;
+        margin-block-start: var(--space-1);
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+        min-inline-size: max(220px, anchor-size(width));
+      }
+      #{$panel}[data-placement="end"] {
+        position-area: block-end span-inline-start;
+      }
+    }
+  }
+
+  // Less motion asked for: the panel fades, without moving.
+  @media (prefers-reduced-motion: reduce) {
+    #{$panel}, #{$panel}:not(:popover-open) {
+      transform: none;
+    }
+    @starting-style {
+      #{$panel}:popover-open {
+        transform: none;
+      }
+    }
+  }
+
+  // A menu of links.
+  menu[popover] {
+    padding: var(--space-2);
+  }
+  menu[popover] > li > a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-8);
+    font-size: var(--font-size-body-2);
+    line-height: var(--line-height-body-2);
+    font-weight: 400;
+    color: var(--color-text-primary);
+  }
+  menu[popover] > li > a > .material-icons {
+    font-size: 20px;
+    color: var(--color-text-secondary);
+  }
+  // An icon after the text goes to the end of the row.
+  menu[popover] > li > a > .material-icons:last-child:not(:first-child) {
+    margin-inline-start: auto;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    menu[popover] > li > a:hover {
+      background-color: var(--color-bg-surface);
+    }
+  }
+  // The current item, as the checked tab.
+  menu[popover] > li > a[aria-current]:not([aria-current="false"]) {
+    font-weight: 600;
+    color: var(--ink-primary-1, var(--color-primary-1));
+    > .material-icons {
+      color: inherit;
+    }
+  }
+}

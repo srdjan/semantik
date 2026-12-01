@@ -12,7 +12,10 @@ export const tab = actions(() => [{ PressKey: { code: 9 } }]);
 const overflow = extract(({ document }) => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 export const noHorizontalOverflow = always(() => overflow.current <= 0);
 
-// After a Tab, the sticky header covers no part of the focused element.
+// After a Tab, the sticky header covers no part of the focused element. An
+// element in the top layer (an open dialog or popover) paints over the header,
+// so it is not covered. An element beside the header, such as a docked drawer,
+// is not covered either: the boxes must also overlap horizontally.
 const lastKey = extract(({ lastAction }) =>
   lastAction !== null && typeof lastAction === 'object' && 'PressKey' in lastAction ? lastAction.PressKey.code : null,
 );
@@ -20,8 +23,9 @@ const focusUnderHeader = extract(({ document }) => {
   const header = document.querySelector('.shell > header');
   const focused = document.activeElement;
   if (header === null || focused === null || focused === document.body || header.contains(focused)) return false;
+  if (focused.closest(':modal, :popover-open') !== null) return false;
   const bar = header.getBoundingClientRect();
   const box = focused.getBoundingClientRect();
-  return box.top < bar.bottom && box.bottom > bar.top;
+  return box.top < bar.bottom && box.bottom > bar.top && box.left < bar.right && box.right > bar.left;
 });
 export const focusClearOfHeader = always(now(() => lastKey.current === 9).implies(() => !focusUnderHeader.current));

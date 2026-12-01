@@ -144,8 +144,8 @@ $base: "#{$els}, #{$inputs}";
 
   // A button with an aria-label and one icon is a square, as tall as the other
   // buttons. The size is explicit: a hidden 1.x menu button still reads 40px.
-  // The icon keeps 24px.
-  button[aria-label]:has(> .material-icons:only-child) {
+  // The icon keeps 24px, and 20px in a small button.
+  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) {
     inline-size: var(--control-h);
     block-size: var(--control-h);
     padding: 0;
@@ -154,6 +154,10 @@ $base: "#{$els}, #{$inputs}";
     > .material-icons {
       font-size: 24px;
       margin: 0;
+    }
+    // 18 of the 25 icons in the 32px icon buttons of 1.x are 20px.
+    &[data-size="sm"] > .material-icons {
+      font-size: 20px;
     }
   }
 

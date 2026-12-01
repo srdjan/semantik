@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alloy CSS 2.0 overlays</title>
+  <link rel="stylesheet" href="../../../dist/alloy.css">
+</head>
+<body>
+<div class="shell">
+  <aside id="nav" popover>
+    <nav aria-label="Main">
+      <ul role="list">
+        <li><a href="#" aria-current="page"><i class="material-icons" aria-hidden="true">bill</i>Invoices</a></li>
+        <li><a href="#"><i class="material-icons" aria-hidden="true">group</i>Clients</a></li>
+        <li><a href="#"><i class="material-icons" aria-hidden="true">pay</i>Payments</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <header>
+    <button type="button" popovertarget="nav" aria-label="Menu" data-variant="ghost" data-tooltip data-hide="md-up"><i class="material-icons" aria-hidden="true">menu</i></button>
+    <button type="button" popovertarget="notifications" aria-label="Notifications, 3 new" data-variant="ghost" data-tooltip="Notifications" data-placement="end"><i class="material-icons" aria-hidden="true">bell</i></button>
+    <div id="notifications" popover data-placement="end" style="--popover-width: 340px">
+      <p>Notifications</p>
+      <ul role="list">
+        <li><a href="#">Okafor Legal paid INV-0145, $3,600.00</a></li>
+        <li><a href="#">Brightline Studio opened INV-0146</a></li>
+        <li><a href="#">INV-0144 to Harbor &amp; Pine is overdue</a></li>
+      </ul>
+    </div>
+    <button type="button" popovertarget="account" aria-label="Account" data-variant="ghost"><i class="material-icons" aria-hidden="true">user</i></button>
+    <menu id="account" popover data-placement="end">
+      <li><b>Alex Morgan</b><br><small>alex@example.com</small></li>
+      <li><a href="#"><i class="material-icons" aria-hidden="true">person</i>Profile</a></li>
+      <li><a href="#"><i class="material-icons" aria-hidden="true">card</i>Billing</a></li>
+      <li><a href="#"><i class="material-icons" aria-hidden="true">logout</i>Sign out</a></li>
+    </menu>
+  </header>
+
+  <main class="center">
+    <div class="cluster">
+      <button type="button" popovertarget="export"><i class="material-icons" aria-hidden="true">save</i>Export</button>
+      <menu id="export" popover data-placement="end">
+        <li><a href="#"><i class="material-icons" aria-hidden="true">table</i>Spreadsheet (CSV)</a></li>
+        <li><a href="#"><i class="material-icons" aria-hidden="true">pdf</i>Summary (PDF)</a></li>
+      </menu>
+      <button type="button" data-size="sm" popovertarget="range"><i class="material-icons" aria-hidden="true">date</i>Last 90 days<i class="material-icons" aria-hidden="true">more</i></button>
+      <menu id="range" popover data-placement="end">
+        <li><a href="#">This month</a></li>
+        <li><a href="#" aria-current="true"><span>Last 90 days</span><i class="material-icons" aria-hidden="true">check</i></a></li>
+        <li><a href="#">This year</a></li>
+        <li><a href="#">All time</a></li>
+      </menu>
+      <button type="button" data-variant="primary" commandfor="new-invoice" command="show-modal"><i class="material-icons" aria-hidden="true">add</i>New invoice</button>
+      <button type="button" commandfor="filters" command="show-modal">Filters</button>
+      <button type="button" popovertarget="sent" popovertargetaction="show">Send reminder</button>
+    </div>
+    <div id="tips" class="cluster">
+      <button type="button" data-variant="ghost" data-size="sm" aria-label="Edit INV-0149" data-tooltip="Edit"><i class="material-icons" aria-hidden="true">edit</i></button>
+      <a href="#" data-variant="ghost" data-size="sm" aria-label="Download INV-0149" data-tooltip="Download" data-placement="up end"><i class="material-icons" aria-hidden="true">get</i></a>
+      <button type="button" data-variant="ghost" data-size="sm" aria-label="Archive INV-0149" data-tooltip="Archive" data-placement="up"><i class="material-icons" aria-hidden="true">box</i></button>
+      <button type="button" data-variant="ghost" data-size="sm" aria-label="Duplicate INV-0149" data-tooltip=""><i class="material-icons" aria-hidden="true">copy</i></button>
+    </div>
+  </main>
+</div>
+
+<dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
+  <form method="dialog">
+    <section>
+      <header>
+        <h2 id="new-invoice-title">New invoice</h2>
+        <button type="button" data-variant="ghost" data-size="sm" aria-label="Close" data-tooltip data-placement="end" commandfor="new-invoice" command="close"><i class="material-icons" aria-hidden="true">close</i></button>
+      </header>
+      <div class="stack">
+        <div>
+          <label for="client">Client</label>
+          <input id="client" name="client" placeholder="Brightline Studio">
+        </div>
+      </div>
+      <footer>
+        <button type="button" data-variant="ghost" commandfor="new-invoice" command="close">Cancel</button>
+        <button type="submit" name="action" value="draft">Save draft</button>
+        <button type="submit" name="action" value="send" data-variant="primary">Send invoice</button>
+      </footer>
+    </section>
+  </form>
+</dialog>
+
+<dialog id="filters" data-placement="end" closedby="any" aria-labelledby="filters-title">
+  <form method="dialog">
+    <section>
+      <header>
+        <h2 id="filters-title">Filters</h2>
+        <button type="button" data-variant="ghost" data-size="sm" aria-label="Close" data-tooltip data-placement="end" commandfor="filters" command="close"><i class="material-icons" aria-hidden="true">close</i></button>
+      </header>
+      <div class="stack">
+        <label><input type="checkbox" name="overdue">Overdue only</label>
+      </div>
+      <footer>
+        <button type="button" data-variant="ghost" commandfor="filters" command="close">Cancel</button>
+        <button type="submit" data-variant="primary">Apply</button>
+      </footer>
+    </section>
+  </form>
+</dialog>
+
+<div id="sent" popover="manual" role="status">
+  <i class="material-icons" aria-hidden="true">check</i>
+  <p>Reminder sent. You'll hear when it's opened.</p>
+  <button type="button" data-variant="ghost" data-size="sm" aria-label="Close" popovertarget="sent" popovertargetaction="hide"><i class="material-icons" aria-hidden="true">close</i></button>
+</div>
+</body>
+</html>
