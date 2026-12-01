@@ -97,7 +97,7 @@
   {"key":"menu-item","page":"example","v1":{"css":"#account > a:first-of-type"},"owner":"U6"},
   {"key":"toast","page":"example","v1":{"css":"#sent"},"owner":"U6"},
   {"key":"toast-close","page":"example","v1":{"css":"#sent button"},"owner":"U6"},
-  {"key":"tooltip-host","page":"example","v1":{"role":"button","name":"Edit INV-0149"},"owner":"U6"},
+  {"key":"tooltip-host","page":"example","v1":{"role":"button","name":"Edit INV-0149"},"owner":"U7"},
   {"key":"tooltip-tip","page":"example","v1":{"css":"button[aria-label='Edit INV-0149'] > .tip"},"owner":"U6"},
   {"key":"tooltip-tip-inverse","page":"example","v1":{"css":"button[aria-label='Notifications, 3 new'] > .tip"},"owner":"U6"},
   {"key":"table","page":"example","v1":{"role":"table","name":"All invoices"},"owner":"U7"},

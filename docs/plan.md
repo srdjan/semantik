@@ -176,7 +176,7 @@ Properties use logical names where a right-to-left layout must flip them, for ex
 
 ### 5.4 Responsive strategy
 
-Per D5, layout primitives wrap and resize intrinsically. An auto-fit grid and a wrapping cluster need no breakpoint. Components that change shape use container queries. Viewport media queries remain for the app shell only: the drawer docks at 993px and wider, the menu becomes a bottom sheet below 769px, and the header search fills the screen on focus below 769px.
+Per D5, layout primitives wrap and resize intrinsically. An auto-fit grid and a wrapping cluster need no breakpoint. Components that change shape use container queries. Viewport media queries remain for the app shell and the overlays only. The drawer docks at 993px and wider, the menu becomes a bottom sheet below 769px, and the header search fills the screen on focus below 769px. Below 577px, the dialog fills the screen and the toast fills the width of the bottom edge. A dialog, a menu and a toast are in the top layer, and the viewport is their containing block, so a container query cannot size them.
 
 The 1.x breakpoints are desktop-first (`max-width`). The 2.0 viewport queries are mobile-first (`min-width`), so the base rule is the phone layout. The breakpoint values stay: 576, 768, 992 and 1200 pixels.
 
@@ -508,7 +508,9 @@ Placement of an anchored panel:
 2. 769px and wider, inside `@supports (position-area: block-end)`: below the button, with `position-area: block-end span-inline-end` and `position-try-fallbacks`. With `data-placement="end"`, the panel aligns to the end edge of the button (`block-end span-inline-start`). The rules that reset `inset` and `margin` stay inside the same `@supports` block, as the `viewport-aware-dropdowns` guide requires.
 3. 769px and wider without anchor positioning: the default centred placement of the browser, with the panel look (D12).
 
-A navigation link with `aria-current="page"` shows the current page. This replaces the 1.x practice of a server that swaps utility classes for the current item.
+From 769px, an anchored panel is `var(--popover-width, fit-content)` wide. It is at least 220px wide, and with anchor positioning at least as wide as its button, as in 1.x (`_menu.scss`). The example notifications panel sets `--popover-width: 340px`, which replaces its 1.x inline width.
+
+A link in the `nav` of the drawer is a row with 8px by 12px padding, an 8px radius and 14px on 20px text. A navigation link with `aria-current="page"` shows the current page, with the light primary background and the dark primary text of the 1.x example (`example.html:46`). This replaces the 1.x practice of a server that swaps utility classes for the current item. A menu item with `[aria-current]` has weight 600 and the primary colour, as the picked item of the 1.x range menu (`example.html:210`). An icon after the text of a menu item goes to the end of the row.
 
 ### 7.10 Tabs
 
@@ -648,6 +650,38 @@ The loading state needs both `aria-busy="true"` and `inert`. 1.x already advises
 
 Each innermost element in the region becomes a bar. `data-skeleton="whole"` fills an element as one block (replaces `.skeleton-whole`). `data-skeleton="none"` keeps an element visible (replaces `.no-skeleton`). Media, controls, `avatar` and `meter` fill as one block by default. A bar gets the skeleton radius unless the element is a component or a control, which keeps its own shape. This replaces the 1.x `.circle` and `[class*="rounded-"]` exceptions.
 
+### 7.17 Dialog and toast
+
+```html
+<!-- 2.0 -->
+<dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
+  <form method="dialog">
+    <section>
+      <header>
+        <h2 id="new-invoice-title">New invoice</h2>
+        <button type="button" commandfor="new-invoice" command="close" data-variant="ghost" data-size="sm" aria-label="Close" data-tooltip data-placement="end">...</button>
+      </header>
+      <div class="stack">...</div>
+      <footer>...</footer>
+    </section>
+  </form>
+</dialog>
+
+<div id="sent" popover="manual" role="status">
+  <i class="material-icons" aria-hidden="true">check_circle</i>
+  <p>Reminder sent.</p>
+  <button type="button" popovertarget="sent" popovertargetaction="hide" data-variant="ghost" data-size="sm" aria-label="Close">...</button>
+</div>
+```
+
+The parts of a dialog are a `header`, one body element and a `footer` in a `section`. The selector accepts `dialog > section` and `dialog > form > section`. The `section` is necessary. Measured before U6 in the three bundled engines: a `header` or a `footer` directly in `dialog > form` becomes a banner or a contentinfo landmark. In an unnamed `section`, neither is a landmark. The header holds the title and the close button. The body has 24px padding. The footer aligns its buttons to the end.
+
+Below 577px, the dialog fills the screen and has no radius. From 577px, the dialog is centred, with a 12px radius and the width `min(var(--dialog-width, 512px), 90%)`. 512px is the width of the 1.x example dialog at 1280px (40%). With `data-placement="end"`, the dialog is a side panel of full height, `var(--dialog-width, 400px)` wide, as in 1.x.
+
+A popover with `role="status"` or `role="alert"` is a toast. It has the inverse look and sits at the bottom end corner, 24px from the edges. Below 577px, it fills the width of the bottom edge, 16px from the edges. A ghost button in a toast takes the colour of the toast and has no hover background.
+
+The motion stays as in 1.x. A dialog fades and moves up 12px in 0.2s, a menu fades and moves 4px in 0.15s, and a toast fades and grows from 96% in 0.2s. The drawer slides in 0.25s. With reduced motion, the dialog, the menu and the toast fade only, and the drawer has no transition.
+
 ## 8. What does not convert, and why
 
 Some 1.x features have no semantic replacement. The kit keeps a small residue or removes the feature.
@@ -685,11 +719,12 @@ The parity suite permits only the differences in this list. Each item states whe
 9. Coarse-pointer labels. Confirmed by design: with a coarse pointer, a label around a checkbox or a radio is at least 44px tall.
 10. Hidden beats page CSS. Confirmed in source: 1.x has no `[hidden]` rule, so a page rule that sets `display` shows a hidden element. In 2.0, `hidden` and every kit hiding rule win over page CSS (section 5.1).
 11. Link tips in old browsers. Confirmed by design: a browser without the alt-text form of `content` shows no tip on a link (section 7.2). 1.x shows the tip there.
-12. Icon button box. Confirmed in the U0 baseline: the two 1.x header icon buttons (`example.html:62`, `:86`) have no `.button` class. They keep the browser default border (2px, `outset`, transparent), padding (1px or 2px by 4px or 6px, by engine) and font weight (400). 2.0 draws them with the button rules. The change is not visible: the border is transparent, the box is 40px square, and the icon has its own font.
+12. Icon button box. Confirmed in the U0 baseline: the two 1.x header icon buttons (`example.html:62`, `:86`) have no `.button` class. They keep the browser default border (2px, `outset`, transparent), padding (1px or 2px by 4px or 6px, by engine) and font weight (400). 2.0 draws them with the button rules. The change is not visible: the border is transparent, the box is 40px square, and the icon has its own font. The 32px close buttons of the dialog and the toast (`example.html:532`, `:614`) change in the same way. They are small 2.0 buttons, so their font is 14px on 20px, which is also not visible. One part of this change is visible: the dialog close button takes the ghost button colour (the primary text colour), not the secondary text colour. U7 decides the colour of the table row actions.
 13. Button labels do not wrap. Confirmed by design (section 6, `text-nowrap`): a 1.x button label wraps when its row is too narrow. At 375px, "Export" and "New invoice" are 64px tall, and "Last 90 days" is 72px tall. A 2.0 button keeps one line.
 14. One disabled look. Confirmed in source: a disabled 1.x button keeps its variant colours under a wash of the base colour (`_mixin.scss:22-26`). The example draws its disabled pagination `span` with utilities instead: surface background, subtle border, muted text. Every disabled 2.0 button takes the look of that `span`, with the same wash.
 15. File input. Confirmed in source: 1.x gives `.field[type="file"]` the field look with 6px block padding (`_form.scss:100-104`). The 2.0 field selector excludes the file input (section 7.3), so the browser draws it.
 16. Summary text. Confirmed in source: the 1.x example puts the summary text in a `span` with 14px on 20px, weight 600 (`example.html:504`). In 2.0 the text sits directly in `summary`, so `summary` carries this font, and the visible text keeps its look. The `data-show="open"` and `data-show="closed"` parts inherit this font instead of 16px on 24px, weight 400. A summary without the chevron can be shorter than in 1.x. The parity entries record the measured values.
+17. Toast text. Confirmed in source: the 1.x toast puts its text in a `span` with 14px on 20px (`example.html:613`). In 2.0 the toast itself carries this font, so its text needs no class. The visible text keeps its look.
 
 ## 10. Checker, AI skill, documents and example
 
@@ -719,7 +754,7 @@ U9 rewrites `README.md`, `ai/alloy-css/SKILL.md` and `ai/alloy-css/reference.md`
 
 All browser tests use Playwright with its bundled Chromium, Firefox and WebKit. Each browser test runs once with JavaScript enabled and once with `javaScriptEnabled: false`. The two runs must give the same results. U0 records the engine versions in `docs/reports/u0-platform.md`. Measured before U1: with `javaScriptEnabled: false`, page scripts do not run, and Playwright `evaluate` still reads computed styles in all three engines. Correction from U1: only a synchronous `evaluate` works in all three engines. Measured with a 3-second limit in each engine: in Firefox, an `evaluate` that returns a promise does not settle. In all three engines, a `<link>` added by script does not fire `load`, and `page.addStyleTag` does not return. So the 2.0 specs use the helpers in `test/support/styles.mjs`: `injectStyle`, `applyThemeFile` and `fontsReady`. The baseline and platform specs write fixtures, so they run in the three JavaScript-on projects only.
 
-The bundled engines are not the floor versions, and Playwright WebKit is not Safari. U0 checks whether this machine can drive Chrome 123 and Firefox 125 builds. If it cannot, support at the floor rests on the support data in section 5.6, not on test runs. A real Safari 17.5 and VoiceOver on iOS are probably not available here, because the machine runs Darwin 27. The reports state each such limit. Measured in U4: with `forcedColors: 'active'`, the bundled WebKit matches the media query but does not replace author colours. Chromium and Firefox replace them. So a forced-colours test asserts the values of each engine.
+The bundled engines are not the floor versions, and Playwright WebKit is not Safari. U0 checks whether this machine can drive Chrome 123 and Firefox 125 builds. If it cannot, support at the floor rests on the support data in section 5.6, not on test runs. A real Safari 17.5 and VoiceOver on iOS are probably not available here, because the machine runs Darwin 27. The reports state each such limit. Measured in U4: with `forcedColors: 'active'`, the bundled WebKit matches the media query but does not replace author colours. Chromium and Firefox replace them. So a forced-colours test asserts the values of each engine. Measured before U6: all three bundled engines support anchor positioning, so no test run reaches the centred placement of D12. U0 simulated the 1.x case with `position-area: none`.
 
 ### 11.2 Determinism
 
@@ -756,6 +791,10 @@ Before U5, Opus checked the 28 U5 entries. `toggle-off-part` and `toggle-on-part
 - `icon-until-focus-sm`, `icon-until-focus-sm-input` and `icon-until-focus-sm-icon`: 2.0 removes this mode (section 8).
 
 Opus approves two `skip` cases for U5. First, the height of `tabs` and `tab-panel-shown` depends on the content of the panels. These two entries skip `height`, and U8 compares their geometry. Second, the parity test blocks remote fonts, so at 375px the 1.x baseline draws the chevron icon as the text "expand_more" (118.7px wide in Chromium). The question then wraps to 3 lines, and the 1.x summary is 84px tall. With the 24px icon box that the icon font draws, the 1.x summary is 64px tall, the same as in 2.0 (measured). `details-summary` and `details-closed` skip `height`, and `disclosure.spec.mjs` asserts the 2.0 heights at 375px as literals.
+
+Before U6, Opus checked the 12 U6 entries. `tooltip-host` goes to U7: its muted colour and 32px box come from the table row actions, which U7 owns. `dialog-close` and `toast-close` list their border, padding and font under change 12, and `dialog-close` also lists its colour. `toast` lists its font under change 17. `tooltip-tip-inverse` lists its colours and border under change 7: the values are those of `tooltip-tip`.
+
+Opus approves one `skip` case for U6. The 1.x drawer is 900px tall below 993px (`100dvh` of a closed popover) and 1668px tall at 1280px, where it stretches to the height of the example page. The `drawer` entry skips `height`. `overlays.spec.mjs` asserts the 2.0 drawer height as a literal, and U8 compares its geometry.
 
 Opus approves one `skip` case for U4. At 375px, the 1.x example squeezes `button-default`, `button-primary` and `button-sm`, and their labels wrap to two or three lines (64px and 72px tall). 2.0 button labels do not wrap (section 9, change 13). These three entries skip `height`, and `controls.spec.mjs` asserts the 2.0 heights as literals. `button-icon` and `hidden-md-greater-button` list their box under change 12.
 
@@ -799,6 +838,8 @@ Bombadil (`@antithesishq/bombadil`, pinned dev dependency) explores a fixture pa
 
 Each spec exports the Bombadil default properties and the `noHorizontalOverflow` and `focusClearOfHeader` properties of `test/explore/layout.mjs`. Each unit adds the properties of its own components. Before a unit uses a new property, a broken copy of the fixture page must make that property fail. If no broken copy can make a property fail, the browser enforces it, and the unit drops the property (U5: one open `details` per name). A violation is a bug: a literal Playwright test reproduces it first, then the fix follows. Bombadil drives only the installed Google Chrome. The Playwright specs stay the evidence for each engine. `docs/reports/exploration.md` records the pilot on the layout page and the limits.
 
+U6 adds two properties. `overlayInViewport`: each open popover and each open modal dialog lies inside the viewport, with a tolerance of 1px. The check skips an element with a running animation or transition, and an anchored panel whose invoker is outside the viewport. `focusInModal`: while a modal dialog is open, the focus is on the dialog, on an element inside it, or on `body`. Measured before U6: a Tab past the last control of a modal dialog moves the focus to `body`, and the next Tab moves it back into the dialog. The browser probably enforces `focusInModal`. If no broken copy makes it fail, U6 drops it.
+
 ## 12. Units of work
 
 Units run one at a time on local main, in the order of the table. Each executor returns its changed files, its check results and its open issues. Opus reviews each diff line by line and runs the checks itself before the commit. Each unit gets its own commit after its acceptance check passes.
@@ -819,7 +860,7 @@ Every conversion unit (U3 to U7) has the same base acceptance check, in addition
 | U3 Layout and visibility | Sonnet | `scss/layers/_layout.scss`, `_utilities.scss`; `test/fixtures/2x/layout.html`; `test/e2e/layout.spec.mjs`; `test/fixtures/locators.json`; `bin/vocabulary.mjs` and `test/check.test.mjs` (hints) | base checks; gap defaults recorded with their counts; flows for hidden and nested gap pass; each new hint has a test, and the mutation score of `bin/vocabulary.mjs` stays 100 % | 30 |
 | U4 Controls | Sonnet | `scss/components/_button.scss`, `_field.scss`, `_check.scss`, `_choices.scss`, `_float-label.scss`, `_meter.scss`; fixture and spec | base checks; flows for controls, coarse pointer and forced colours pass; contrast census for the focus ring and the checked state passes; WebKit result for the disabled-opacity `!important` recorded | 45 |
 | U5 Disclosure | Sonnet | `scss/components/_details.scss`, `_toggle.scss`, `_tabs.scss`, `_show.scss`, `_search.scss`; `scss/alloy.scss`; `scss/layers/_tokens.scss` (`--search-icon`); `test/fixtures/2x/disclosure.html`; `test/e2e/disclosure.spec.mjs`; `test/explore/disclosure.mjs`; `test/fixtures/locators.json` | base checks; flows for tabs, bulk bar, accordion, search and hover reveal pass; `npm run test:explore` finds no violation, with the property that one tab panel shows at a time | 35 |
-| U6 Overlays | Sonnet | `scss/components/_dialog.scss`, `_drawer.scss`, `_popover.scss`, `_toast.scss`, `_tooltip.scss`; fixture and spec; `test/explore/<fixture>.mjs` | base checks; flows for dialog, menu, drawer, tooltip and reduced motion pass; the tooltip flow includes its accessibility pass rule for buttons and links in each engine; `npm run test:explore` finds no violation, with these properties: an open popover or menu stays inside the viewport, and the focus stays inside an open modal dialog | 40 |
+| U6 Overlays | Sonnet | `scss/components/_dialog.scss`, `_drawer.scss`, `_popover.scss`, `_toast.scss`, `_tooltip.scss`, `_button.scss` (icon links, small icon size); `scss/alloy.scss`; `test/fixtures/2x/overlays.html`; `test/e2e/overlays.spec.mjs`; `test/explore/overlays.mjs`; `test/fixtures/locators.json` | base checks; flows for dialog, menu, drawer, tooltip and reduced motion pass; the tooltip flow includes its accessibility pass rule for buttons and links in each engine; `npm run test:explore` finds no violation, with these properties: an open popover or menu stays inside the viewport, and the focus stays inside an open modal dialog | 40 |
 | U7 Data display | Sonnet | `scss/components/_table.scss`, `_card.scss`, `_badge.scss`, `_avatar.scss`, `_callout.scss`, `_stats.scss`, `_skeleton.scss`; fixture and spec | base checks; flows for table, skeleton and containment pass; `scss/core/` deleted | 40 |
 | U8 Example page | Sonnet | `example.html`; `docs/reports/example-mapping.md` | zero 1.x classes; zero inline styles other than custom properties; checker passes; full parity, including geometry, passes; mapping ledger records each 1.x use of `text-muted`, `text-secondary` and `font-weight-600` | 40 |
 | U9 Documents and AI skill | Sonnet | `README.md`, `ai/alloy-css/*`, `docs/migration.md`, `test/docs.test.mjs` | every code sample passes the checker; every class and `data-*` value in the documents exists in `dist/alloy.css` | 40 |
