@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page-root>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +26,9 @@
        Each rule keeps a 1.x look that no kit element or component gives. The line
        numbers name the 1.x page (test/fixtures/1x/example.html). -->
   <style>
+    /* 2: the page scrollbar is thin. */
+    [data-page-root] { scrollbar-width: thin; }
+
     /* 27-31: the banner. The accent tone gives the colours. Its links keep the
        banner colour, are underlined and are semi-bold. */
     [data-page-banner] { margin: 0; padding: var(--space-2) var(--space-4); text-align: center; font-size: var(--font-size-body-3); line-height: var(--line-height-body-3); background-color: var(--tone-bg); }

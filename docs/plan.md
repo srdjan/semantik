@@ -945,7 +945,7 @@ These items have no value yet. The plan does not estimate them.
 
 1. Size of `dist/alloy.css`, expanded, minified and gzipped, after U10.
 2. Count of class tokens in the 2.0 example, compared with the 2,242 class tokens in 1.x. Measured in U8: the 2.0 example has 123 class tokens of 15 distinct classes. Without the icon font class `material-icons` (66 in 1.x, 61 in 2.0), the counts are 62 and 2,176. Measured: `docs/reports/example-mapping.md`.
-3. Count of page CSS rules that U8 needs for 1.x uses with no element or component mapping. Measured in U8: 73 rules, 68 at the top level and 5 inside `@media`. Measured: `docs/reports/example-mapping.md`.
+3. Count of page CSS rules that U8 needs for 1.x uses with no element or component mapping. Measured in U8: 73 rules, 68 at the top level and 5 inside `@media`. After U9, the page scrollbar rule makes 74 rules, 69 at the top level. Measured: `docs/reports/example-mapping.md`.
 4. Style recalculation time for risk 3.
 5. Anchor positioning, `<search>`, `content: attr() / ""` and `meter` styling support per bundled engine, from U0. Measured: `docs/reports/u0-platform.md`.
 6. Default gap of each layout primitive, from U3.
