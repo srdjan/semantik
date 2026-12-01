@@ -285,6 +285,22 @@ test.describe('tooltip', () => {
     `);
   });
 
+  // In a right-to-left page 1.x centred the tip on its control, and the end
+  // tip lines up with the left edge, which is the inline end.
+  test('in a right-to-left page a hover on Edit shows its tip centred on the control', async ({ page }) => {
+    await button(page, 'Edit INV-0150').hover();
+    expect(await tip(page, 'Edit INV-0150', 'display')).toBe('block');
+    expect(await tip(page, 'Edit INV-0150', 'left')).toBe('15px');
+    expect(await tip(page, 'Edit INV-0150', 'translate')).toBe('-50%');
+  });
+
+  test('in a right-to-left page the end tip lines up with the left edge of its control', async ({ page }) => {
+    await button(page, 'Archive INV-0150').hover();
+    expect(await tip(page, 'Archive INV-0150', 'display')).toBe('block');
+    expect(await tip(page, 'Archive INV-0150', 'left')).toBe('0px');
+    expect(await tip(page, 'Archive INV-0150', 'translate')).toBe('none');
+  });
+
   test.describe('with touch', () => {
     test.use({ hasTouch: true });
 
@@ -349,5 +365,20 @@ test.describe('reduced motion', () => {
       expect(await startingTransform(page, 'showPopover', '#account')).toBe('matrix(1, 0, 0, 1, 0, -4)');
       expect(await startingTransform(page, 'showPopover', '#sent')).toBe('matrix(0.96, 0, 0, 0.96, 0, 0)');
     });
+  });
+});
+
+// A closed anchored panel keeps display: none, also when a layout class sets
+// display. Bundled WebKit does not move the focus to a link on Tab, as Safari.
+// Alt+Tab does.
+const tabKey = { chromium: 'Tab', firefox: 'Tab', webkit: 'Alt+Tab' };
+
+test.describe('closed panel with a layout class', () => {
+  test('a closed panel with the class stack has display none and Tab skips its link', async ({ page }, testInfo) => {
+    await open(page, 1280);
+    expect(await style(page, '#closed-panel', 'display')).toBe('none');
+    await page.locator('#before-closed-panel').focus();
+    await page.keyboard.press(tabKey[testInfo.project.name.replace(/-nojs$/, '')]);
+    expect(await page.evaluate(() => document.activeElement.id)).toBe('after-closed-panel');
   });
 });

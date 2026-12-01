@@ -1,8 +1,10 @@
 // The anchored panel (docs/plan.md section 7.9, D12, change 1): every popover
 // that is not manual, not a toast and not the drawer. A button with
 // popovertarget="id" opens it. The `menu` element adds list item styles.
-// The browser closes a popover with display: none, and this partial never sets
-// display, so it needs no hiding rule in alloy.utilities.
+// The browser closes a popover with display: none. A layout class such as stack
+// or a page rule can set display, which beats that rule, so the last layer of
+// this partial hides a closed panel with !important. A running close transition
+// still beats !important, so the close motion plays.
 //
 // The selector weighs nothing, so a component rule or a page rule overrides it.
 $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"], .shell > :is(nav, aside)))';
@@ -132,5 +134,13 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
     > .material-icons {
       color: inherit;
     }
+  }
+}
+
+// The panel can carry a layout class that sets display. A closed panel is
+// hidden here, in the last layer (section 5.1), as the toast is.
+@layer alloy.utilities {
+  #{$panel}:not(:popover-open) {
+    display: none !important;
   }
 }

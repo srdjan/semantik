@@ -177,17 +177,17 @@
 @layer alloy.utilities {
   // A cell or header for a wide table only.
   @container alloy-table (width <= 768px) {
-    [data-hide="stacked"] {
+    table[data-stack] :where(td, th)[data-hide="stacked"] {
       display: none !important;
     }
     // A closed fold hides the labelled lines of its row.
-    tr:has(details[data-fold]:not([open])) > td[data-label] {
+    table[data-stack] tr:has(details[data-fold]:not([open])) > td[data-label] {
       display: none !important;
     }
   }
   // The fold cell shows only in a stacked table.
   @container alloy-table (width > 768px) {
-    td:has(> details[data-fold]) {
+    table[data-stack] td:has(> details[data-fold]) {
       display: none !important;
     }
   }

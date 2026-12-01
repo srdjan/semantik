@@ -14,7 +14,7 @@ $region: "[aria-busy='true'][inert]";
 $none: "[data-skeleton='none']";
 $whole: "[data-skeleton='whole']";
 // Controls, avatars and meters are one bar whatever is inside them.
-$block: "button, [data-variant], input, select, textarea, meter, .avatar";
+$block: "button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar";
 
 @layer alloy.components {
   // The loading area breathes: it dims and comes back, every bar together.
@@ -69,7 +69,7 @@ $block: "button, [data-variant], input, select, textarea, meter, .avatar";
 
     // Inside a control or a whole block, the parts stay out of sight: the bar
     // is the control or the block.
-    :is(button, [data-variant], .avatar, #{$whole}) *,
+    :is(button, :is(a, span, label)[data-variant], .avatar, #{$whole}) *,
     &#{$whole} * {
       visibility: hidden;
     }

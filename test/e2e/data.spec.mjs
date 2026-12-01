@@ -182,6 +182,21 @@ test.describe('skeleton', () => {
   });
 });
 
+// A busy region keeps a table whole. A table with data-variant is not a bar,
+// and its cells stay visible. A span with data-variant is a bar.
+test.describe('skeleton with a variant', () => {
+  test('a table with data-variant keeps its look and its cells stay visible', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, '#sk-table-area table', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+    expect(await style(page, '#sk-table-cell', 'visibility')).toBe('visible');
+  });
+
+  test('a span with data-variant is a bar', async ({ page }) => {
+    await open(page, 1280);
+    expect(await style(page, '#sk-variant-span', 'background-color')).toBe('rgb(231, 231, 231)');
+  });
+});
+
 // Flow "Containment".
 test.describe('containment', () => {
   test('a card in a shrink-to-fit flex item keeps the width of its content', async ({ page }) => {
@@ -234,4 +249,10 @@ test('a click on Review them checks the Overdue tab', async ({ page }) => {
   await open(page, 1280);
   await page.getByText('Review them', { exact: true }).click();
   await expect(page.locator('#tab-overdue')).toBeChecked();
+});
+
+// data-hide="stacked" belongs to a stacked table only.
+test('a cell with data-hide="stacked" stays in a table without data-stack at 375px', async ({ page }) => {
+  await open(page, 375);
+  expect(await style(page, '#plain-hide-cell', 'display')).toBe('table-cell');
 });
