@@ -62,6 +62,21 @@ Then each width ran for 60 s on the real page. `npm run test:explore` exited wit
 
 At 375px, the actions were 1074 key presses, 910 clicks, 70 back navigations, 20 reloads, 12 typing actions and 14 waits. At 1280px, they were 1041 key presses, 895 clicks, 79 back navigations, 19 reloads, 3 typing actions and 8 waits.
 
+## U11g: all pages after the U11 fixes (2026-12-01)
+
+U11g ran `npm run test:explore` again after the fixes of U11a to U11f (decision 6A of the U10 message). The specs did not change. Chrome was version 158. The command exited with code 0. Each run stopped at its 60 s limit.
+
+| Page | Width | Actions | Violations |
+| --- | --- | --- | --- |
+| disclosure | 375px | 2357 | 0 |
+| disclosure | 1280px | 2393 | 0 |
+| layout | 375px | 2096 | 0 |
+| layout | 1280px | 2066 | 0 |
+| overlays | 375px | 1968 | 0 |
+| overlays | 1280px | 2167 | 0 |
+
+Over the six runs, the actions were 6677 Tab presses, 1 Enter press, 5170 clicks, 628 scrolls, 283 navigations back or forward, 214 reloads, 24 typing actions and 50 waits. Only the layout page scrolled.
+
 ## Limits
 
 - Bombadil drives the Google Chrome that is installed on the machine, not the pinned Playwright Chromium. The pilot used Chrome 158. A different machine can have a different version.

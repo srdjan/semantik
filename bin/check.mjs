@@ -228,7 +228,7 @@ function readAttributes(text, from, lineAt) {
       i++;
       continue;
     }
-    const attr = { name: found[0].toLowerCase(), value: null, expr: false, line: lineAt(i) };
+    const attr = { name: found[0].toLowerCase(), value: null, line: lineAt(i) };
     attrs.push(attr);
     i = name.lastIndex;
     equals.lastIndex = i;
@@ -247,7 +247,6 @@ function readAttributes(text, from, lineAt) {
         else if (text[end] === '}' && --depth === 0) break;
       }
       attr.value = text.slice(i, end + 1);
-      attr.expr = true;
       i = end + 1;
     } else {
       bare.lastIndex = i;
@@ -310,7 +309,7 @@ function problemsIn(text, kit) {
   for (const element of elements) {
     for (const attr of element.attrs) {
       const { name, value, line } = attr;
-      const plain = value !== null && !attr.expr && !TEMPLATE.test(value);
+      const plain = value !== null && !TEMPLATE.test(value);
       if ((name === 'class' || name === 'classname') && plain) {
         for (const className of value.split(/\s+/).filter(Boolean)) {
           if (kit.classes.has(className) || page.classes.has(className) || allowed.has(className) || seen.has(`${line} ${className}`)) continue;
@@ -365,7 +364,6 @@ for (const path of [...sheets, ...paths]) if (!existsSync(path)) fail(`${path} d
 
 const kit = newVocabulary();
 for (const sheet of sheets) readCss(readFileSync(sheet, 'utf8'), kit);
-for (const name of [...FREE_TEXT, ...BOOLEAN, ...Object.keys(PERMITTED_LISTS)]) kit.names.add(name);
 
 // A file that the command names is checked whatever its extension. A folder
 // walk checks the markup extensions only.

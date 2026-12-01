@@ -213,6 +213,8 @@ a[href$=".pdf"] { color: red }`;
 test('escaped names like .w-1\\/2 still match', () => {
   const css = '.w-1\\/2 { width: 50% } .md\\:flex { display: flex }';
   assert.deepEqual(check({ 'a.html': '<div class="w-1/2 md:flex">x</div>', 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
+  const quoted = String.raw`.content-\[\'\'\] { content: '' }`;
+  assert.deepEqual(check({ 'a.html': `<p class="content-['']">x</p>`, 'own.css': quoted }, '--css', 'own.css'), { code: 0, lines: NONE });
 });
 
 test('@layer names and nested selectors give the right classes', () => {
@@ -389,7 +391,7 @@ test('boolean attributes take no value, free-text and value-less attributes take
 
 test('bound data attributes and template values are skipped', () => {
   const html = `<div data-tone="{{ tone }}" data-stack="<%= s %>" data-variant="\${v}" data-show="{% x %}" data-hide="@{h}" data-width="{# w #}" style="color: {{ c }}">1</div>
-<div data-tone={tone} style={{ color: 'red' }} data-tones={t}>2</div>
+<div data-tone={tone} style={{ color: 'red' }} data-tones={t} data-variant={}>2</div>
 <div :data-tone="x" v-bind:data-tone="y">3</div>`;
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:2  data-tones starts with the kit attribute data-tone', ...P1]);
 });
@@ -580,6 +582,7 @@ test('comments, doctypes and stray end tags do not change the tree', () => {
     ...P2,
   ]);
   assert.deepEqual(check({ 'a.html': '<p>x</p>\n<!-- never closed\n<div class="made-up">' }), { code: 0, lines: NONE });
+  assert.deepEqual(check({ 'a.html': '<menu popover><!--<b--><li>x</li <b>y</b></menu>' }), { code: 0, lines: NONE });
 });
 
 test('attributes in single, double and no quotes, with ">" inside a value', () => {
@@ -918,6 +921,8 @@ test('page CSS comes from the style elements of the tree', () => {
   assert.deepEqual(check({ 'a.html': commented }).lines, ['a.html:2  .mine', ...P1]);
   const upper = '<STYLE>.mine{}</STYLE>\n<p class="mine">x</p>';
   assert.deepEqual(check({ 'a.html': upper }), { code: 0, lines: NONE });
+  const media = '<style media="screen">.mine::after { content: "x" }</style>\n<p class="mine">x</p>';
+  assert.deepEqual(check({ 'a.html': media }), { code: 0, lines: NONE });
 });
 
 // A usage error goes to stderr with exit code 2, and nothing goes to stdout.
