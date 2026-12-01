@@ -927,6 +927,33 @@ U2 needs only U0, because its tests use fixture CSS. It runs after U1 so that un
 
 When a unit reaches its turn budget, the executor stops and returns its status and open items. When a check fails twice after fixes, Opus asks Fable or codex astra for advice before the third attempt.
 
+### 12.1 Fixes after U10
+
+The user approved decisions 1A to 6A of the U10 report. The IDs (C, K, D, T) are the finding IDs of `docs/reports/verification.md` section 5. U11 runs its parts one at a time on local main, except U11e, which runs beside U11a.
+
+Each bug fix starts with a test that fails for the reason of the bug. A new fixture element goes at the end of its fixture page. It has a unique `id` and accessible name, so no locator in `test/fixtures/locators.json` matches it. An executor does not add a `skip`, a `changes` entry or a `geometrySkip`, and does not edit a locator. Only the user approves these. When a fix needs one, the executor stops that item and reports the measured values.
+
+| Unit | Model | Scope | Files | Acceptance check | Turn budget |
+| --- | --- | --- | --- | --- | --- |
+| U11a Controls and disclosure | Sonnet | C1, C6, C7, C8, C9, C10, C11 | `scss/layers/_tokens.scss`; `scss/components/_field.scss`, `_check.scss`, `_choices.scss`, `_meter.scss`, `_search.scss`; `test/fixtures/2x/controls.html`, `disclosure.html`; `test/e2e/controls.spec.mjs`, `disclosure.spec.mjs`; a new fixture page with `.shell` on `body` for C11 | each fix has a test that failed before it; `npm test` and `npm run test:e2e` pass; the checker passes on the changed fixtures | 45 |
+| U11b Overlays and data | Sonnet | C2, C3, C4, C5 | `scss/components/_popover.scss`, `_skeleton.scss`, `_tooltip.scss`, `_table.scss`; `test/fixtures/2x/overlays.html`, `data.html`; `test/e2e/overlays.spec.mjs`, `data.spec.mjs` | as U11a | 35 |
+| U11c Checker | Sonnet | K1, K2, K3, K4, K5, K7, K8, K9 | `bin/check.mjs`, `test/check.test.mjs`; the selectors of `_tooltip.scss`, `_table.scss`, `_callout.scss` for K2; `docs/reports/mutation.md` | each fix has a node test through the CLI that failed before it; each test runs in under one second; a Stryker run on the changed lines gives each survivor a test or a reason in `mutation.md`; `npm test` and `npm run test:e2e` pass | 45 |
+| U11d Test gaps | Sonnet | T1, T3, T4, T7, T8 | `test/e2e/overlays.spec.mjs`, `controls.spec.mjs`, `layout.spec.mjs`, `baseline.spec.mjs`, `platform.spec.mjs`; `playwright.config.mjs` | each new assertion fails on a broken copy of its rule; `npm run test:e2e` writes no tracked file | 30 |
+| U11e Documents | Opus | D1 to D4, D6 to D16 | the files of section 5.4 of the report | `npm test` passes; D16 gives a measured width | 30 |
+| U11f Stacked-cell selector | Opus | decision 5A | `scss/components/_table.scss`; `README.md`; `docs/reports/verification.md`; this plan, risk 3 | the new selector matches the same cells on `example.html` and `data.html` at 375px in the three engines; recalculation measured before and after with the U10 method; e2e passes | 20 |
+| U11g Exploration and mutation | Opus | decision 6A | `docs/reports/exploration.md`, `mutation.md` | `npm run test:explore` finds no violation; the full Stryker run resolves each survivor | 15 |
+
+Design decisions for U11:
+
+1. K2. A selector that limits a value to some elements names them in a zero-specificity `:where()`, for example `:where(button, a)[data-tooltip][data-placement~=up]::after`. U11c does this for the tooltip (`data-tooltip`, `up`, `end`), for `data-variant="secondary"` in the callout and for `data-hide="stacked"` (`td` and `th`, section 5.5). Three values stay open to any element on purpose. `data-placement="end"` on a popover panel can be on any element that has `popover`. `data-width="narrow"` goes with the `center` class, and `data-size` goes with the `avatar` class.
+2. K1. The checker records the element types of a presence selector, such as `table[data-stack]`. A compound inside `:not()` takes the types of the compound that holds the `:not()`. `data-stack`, `data-fold`, `data-label` and `data-tooltip` then report an element that the kit does not style with them.
+3. K5. The approved action was to exempt the cells that the top-line selector exempts. This is not sufficient. Section 7.12 keeps every cell without a label on the top line, including the title cell, so the warning would still fire on each row. U11c deletes the warning, and section 10 changes with it.
+4. K6. After the K5 change, no rule depends on the cells of a table row, so no test through the CLI can show the defect. U11c records K6 as moot and does not change the parser.
+5. K4. The checker checks a file that the command names, whatever its extension. A folder walk keeps the extension list.
+6. K9. A usage error prints `alloy-check: ` and the reason, then the usage line, to stderr, and exits with code 2. A problem still exits with code 1.
+7. T3. Without `ALLOY_WRITE_BASELINE=1`, each writer spec compares its result with the tracked file and fails on a difference. With it, the spec writes the file. Section 11.1 changes with it.
+8. K10 is not in scope, because no decision covers it. D5 waits for the package name.
+
 ## 13. Risks
 
 1. Element defaults reach markup that the author did not write for Alloy, for example the tables of a Markdown renderer. Mitigation: page CSS without a layer wins, and shadow DOM content does not match document selectors. A full opt-out region (`@scope` with a limit) is out of scope, because `@scope` is above the Firefox floor.
