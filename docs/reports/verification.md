@@ -4,7 +4,7 @@ U10 checks the 2.0 kit as a whole: the full test suite, the size of `dist/`, the
 
 ## 1. Result
 
-The full suite passes in the three engines. The 2.0 kit CSS is 35 % of the 1.x size expanded, 37 % minified and 42 % to 43 % gzipped. Style recalculation is slower: at 1,000 table rows a full restyle costs 2.4 to 2.9 times the 1.x cost, and a checkbox change in Chromium takes 55 ms against 23 ms. U11f makes the costliest selector 34 % cheaper, but each operation changes by less than 1 ms (section 4.5). The review found 54 issues. Section 5 lists them. None stops a page from working, but a probe page confirms 10 CSS defects in the browser engines.
+The full suite passes in the three engines. The 2.0 kit CSS is 35 % of the 1.x size expanded, 37 % minified and 42 % to 43 % gzipped. Style recalculation is slower: at 1,000 table rows a full restyle costs 2.4 to 2.9 times the 1.x cost, and a checkbox change in Chromium takes 55 ms against 23 ms. U11f makes the costliest selector 34 % cheaper, but each operation changes by less than 1 ms (section 4.5). Section 4.6 measures the cause of the Chromium checkbox cost. In 1.x and 2.0, one skeleton selector with `:has()` and `::placeholder` makes Chromium restyle nearly the whole document. In 2.0, two more `:has()` rules add most of the rest. The review found 54 issues. Section 5 lists them. None stops a page from working, but a probe page confirms 10 CSS defects in the browser engines.
 
 ## 2. Test suite
 
@@ -77,7 +77,7 @@ The two pages have almost the same element count, so the stylesheet causes the d
 
 A Chromium trace with selector statistics (`disabled-by-default-blink.debug`) gives these values. The statistics add their own cost, so only the shares are useful, not the durations.
 
-- One checkbox change resolves the style of 23,799 elements and pseudo-elements in 1.x and 30,805 in 2.0. So in Chromium a checkbox change restyles nearly the whole document in both versions. In Firefox and WebKit the same change costs 4 to 12 ms against 18 to 163 ms for a full restyle, so their invalidation is probably narrower. The cause in Chromium is not measured; an invalidation trace can find it.
+- One checkbox change resolves the style of 23,799 elements and pseudo-elements in 1.x and 30,805 in 2.0. So in Chromium a checkbox change restyles nearly the whole document in both versions. In Firefox and WebKit the same change costs 4 to 12 ms against 18 to 163 ms for a full restyle, so their invalidation is probably narrower. Section 4.6 measures the cause in Chromium.
 - A full restyle resolves 23,977 styles in 1.x and 30,981 in 2.0, about 7 more per row. The source of the extra styles is not measured.
 - Selector match time splits into three groups:
 
@@ -118,7 +118,7 @@ A second script measures three kits on the same 1,000-row page: the old selector
 
 In a Chromium trace of a full restyle, the match time of the selector falls from 5.77 ms to 3.81 ms, which is 34 % less. Its share of the selector time falls from 11 % to 8 %. In Chromium, the full restyle and the checkbox change are 1.6 % faster (0.9 ms). In Firefox, the full restyle is 1.4 % faster (0.5 ms). WebKit shows no change.
 
-The whole rule costs 4.4 ms of a full restyle in Chromium and 6 ms in Firefox: the difference between the old selector and no rule. Without the rule, a Chromium checkbox change still takes 47 ms. So the rule is not the main cause of the Chromium checkbox cost. Section 4.3 gives the probable cause: Chromium restyles nearly the whole document. An invalidation trace can confirm it.
+The whole rule costs 4.4 ms of a full restyle in Chromium and 6 ms in Firefox: the difference between the old selector and no rule. Without the rule, a Chromium checkbox change still takes 47 ms. So the rule is not the main cause of the Chromium checkbox cost. Section 4.6 measures the main cause.
 
 An earlier run with 15 samples also measured a rule that looks only at the children of a cell, with `label` added to the list. In the trace, its selector time is 0.93 ms. But it matches 6 more cells on `example.html` and 8 more on `data.html`. Each of these is an action cell whose buttons sit in a `span class="cluster"`. Such a cell would grow, against the documented rule, so U11f does not use this rule.
 
@@ -131,6 +131,49 @@ After the change, the U10 script ran again at 1,000 rows. The load average was 3
 | WebKit | 57.0 (58.0) | 162.0 (163.0) | 2.84 | 6.67 (7.17) | 11.25 (11.5) | 1.69 |
 
 In this run, 1.x is faster than in section 4.2, so most ratios are higher. The probable cause is the lower load. So a comparison of the two runs does not give the effect of the change. The back-to-back table above gives it. A Chromium checkbox change at 1,000 rows still takes more than the 50 ms limit for a long task.
+
+### 4.6 Cause of the Chromium checkbox cost
+
+After U11, the user chose to measure the cause (decision D3, option A). This section changes no CSS.
+
+The pages and the timing method are those of section 4.1, at 1,000 rows, in Chromium only. A trace of one checkbox change uses the category `disabled-by-default-devtools.timeline.invalidationTracking`. For each invalidation, the trace gives the element, the reason and the invalidation set. The `elementCount` of the `UpdateLayoutTree` event gives the number of restyled elements and pseudo-elements. It is 23,804 in 1.x and 30,810 in 2.0, against 23,799 and 30,805 in section 4.3.
+
+The trace of the kit as shipped shows this sequence:
+
+- When the checkbox changes, Chromium schedules a `:has()` invalidation on some ancestors of the checkbox. In 2.0, these ancestors are the `tr`, the `section class="toggle"` and the `div class="tabs"`. In 1.x, they are the `div class="panel toggle"` and the `div class="tabs ..."`. Each of these elements is the subject of a `:has()` rule in the kit.
+- On each of these ancestors, the invalidation set has the flag `allDescendantsMightBeInvalid`. So Chromium restyles the whole subtree. The `div class="tabs"` holds the full table.
+- The trace names the selector `[aria-busy="true"][inert]:not(:has(*))::placeholder` in 2.0 and `.skeleton:not(:has(*))::placeholder` in 1.x. Both are skeleton rules.
+
+A counter-test changes selectors in a copy of the kit stylesheet and measures each copy on the same page. No element has the class `u11-never`. The variants are:
+
+- B: `:not(:has(*))::placeholder` becomes `:not(.u11-never)::placeholder`. This removes the `:has()` from the skeleton selector.
+- C: `:not(:has(*))::placeholder` becomes `:not(:has(*))`. This removes the `::placeholder` and keeps the `:has()`.
+- D, 2.0 only: the change of B. Also, `tr:has(details[data-fold]:not([open])) > td[data-label]` becomes `tr.u11-never > td[data-label]`, and the 3 compounds `:has(> .material-icons:only-child)` become `.u11-never`. D breaks the fold and the icon buttons, so it only measures their share.
+
+The variants alternate in two rounds, with 15 samples each per round. The load average was 8.6 to 8.7. Median ms of a checkbox change, p90 in brackets:
+
+| Kit | Variant | Restyled elements and pseudo-elements | Checkbox change |
+| --- | --- | --- | --- |
+| 1.x | as shipped | 23,804 | 23.70 (24.40) |
+| 1.x | B | 2,023 | 6.36 (6.73) |
+| 1.x | C | 2,023 | 6.31 (6.68) |
+| 2.0 | as shipped | 30,810 | 56.60 (62.80) |
+| 2.0 | B | 11,024 | 29.35 (30.75) |
+| 2.0 | C | 11,024 | 29.15 (31.35) |
+| 2.0 | D | 23 | 2.13 (2.23) |
+
+An earlier variant replaced each of the 7 `:has(*)` with `:has(.u11-never)`. At 8 rows, the counts did not change: 244 in 1.x and 306 in 2.0. So the argument `*` is not the cause.
+
+In the trace of variant B in 2.0, the invalidation set has no whole-subtree flag. It holds the attributes `data-label` and `data-show`, the class `material-icons` and the element name `section`. Chromium restyles each descendant of the three ancestors that has one of these features. At 1,000 rows, these are 3,000 `td[data-label]` cells and 3,002 `.material-icons` elements.
+
+Findings:
+
+1. Measured: in 1.x and 2.0, one skeleton selector makes a checkbox change restyle nearly the whole document. The cause is `:has()` and `::placeholder` in the same selector. Variant B removes only the `:has()`, variant C removes only the `::placeholder`, and both give the same count.
+2. Measured: in 2.0, the fold rule and the icon button rule cause most of the remaining cost. Without the three changes of variant D, a checkbox change restyles 23 elements and takes 2.13 ms.
+3. Observed: the set for a `:checked` change holds `data-label` and `material-icons`. These features come from `:has()` rules whose arguments do not contain `:checked`. So Chromium probably keeps one invalidation set for all `:has()` rules. The Chromium source can confirm this.
+4. Not analyzed: the cause of the 2,023 restyles that remain in 1.x with variant B. Firefox and WebKit are not traced.
+
+Two of the changes probably keep the matched elements the same. Only `input` and `textarea` have a `::placeholder`, and in HTML neither has child elements. So `:not(:has(*))` is always true in the skeleton selector. The icon rule `X:has(> .material-icons:only-child) > .material-icons` probably matches the same icons as `X > .material-icons:only-child`. The fold rule needs the `:has()` on the row. The cost of a kit with only these two rewrites is not measured.
 
 ## 5. Diff review
 
