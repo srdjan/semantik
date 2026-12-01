@@ -361,6 +361,7 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!paths.length) paths.push('.');
 for (const path of [...sheets, ...paths]) if (!existsSync(path)) fail(`${path} does not exist`);
+for (const sheet of sheets) if (statSync(sheet).isDirectory()) fail(`${sheet} is a folder, not a stylesheet`);
 
 const kit = newVocabulary();
 for (const sheet of sheets) readCss(readFileSync(sheet, 'utf8'), kit);

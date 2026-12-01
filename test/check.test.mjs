@@ -937,5 +937,6 @@ test('a usage error prints the reason and the usage to stderr and exits with cod
   assert.deepEqual(usageError(['missing.html']), { code: 2, stdout: '', stderr: ['alloy-check: missing.html does not exist', USAGE] });
   assert.deepEqual(usageError(['--css']), { code: 2, stdout: '', stderr: ['alloy-check: --css needs a file', USAGE] });
   assert.deepEqual(usageError(['--css', 'missing.css']), { code: 2, stdout: '', stderr: ['alloy-check: missing.css does not exist', USAGE] });
+  assert.deepEqual(usageError(['--css', '.']), { code: 2, stdout: '', stderr: ['alloy-check: . is a folder, not a stylesheet', USAGE] });
   assert.deepEqual(usageError(['--allow']), { code: 2, stdout: '', stderr: ['alloy-check: --allow needs a list of class names', USAGE] });
 });
