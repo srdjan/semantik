@@ -166,7 +166,7 @@
       color: var(--color-text-muted);
       text-align: start;
     }
-    table[data-stack] td:not([data-label], :has(input, select, textarea, button, details, > data:only-child)) {
+    table[data-stack] td:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
       flex: 1 0 0%;
     }
   }

@@ -12,7 +12,7 @@ The page in the picture is [example.html](example.html): one HTML file, this sty
 
 The package is not published. Take the files from a clone of this repository:
 
-- `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified kit. The minified file is 62,871 bytes, or 10,461 bytes after `gzip`.
+- `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified kit. The minified file is 63,952 bytes, or 10,555 bytes after `gzip`.
 - `dist/themes/` holds the two dark themes.
 
 To rebuild the files, run `npm install` and then `npm run build`. A Sass project can `@use` the entry file `scss/alloy.scss`.
@@ -176,6 +176,12 @@ The floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, and every newer v
 - An accordion that opens one item at a time needs Firefox 130. In an older Firefox, each item opens on its own.
 
 Other features above the floor degrade to a working page. A menu at 769px and wider uses anchor positioning from Chrome and Edge 144, Firefox 148 and Safari 26. Without it, the browser centres the menu in the viewport.
+
+## Performance
+
+The kit uses `:has()` for tabs, toggles, folds and stacked tables. On a large page, this makes a style update slower than in 1.x. In a table of 1,000 rows, a full style update takes 2.4 to 2.9 times as long as in 1.x. In Chromium, a checkbox change in that table takes 51 to 55 ms, against 20 to 23 ms in 1.x. This is more than 50 ms, the limit for a long task.
+
+At the 8 rows of the example page, each measured update takes less than 3.2 ms. All times come from one shared machine. [docs/reports/verification.md](docs/reports/verification.md) gives the method and the numbers.
 
 ## Licence
 

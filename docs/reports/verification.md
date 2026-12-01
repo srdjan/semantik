@@ -4,7 +4,7 @@ U10 checks the 2.0 kit as a whole: the full test suite, the size of `dist/`, the
 
 ## 1. Result
 
-The full suite passes in the three engines. The 2.0 kit CSS is 35 % of the 1.x size expanded, 37 % minified and 42 % to 43 % gzipped. Style recalculation is slower: at 1,000 table rows a full restyle costs 2.4 to 2.9 times the 1.x cost, and a checkbox change in Chromium takes 55 ms against 23 ms. The review found 54 issues. Section 5 lists them. None stops a page from working, but a probe page confirms 10 CSS defects in the browser engines.
+The full suite passes in the three engines. The 2.0 kit CSS is 35 % of the 1.x size expanded, 37 % minified and 42 % to 43 % gzipped. Style recalculation is slower: at 1,000 table rows a full restyle costs 2.4 to 2.9 times the 1.x cost, and a checkbox change in Chromium takes 55 ms against 23 ms. U11f makes the costliest selector 34 % cheaper, but each operation changes by less than 1 ms (section 4.5). The review found 54 issues. Section 5 lists them. None stops a page from working, but a probe page confirms 10 CSS defects in the browser engines.
 
 ## 2. Test suite
 
@@ -95,7 +95,42 @@ The three most costly 2.0 selectors:
 
 ### 4.4 Assessment
 
-At the shipped size of 8 rows, the median of every operation stays below 3.2 ms in all engines. At 1,000 rows, a Chromium checkbox change takes 55 ms, which is more than the 50 ms limit for a long task. In 1.x it takes 23 ms. The first selector of section 4.3 is the largest single cost, and it applies only to stacked tables. The decision on a response belongs to the user (decision 5 in the U10 message).
+At the shipped size of 8 rows, the median of every operation stays below 3.2 ms in all engines. At 1,000 rows, a Chromium checkbox change takes 55 ms, which is more than the 50 ms limit for a long task. In 1.x it takes 23 ms. The first selector of section 4.3 is the largest single cost, and it applies only to stacked tables. The decision on a response belongs to the user (decision 5 in the U10 message). Section 4.5 records the response.
+
+### 4.5 The stacked cell selector after U11f
+
+U11f (decision 5A of the U10 message) rewrites the first selector of section 4.3. The five element names of the `:has()` argument go into one `:is()`:
+
+`table[data-stack] td:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child))`
+
+The new selector matches the same cells as the old selector. Checked at 375px in the three engines: 17 of 87 cells on `example.html` and 9 of 60 cells on `test/fixtures/2x/data.html`.
+
+A second script measures three kits on the same 1,000-row page: the old selector, the new selector and no rule. It uses the method of section 4.1, with 30 samples for each operation. The kits alternate in three rounds, so a change in load affects each kit alike. The load average was 3.8 to 4.2. Median ms, p90 in brackets:
+
+| Engine | Operation | Old selector | New selector | No rule |
+| --- | --- | --- | --- | --- |
+| Chromium | full | 58.05 (61.15) | 57.15 (60.95) | 53.65 (56.55) |
+| Chromium | check | 51.65 (56.70) | 50.80 (55.80) | 47.00 (51.20) |
+| Firefox | full | 34.5 (35.5) | 34.0 (35.5) | 28.5 (29.0) |
+| Firefox | check | 3.91 (4.10) | 3.82 (4.00) | 3.91 (4.00) |
+| WebKit | full | 162.0 (163.5) | 162.0 (163.0) | 161.5 (163.0) |
+| WebKit | check | 11.00 (11.25) | 11.00 (11.25) | 10.75 (11.25) |
+
+In a Chromium trace of a full restyle, the match time of the selector falls from 5.77 ms to 3.81 ms, which is 34 % less. Its share of the selector time falls from 11 % to 8 %. In Chromium, the full restyle and the checkbox change are 1.6 % faster (0.9 ms). In Firefox, the full restyle is 1.4 % faster (0.5 ms). WebKit shows no change.
+
+The whole rule costs 4.4 ms of a full restyle in Chromium and 6 ms in Firefox: the difference between the old selector and no rule. Without the rule, a Chromium checkbox change still takes 47 ms. So the rule is not the main cause of the Chromium checkbox cost. Section 4.3 gives the probable cause: Chromium restyles nearly the whole document. An invalidation trace can confirm it.
+
+An earlier run with 15 samples also measured a rule that looks only at the children of a cell, with `label` added to the list. In the trace, its selector time is 0.93 ms. But it matches 6 more cells on `example.html` and 8 more on `data.html`. Each of these is an action cell whose buttons sit in a `span class="cluster"`. Such a cell would grow, against the documented rule, so U11f does not use this rule.
+
+After the change, the U10 script ran again at 1,000 rows. The load average was 3.2 to 3.5. Median ms per operation, p90 in brackets, ratio 2.0 to 1.x:
+
+| Engine | 1.x full | 2.0 full | ratio | 1.x check | 2.0 check | ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chromium | 23.1 (23.5) | 57.5 (60.95) | 2.49 | 20.25 (21.0) | 51.1 (56.1) | 2.52 |
+| Firefox | 13.0 (13.7) | 36.0 (38.5) | 2.77 | 2.67 (2.8) | 4.1 (4.4) | 1.54 |
+| WebKit | 57.0 (58.0) | 162.0 (163.0) | 2.84 | 6.67 (7.17) | 11.25 (11.5) | 1.69 |
+
+In this run, 1.x is faster than in section 4.2, so most ratios are higher. The probable cause is the lower load. So a comparison of the two runs does not give the effect of the change. The back-to-back table above gives it. A Chromium checkbox change at 1,000 rows still takes more than the 50 ms limit for a long task.
 
 ## 5. Diff review
 
