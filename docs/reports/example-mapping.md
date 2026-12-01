@@ -1,6 +1,6 @@
 # Example page mapping ledger
 
-Date 2026-11-30. Unit U8c of docs/plan.md section 12. Files: test/fixtures/1x/example.html (1.x) and example.html (2.0). Commit 65f392a. The first run used commit 85d373a. Rerun on 2026-12-01 after the page scrollbar rule was added.
+Date 2026-11-30. Unit U8c of docs/plan.md section 12. Files: test/fixtures/1x/example.html (1.x) and example.html (2.0). Commit 65f392a. The first run used commit 85d373a. Rerun on 2026-12-01 after the page scrollbar rule was added, and again after the footer change of decision 9.
 
 ## Method
 
@@ -16,7 +16,7 @@ The script pairs each 1.x element with a 2.0 element by the normalized text of t
 
 The script opens each popover and the dialog in its own turn, with `showPopover()` or `showModal()`. It does not change any `popover` attribute. It reads the values, then closes the popover before the next one. An adopted style sheet turns off transitions and animations.
 
-To find the source, the script reads the CSSOM of constructed copies of dist/alloy.css and of the page `<style>` block. It keeps rules whose selector matches the element. Media and supports conditions are evaluated at 1280. It computes the specificity of each selector. Unlayered page CSS beats every layer, and a later layer beats an earlier one. The layer order is alloy.reset, alloy.tokens, alloy.base, alloy.layout, alloy.components, alloy.utilities. A rule with `inherit` passes the lookup to the parent. A value check follows each winner: the script substitutes the declared value and compares it with the computed value. 169 of the 169 rows that have a rule pass this check. 0 do not.
+To find the source, the script reads the CSSOM of constructed copies of dist/alloy.css and of the page `<style>` block. It keeps rules whose selector matches the element. Media and supports conditions are evaluated at 1280. It computes the specificity of each selector. Unlayered page CSS beats every layer, and a later layer beats an earlier one. The layer order is alloy.reset, alloy.tokens, alloy.base, alloy.layout, alloy.components, alloy.utilities. A rule with `inherit` passes the lookup to the parent. A value check follows each winner: the script substitutes the declared value and compares it with the computed value. 166 of the 166 rows that have a rule pass this check. 0 do not.
 
 At 1280 the kit holds 12 grouping rules, for example `@container`, that the script cannot evaluate. No winner of a text row came from such a rule.
 
@@ -54,71 +54,71 @@ The 1.x page has 65 uses.
 
 | 1.x line | 1.x element | 2.0 line | 2.0 element | Source of the look in 2.0 | 1.x value | 2.0 value |
 | --- | --- | --- | --- | --- | --- | --- |
-| 46 | `span "space_dashboardOverview"` | 185 | `li "space_dashboardOverview"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 48 | `span "groupClients"` | 187 | `li "groupClients"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 49 | `span "paymentsPayments"` | 188 | `li "paymentsPayments"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 50 | `span "insightsReports"` | 189 | `li "insightsReports"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 53 | `p "One page of a made-up app. Only Invoices..."` | 193 | `small "One page of a made-up app. Only Invoices..."` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 72 | `span "search"` | 203 | `form::before` | removed: the 2.0 page has no icon element. The component rule `search form:has(input[type="search"])::before` draws it (background-color, measured on `form::before`) | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 76 | `div "Recent searches"` | 207 | `p "Recent searches"` | page CSS rule `[data-page-recent] > p` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 77 | `i "schedule"` | 208 | `i "schedule"` | page CSS rule `[data-page-recent] a > .material-icons` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 78 | `i "schedule"` | 209 | `i "schedule"` | page CSS rule `[data-page-recent] a > .material-icons` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 79 | `i "schedule"` | 210 | `i "schedule"` | page CSS rule `[data-page-recent] a > .material-icons` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 99 | `span "Nov 11"` | 224 | `small "Nov 11"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 103 | `span "Nov 12"` | 228 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 107 | `span "Nov 12"` | 232 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 117 | `div "alex@example.com"` | 240 | `small "alex@example.com"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 156 | `div "12 invoices"` | 268 | `small "12 invoices"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 163 | `div "3 invoices"` | 269 | `small "3 invoices"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 177 | `div "2 days faster than October"` | 271 | `small "2 days faster than October"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 192 | `span "24"` | 284 | `span "24"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 193 | `span "3"` | 285 | `span "3"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 194 | `span "10"` | 286 | `span "10"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 195 | `span "2"` | 287 | `span "2"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 202 | `span "search"` | 294 | `form::before` | removed: the 2.0 page has no icon element. The component rule `search form:has(input[type="search"][data-size="sm"])::before` draws it (background-color, measured on `form::before`) | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 226 | `tr "Select Invoice Client Due Status Amount ..."` | 319 | `tr "Select Invoice Client Due Status Amount ..."` | component rule `thead tr` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 239 | `span "Nov 15"` | 332 | `small "Nov 15"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 245 | `button "edit"` | 338 | `i "edit"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 246 | `a "download"` | 339 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 251 | `span "Nov 14"` | 344 | `small "Nov 14"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 257 | `button "edit"` | 350 | `i "edit"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 258 | `a "download"` | 351 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 263 | `span "Nov 12"` | 356 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 269 | `button "notifications_active"` | 362 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 270 | `a "download"` | 363 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 275 | `span "Nov 10"` | 368 | `small "Nov 10"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 281 | `button "notifications_active"` | 374 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 282 | `a "download"` | 375 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 287 | `span "Nov 3"` | 380 | `small "Nov 3"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 293 | `a "receipt"` | 386 | `i "receipt"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 294 | `a "download"` | 387 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 299 | `span "Oct 28"` | 392 | `small "Oct 28"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 305 | `button "notifications_active"` | 398 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 306 | `a "download"` | 399 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 311 | `span "Oct 24"` | 404 | `small "Oct 24"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 317 | `button "notifications_active"` | 410 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 318 | `a "download"` | 411 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 323 | `span "Oct 20"` | 416 | `small "Oct 20"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 329 | `a "receipt"` | 422 | `i "receipt"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 330 | `a "download"` | 423 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 339 | `span "Previous"` | 433 | `span "Previous"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant]):is(:disabled, [aria-disabled="true"])` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 349 | `tr "Invoice Client Due Amount Actions"` | 445 | `tr "Invoice Client Due Amount Actions"` | component rule `thead tr` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 359 | `span "Oct 28"` | 455 | `small "Oct 28"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 366 | `span "Oct 24"` | 462 | `small "Oct 24"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 373 | `span "Oct 15"` | 469 | `small "Oct 15"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 391 | `tr "Invoice Client Paid on Amount"` | 490 | `tr "Invoice Client Paid on Amount"` | component rule `thead tr` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 448 | `span "Last 90 days"` | 547 | `small "Last 90 days"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 476 | `span "$3,600.00 by card"` | 573 | `small "$3,600.00 by card"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 477 | `span "Nov 11"` | 574 | `small "Nov 11"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 481 | `span "Twice, from an email"` | 578 | `small "Twice, from an email"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 482 | `span "Nov 12"` | 579 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 486 | `span "$4,800.00, due Nov 26"` | 583 | `small "$4,800.00, due Nov 26"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 487 | `span "Nov 12"` | 584 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 491 | `span "Harbor & Pine, $1,980.00"` | 588 | `small "Harbor & Pine, $1,980.00"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 492 | `span "Nov 12"` | 589 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 518 | `p "Ledger is a made-up app. This page is on..."` | 608 | `p "Ledger is a made-up app. This page is on..."` | page CSS rule `[data-page-closing]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 531 | `span "INV-0150"` | 620 | `span "INV-0150"` | page CSS rule `[data-page-ref]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
-| 596 | `span "They get a link to pay by card or bank t..."` | 679 | `small "They get a link to pay by card or bank t..."` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 46 | `span "space_dashboardOverview"` | 184 | `li "space_dashboardOverview"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 48 | `span "groupClients"` | 186 | `li "groupClients"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 49 | `span "paymentsPayments"` | 187 | `li "paymentsPayments"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 50 | `span "insightsReports"` | 188 | `li "insightsReports"` | page CSS rule `[data-page-quiet]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 53 | `p "One page of a made-up app. Only Invoices..."` | 192 | `small "One page of a made-up app. Only Invoices..."` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 72 | `span "search"` | 202 | `form::before` | removed: the 2.0 page has no icon element. The component rule `search form:has(input[type="search"])::before` draws it (background-color, measured on `form::before`) | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 76 | `div "Recent searches"` | 206 | `p "Recent searches"` | page CSS rule `[data-page-recent] > p` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 77 | `i "schedule"` | 207 | `i "schedule"` | page CSS rule `[data-page-recent] a > .material-icons` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 78 | `i "schedule"` | 208 | `i "schedule"` | page CSS rule `[data-page-recent] a > .material-icons` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 79 | `i "schedule"` | 209 | `i "schedule"` | page CSS rule `[data-page-recent] a > .material-icons` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 99 | `span "Nov 11"` | 223 | `small "Nov 11"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 103 | `span "Nov 12"` | 227 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 107 | `span "Nov 12"` | 231 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 117 | `div "alex@example.com"` | 239 | `small "alex@example.com"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 156 | `div "12 invoices"` | 267 | `small "12 invoices"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 163 | `div "3 invoices"` | 268 | `small "3 invoices"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 177 | `div "2 days faster than October"` | 270 | `small "2 days faster than October"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 192 | `span "24"` | 283 | `span "24"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 193 | `span "3"` | 284 | `span "3"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 194 | `span "10"` | 285 | `span "10"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 195 | `span "2"` | 286 | `span "2"` | component rule `.tabs [role="radiogroup"] > label > span` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 202 | `span "search"` | 293 | `form::before` | removed: the 2.0 page has no icon element. The component rule `search form:has(input[type="search"][data-size="sm"])::before` draws it (background-color, measured on `form::before`) | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 226 | `tr "Select Invoice Client Due Status Amount ..."` | 318 | `tr "Select Invoice Client Due Status Amount ..."` | component rule `thead tr` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 239 | `span "Nov 15"` | 331 | `small "Nov 15"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 245 | `button "edit"` | 337 | `i "edit"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 246 | `a "download"` | 338 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 251 | `span "Nov 14"` | 343 | `small "Nov 14"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 257 | `button "edit"` | 349 | `i "edit"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 258 | `a "download"` | 350 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 263 | `span "Nov 12"` | 355 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 269 | `button "notifications_active"` | 361 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 270 | `a "download"` | 362 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 275 | `span "Nov 10"` | 367 | `small "Nov 10"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 281 | `button "notifications_active"` | 373 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 282 | `a "download"` | 374 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 287 | `span "Nov 3"` | 379 | `small "Nov 3"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 293 | `a "receipt"` | 385 | `i "receipt"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 294 | `a "download"` | 386 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 299 | `span "Oct 28"` | 391 | `small "Oct 28"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 305 | `button "notifications_active"` | 397 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 306 | `a "download"` | 398 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 311 | `span "Oct 24"` | 403 | `small "Oct 24"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 317 | `button "notifications_active"` | 409 | `i "notifications_active"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `button` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 318 | `a "download"` | 410 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 323 | `span "Oct 20"` | 415 | `small "Oct 20"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 329 | `a "receipt"` | 421 | `i "receipt"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 330 | `a "download"` | 422 | `i "download"` | component rule `td :is(button, a)[data-variant="ghost"]`, inherited from `a` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 339 | `span "Previous"` | 432 | `span "Previous"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant]):is(:disabled, [aria-disabled="true"])` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 349 | `tr "Invoice Client Due Amount Actions"` | 444 | `tr "Invoice Client Due Amount Actions"` | component rule `thead tr` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 359 | `span "Oct 28"` | 454 | `small "Oct 28"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 366 | `span "Oct 24"` | 461 | `small "Oct 24"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 373 | `span "Oct 15"` | 468 | `small "Oct 15"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 391 | `tr "Invoice Client Paid on Amount"` | 489 | `tr "Invoice Client Paid on Amount"` | component rule `thead tr` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 448 | `span "Last 90 days"` | 546 | `small "Last 90 days"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 476 | `span "$3,600.00 by card"` | 572 | `small "$3,600.00 by card"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 477 | `span "Nov 11"` | 573 | `small "Nov 11"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 481 | `span "Twice, from an email"` | 577 | `small "Twice, from an email"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 482 | `span "Nov 12"` | 578 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 486 | `span "$4,800.00, due Nov 26"` | 582 | `small "$4,800.00, due Nov 26"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 487 | `span "Nov 12"` | 583 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 491 | `span "Harbor & Pine, $1,980.00"` | 587 | `small "Harbor & Pine, $1,980.00"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 492 | `span "Nov 12"` | 588 | `small "Nov 12"` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 518 | `p "Ledger is a made-up app. This page is on..."` | 607 | `p "Ledger is a made-up app. This page is on..."` | page CSS rule `[data-page-closing]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 531 | `span "INV-0150"` | 619 | `span "INV-0150"` | page CSS rule `[data-page-ref]` | rgb(95, 109, 129) | rgb(95, 109, 129) |
+| 596 | `span "They get a link to pay by card or bank t..."` | 678 | `small "They get a link to pay by card or bank t..."` | element rule `small` | rgb(95, 109, 129) | rgb(95, 109, 129) |
 
 Rows per source kind: page CSS rule 10, element rule 29, removed 2, component rule 24. Total 65.
 
@@ -128,48 +128,48 @@ The 1.x page has 42 uses.
 
 | 1.x line | 1.x element | 2.0 line | 2.0 element | Source of the look in 2.0 | 1.x value | 2.0 value |
 | --- | --- | --- | --- | --- | --- | --- |
-| 119 | `i "person_outline"` | 241 | `i "person_outline"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 120 | `i "credit_card"` | 242 | `i "credit_card"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 121 | `i "logout"` | 243 | `i "logout"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 134 | `p "24 invoices in the last 90 days"` | 254 | `p "24 invoices in the last 90 days"` | page CSS rule `[data-page-heading] p` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 141 | `i "table_view"` | 259 | `i "table_view"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 142 | `i "picture_as_pdf"` | 260 | `i "picture_as_pdf"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 154 | `div "Outstanding"` | 268 | `dt "Outstanding"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 161 | `div "Overdue"` | 269 | `dt "Overdue"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 168 | `div "Paid in November"` | 270 | `dt "Paid in November"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 175 | `div "Time to get paid"` | 271 | `dt "Time to get paid"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 241 | `td "Nov 29"` | 334 | `time "Nov 29"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 242 | `span "editDraft"` | 335 | `span "editDraft"` | component rule `.badge` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 253 | `td "Nov 28"` | 346 | `time "Nov 28"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 254 | `span "editDraft"` | 347 | `span "editDraft"` | component rule `.badge` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 265 | `td "Nov 26"` | 358 | `time "Nov 26"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 277 | `td "Nov 24"` | 370 | `time "Nov 24"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 289 | `td "Nov 17"` | 382 | `time "Nov 17"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 301 | `span "Nov 11"` | 394 | `time "Nov 11"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 313 | `span "Nov 7"` | 406 | `time "Nov 7"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 325 | `td "Nov 3"` | 418 | `time "Nov 3"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 337 | `span "1 to 8 of 24"` | 431 | `span "1 to 8 of 24"` | page CSS rule `[data-page-footer] > span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 361 | `span "Nov 11"` | 457 | `time "Nov 11"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 368 | `span "Nov 7"` | 464 | `time "Nov 7"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 375 | `span "Oct 29"` | 471 | `time "Oct 29"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 382 | `span "3 overdue, $4,860.00 in total"` | 479 | `span "3 overdue, $4,860.00 in total"` | page CSS rule `[data-page-footer] > span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 402 | `td "Nov 11, by card"` | 501 | `time "Nov 11, by card"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 408 | `td "Nov 9, bank transfer"` | 507 | `time "Nov 9, bank transfer"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 414 | `td "Nov 6, by card"` | 513 | `time "Nov 6, by card"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 420 | `td "Nov 2, bank transfer"` | 519 | `time "Nov 2, bank transfer"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 426 | `span "1 to 4 of 10"` | 526 | `span "1 to 4 of 10"` | page CSS rule `[data-page-footer] > span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 434 | `span "edit_note"` | 534 | `i "edit_note"` | component rule `.avatar[data-tone]`, inherited from `span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 436 | `p "INV-0149 for Okafor Legal and INV-0148 f..."` | 536 | `p "INV-0149 for Okafor Legal and INV-0148 f..."` | page CSS rule `[data-page-empty] > p:last-of-type` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 452 | `span "$14,200"` | 551 | `data "$14,200"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 456 | `span "$12,800"` | 555 | `data "$12,800"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 460 | `span "$9,450"` | 559 | `data "$9,450"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 464 | `span "$7,540"` | 563 | `data "$7,540"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 505 | `i "expand_more"` | 599 | `summary::after` | removed: the 2.0 page has no chevron element. The component rule `summary:not(:has([data-show]))::after` draws it (background-color, measured on `summary::after`) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 507 | `p "Three days before the due date, on the d..."` | 600 | `p "Three days before the due date, on the d..."` | component rule `details > :not(summary)` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 512 | `i "expand_more"` | 603 | `summary::after` | removed: the 2.0 page has no chevron element. The component rule `summary:not(:has([data-show]))::after` draws it (background-color, measured on `summary::after`) | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 514 | `p "Yes. The invoice stays open, showing wha..."` | 604 | `p "Yes. The invoice stays open, showing wha..."` | component rule `details > :not(summary)` | rgb(84, 91, 109) | rgb(84, 91, 109) |
-| 532 | `button "close"` | 621 | `i "close"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])`, inherited from `button` | rgb(84, 91, 109) | rgb(58, 64, 95) (change 12) |
-| 586 | `i "expand_more"` | 668 | `summary::after` | removed: the 2.0 page has no chevron element. The component rule `summary:not(:has([data-show]))::after` draws it (background-color, measured on `summary::after`) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 119 | `i "person_outline"` | 240 | `i "person_outline"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 120 | `i "credit_card"` | 241 | `i "credit_card"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 121 | `i "logout"` | 242 | `i "logout"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 134 | `p "24 invoices in the last 90 days"` | 253 | `p "24 invoices in the last 90 days"` | page CSS rule `[data-page-heading] p` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 141 | `i "table_view"` | 258 | `i "table_view"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 142 | `i "picture_as_pdf"` | 259 | `i "picture_as_pdf"` | component rule `menu[popover] > li > a > .material-icons` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 154 | `div "Outstanding"` | 267 | `dt "Outstanding"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 161 | `div "Overdue"` | 268 | `dt "Overdue"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 168 | `div "Paid in November"` | 269 | `dt "Paid in November"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 175 | `div "Time to get paid"` | 270 | `dt "Time to get paid"` | component rule `dl.stats dt` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 241 | `td "Nov 29"` | 333 | `time "Nov 29"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 242 | `span "editDraft"` | 334 | `span "editDraft"` | component rule `.badge` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 253 | `td "Nov 28"` | 345 | `time "Nov 28"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 254 | `span "editDraft"` | 346 | `span "editDraft"` | component rule `.badge` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 265 | `td "Nov 26"` | 357 | `time "Nov 26"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 277 | `td "Nov 24"` | 369 | `time "Nov 24"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 289 | `td "Nov 17"` | 381 | `time "Nov 17"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 301 | `span "Nov 11"` | 393 | `time "Nov 11"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 313 | `span "Nov 7"` | 405 | `time "Nov 7"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 325 | `td "Nov 3"` | 417 | `time "Nov 3"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 337 | `span "1 to 8 of 24"` | 430 | `span "1 to 8 of 24"` | page CSS rule `[data-page-footer] > span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 361 | `span "Nov 11"` | 456 | `time "Nov 11"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 368 | `span "Nov 7"` | 463 | `time "Nov 7"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 375 | `span "Oct 29"` | 470 | `time "Oct 29"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 382 | `span "3 overdue, $4,860.00 in total"` | 478 | `span "3 overdue, $4,860.00 in total"` | page CSS rule `[data-page-footer] > span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 402 | `td "Nov 11, by card"` | 500 | `time "Nov 11, by card"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 408 | `td "Nov 9, bank transfer"` | 506 | `time "Nov 9, bank transfer"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 414 | `td "Nov 6, by card"` | 512 | `time "Nov 6, by card"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 420 | `td "Nov 2, bank transfer"` | 518 | `time "Nov 2, bank transfer"` | tone rule `[data-tone]` (alloy.base) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 426 | `span "1 to 4 of 10"` | 525 | `span "1 to 4 of 10"` | page CSS rule `[data-page-footer] > span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 434 | `span "edit_note"` | 533 | `i "edit_note"` | component rule `.avatar[data-tone]`, inherited from `span` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 436 | `p "INV-0149 for Okafor Legal and INV-0148 f..."` | 535 | `p "INV-0149 for Okafor Legal and INV-0148 f..."` | page CSS rule `[data-page-empty] > p:last-of-type` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 452 | `span "$14,200"` | 550 | `data "$14,200"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 456 | `span "$12,800"` | 554 | `data "$12,800"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 460 | `span "$9,450"` | 558 | `data "$9,450"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 464 | `span "$7,540"` | 562 | `data "$7,540"` | page CSS rule `[data-page-share] > data` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 505 | `i "expand_more"` | 598 | `summary::after` | removed: the 2.0 page has no chevron element. The component rule `summary:not(:has([data-show]))::after` draws it (background-color, measured on `summary::after`) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 507 | `p "Three days before the due date, on the d..."` | 599 | `p "Three days before the due date, on the d..."` | component rule `details > :not(summary)` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 512 | `i "expand_more"` | 602 | `summary::after` | removed: the 2.0 page has no chevron element. The component rule `summary:not(:has([data-show]))::after` draws it (background-color, measured on `summary::after`) | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 514 | `p "Yes. The invoice stays open, showing wha..."` | 603 | `p "Yes. The invoice stays open, showing wha..."` | component rule `details > :not(summary)` | rgb(84, 91, 109) | rgb(84, 91, 109) |
+| 532 | `button "close"` | 620 | `i "close"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])`, inherited from `button` | rgb(84, 91, 109) | rgb(58, 64, 95) (change 12) |
+| 586 | `i "expand_more"` | 667 | `summary::after` | removed: the 2.0 page has no chevron element. The component rule `summary:not(:has([data-show]))::after` draws it (background-color, measured on `summary::after`) | rgb(84, 91, 109) | rgb(84, 91, 109) |
 
 Rows per source kind: component rule 15, page CSS rule 9, tone rule 15, removed 3. Total 42.
 
@@ -179,75 +179,75 @@ The 1.x page has 67 uses.
 
 | 1.x line | 1.x element | 2.0 line | 2.0 element | Source of the look in 2.0 | 1.x value | 2.0 value |
 | --- | --- | --- | --- | --- | --- | --- |
-| 28 | `a "Alloy CSS"` | 170 | `a "Alloy CSS"` | page CSS rule `[data-page-banner] a` | 600 | 600 |
+| 28 | `a "Alloy CSS"` | 170 | `b "alloy-sem"` | element rule `b` | 600 | 600 |
 | 29 | `a "Docs"` | 171 | `a "Docs"` | page CSS rule `[data-page-banner] a` | 600 | 600 |
-| 30 | `a "page templates"` | 172 | `a "page templates"` | page CSS rule `[data-page-banner] a` | 600 | 600 |
-| 47 | `a "receipt_longInvoices24"` | 186 | `a "receipt_longInvoices24"` | component rule `.shell > aside[popover] nav li > a[aria-current]:not([aria-current="false"])` | 600 | 600 |
-| 76 | `div "Recent searches"` | 207 | `p "Recent searches"` | page CSS rule `[data-page-recent] > p` | 600 | 600 |
-| 94 | `a "Mark all as read"` | 220 | `a "Mark all as read"` | page CSS rule `[data-page-notices] > div > a` | 600 | 600 |
-| 99 | `b "Okafor Legal"` | 224 | `b "Okafor Legal"` | element rule `b` | 600 | 600 |
-| 103 | `b "Brightline Studio"` | 228 | `b "Brightline Studio"` | element rule `b` | 600 | 600 |
-| 107 | `b "Harbor & Pine"` | 232 | `b "Harbor & Pine"` | element rule `b` | 600 | 600 |
-| 116 | `div "Alex Morgan"` | 240 | `b "Alex Morgan"` | element rule `b` | 600 | 600 |
-| 137 | `button "downloadExport"` | 257 | `button "downloadExport"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 144 | `button "addNew invoice"` | 262 | `button "addNew invoice"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 170 | `div "trending_up18% more than October"` | 270 | `small "trending_up18% more than October"` | component rule `dl.stats dd > small[data-tone]` | 600 | 600 |
-| 186 | `label "Review them"` | 278 | `label "Review them"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 192 | `label "All 24"` | 284 | `label "All 24"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
-| 193 | `label "Overdue 3"` | 285 | `label "Overdue 3"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
-| 194 | `label "Paid 10"` | 286 | `label "Paid 10"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
-| 195 | `label "Drafts 2"` | 287 | `label "Drafts 2"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
-| 205 | `button "calendar_todayLast 90 daysexpand_more"` | 298 | `button "calendar_todayLast 90 daysexpand_more"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 210 | `a "Last 90 dayscheck"` | 301 | `a "Last 90 dayscheck"` | component rule `menu[popover] > li > a[aria-current]:not([aria-current="false"])` | 600 | 600 |
-| 218 | `span "Selected invoices"` | 309 | `b "Selected invoices"` | element rule `b` | 600 | 600 |
-| 219 | `button "sendRemind"` | 310 | `button "sendRemind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 220 | `button "downloadDownload"` | 311 | `button "downloadDownload"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 239 | `a "INV-0149"` | 332 | `b "INV-0149"` | element rule `b` | 600 | 600 |
-| 251 | `a "INV-0148"` | 344 | `b "INV-0148"` | element rule `b` | 600 | 600 |
-| 263 | `a "INV-0147"` | 356 | `b "INV-0147"` | element rule `b` | 600 | 600 |
-| 275 | `a "INV-0146"` | 368 | `b "INV-0146"` | element rule `b` | 600 | 600 |
-| 287 | `a "INV-0145"` | 380 | `b "INV-0145"` | element rule `b` | 600 | 600 |
-| 299 | `a "INV-0144"` | 392 | `b "INV-0144"` | element rule `b` | 600 | 600 |
-| 301 | `span "5 days late"` | 394 | `b "5 days late"` | element rule `b` | 600 | 600 |
-| 311 | `a "INV-0143"` | 404 | `b "INV-0143"` | element rule `b` | 600 | 600 |
-| 313 | `span "9 days late"` | 406 | `b "9 days late"` | element rule `b` | 600 | 600 |
-| 323 | `a "INV-0142"` | 416 | `b "INV-0142"` | element rule `b` | 600 | 600 |
-| 340 | `a "Next"` | 434 | `a "Next"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 359 | `a "INV-0144"` | 455 | `b "INV-0144"` | element rule `b` | 600 | 600 |
-| 361 | `span "5 days late"` | 457 | `b "5 days late"` | element rule `b` | 600 | 600 |
-| 363 | `button "Remind"` | 459 | `button "Remind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 366 | `a "INV-0143"` | 462 | `b "INV-0143"` | element rule `b` | 600 | 600 |
-| 368 | `span "9 days late"` | 464 | `b "9 days late"` | element rule `b` | 600 | 600 |
-| 370 | `button "Remind"` | 466 | `button "Remind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 373 | `a "INV-0141"` | 469 | `b "INV-0141"` | element rule `b` | 600 | 600 |
-| 375 | `span "18 days late"` | 471 | `b "18 days late"` | element rule `b` | 600 | 600 |
-| 377 | `button "Remind"` | 473 | `button "Remind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 383 | `button "Remind all 3"` | 480 | `button "Remind all 3"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 400 | `a "INV-0145"` | 499 | `b "INV-0145"` | element rule `b` | 600 | 600 |
-| 406 | `a "INV-0140"` | 505 | `b "INV-0140"` | element rule `b` | 600 | 600 |
-| 412 | `a "INV-0139"` | 511 | `b "INV-0139"` | element rule `b` | 600 | 600 |
-| 418 | `a "INV-0142"` | 517 | `b "INV-0142"` | element rule `b` | 600 | 600 |
-| 427 | `a "Next"` | 527 | `a "Next"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 435 | `div "2 drafts waiting"` | 535 | `b "2 drafts waiting"` | element rule `b` | 600 | 600 |
-| 437 | `button "Finish INV-0149"` | 537 | `button "Finish INV-0149"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 504 | `span "When does a client get a reminder on the..."` | 599 | `summary "When does a client get a reminder on the..."` | component rule `summary` | 600 | 600 |
-| 511 | `span "Can a client pay part of an invoice?"` | 603 | `summary "Can a client pay part of an invoice?"` | component rule `summary` | 600 | 600 |
-| 519 | `a "Alloy CSS"` | 609 | `a "Alloy CSS"` | element rule `b`, inherited from `b` | 600 | 600 |
-| 520 | `a "See its source"` | 610 | `a "See its source"` | element rule `b`, inherited from `b` | 600 | 600 |
-| 520 | `a "82 ready-made pages"` | 610 | `a "82 ready-made pages"` | element rule `b`, inherited from `b` | 600 | 600 |
-| 540 | `label "Client"` | 626 | `label "Client"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
-| 555 | `label "Issue date"` | 641 | `label "Issue date"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
-| 560 | `legend "Payment due"` | 646 | `legend "Payment due"` | component rule `fieldset.choices > legend` | 600 | 600 |
-| 570 | `label "Work"` | 654 | `label "Work"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
-| 574 | `label "Hours"` | 658 | `label "Hours"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
-| 578 | `label "Rate ($)"` | 662 | `label "Rate ($)"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
-| 585 | `span "Note to the client"` | 668 | `summary "Note to the client"` | component rule `summary` | 600 | 600 |
-| 595 | `span "Email it to the client now"` | 678 | `span "Email it to the client now"` | page CSS rule `[data-page-switch] > span > span:first-child` | 600 | 600 |
-| 603 | `button "Cancel"` | 686 | `button "Cancel"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 604 | `button "Save draft"` | 687 | `button "Save draft"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
-| 605 | `button "Send invoice"` | 688 | `button "Send invoice"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 30 | `a "page templates"` | none | none | dropped: the 2.0 page has no link `page templates`. The footer credits Alloy CSS 1.3.0 in its place (decision 9) | 600 | none |
+| 47 | `a "receipt_longInvoices24"` | 185 | `a "receipt_longInvoices24"` | component rule `.shell > aside[popover] nav li > a[aria-current]:not([aria-current="false"])` | 600 | 600 |
+| 76 | `div "Recent searches"` | 206 | `p "Recent searches"` | page CSS rule `[data-page-recent] > p` | 600 | 600 |
+| 94 | `a "Mark all as read"` | 219 | `a "Mark all as read"` | page CSS rule `[data-page-notices] > div > a` | 600 | 600 |
+| 99 | `b "Okafor Legal"` | 223 | `b "Okafor Legal"` | element rule `b` | 600 | 600 |
+| 103 | `b "Brightline Studio"` | 227 | `b "Brightline Studio"` | element rule `b` | 600 | 600 |
+| 107 | `b "Harbor & Pine"` | 231 | `b "Harbor & Pine"` | element rule `b` | 600 | 600 |
+| 116 | `div "Alex Morgan"` | 239 | `b "Alex Morgan"` | element rule `b` | 600 | 600 |
+| 137 | `button "downloadExport"` | 256 | `button "downloadExport"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 144 | `button "addNew invoice"` | 261 | `button "addNew invoice"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 170 | `div "trending_up18% more than October"` | 269 | `small "trending_up18% more than October"` | component rule `dl.stats dd > small[data-tone]` | 600 | 600 |
+| 186 | `label "Review them"` | 277 | `label "Review them"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 192 | `label "All 24"` | 283 | `label "All 24"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
+| 193 | `label "Overdue 3"` | 284 | `label "Overdue 3"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
+| 194 | `label "Paid 10"` | 285 | `label "Paid 10"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
+| 195 | `label "Drafts 2"` | 286 | `label "Drafts 2"` | component rule `.tabs [role="radiogroup"] > label` | 600 | 600 |
+| 205 | `button "calendar_todayLast 90 daysexpand_more"` | 297 | `button "calendar_todayLast 90 daysexpand_more"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 210 | `a "Last 90 dayscheck"` | 300 | `a "Last 90 dayscheck"` | component rule `menu[popover] > li > a[aria-current]:not([aria-current="false"])` | 600 | 600 |
+| 218 | `span "Selected invoices"` | 308 | `b "Selected invoices"` | element rule `b` | 600 | 600 |
+| 219 | `button "sendRemind"` | 309 | `button "sendRemind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 220 | `button "downloadDownload"` | 310 | `button "downloadDownload"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 239 | `a "INV-0149"` | 331 | `b "INV-0149"` | element rule `b` | 600 | 600 |
+| 251 | `a "INV-0148"` | 343 | `b "INV-0148"` | element rule `b` | 600 | 600 |
+| 263 | `a "INV-0147"` | 355 | `b "INV-0147"` | element rule `b` | 600 | 600 |
+| 275 | `a "INV-0146"` | 367 | `b "INV-0146"` | element rule `b` | 600 | 600 |
+| 287 | `a "INV-0145"` | 379 | `b "INV-0145"` | element rule `b` | 600 | 600 |
+| 299 | `a "INV-0144"` | 391 | `b "INV-0144"` | element rule `b` | 600 | 600 |
+| 301 | `span "5 days late"` | 393 | `b "5 days late"` | element rule `b` | 600 | 600 |
+| 311 | `a "INV-0143"` | 403 | `b "INV-0143"` | element rule `b` | 600 | 600 |
+| 313 | `span "9 days late"` | 405 | `b "9 days late"` | element rule `b` | 600 | 600 |
+| 323 | `a "INV-0142"` | 415 | `b "INV-0142"` | element rule `b` | 600 | 600 |
+| 340 | `a "Next"` | 433 | `a "Next"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 359 | `a "INV-0144"` | 454 | `b "INV-0144"` | element rule `b` | 600 | 600 |
+| 361 | `span "5 days late"` | 456 | `b "5 days late"` | element rule `b` | 600 | 600 |
+| 363 | `button "Remind"` | 458 | `button "Remind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 366 | `a "INV-0143"` | 461 | `b "INV-0143"` | element rule `b` | 600 | 600 |
+| 368 | `span "9 days late"` | 463 | `b "9 days late"` | element rule `b` | 600 | 600 |
+| 370 | `button "Remind"` | 465 | `button "Remind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 373 | `a "INV-0141"` | 468 | `b "INV-0141"` | element rule `b` | 600 | 600 |
+| 375 | `span "18 days late"` | 470 | `b "18 days late"` | element rule `b` | 600 | 600 |
+| 377 | `button "Remind"` | 472 | `button "Remind"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 383 | `button "Remind all 3"` | 479 | `button "Remind all 3"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 400 | `a "INV-0145"` | 498 | `b "INV-0145"` | element rule `b` | 600 | 600 |
+| 406 | `a "INV-0140"` | 504 | `b "INV-0140"` | element rule `b` | 600 | 600 |
+| 412 | `a "INV-0139"` | 510 | `b "INV-0139"` | element rule `b` | 600 | 600 |
+| 418 | `a "INV-0142"` | 516 | `b "INV-0142"` | element rule `b` | 600 | 600 |
+| 427 | `a "Next"` | 526 | `a "Next"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 435 | `div "2 drafts waiting"` | 534 | `b "2 drafts waiting"` | element rule `b` | 600 | 600 |
+| 437 | `button "Finish INV-0149"` | 536 | `button "Finish INV-0149"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 504 | `span "When does a client get a reminder on the..."` | 598 | `summary "When does a client get a reminder on the..."` | component rule `summary` | 600 | 600 |
+| 511 | `span "Can a client pay part of an invoice?"` | 602 | `summary "Can a client pay part of an invoice?"` | component rule `summary` | 600 | 600 |
+| 519 | `a "Alloy CSS"` | 608 | `b "alloy-sem"` | element rule `b` | 600 | 600 |
+| 520 | `a "See its source"` | none | none | dropped: the 2.0 page has no link `See its source`. The footer credits Alloy CSS 1.3.0 in its place (decision 9) | 600 | none |
+| 520 | `a "82 ready-made pages"` | none | none | dropped: the 2.0 page has no link `82 ready-made pages`. The footer credits Alloy CSS 1.3.0 in its place (decision 9) | 600 | none |
+| 540 | `label "Client"` | 625 | `label "Client"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
+| 555 | `label "Issue date"` | 640 | `label "Issue date"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
+| 560 | `legend "Payment due"` | 645 | `legend "Payment due"` | component rule `fieldset.choices > legend` | 600 | 600 |
+| 570 | `label "Work"` | 653 | `label "Work"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
+| 574 | `label "Hours"` | 657 | `label "Hours"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
+| 578 | `label "Rate ($)"` | 661 | `label "Rate ($)"` | component rule `label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant]))` | 600 | 600 |
+| 585 | `span "Note to the client"` | 667 | `summary "Note to the client"` | component rule `summary` | 600 | 600 |
+| 595 | `span "Email it to the client now"` | 677 | `span "Email it to the client now"` | page CSS rule `[data-page-switch] > span > span:first-child` | 600 | 600 |
+| 603 | `button "Cancel"` | 685 | `button "Cancel"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 604 | `button "Save draft"` | 686 | `button "Save draft"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
+| 605 | `button "Send invoice"` | 687 | `button "Send invoice"` | component rule `:where(button, a[data-variant], span[data-variant], label[data-variant])` | 600 | 600 |
 
-Rows per source kind: page CSS rule 6, component rule 32, element rule 29. Total 67.
+Rows per source kind: element rule 28, page CSS rule 4, dropped 3, component rule 32. Total 67.
 
 ## Inline styles
 
@@ -278,11 +278,11 @@ The 2.0 page has 5 `style` attributes. Each sets only a custom property.
 
 | 2.0 line | 2.0 value | Why it stays |
 | --- | --- | --- |
-| 214 | `--gap: var(--space-2)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
-| 219 | `--popover-width: 340px` | The kit rule reads the custom property (line 1338 `:where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside)))`). The value belongs to one element. |
-| 251 | `--gap: var(--space-4)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
-| 256 | `--gap: var(--space-2)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
-| 432 | `--gap: var(--space-2)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
+| 213 | `--gap: var(--space-2)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
+| 218 | `--popover-width: 340px` | The kit rule reads the custom property (line 1338 `:where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside)))`). The value belongs to one element. |
+| 250 | `--gap: var(--space-4)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
+| 255 | `--gap: var(--space-2)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
+| 431 | `--gap: var(--space-2)` | The kit rule reads the custom property (line 330 `.stack`; line 339 `.cluster`; line 348 `.grid`). The value belongs to one element. |
 
 ## Page CSS
 
@@ -379,7 +379,8 @@ Header over a numbers column. Plan section 7.12 says page CSS must line up this 
 ## Open issues
 
 - Rows from the `[data-tone]` rule in alloy.base (15 in text-secondary): this rule is neither an element rule nor a component rule. The ledger names it a tone rule.
-- Pairing by hand: 1.x line 448 (`text-muted`, "Last 90 days") pairs with 2.0 line 547. The script pairing chose the menu item at 2.0 line 301. The 2.0 page has two texts "Last 90 days", the 1.x page has one.
+- Pairing by hand (decision 9): the 2.0 footer has new text, so the text pairing cannot find three rows. 1.x lines 28 and 519 (`font-weight-600`, "Alloy CSS") pair with `<b>alloy-sem</b>` at 2.0 lines 170 and 608. 1.x line 518 (`text-muted`, the closing paragraph) pairs with 2.0 line 607.
+- Pairing by hand: 1.x line 448 (`text-muted`, "Last 90 days") pairs with 2.0 line 546. The script pairing chose the menu item at 2.0 line 300. The 2.0 page has two texts "Last 90 days", the 1.x page has one.
 - Pairing count mismatch, explained: 1.x lines 452, 456, 460, 464 pair with the `data` element. The `meter` after it holds the same fallback text, so the 2.0 page has two chains. The first chain is the `data` element.
 - Inline style, 1.x line 70: the cascade script did not name the 2.0 rule for the focus-state padding. It reads physical longhands only. Candidate rules are listed under Inline styles.
 - Page CSS rules 62 and 81 (hover): the removal test cannot hover, so it did not test them.
