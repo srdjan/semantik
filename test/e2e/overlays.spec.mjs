@@ -108,6 +108,7 @@ test.describe('dialog', () => {
     await button(page, 'New invoice').click();
     await expect(page.locator('#new-invoice')).toMatchAriaSnapshot(`
       - dialog "New invoice":
+        - /children: deep-equal
         - heading "New invoice" [level=2]
         - button "Close"
         - text: Client
@@ -277,6 +278,7 @@ test.describe('tooltip', () => {
     await expect(page.getByRole('button', { name: 'Archive INV-0149', exact: true })).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Duplicate INV-0149', exact: true })).toHaveCount(1);
     await expect(page.locator('#tips')).toMatchAriaSnapshot(`
+      - /children: deep-equal
       - button "Edit INV-0149"
       - link "Download INV-0149":
         - /url: "#"
@@ -341,6 +343,16 @@ test.describe('reduced motion', () => {
     expect(await startingTransform(page, 'showModal', '#new-invoice')).toBe('none');
     expect(await startingTransform(page, 'showPopover', '#account')).toBe('none');
     expect(await startingTransform(page, 'showPopover', '#sent')).toBe('none');
+  });
+
+  test('a dialog, a menu and a toast keep their opacity transition', async ({ page }) => {
+    await page.goto(url);
+    expect(await style(page, '#new-invoice', 'transition-property')).toBe('opacity, transform, display, overlay');
+    expect(await style(page, '#new-invoice', 'transition-duration')).toBe('0.2s, 0.2s, 0.2s, 0.2s');
+    expect(await style(page, '#account', 'transition-property')).toBe('opacity, transform, display, overlay');
+    expect(await style(page, '#account', 'transition-duration')).toBe('0.15s, 0.15s, 0.15s, 0.15s');
+    expect(await style(page, '#sent', 'transition-property')).toBe('opacity, transform, display, overlay');
+    expect(await style(page, '#sent', 'transition-duration')).toBe('0.2s, 0.2s, 0.2s, 0.2s');
   });
 
   // The reload follows the switch. In U5, without the reload, the switch did

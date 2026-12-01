@@ -1,5 +1,4 @@
 import { test } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
 import {
   applyTheme,
   blockRemote,
@@ -16,6 +15,7 @@ import {
   themes,
   widths,
 } from '../support/styles.mjs';
+import { recordJson } from '../support/record.mjs';
 
 const pages = ['example', 'components'];
 
@@ -47,8 +47,7 @@ test('records the 1.x baseline', async ({ browser }, testInfo) => {
   }
   await context.close();
 
-  mkdirSync(`${fixtures}baseline`, { recursive: true });
-  writeFileSync(`${fixtures}baseline/${testInfo.project.name}.json`, `${JSON.stringify(baseline, null, 2)}\n`);
+  recordJson(`${fixtures}baseline/${testInfo.project.name}.json`, baseline);
 });
 
 // The box of each example entry at the three widths, in the light theme. The icon
@@ -72,6 +71,5 @@ test('records the 1.x geometry', async ({ browser }, testInfo) => {
   }
   await context.close();
 
-  mkdirSync(`${fixtures}baseline`, { recursive: true });
-  writeFileSync(`${fixtures}baseline/geometry-${testInfo.project.name}.json`, `${JSON.stringify(geometry, null, 2)}\n`);
+  recordJson(`${fixtures}baseline/geometry-${testInfo.project.name}.json`, geometry);
 });

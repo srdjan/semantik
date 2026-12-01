@@ -117,6 +117,14 @@ const forcedColours = {
   },
 };
 
+// The outline colour of a focused chip label and a focused link. Bundled WebKit
+// keeps the author colours (measured in U11d).
+const focusColours = {
+  chromium: { chip: 'rgb(0, 0, 0)', link: 'rgba(5, 0, 73, 0.8)' },
+  firefox: { chip: 'rgb(0, 0, 0)', link: 'rgb(0, 0, 238)' },
+  webkit: { chip: 'rgb(54, 19, 134)', link: 'rgb(54, 19, 134)' },
+};
+
 test.describe('with forced colours', () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
@@ -131,11 +139,27 @@ test.describe('with forced colours', () => {
 
   test('a focused checkbox and a focused text field draw a solid 2px outline in CanvasText', async ({ page }) => {
     await page.locator('#remember').focus();
+    await expect(page.locator('#remember')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('#remember')).toHaveCSS('outline-width', '2px');
     await expect(page.locator('#remember')).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
     await page.locator('#email-plain').focus();
     await expect(page.locator('#email-plain')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('#email-plain')).toHaveCSS('outline-width', '2px');
     await expect(page.locator('#email-plain')).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
+  });
+
+  test('a focused choice chip draws a solid 2px outline on its label', async ({ page, browserName }) => {
+    await page.locator('#chip-plain input').focus();
+    await expect(page.locator('#chip-plain')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('#chip-plain')).toHaveCSS('outline-width', '2px');
+    await expect(page.locator('#chip-plain')).toHaveCSS('outline-color', focusColours[browserName].chip);
+  });
+
+  test('a focused link draws a solid 2px outline', async ({ page, browserName }) => {
+    await page.locator('#plain-link').focus();
+    await expect(page.locator('#plain-link')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('#plain-link')).toHaveCSS('outline-width', '2px');
+    await expect(page.locator('#plain-link')).toHaveCSS('outline-color', focusColours[browserName].link);
   });
 
   test('the checked choice is filled with Highlight and an unchecked choice keeps a white fill', async ({ page, browserName }) => {

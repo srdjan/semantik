@@ -1,7 +1,7 @@
 // U0 platform probes (plan sections 5.6, 7.8 and 9). Writes the measured
 // results per engine to test/fixtures/platform/<project>.json.
 import { test } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { recordJson } from '../support/record.mjs';
 
 const css = 'test/fixtures/1x/alloy.css';
 
@@ -134,6 +134,5 @@ test('platform probes', async ({ page, browser, browserName }, testInfo) => {
   result.touchHover.hashAfterTap = await touchPage.evaluate(() => location.hash);
   await touch.close();
 
-  mkdirSync('test/fixtures/platform', { recursive: true });
-  writeFileSync(`test/fixtures/platform/${testInfo.project.name}.json`, JSON.stringify(result, null, 2) + '\n');
+  recordJson(`test/fixtures/platform/${testInfo.project.name}.json`, result);
 });

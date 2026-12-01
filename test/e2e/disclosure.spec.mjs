@@ -266,9 +266,30 @@ const forcedTabs = {
   webkit: { checked: 'rgba(128, 188, 254, 0.6)', unchecked: 'rgb(255, 255, 255)' },
 };
 
+// The outline colour of a focused tab label and a focused toggle label.
+const forcedFocus = {
+  chromium: 'rgb(0, 0, 0)',
+  firefox: 'rgb(0, 0, 0)',
+  webkit: 'rgb(54, 19, 134)',
+};
+
 test.describe('with forced colours', () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
+  });
+
+  test('a focused tab draws a solid 2px outline on its label', async ({ page, browserName }) => {
+    await page.locator('#tab-overdue').focus();
+    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('outline-width', '2px');
+    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('outline-color', forcedFocus[browserName]);
+  });
+
+  test('a focused toggle draws a solid 2px outline on its label', async ({ page, browserName }) => {
+    await page.locator('label.toggle input').focus();
+    await expect(page.locator('label.toggle')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('label.toggle')).toHaveCSS('outline-width', '2px');
+    await expect(page.locator('label.toggle')).toHaveCSS('outline-color', forcedFocus[browserName]);
   });
 
   test('the checked tab and an unchecked tab draw their bottom borders in other colours', async ({ page, browserName }) => {

@@ -86,6 +86,7 @@ for (const { width, padding } of headerCases) {
     const header = page.locator('.shell > header');
     await expect(header).toHaveCSS('padding', padding);
     await expect(header).toHaveCSS('column-gap', '12px');
+    await expect(header).toHaveCSS('row-gap', '12px');
     await expect(header).toHaveCSS('position', 'sticky');
     await expect(header).toHaveCSS('top', '0px');
     await expect(header).toHaveCSS('z-index', '2');
