@@ -288,6 +288,12 @@
     [data-page-bulk] {
       background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
     }
+    /* The measured header height. */
+    [data-page-bulk-bar] {
+      position: sticky;
+      inset-block-start: 65px;
+      z-index: 1;
+    }
     /* 218: the count text is dark accent, and it takes the whole row up to 576px. */
     [data-page-bulk] > b {
       margin-inline-end: auto;
@@ -613,7 +619,7 @@
               </menu>
             </div>
             <!-- role="status": screen readers announce the bar when it appears. -->
-            <div role="status">
+            <div role="status" data-page-bulk-bar>
               <div class="cluster" data-show="on" data-page-bulk>
                 <b>Selected invoices</b>
                 <button type="button" data-size="sm"

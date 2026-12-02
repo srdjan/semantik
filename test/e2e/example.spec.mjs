@@ -50,3 +50,26 @@ test('at 375px each Remind button of the Overdue table is visible', async ({ pag
   await expect(remind).toHaveCount(3);
   await expect(remind.filter({ visible: true })).toHaveCount(3);
 });
+
+// Ticking a row swaps the toolbar for the bulk bar, which is 20px shorter on a touch
+// screen. Chromium and Firefox keep the row in place by scroll anchoring. WebKit has
+// no scroll anchoring, so its row moves up by 20px.
+const rowTopAfterTick = { chromium: 179, firefox: 179, webkit: 159 };
+
+test.describe('with a touch screen at 375px', () => {
+  test.use({ hasTouch: true });
+
+  test('the bulk bar sticks under the header while its row is in view', async ({ page, browserName }) => {
+    await openExample(page, 375, 812);
+    await page.evaluate(() => scrollTo(0, 2000));
+    const measure = () =>
+      page.evaluate(() => ({
+        header: document.querySelector('header').getBoundingClientRect().bottom,
+        bar: document.querySelector('[data-page-bulk]').getBoundingClientRect().top,
+        row: document.querySelector('#invoices tbody tr:nth-child(7)').getBoundingClientRect().top,
+      }));
+    expect(await measure()).toEqual({ header: 65, bar: 0, row: 179 });
+    await page.locator('#invoices tbody tr').nth(6).getByRole('checkbox').check();
+    expect(await measure()).toEqual({ header: 65, bar: 65, row: rowTopAfterTick[browserName] });
+  });
+});
