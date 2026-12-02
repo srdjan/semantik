@@ -515,8 +515,7 @@ control, a button, a `details` or only a `data` element.
         <th role="columnheader">Due</th>
         <th role="columnheader">Status</th>
         <th role="columnheader">Amount</th>
-        <th role="columnheader"
-          data-hide="stacked"><span class="visually-hidden">Actions</span></th>
+        <th role="columnheader"><span class="visually-hidden">Actions</span></th>
       </tr>
     </thead>
     <tbody role="rowgroup">
@@ -529,7 +528,7 @@ control, a button, a `details` or only a `data` element.
           data-label="Status"><span class="badge" data-tone="danger">Overdue</span></td>
         <td role="cell"
           data-label="Amount"><data value="1980">$1,980.00</data></td>
-        <td role="cell" data-hide="stacked"><span class="cluster">
+        <td role="cell" data-label="Actions"><span class="cluster">
           <button type="button" data-variant="ghost" data-size="sm" aria-label="Edit INV-0144" data-tooltip="Edit" data-placement="up"><i class="material-icons" aria-hidden="true">edit</i></button>
         </span></td>
       </tr>

@@ -300,6 +300,9 @@ function markupRules(element, report, byId) {
     for (let up = element.parent; up; up = up.parent) inside ||= up === popover;
     if (!inside) report(element.line, `<${tag}> toggles the status popover #${target.value}: add popovertargetaction="show"`);
   }
+  if (tag === 'td' && attrOf(element, 'data-hide')?.value === 'stacked' && below(element).some((inner) => ['button', 'a'].includes(inner.tag))) {
+    report(element.line, 'td[data-hide="stacked"] hides a button or link when the table stacks');
+  }
   const closeButton = tag === 'button' && element.parent.tag === 'header' && element.parent.children[element.parent.children.indexOf(element) + 1]?.tag === 'search';
   if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search') && !closeButton) {
     report(element.line, 'data-show="focus" is not inside search or a button directly before it');

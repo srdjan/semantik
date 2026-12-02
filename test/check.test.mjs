@@ -470,6 +470,21 @@ test('table[data-stack] needs role="table"', () => {
   ]);
 });
 
+test('a td[data-hide="stacked"] cannot hold a button or a link', () => {
+  const html = `<table><tbody><tr>
+<td data-hide="stacked"><button type="button">A</button></td>
+<td data-hide="stacked"><span><a href="/x">B</a></span></td>
+<td data-hide="stacked">text</td>
+<td data-label="Actions"><button type="button">C</button></td>
+<td><a href="/y">D</a></td>
+</tr></tbody></table>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  td[data-hide="stacked"] hides a button or link when the table stacks',
+    'a.html:3  td[data-hide="stacked"] hides a button or link when the table stacks',
+    ...P2,
+  ]);
+});
+
 test('a td without data-label in table[data-stack] is not a problem', () => {
   const html = '<table data-stack role="table"><tbody><tr><td>title</td><td>a</td></tr></tbody></table>';
   assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
