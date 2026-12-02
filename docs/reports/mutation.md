@@ -1,6 +1,6 @@
 # Mutation report for the checker
 
-Stryker mutates `bin/check.mjs` and `bin/vocabulary.mjs`. The test runner is `node --test test/check.test.mjs`. The command is `npm run test:mutation`.
+Stryker mutates `bin/check.mjs` and `bin/vocabulary.mjs`. The test runner is `node --test test/check.test.mjs`. The command is `npm run test:mutation`. The section "UX audit: the U1 rules and the CLI" also covers `bin/cli.mjs`.
 
 ## Result
 
@@ -101,6 +101,42 @@ The first run used 8 workers and took 32 minutes 50 seconds. The load average wa
 Before the second run, each new test was run against its mutant by hand: each mutant failed exactly the new test, and `193:42` passed all tests.
 
 The second run used 4 workers and a timeout of 30 seconds. It took 59 minutes 58 seconds, at a load average of 10 at the start and 14 at the end. The section "Result" gives its table. All 28 timeouts are in `bin/check.mjs`, on lines that hold a loop or a position in the text. So the timeouts are probably endless loops, not load. Each of the six killable mutants above has the status Killed in this run.
+
+## UX audit: the U1 rules and the CLI
+
+The UX audit unit U1 added two markup rules to `bin/check.mjs` and changed `bin/cli.mjs`. These runs mutated only the U1 lines of the checker, and the CLI.
+
+### The U1 markup rules
+
+The command is `npx stryker run --concurrency 4 --mutate "bin/check.mjs:294-305,bin/check.mjs:318-322"`. The first run gave 78 mutants: 72 killed and 6 survivors. It took 1 minute 24 seconds. A run on lines 335 and 365-368 killed all 4 mutants. This list gives the outcome for each survivor.
+
+- `bin/check.mjs:298:7`, ConditionalExpression: the mutant removes the check that the opener is a `button` or an `input`. A `div` with `popovertarget` then gets the status-toggle report. The test "popovertarget on a div, or on a target without the popover attribute, is not a status toggle" covers it.
+- `bin/check.mjs:298:55`, ConditionalExpression and OptionalChaining: the first mutant removes the check for `popover="manual"` on the target. The second mutant crashes on a target without a `popover` attribute. The same test covers both.
+- `bin/check.mjs:303:7`, ConditionalExpression: the mutant removes the check that the cell is a `td`. A `div` with `data-hide="stacked"` that holds a button then gets the stacked-cell report. The test "a th[data-hide="stacked"] cannot hold a button or a link" covers it.
+- `bin/check.mjs:321:9`, ConditionalExpression and LogicalOperator: with either mutant, the id map keeps the last element with a repeated id. The browser resolves `popovertarget` to the first element with the id. The test "popovertarget names the first element with a repeated id" covers both.
+
+The `th` test also found a gap in the rule. The kit hides a `th` with `data-hide="stacked"` as well as a `td` (`scss/components/_table.scss:180`). The rule checked only `td`. Now it checks both, and the report names the tag.
+
+The second run, with the three new tests and the `th` fix, killed all 78 mutants.
+
+### The CLI
+
+`npm run test:mutation` does not mutate `bin/cli.mjs`. A separate config does: `testRunner: 'command'`, `commandRunner: { command: 'node --test test/cli.test.mjs' }`, `coverageAnalysis: 'off'`, `mutate: ['bin/cli.mjs']` and `concurrency: 4`. The command is `npx stryker run` with the path of that config.
+
+The first run gave 62 mutants: 53 killed and 9 survivors. One survivor is equivalent:
+
+- `bin/cli.mjs:30:47`, StringLiteral: the CLI sets `process.argv[1]` to the path of `check.mjs` before the import. `check.mjs` reads only `process.argv.slice(2)`, so no output depends on `argv[1]`.
+
+New tests in `test/cli.test.mjs` cover the other 8 survivors:
+
+- Five mutants in the `--to` logic: no test ran `skill --to` with a folder. The test "skill --to a folder copies the skill there" covers them.
+- The copy-path mutant replaces `"alloy-css"` with an empty string. The old test checked only that a folder exists. Now each test checks for `.claude/skills/alloy-css/SKILL.md`.
+- The `|| "."` mutant: the test "skill --to the current folder says ./ and Added, because the skill was not there" covers it.
+- The `"Updated"` mutant: the test "a second skill run says Updated" covers it.
+
+The `--to .` test found a defect. The CLI said "Updated" when the target folder existed, also when the folder did not hold the skill. In an empty project, `skill --to .` printed "Updated the semantic skill in ./". Now the CLI looks for `SKILL.md` in the target folder.
+
+The second run gave 62 mutants: 61 killed and 1 survivor, a score of 98.41. The survivor is the equivalent mutant at `bin/cli.mjs:30:47`.
 
 ## Run time
 
