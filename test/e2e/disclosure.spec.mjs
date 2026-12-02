@@ -67,6 +67,58 @@ test.describe('tabs', () => {
     await expect(tab).toHaveCSS('outline-width', '2px');
     await expect(tab).toHaveCSS('outline-offset', '2px');
   });
+
+  // D2 B: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
+  test.describe('link tabs', () => {
+    const tabLook = (page, selector) =>
+      page.evaluate((sel) => {
+        const style = getComputedStyle(document.querySelector(sel));
+        return ['color', 'border-bottom-color', 'border-bottom-width', 'font-weight', 'padding-top', 'padding-bottom', 'text-decoration-line', 'white-space'].map(
+          (property) => style.getPropertyValue(property),
+        );
+      }, selector);
+
+    test.beforeEach(async ({ page }) => {
+      await page.evaluate(() => {
+        document.querySelector('main').insertAdjacentHTML(
+          'beforeend',
+          '<div class="tabs" id="links"><nav aria-label="Invoices"><a href="#all" id="link-all" aria-current="page">All <span>12</span></a><a href="#overdue" id="link-overdue">Overdue <span>3</span></a></nav><section><p>The list</p></section></div>',
+        );
+      });
+    });
+
+    test('the current link has the look of the chosen radio tab', async ({ page }) => {
+      expect(await tabLook(page, '#link-all')).toEqual(await tabLook(page, '.tabs label:has(> input[checked])'));
+      expect(await tabLook(page, '#link-all')).toEqual(['rgb(118, 73, 223)', 'rgb(118, 73, 223)', '2px', '600', '12px', '12px', 'none', 'nowrap']);
+    });
+
+    test('another link has the look of an unchosen radio tab', async ({ page }) => {
+      expect(await tabLook(page, '#link-overdue')).toEqual(await tabLook(page, '.tabs label:has(#tab-overdue)'));
+      expect(await tabLook(page, '#link-overdue')).toEqual(['rgb(84, 91, 109)', 'rgba(0, 0, 0, 0)', '2px', '600', '12px', '12px', 'none', 'nowrap']);
+    });
+
+    test('the row scrolls sideways with a gap, and the count has the label count look', async ({ page }) => {
+      await expect(page.locator('#links > nav')).toHaveCSS('display', 'flex');
+      await expect(page.locator('#links > nav')).toHaveCSS('column-gap', '24px');
+      await expect(page.locator('#links > nav')).toHaveCSS('border-bottom-width', '1px');
+      await expect(page.locator('#links > nav')).toHaveCSS('overflow-x', 'auto');
+      await expect(page.locator('#link-all > span')).toHaveCSS('font-weight', '500');
+      await expect(page.locator('#link-all > span')).toHaveCSS('margin-left', '4px');
+    });
+
+    test('a keyboard focus on a link draws a 2px outline in the focus ring colour', async ({ page }) => {
+      await page.keyboard.press('Shift');
+      await page.locator('#link-overdue').focus();
+      await expect(page.locator('#link-overdue')).toHaveCSS('outline-color', focusRing);
+      await expect(page.locator('#link-overdue')).toHaveCSS('outline-style', 'solid');
+      await expect(page.locator('#link-overdue')).toHaveCSS('outline-width', '2px');
+      await expect(page.locator('#link-overdue')).toHaveCSS('outline-offset', '2px');
+    });
+
+    test('the section shows, because no radio is chosen', async ({ page }) => {
+      await expect(page.locator('#links > section')).toHaveCSS('display', 'block');
+    });
+  });
 });
 
 // Flow "Bulk bar".
@@ -295,6 +347,17 @@ test.describe('with forced colours', () => {
   test('the checked tab and an unchecked tab draw their bottom borders in other colours', async ({ page, browserName }) => {
     await expect(page.locator('.tabs label:has(> input[checked])')).toHaveCSS('border-bottom-color', forcedTabs[browserName].checked);
     await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('border-bottom-color', forcedTabs[browserName].unchecked);
+  });
+
+  test('a link tab draws its bottom border in Canvas, and the current link in Highlight', async ({ page, browserName }) => {
+    await page.evaluate(() => {
+      document.querySelector('main').insertAdjacentHTML(
+        'beforeend',
+        '<div class="tabs" id="links"><nav aria-label="Invoices"><a href="#all" id="link-all" aria-current="page">All</a><a href="#overdue" id="link-overdue">Overdue</a></nav><section><p>The list</p></section></div>',
+      );
+    });
+    await expect(page.locator('#link-all')).toHaveCSS('border-bottom-color', forcedTabs[browserName].checked);
+    await expect(page.locator('#link-overdue')).toHaveCSS('border-bottom-color', forcedTabs[browserName].unchecked);
   });
 
   test('the chevron and the search icon draw in CanvasText', async ({ page }) => {

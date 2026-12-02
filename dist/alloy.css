@@ -1104,7 +1104,7 @@
     border: 1px solid var(--color-border-subtle);
     border-radius: 12px;
   }
-  .tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup] {
+  .tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup], .tabs > nav:first-child, .tabs > :first-child nav {
     display: flex;
     gap: var(--space-6);
     padding-inline: var(--space-5);
@@ -1113,10 +1113,10 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .tabs > [role=radiogroup]:first-child::-webkit-scrollbar, .tabs > :first-child [role=radiogroup]::-webkit-scrollbar {
+  .tabs > [role=radiogroup]:first-child::-webkit-scrollbar, .tabs > :first-child [role=radiogroup]::-webkit-scrollbar, .tabs > nav:first-child::-webkit-scrollbar, .tabs > :first-child nav::-webkit-scrollbar {
     display: none;
   }
-  .tabs [role=radiogroup] > label {
+  .tabs [role=radiogroup] > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
     display: block;
     position: relative;
     cursor: pointer;
@@ -1127,13 +1127,14 @@
     white-space: nowrap;
     color: var(--color-text-secondary);
     border-bottom: 2px solid transparent;
+    text-decoration: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    .tabs [role=radiogroup] > label:hover {
+    .tabs [role=radiogroup] > label:hover, .tabs > nav:first-child > a:hover, .tabs > :first-child nav > a:hover {
       color: var(--color-text-primary);
     }
   }
-  .tabs [role=radiogroup] > label:has(> input:checked) {
+  .tabs [role=radiogroup] > label:has(> input:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
     color: var(--ink-primary-1, var(--color-primary-1));
     border-bottom-color: var(--color-primary-1);
   }
@@ -1142,14 +1143,14 @@
     outline-offset: 2px;
   }
   @media (forced-colors: active) {
-    .tabs [role=radiogroup] > label {
+    .tabs [role=radiogroup] > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
       border-bottom-color: Canvas;
     }
-    .tabs [role=radiogroup] > label:has(> input:checked) {
+    .tabs [role=radiogroup] > label:has(> input:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
       border-bottom-color: Highlight;
     }
   }
-  .tabs [role=radiogroup] > label > span {
+  .tabs [role=radiogroup] > label > span, .tabs > nav:first-child > a > span, .tabs > :first-child nav > a > span {
     margin-inline-start: var(--space-1);
     font-weight: 500;
     color: var(--color-text-muted);
