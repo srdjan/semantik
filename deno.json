@@ -1,0 +1,9 @@
+{
+  "tasks": {
+    "dev": "deno run --allow-read --allow-write --allow-env --watch=scss/ --no-clear-screen build.mjs & deno run --allow-net --allow-read dev.ts"
+  },
+  "imports": {
+    "@std/fs": "jsr:@std/fs@^1",
+    "@std/http": "jsr:@std/http@^1"
+  }
+}
