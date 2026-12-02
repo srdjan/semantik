@@ -4,7 +4,7 @@
 // test/fixtures/2x/overlays.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test, expect } from '@playwright/test';
-import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions, prependStyle } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -405,5 +405,18 @@ test.describe('closed panel with a layout class', () => {
     await page.locator('#before-closed-panel').focus();
     await page.keyboard.press(tabKey[testInfo.project.name.replace(/-nojs$/, '')]);
     expect(await page.evaluate(() => document.activeElement.id)).toBe('after-closed-panel');
+  });
+});
+
+// A search with popover is not an anchored panel. The panel rule hides a closed
+// panel with !important, so a page rule could not show a closed search.
+test.describe('search with popover', () => {
+  test('a page rule shows a closed search', async ({ page }) => {
+    await open(page, 1280);
+    await prependStyle(page, 'search[popover] { display: block; }');
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('beforeend', '<search id="closed-search" popover><form><input type="search" aria-label="Find"></form></search>');
+    });
+    expect(await style(page, '#closed-search', 'display')).toBe('block');
   });
 });

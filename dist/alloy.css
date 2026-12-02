@@ -1318,7 +1318,7 @@
   }
 }
 @layer alloy.components {
-  :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+  :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
     padding: 0;
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
@@ -1328,49 +1328,49 @@
     overflow-y: auto;
     transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
   }
-  :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+  :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
     opacity: 0;
   }
   @starting-style {
-    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):popover-open {
       opacity: 0;
     }
   }
   @media (width < 769px) {
-    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
       inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
       margin: 0;
       inline-size: auto;
       max-block-size: 70vh;
     }
-    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
       transform: translateY(12px);
     }
     @starting-style {
-      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):popover-open {
         transform: translateY(12px);
       }
     }
-    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside)))::backdrop {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside)))::backdrop {
       background-color: rgba(0, 0, 0, 0.4);
     }
   }
   @media (width >= 769px) {
-    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
       inline-size: var(--popover-width, fit-content);
       min-inline-size: 220px;
       max-block-size: 70vh;
     }
-    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
       transform: translateY(-4px);
     }
     @starting-style {
-      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):popover-open {
         transform: translateY(-4px);
       }
     }
     @supports (position-area: block-end) {
-      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))) {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
         inset: auto;
         margin: 0;
         margin-block-start: var(--space-1);
@@ -1378,17 +1378,17 @@
         position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
         min-inline-size: max(220px, anchor-size(width));
       }
-      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside)))[data-placement=end] {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside)))[data-placement=end] {
         position-area: block-end span-inline-start;
       }
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))), :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))), :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
       transform: none;
     }
     @starting-style {
-      :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):popover-open {
+      :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):popover-open {
         transform: none;
       }
     }
@@ -1428,7 +1428,7 @@
   }
 }
 @layer alloy.utilities {
-  :where([popover]:not([popover=manual], [role=status], [role=alert], .shell > :is(nav, aside))):not(:popover-open) {
+  :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
     display: none !important;
   }
 }

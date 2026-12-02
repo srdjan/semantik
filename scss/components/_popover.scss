@@ -6,8 +6,9 @@
 // this partial hides a closed panel with !important. A running close transition
 // still beats !important, so the close motion plays.
 //
+// A search with popover is not a panel: the page styles it.
 // The selector weighs nothing, so a component rule or a page rule overrides it.
-$panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"], .shell > :is(nav, aside)))';
+$panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"], search, .shell > :is(nav, aside)))';
 
 @layer alloy.components {
   #{$panel} {
