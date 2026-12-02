@@ -422,6 +422,30 @@ test('data-tooltip needs an aria-label', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  <button> has data-tooltip but no aria-label', ...P1]);
 });
 
+test('a button that toggles a status popover needs popovertargetaction', () => {
+  const html = `<button popovertarget="note">A</button>
+<button popovertarget="note" popovertargetaction="show">B</button>
+<button popovertarget="note" popovertargetaction="hide">C</button>
+<button popovertarget="note" popovertargetaction="toggle">D</button>
+<button popovertarget="note" popovertargetaction>E</button>
+<input type="button" popovertarget="alarm" value="F">
+<button popovertarget="plain">G</button>
+<button popovertarget="gone">H</button>
+<button popovertarget="{{ id }}">I</button>
+<div id="note" popover="manual" role="status">
+  <button popovertarget="note">J</button>
+</div>
+<div id="alarm" popover="manual" role="alert"></div>
+<div id="plain" popover="manual"></div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:1  <button> toggles the status popover #note: add popovertargetaction="show"',
+    'a.html:4  <button> toggles the status popover #note: add popovertargetaction="show"',
+    'a.html:5  <button> toggles the status popover #note: add popovertargetaction="show"',
+    'a.html:6  <input> toggles the status popover #alarm: add popovertargetaction="show"',
+    ...P4,
+  ]);
+});
+
 test('a child of menu[popover] must be li, script or template', () => {
   const html = `<menu popover id="m">
   <li><a href="/a">A</a></li>

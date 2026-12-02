@@ -278,7 +278,7 @@ function checkValue(name, value, tag, kit, page) {
 }
 
 // What the markup rules say about one element.
-function markupRules(element, report) {
+function markupRules(element, report, byId) {
   const { tag } = element;
   const labelled = ['aria-label', ':aria-label', 'v-bind:aria-label'].some((name) => attrOf(element, name));
   if (attrOf(element, 'data-tooltip') && !labelled) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
@@ -290,6 +290,15 @@ function markupRules(element, report) {
   }
   if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && below(element).some((inner) => attrOf(inner, 'data-skeleton'))) {
     report(element.line, 'aria-busy="true" region has data-skeleton children but no inert');
+  }
+  const target = attrOf(element, 'popovertarget');
+  const popover = target?.value != null && !TEMPLATE.test(target.value) ? byId.get(target.value) : undefined;
+  const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value);
+  const action = attrOf(element, 'popovertargetaction')?.value;
+  if (['button', 'input'].includes(tag) && popover && attrOf(popover, 'popover')?.value === 'manual' && status && !['show', 'hide'].includes(action)) {
+    let inside = false;
+    for (let up = element.parent; up; up = up.parent) inside ||= up === popover;
+    if (!inside) report(element.line, `<${tag}> toggles the status popover #${target.value}: add popovertargetaction="show"`);
   }
   const closeButton = tag === 'button' && element.parent.tag === 'header' && element.parent.children[element.parent.children.indexOf(element) + 1]?.tag === 'search';
   if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search') && !closeButton) {
@@ -303,6 +312,11 @@ function problemsIn(text, kit) {
   // A page's own <style> block counts as defined, for that page.
   const page = newVocabulary();
   const elements = parse(text);
+  const byId = new Map();
+  for (const element of elements) {
+    const id = attrOf(element, 'id')?.value;
+    if (id && !byId.has(id)) byId.set(id, element);
+  }
   for (const element of elements) if (element.tag === 'style') readCss(element.raw, page);
   const kitNames = [...kit.names].sort((a, b) => b.length - a.length);
   const seen = new Set();
@@ -332,7 +346,7 @@ function problemsIn(text, kit) {
         if (kitName) report(line, `${name} starts with the kit attribute ${kitName}`);
       }
     }
-    markupRules(element, report);
+    markupRules(element, report, byId);
   }
   return found.sort((a, b) => a.line - b.line);
 }
