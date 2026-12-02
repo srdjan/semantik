@@ -33,12 +33,14 @@ if (command === "check") {
     `Other AI tools: point your AGENTS.md or rules file at ${shown}/SKILL.md.`,
   );
 } else {
-  console.log("usage:");
-  console.log(
+  const usage = [
+    "usage:",
     "  npx semantic skill [--to folder]   add the Claude skill to this project",
-  );
-  console.log(
     "  npx semantic check [paths...]      check classes, data attributes and markup rules",
-  );
-  process.exit(command ? 1 : 0);
+  ];
+  if (command) {
+    console.error(`Unknown command: ${command}\n${usage.join("\n")}`);
+    process.exit(2);
+  }
+  console.log(usage.join("\n"));
 }
