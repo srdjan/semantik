@@ -102,3 +102,9 @@ test('the Overdue radio has the name "Overdue 3"', async ({ page }) => {
   await openExample(page, 1280);
   await expect(page.getByRole('radio', { name: 'Overdue 3', exact: true })).toHaveCount(1);
 });
+
+test('the Client field has the focus when the New invoice dialog opens', async ({ page }) => {
+  await openExample(page, 1280);
+  await page.getByRole('button', { name: 'New invoice', exact: true }).click();
+  await expect(page.locator('#client')).toBeFocused();
+});
