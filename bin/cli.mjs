@@ -14,13 +14,29 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const [command, ...rest] = process.argv.slice(2);
 
+const usage = [
+  "usage:",
+  "  npx semantic skill [--to folder]   add the Claude skill to this project",
+  "  npx semantic check [paths...]      check classes, data attributes and markup rules",
+].join("\n");
+
+// A usage error goes to stderr with exit code 2.
+function fail(message) {
+  console.error(`${message}\n${usage}`);
+  process.exit(2);
+}
+
 if (command === "check") {
   process.argv = [process.argv[0], join(here, "check.mjs"), ...rest];
   await import("./check.mjs");
 } else if (command === "skill") {
   const toFlag = rest.indexOf("--to");
-  const target = toFlag >= 0 && rest[toFlag + 1]
-    ? rest[toFlag + 1]
+  const folder = rest[toFlag + 1];
+  if (toFlag >= 0 && (!folder || folder.startsWith("--"))) {
+    fail("semantic skill: --to needs a folder");
+  }
+  const target = toFlag >= 0
+    ? folder
     : join(".claude", "skills", "alloy-css");
   const replaced = existsSync(target);
   cpSync(join(here, "..", "ai", "alloy-css"), target, { recursive: true });
@@ -33,14 +49,6 @@ if (command === "check") {
     `Other AI tools: point your AGENTS.md or rules file at ${shown}/SKILL.md.`,
   );
 } else {
-  const usage = [
-    "usage:",
-    "  npx semantic skill [--to folder]   add the Claude skill to this project",
-    "  npx semantic check [paths...]      check classes, data attributes and markup rules",
-  ];
-  if (command) {
-    console.error(`Unknown command: ${command}\n${usage.join("\n")}`);
-    process.exit(2);
-  }
-  console.log(usage.join("\n"));
+  if (command) fail(`Unknown command: ${command}`);
+  console.log(usage);
 }

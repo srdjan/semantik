@@ -31,3 +31,24 @@ test('no command prints the usage to stdout and exits 0', () => {
 test('an unknown command prints its name and the usage to stderr and exits 2', () => {
   assert.deepEqual(run('frobnicate'), { code: 2, stdout: [''], stderr: ['Unknown command: frobnicate', ...USAGE], copied: false });
 });
+
+test('skill --to without a folder prints a usage error to stderr, exits 2 and copies nothing', () => {
+  assert.deepEqual(run('skill', '--to'), { code: 2, stdout: [''], stderr: ['semantic skill: --to needs a folder', ...USAGE], copied: false });
+});
+
+test('skill --to followed by an option prints a usage error and copies nothing', () => {
+  assert.deepEqual(run('skill', '--to', '--force'), { code: 2, stdout: [''], stderr: ['semantic skill: --to needs a folder', ...USAGE], copied: false });
+});
+
+test('skill copies the Claude skill into .claude/skills/alloy-css', () => {
+  assert.deepEqual(run('skill'), {
+    code: 0,
+    stdout: [
+      'Added the Alloy CSS skill in .claude/skills/alloy-css/',
+      'Claude Code uses it from your next session.',
+      'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
+    ],
+    stderr: [''],
+    copied: true,
+  });
+});
