@@ -1,0 +1,906 @@
+{
+  "chromium": {
+    "mobile": {
+      "materialIconsLoaded": true,
+      "onLoad": {
+        "open": false,
+        "active": "body",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      "tabTrail": [
+        "a",
+        "button[aria-label=Menu]",
+        "button[aria-label=Search]",
+        "button[aria-label=Notifications, 3 new]",
+        "button[aria-label=Account]",
+        "button",
+        "button",
+        "input[name=status]",
+        "input[name=q][aria-label=Filter invoices]",
+        "button"
+      ],
+      "tabEverOpensSearch": false,
+      "openerVisible": true,
+      "openerBox": {
+        "x": 68,
+        "y": 60,
+        "w": 40,
+        "h": 40
+      },
+      "afterOpen": {
+        "open": true,
+        "active": "input[name=q][aria-label=Search invoices and clients]",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "recentVisibleAfterOpen": {
+        "display": "block",
+        "w": 319,
+        "h": 160
+      },
+      "afterEscape": {
+        "open": false,
+        "active": "button[aria-label=Search]",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      "reopened": {
+        "open": true,
+        "active": "input[name=q][aria-label=Search invoices and clients]",
+        "searchBox": {
+          "x": 0,
+          "y": 0.08,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "afterClickOutsideAttempt": {
+        "open": true,
+        "active": "body",
+        "searchBox": {
+          "x": 12,
+          "y": 231.61,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "afterCloseButton": {
+        "open": true,
+        "active": "button[aria-label=Close search]",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "headerClosed": {
+        "header": {
+          "x": 0,
+          "y": 48,
+          "w": 375,
+          "h": 65
+        },
+        "children": [
+          {
+            "tag": "button",
+            "label": "Menu",
+            "box": {
+              "x": 16,
+              "y": 60,
+              "w": 40,
+              "h": 40
+            },
+            "display": "flex"
+          },
+          {
+            "tag": "button",
+            "label": "Search",
+            "box": {
+              "x": 68,
+              "y": 60,
+              "w": 40,
+              "h": 40
+            },
+            "display": "flex"
+          },
+          {
+            "tag": "search",
+            "label": null,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 568
+            },
+            "display": "block"
+          },
+          {
+            "tag": "div",
+            "label": null,
+            "box": {
+              "x": 271,
+              "y": 60,
+              "w": 88,
+              "h": 40
+            },
+            "display": "flex"
+          }
+        ]
+      }
+    },
+    "desktopProto": {
+      "materialIconsLoaded": true,
+      "onLoadRecentDisplay": "none",
+      "onLoadActive": "body",
+      "header": {
+        "x": 260,
+        "y": 32,
+        "w": 1020,
+        "h": 65
+      },
+      "search": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "input": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "searchDisplay": "none",
+      "searchPosition": "relative",
+      "recentDisplay": "none",
+      "buttons": [
+        {
+          "label": "Menu",
+          "visible": false
+        },
+        {
+          "label": "Search",
+          "visible": false
+        },
+        {
+          "label": "Close search",
+          "visible": false
+        },
+        {
+          "label": "Notifications, 3 new",
+          "visible": true
+        },
+        {
+          "label": "Account",
+          "visible": true
+        }
+      ],
+      "tabTrail": [
+        "a",
+        "a",
+        "a",
+        "button[Notifications, 3 new]",
+        "button[Account]",
+        "button",
+        "button",
+        "input[name=status]",
+        "input[name=q][Filter invoices]",
+        "button"
+      ],
+      "tabReachedInput": false,
+      "afterTab": {
+        "recentDisplay": "none",
+        "recentBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "links": [
+          "scheduleoverdue",
+          "scheduleLumen Architects",
+          "scheduleINV-0143"
+        ]
+      }
+    },
+    "desktopOrig": {
+      "materialIconsLoaded": true,
+      "onLoadRecentDisplay": "none",
+      "onLoadActive": "body",
+      "header": {
+        "x": 260,
+        "y": 32,
+        "w": 1020,
+        "h": 65
+      },
+      "search": {
+        "x": 284,
+        "y": 44,
+        "w": 480,
+        "h": 40
+      },
+      "input": {
+        "x": 284,
+        "y": 44,
+        "w": 480,
+        "h": 40
+      },
+      "searchDisplay": "block",
+      "searchPosition": "relative",
+      "recentDisplay": "none",
+      "buttons": [
+        {
+          "label": "Menu",
+          "visible": false
+        },
+        {
+          "label": "Close search",
+          "visible": false
+        },
+        {
+          "label": "Notifications, 3 new",
+          "visible": true
+        },
+        {
+          "label": "Account",
+          "visible": true
+        }
+      ],
+      "tabTrail": [
+        "a",
+        "a",
+        "a",
+        "input[name=q][Search invoices and clients]"
+      ],
+      "tabReachedInput": true,
+      "afterTab": {
+        "recentDisplay": "block",
+        "recentBox": {
+          "x": 284,
+          "y": 88,
+          "w": 480,
+          "h": 162
+        },
+        "searchBox": {
+          "x": 284,
+          "y": 44,
+          "w": 480,
+          "h": 40
+        },
+        "links": [
+          "scheduleoverdue",
+          "scheduleLumen Architects",
+          "scheduleINV-0143"
+        ]
+      }
+    },
+    "desktopSearchBoxEqual": false,
+    "desktopRecentBoxEqual": false
+  },
+  "firefox": {
+    "mobile": {
+      "materialIconsLoaded": true,
+      "onLoad": {
+        "open": false,
+        "active": "body",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      "tabTrail": [
+        "a",
+        "button[aria-label=Menu]",
+        "button[aria-label=Search]",
+        "button[aria-label=Notifications, 3 new]",
+        "button[aria-label=Account]",
+        "button",
+        "button",
+        "div[aria-label=Invoices]",
+        "input[name=status]",
+        "input[name=q][aria-label=Filter invoices]"
+      ],
+      "tabEverOpensSearch": false,
+      "openerVisible": true,
+      "openerBox": {
+        "x": 68,
+        "y": 60,
+        "w": 40,
+        "h": 40
+      },
+      "afterOpen": {
+        "open": true,
+        "active": "input[name=q][aria-label=Search invoices and clients]",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 568.4
+        }
+      },
+      "recentVisibleAfterOpen": {
+        "display": "block",
+        "w": 319,
+        "h": 160
+      },
+      "afterEscape": {
+        "open": false,
+        "active": "button[aria-label=Search]",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      "reopened": {
+        "open": true,
+        "active": "input[name=q][aria-label=Search invoices and clients]",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 568.4
+        }
+      },
+      "afterClickOutsideAttempt": {
+        "open": true,
+        "active": "body",
+        "searchBox": {
+          "x": 12,
+          "y": 231.6,
+          "w": 375,
+          "h": 568.4
+        }
+      },
+      "afterCloseButton": {
+        "open": true,
+        "active": "button[aria-label=Close search]",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 568.4
+        }
+      },
+      "headerClosed": {
+        "header": {
+          "x": 0,
+          "y": 48,
+          "w": 375,
+          "h": 65
+        },
+        "children": [
+          {
+            "tag": "button",
+            "label": "Menu",
+            "box": {
+              "x": 16,
+              "y": 60,
+              "w": 40,
+              "h": 40
+            },
+            "display": "flex"
+          },
+          {
+            "tag": "button",
+            "label": "Search",
+            "box": {
+              "x": 68,
+              "y": 60,
+              "w": 40,
+              "h": 40
+            },
+            "display": "flex"
+          },
+          {
+            "tag": "search",
+            "label": null,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 568
+            },
+            "display": "block"
+          },
+          {
+            "tag": "div",
+            "label": null,
+            "box": {
+              "x": 271,
+              "y": 60,
+              "w": 88,
+              "h": 40
+            },
+            "display": "flex"
+          }
+        ]
+      }
+    },
+    "desktopProto": {
+      "materialIconsLoaded": true,
+      "onLoadRecentDisplay": "none",
+      "onLoadActive": "body",
+      "header": {
+        "x": 260,
+        "y": 32,
+        "w": 1020,
+        "h": 65
+      },
+      "search": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "input": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "searchDisplay": "none",
+      "searchPosition": "relative",
+      "recentDisplay": "none",
+      "buttons": [
+        {
+          "label": "Menu",
+          "visible": false
+        },
+        {
+          "label": "Search",
+          "visible": false
+        },
+        {
+          "label": "Close search",
+          "visible": false
+        },
+        {
+          "label": "Notifications, 3 new",
+          "visible": true
+        },
+        {
+          "label": "Account",
+          "visible": true
+        }
+      ],
+      "tabTrail": [
+        "a",
+        "a",
+        "a",
+        "button[Notifications, 3 new]",
+        "button[Account]",
+        "button",
+        "button",
+        "input[name=status]",
+        "input[name=q][Filter invoices]",
+        "button"
+      ],
+      "tabReachedInput": false,
+      "afterTab": {
+        "recentDisplay": "none",
+        "recentBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "links": [
+          "scheduleoverdue",
+          "scheduleLumen Architects",
+          "scheduleINV-0143"
+        ]
+      }
+    },
+    "desktopOrig": {
+      "materialIconsLoaded": true,
+      "onLoadRecentDisplay": "none",
+      "onLoadActive": "body",
+      "header": {
+        "x": 260,
+        "y": 32,
+        "w": 1020,
+        "h": 65
+      },
+      "search": {
+        "x": 284,
+        "y": 44,
+        "w": 480,
+        "h": 40
+      },
+      "input": {
+        "x": 284,
+        "y": 44,
+        "w": 480,
+        "h": 40
+      },
+      "searchDisplay": "block",
+      "searchPosition": "relative",
+      "recentDisplay": "none",
+      "buttons": [
+        {
+          "label": "Menu",
+          "visible": false
+        },
+        {
+          "label": "Close search",
+          "visible": false
+        },
+        {
+          "label": "Notifications, 3 new",
+          "visible": true
+        },
+        {
+          "label": "Account",
+          "visible": true
+        }
+      ],
+      "tabTrail": [
+        "a",
+        "a",
+        "a",
+        "input[name=q][Search invoices and clients]"
+      ],
+      "tabReachedInput": true,
+      "afterTab": {
+        "recentDisplay": "block",
+        "recentBox": {
+          "x": 284,
+          "y": 88,
+          "w": 480,
+          "h": 162
+        },
+        "searchBox": {
+          "x": 284,
+          "y": 44,
+          "w": 480,
+          "h": 40
+        },
+        "links": [
+          "scheduleoverdue",
+          "scheduleLumen Architects",
+          "scheduleINV-0143"
+        ]
+      }
+    },
+    "desktopSearchBoxEqual": false,
+    "desktopRecentBoxEqual": false
+  },
+  "webkit": {
+    "mobile": {
+      "materialIconsLoaded": true,
+      "onLoad": {
+        "open": false,
+        "active": "body",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      "tabTrail": [
+        "input[name=q][aria-label=Filter invoices]",
+        "div",
+        "summary",
+        "summary",
+        "body",
+        "input[name=q][aria-label=Filter invoices]",
+        "div",
+        "summary",
+        "summary",
+        "body"
+      ],
+      "tabEverOpensSearch": false,
+      "altTabTrail": [
+        "a",
+        "button[aria-label=Menu]",
+        "button[aria-label=Search]",
+        "button[aria-label=Notifications, 3 new]",
+        "button[aria-label=Account]",
+        "button",
+        "button",
+        "input[name=status]",
+        "input[name=q][aria-label=Filter invoices]",
+        "button"
+      ],
+      "altTabEverOpensSearch": false,
+      "openerVisible": true,
+      "openerBox": {
+        "x": 68,
+        "y": 60,
+        "w": 40,
+        "h": 40
+      },
+      "afterOpen": {
+        "open": true,
+        "active": "input[name=q][aria-label=Search invoices and clients]",
+        "searchBox": {
+          "x": 0,
+          "y": 11.1,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "recentVisibleAfterOpen": {
+        "display": "block",
+        "w": 319,
+        "h": 160
+      },
+      "afterEscape": {
+        "open": false,
+        "active": "body",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      "reopened": {
+        "open": true,
+        "active": "input[name=q][aria-label=Search invoices and clients]",
+        "searchBox": {
+          "x": 0,
+          "y": 0.04,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "afterClickOutsideAttempt": {
+        "open": true,
+        "active": "body",
+        "searchBox": {
+          "x": 12,
+          "y": 231.61,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "afterCloseButton": {
+        "open": true,
+        "active": "search#search-pop",
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 568.39
+        }
+      },
+      "headerClosed": {
+        "header": {
+          "x": 0,
+          "y": 48,
+          "w": 375,
+          "h": 65
+        },
+        "children": [
+          {
+            "tag": "button",
+            "label": "Menu",
+            "box": {
+              "x": 16,
+              "y": 60,
+              "w": 40,
+              "h": 40
+            },
+            "display": "flex"
+          },
+          {
+            "tag": "button",
+            "label": "Search",
+            "box": {
+              "x": 68,
+              "y": 60,
+              "w": 40,
+              "h": 40
+            },
+            "display": "flex"
+          },
+          {
+            "tag": "search",
+            "label": null,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 568
+            },
+            "display": "block"
+          },
+          {
+            "tag": "div",
+            "label": null,
+            "box": {
+              "x": 271,
+              "y": 60,
+              "w": 88,
+              "h": 40
+            },
+            "display": "flex"
+          }
+        ]
+      }
+    },
+    "desktopProto": {
+      "materialIconsLoaded": true,
+      "onLoadRecentDisplay": "none",
+      "onLoadActive": "body",
+      "header": {
+        "x": 260,
+        "y": 32,
+        "w": 1020,
+        "h": 65
+      },
+      "search": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "input": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "searchDisplay": "none",
+      "searchPosition": "relative",
+      "recentDisplay": "none",
+      "buttons": [
+        {
+          "label": "Menu",
+          "visible": false
+        },
+        {
+          "label": "Search",
+          "visible": false
+        },
+        {
+          "label": "Close search",
+          "visible": false
+        },
+        {
+          "label": "Notifications, 3 new",
+          "visible": true
+        },
+        {
+          "label": "Account",
+          "visible": true
+        }
+      ],
+      "tabTrail": [
+        "input[name=q][Filter invoices]",
+        "div",
+        "summary",
+        "summary",
+        "body",
+        "input[name=q][Filter invoices]",
+        "div",
+        "summary",
+        "summary",
+        "body"
+      ],
+      "tabReachedInput": false,
+      "afterTab": {
+        "recentDisplay": "none",
+        "recentBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "searchBox": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "links": [
+          "scheduleoverdue",
+          "scheduleLumen Architects",
+          "scheduleINV-0143"
+        ]
+      }
+    },
+    "desktopOrig": {
+      "materialIconsLoaded": true,
+      "onLoadRecentDisplay": "none",
+      "onLoadActive": "body",
+      "header": {
+        "x": 260,
+        "y": 32,
+        "w": 1020,
+        "h": 65
+      },
+      "search": {
+        "x": 284,
+        "y": 44,
+        "w": 480,
+        "h": 40
+      },
+      "input": {
+        "x": 284,
+        "y": 44,
+        "w": 480,
+        "h": 40
+      },
+      "searchDisplay": "block",
+      "searchPosition": "relative",
+      "recentDisplay": "none",
+      "buttons": [
+        {
+          "label": "Menu",
+          "visible": false
+        },
+        {
+          "label": "Close search",
+          "visible": false
+        },
+        {
+          "label": "Notifications, 3 new",
+          "visible": true
+        },
+        {
+          "label": "Account",
+          "visible": true
+        }
+      ],
+      "tabTrail": [
+        "input[name=q][Search invoices and clients]"
+      ],
+      "tabReachedInput": true,
+      "afterTab": {
+        "recentDisplay": "block",
+        "recentBox": {
+          "x": 284,
+          "y": 88,
+          "w": 480,
+          "h": 162
+        },
+        "searchBox": {
+          "x": 284,
+          "y": 44,
+          "w": 480,
+          "h": 40
+        },
+        "links": [
+          "scheduleoverdue",
+          "scheduleLumen Architects",
+          "scheduleINV-0143"
+        ]
+      }
+    },
+    "desktopSearchBoxEqual": false,
+    "desktopRecentBoxEqual": false
+  }
+}

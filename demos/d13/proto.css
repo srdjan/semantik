@@ -1,0 +1,49 @@
+/* D13 option A: the header search is a popover at every width. From 769px the
+   opener is shaped like a field, and the search opens as a centered panel. */
+@layer alloy.components {
+  @media (width < 769px) {
+    .shell > header > button[data-proto-opener] > span {
+      display: none;
+    }
+  }
+  @media (width >= 769px) {
+    .shell > header > button[data-proto-opener] {
+      flex: 1 1 auto;
+      max-inline-size: 480px;
+      justify-content: flex-start;
+      gap: var(--space-2);
+      border-radius: 20px;
+      background-color: var(--color-bg-sunken);
+      color: var(--color-text-muted);
+    }
+    .shell > header search[popover]:not(:popover-open) {
+      display: none;
+    }
+    .shell > header search[popover]:popover-open {
+      position: fixed;
+      inset: 64px 0 auto;
+      margin-inline: auto;
+      inline-size: min(560px, 100% - 32px);
+      max-inline-size: none;
+      padding: var(--space-3);
+      background-color: var(--color-bg-raised);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-3);
+    }
+    .shell > header search[popover]:popover-open > [data-show="focus"] {
+      position: static;
+      margin-top: var(--space-2);
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+  }
+}
+@layer alloy.utilities {
+  @media (width >= 769px) {
+    .shell > header > button[data-proto-opener]:has(+ search[popover]) {
+      display: inline-flex !important;
+    }
+  }
+}

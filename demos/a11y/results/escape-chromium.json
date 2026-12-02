@@ -1,0 +1,44 @@
+[
+ {
+  "el": "button Close search",
+  "inSearch": true,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "input Search invoices and clients",
+  "inSearch": true,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "a scheduleoverdue",
+  "inSearch": true,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "a scheduleLumen Archit",
+  "inSearch": true,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "a scheduleINV-0143",
+  "inSearch": true,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "button Notifications, 3 new",
+  "inSearch": false,
+  "covered": true,
+  "open": true
+ },
+ {
+  "el": "button Account",
+  "inSearch": false,
+  "covered": true,
+  "open": true
+ }
+]

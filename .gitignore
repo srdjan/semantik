@@ -25,7 +25,7 @@ Thumbs.db
 *.local
 
 # Demos and Playwright output
-demos/
+# demos/
 test-results/
 playwright-report/
 

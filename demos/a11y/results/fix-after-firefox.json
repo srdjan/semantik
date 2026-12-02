@@ -1,0 +1,31 @@
+{
+ "clickFocus": "Search",
+ "clickTabs": [
+  "Close search",
+  "Search invoices and clients",
+  "overdue",
+  "Lumen Architects",
+  "INV-0143",
+  "BODY",
+  "Search invoices and clients"
+ ],
+ "clickTabsOpen": true,
+ "body": "- document:\n  - banner:\n    - search:\n      - button \"Close search\"\n      - searchbox \"Search invoices and clients\"\n      - paragraph: Recent searches\n      - link \"overdue\":\n        - /url: \"#\"\n      - link \"Lumen Architects\":\n        - /url: \"#\"\n      - link \"INV-0143\":\n        - /url: \"#\"",
+ "clickEscOpen": false,
+ "clickEscFocus": "Search",
+ "closeOpen": false,
+ "closeFocus": "Search",
+ "keyFocus": "BODY",
+ "keyTabs": [
+  "Close search",
+  "Search invoices and clients",
+  "overdue",
+  "Lumen Architects",
+  "INV-0143",
+  "BODY",
+  "Search invoices and clients"
+ ],
+ "keyEscOpen": false,
+ "keyEscFocus": "Search",
+ "filterVisibleAfterClose": true
+}

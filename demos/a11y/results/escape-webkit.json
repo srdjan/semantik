@@ -1,0 +1,44 @@
+[
+ {
+  "el": "input Search invoices and clients",
+  "inSearch": true,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "input Filter invoices",
+  "inSearch": true,
+  "covered": true,
+  "open": true
+ },
+ {
+  "el": "div All invoices\n       ",
+  "inSearch": false,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "summary When does a client g",
+  "inSearch": false,
+  "covered": true,
+  "open": true
+ },
+ {
+  "el": "summary Can a client pay par",
+  "inSearch": false,
+  "covered": true,
+  "open": true
+ },
+ {
+  "el": "BODY",
+  "inSearch": false,
+  "covered": false,
+  "open": true
+ },
+ {
+  "el": "input Search invoices and clients",
+  "inSearch": true,
+  "covered": false,
+  "open": true
+ }
+]
