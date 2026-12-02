@@ -27,7 +27,7 @@ To rebuild the files, run `npm install` and then `npm run build`. A Sass project
 can `@use` the entry file `scss/alloy.scss`.
 
 To see the example and the test pages, run `deno task dev` and open
-http://localhost:8000. The home page links every HTML page in the clone. The task
+http://localhost:8080. The home page links every HTML page in the clone. The task
 rebuilds `dist/` when a file in `scss/` changes.
 
 ## A first page
