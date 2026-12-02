@@ -142,6 +142,38 @@
       }
     }
 
+    /* The header search: below 769px a popover that fills the screen. */
+    [data-page-search] {
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      margin: 0;
+      border: 0;
+      padding: var(--space-2) var(--space-3);
+      padding-inline-start: 44px;
+      color: inherit;
+      background-color: var(--color-bg-base);
+    }
+    [data-page-search] > button {
+      position: absolute;
+      top: var(--space-2);
+      inset-inline-start: var(--space-1);
+    }
+    @media (width >= 769px) {
+      [data-page-search] {
+        display: block;
+        inset: auto;
+        inline-size: auto;
+        block-size: auto;
+        max-inline-size: 480px;
+        padding: 0;
+        overflow: visible;
+        background: none;
+      }
+      [popovertarget="search-pop"] {
+        display: none;
+      }
+    }
     /* 62: the menu button keeps its 40px width. */
     [data-page-menu] {
       flex-shrink: 0;
@@ -482,10 +514,12 @@
           data-variant="ghost" data-tooltip data-hide="md-up"
           data-page-menu><i class="material-icons" aria-hidden="true">menu</i></button>
 
-        <!-- Search: a dropdown of recent searches; on a phone it takes the screen. -->
-        <button type="button" data-variant="ghost" data-show="focus"
-          aria-label="Close search"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
-        <search tabindex="-1">
+        <!-- Search: a dropdown of recent searches; below 769px a popover that fills the screen. -->
+        <button type="button" popovertarget="search-pop" aria-label="Search"
+          data-variant="ghost"><i class="material-icons" aria-hidden="true">search</i></button>
+        <search id="search-pop" popover tabindex="-1" data-page-search>
+          <button type="button" popovertarget="search-pop" popovertargetaction="hide"
+            aria-label="Close search" data-variant="ghost"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
           <form action="#">
             <input type="search" name="q" placeholder="Search"
               aria-label="Search invoices and clients" autocomplete="off"

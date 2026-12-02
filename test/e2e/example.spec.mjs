@@ -120,3 +120,86 @@ test('the page title names Ledger as a semantic example', async ({ page }) => {
   await openExample(page, 1280);
   await expect(page).toHaveTitle('Invoices | Ledger, a semantic example');
 });
+
+// The header search. Below 769px it is a popover that an opener button opens. From
+// 769px it is inline, and Tab into its field shows the panel of recent searches.
+const opener = (page) => page.getByRole('button', { name: 'Search', exact: true });
+const closer = (page) => page.getByRole('button', { name: 'Close search', exact: true });
+const searchOpen = (page) => page.locator('header search').evaluate((el) => el.matches(':popover-open'));
+const searchBox = (page) =>
+  page.locator('header search').evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return [box.x, box.y, box.width, box.height].map(Math.round);
+  });
+const activeName = (page) =>
+  page.evaluate(() => (document.activeElement === document.body ? 'BODY' : document.activeElement.getAttribute('aria-label')));
+
+// Bundled WebKit does not focus a button on a click, as Safari. There the focus
+// returns to body, not to the opener.
+const afterMouse = { chromium: 'Search', firefox: 'Search', webkit: 'BODY' };
+
+test.describe('the header search with a touch screen at 375px', () => {
+  test.use({ hasTouch: true });
+
+  test('Tab from the Menu button does not open the search over the page', async ({ page }) => {
+    await openExample(page, 375, 812);
+    await page.getByRole('button', { name: 'Menu', exact: true }).focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.elementFromPoint(187, 400).closest('search'))).toBeNull();
+  });
+
+  test('a click on the Search button opens the search over the whole screen', async ({ page }) => {
+    await openExample(page, 375, 812);
+    await opener(page).click();
+    expect(await searchOpen(page)).toBe(true);
+    expect(await searchBox(page)).toEqual([0, 0, 375, 812]);
+  });
+
+  test('Escape closes the search and returns the focus to the Search button, in WebKit to body', async ({ page, browserName }) => {
+    await openExample(page, 375, 812);
+    await opener(page).click();
+    await page.keyboard.press('Escape');
+    expect(await searchOpen(page)).toBe(false);
+    await expect(page.locator('header search')).toBeHidden();
+    await expect.poll(() => activeName(page)).toBe(afterMouse[browserName]);
+  });
+
+  test('the Close search button closes the search and returns the focus to the Search button, in WebKit to body', async ({ page, browserName }) => {
+    await openExample(page, 375, 812);
+    await opener(page).click();
+    await closer(page).click();
+    expect(await searchOpen(page)).toBe(false);
+    await expect(page.locator('header search')).toBeHidden();
+    await expect.poll(() => activeName(page)).toBe(afterMouse[browserName]);
+  });
+});
+
+test.describe('the header search from 769px', () => {
+  test('at 800px the search is inline and has no Search or Close search button', async ({ page }) => {
+    await openExample(page, 800);
+    await expect(opener(page)).toBeHidden();
+    await expect(closer(page)).toBeHidden();
+    expect(await searchBox(page)).toEqual([76, 44, 480, 40]);
+  });
+
+  test('at 1280px the search is inline and has no Search or Close search button', async ({ page }) => {
+    await openExample(page, 1280);
+    await expect(opener(page)).toBeHidden();
+    await expect(closer(page)).toBeHidden();
+    expect(await searchBox(page)).toEqual([284, 44, 480, 40]);
+  });
+
+  test('at 1280px Tab into the field shows the recent searches under it', async ({ page }) => {
+    await openExample(page, 1280);
+    await page.getByRole('link', { name: 'Invoices 24' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('searchbox', { name: 'Search invoices and clients' })).toBeFocused();
+    await expect(page.locator('[data-page-recent]')).toBeVisible();
+    expect(
+      await page.locator('[data-page-recent]').evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return [box.x, box.y, box.width, box.height].map(Math.round);
+      }),
+    ).toEqual([284, 88, 480, 162]);
+  });
+});
