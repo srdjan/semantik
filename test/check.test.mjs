@@ -446,6 +446,25 @@ test('a button that toggles a status popover needs popovertargetaction', () => {
   ]);
 });
 
+test('popovertarget on a div, or on a target without the popover attribute, is not a status toggle', () => {
+  const html = `<div popovertarget="note">A</div>
+<button popovertarget="bare">B</button>
+<div id="note" popover="manual" role="status"></div>
+<div id="bare" role="status"></div>`;
+  assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
+// The browser resolves popovertarget to the first element with the id.
+test('popovertarget names the first element with a repeated id', () => {
+  const html = `<button popovertarget="dup">A</button>
+<div id="dup" popover="manual" role="status"></div>
+<div id="dup" popover="manual"></div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:1  <button> toggles the status popover #dup: add popovertargetaction="show"',
+    ...P1,
+  ]);
+});
+
 test('a child of menu[popover] must be li, script or template', () => {
   const html = `<menu popover id="m">
   <li><a href="/a">A</a></li>
@@ -481,6 +500,20 @@ test('a td[data-hide="stacked"] cannot hold a button or a link', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, [
     'a.html:2  td[data-hide="stacked"] hides a button or link when the table stacks',
     'a.html:3  td[data-hide="stacked"] hides a button or link when the table stacks',
+    ...P2,
+  ]);
+});
+
+// The kit hides th[data-hide="stacked"] as well as td (_table.scss).
+test('a th[data-hide="stacked"] cannot hold a button or a link', () => {
+  const html = `<table><tbody><tr>
+<th scope="row" data-hide="stacked"><a href="/x">A</a></th>
+<th data-hide="stacked">text</th>
+<td><div data-hide="stacked"><button type="button">B</button></div></td>
+</tr></tbody></table>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  th[data-hide="stacked"] hides a button or link when the table stacks',
+    'a.html:4  data-hide="stacked"  is not used on <div>',
     ...P2,
   ]);
 });
