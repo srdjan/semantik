@@ -1984,6 +1984,29 @@ Design decisions for U11:
 8. K10 is not in scope, because no decision covers it. D5 waits for the package
    name.
 
+### 12.2 Icon names that overflow
+
+When the icon sheet or font does not load, each `.material-icons` element shows
+the name of its icon, for example `visibility`. The kit sets only the font size
+of an icon, so the name goes out of a fixed box and covers the next text.
+
+A probe measured this on `example.html` and the 9 pages of `test/fixtures/2x`.
+It blocked remote requests and ran at 375px, 768px and 1280px in Chromium. It
+found 170 text nodes outside an ancestor box: in small avatars, icon buttons,
+the drawer logo, the `.stats` trend line and the drawer links. `example.html`
+also scrolled sideways: 18px at 375px, 10px at 768px and 1280px.
+
+Decision: the kit gives `.material-icons` a 1em box that clips. The rule is
+`display: inline-block; flex-shrink: 0; inline-size: 1em; block-size: 1em;
+overflow: hidden`. With the rule, the probe found no overflow in the three
+engines. With the real font, the 62 icons of `example.html` kept their boxes at
+the three widths in the three engines. Without `flex-shrink: 0`, the trend icon
+shrank from 16px to 12.67px at 375px.
+
+| Unit         | Model  | Scope                                             | Files                                                                                                                                      | Acceptance check                                                                                                                        | Turn budget |
+| ------------ | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| U13 Icon box | Sonnet | the icon rule, a test for text overflow, the docs | `scss/components/_icon.scss`; `scss/alloy.scss`; `dist/`; `test/e2e/overflow.spec.mjs`; `README.md`; `ai/alloy-css/reference.md` | the new test fails before the rule and passes after it in the 6 projects; `npm test` and `npm run test:e2e` pass; the 12.1 limits apply | 30          |
+
 ## 13. Risks
 
 1. Element defaults reach markup that the author did not write for Alloy, for
