@@ -42,8 +42,9 @@ a dialog, a menu, tabs, a table, a form field.
    `--radius-8`.
 7. **No script.** A modal is a `dialog` that a button opens with `commandfor`
    and `command="show-modal"`. A menu or a drawer is a `popover`. An accordion
-   is a `details`. Tabs are radio buttons. Copy the markup from
-   `reference.md`.
+   is a `details`. Tabs are radio buttons. On a page that a server renders for
+   each tab, tabs can be links with `aria-current="page"` in a `nav`. Copy the
+   markup from `reference.md`.
 8. **Few breakpoints.** The primitives wrap and resize without breakpoints.
    Add a width query in page CSS only for a part that they cannot adapt.
    Write it in range syntax, for example `(width <= 576px)`.

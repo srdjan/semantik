@@ -319,6 +319,23 @@ The radios keep their arrow-key behaviour. A panel can also be a `.toggle`.
 </div>
 ```
 
+On a page that a server renders for each tab, the URL holds the chosen tab. A
+`nav` that is the first child of `.tabs` is a tab row. Each direct `a` child is
+a tab. The tab with `aria-current="page"` is the chosen tab. No radio is
+checked, so the first `section` shows. The server renders only the current list.
+
+```html
+<div class="tabs">
+  <nav aria-label="Invoices">
+    <a href="/invoices" aria-current="page">All <span>24</span></a>
+    <a href="/invoices?status=overdue">Overdue <span>3</span></a>
+  </nav>
+  <section aria-label="All invoices">
+    <p>All invoices.</p>
+  </section>
+</div>
+```
+
 ### Toggle
 
 The class `.toggle` shows parts by the state of a checkbox inside it. A part
