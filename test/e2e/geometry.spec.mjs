@@ -1,5 +1,6 @@
-// Census over the locator map: each example entry with a `v2` locator on the root
-// example.html and no `pseudo` must have the same box (x, y, width, height in page
+// Census over the locator map: each example entry with a `v2` locator on the frozen
+// copy of example.html (test/fixtures/2x/example.html, the root page at commit
+// 46a8fca) and no `pseudo` must have the same box (x, y, width, height in page
 // coordinates) at every width as in the 1.x geometry baseline, except for the box
 // values that the entry lists in `geometrySkip`. Both runs add the icon
 // box in place of the blocked icon font: the 2.0 run puts it first in `head` in the

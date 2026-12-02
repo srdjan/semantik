@@ -82,10 +82,12 @@ export const prependStyle = (page, css) =>
 export const iconBox =
   ".material-icons{font-family:'Material Icons';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;width:1em;height:1em;overflow:hidden}";
 
-const rootExample = fileURLToPath(new URL('../../example.html', import.meta.url));
+// The file URL of the root example.html. Only example.spec.mjs reads it.
+export const exampleUrl = `file://${fileURLToPath(new URL('../../example.html', import.meta.url))}`;
 
-// The file URL of a 2.0 page: the root example.html, or a fixture in test/fixtures/2x/.
-export const pageUrl = (name) => (name === 'example' ? `file://${rootExample}` : `file://${fixtures}2x/${name}.html`);
+// The file URL of a 2.0 page in test/fixtures/2x/. The page `example` is the
+// frozen census copy of example.html at commit 46a8fca, not the root page.
+export const pageUrl = (name) => `file://${fixtures}2x/${name}.html`;
 
 // The box of each element in page coordinates. A synchronous evaluate.
 export const readBoxes = (page, handles) =>
