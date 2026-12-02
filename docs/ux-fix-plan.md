@@ -131,3 +131,34 @@ the bundled WebKit does not focus a button on a click.
 The prototype hides the opener and the close button with `data-hide="md-up"`.
 That value hides at 993px and wider, but the search is inline from 769px. U6
 hides both buttons with a page rule at 769px and wider, and tests 800px.
+
+## Decisions D9 to D12
+
+The owner chose on 2026-12-01:
+
+- D9 A: the README links `docs/reports/verification.md` by its repository
+  URL, because the package does not ship `docs/reports/`.
+- D10 A: at 576px and below, the bulk bar count row has the height of the
+  toolbar filter field: 32px with a mouse, 40px on a touch screen. A tick then
+  does not move the rows in WebKit, which has no scroll anchoring.
+- D11 A: the reference teaches the popover search pattern.
+- D12 A: the kit styles the popover search in `.shell > header`, so a page
+  needs only markup.
+
+## U8 Search popover in the kit
+
+| Unit | Model | Files | Acceptance check | Turn budget |
+| --- | --- | --- | --- | --- |
+| U8 Search popover in the kit | Sonnet | `scss/components/_search.scss`, `scss/components/_popover.scss` (comment), `dist/`, a new fixture `test/fixtures/2x/search-popover.html`, `test/e2e/disclosure.spec.mjs`, `example.html`, `test/e2e/example.spec.mjs`, `ai/alloy-css/reference.md` | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html` pass | 60 |
+
+U6 shipped a defect. After a scroll, the Search button opens the search at
+the top of the document, out of view: at 375px after a 2000px scroll the box
+is [0,-2000,375,812], in all three engines. The kit rule
+`search { position: relative }` overrides the UA `position: fixed` of a
+popover, and the top layer turns `relative` into `absolute`. The kit rule
+of U8 sets `position: fixed` below 769px.
+
+The kit finds the opener as the button directly before the search, and the
+close button as the first button inside the search. The focus pattern
+(`button[data-show="focus"]` and `search tabindex="-1"`) stays for existing
+pages. The frozen census copy `test/fixtures/2x/example.html` does not change.
