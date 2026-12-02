@@ -115,3 +115,8 @@ test('a rate of 95.50 is valid', async ({ page }) => {
   await page.locator('#rate').fill('95.5');
   expect(await page.locator('#rate').evaluate((el) => el.validity.valid)).toBe(true);
 });
+
+test('the page title names Ledger as a semantic example', async ({ page }) => {
+  await openExample(page, 1280);
+  await expect(page).toHaveTitle('Invoices | Ledger, a semantic example');
+});
