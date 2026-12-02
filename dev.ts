@@ -46,5 +46,9 @@ async function home(): Promise<Response> {
   );
 }
 
-Deno.serve({ hostname: 'localhost', port: 8080 }, (request) =>
+Deno.serve({
+  hostname: 'localhost',
+  port: 8080,
+  onListen: ({ port }) => console.log(`Listening on http://localhost:${port}`),
+}, (request) =>
   new URL(request.url).pathname === '/' ? home() : serveDir(request, { quiet: true }));
