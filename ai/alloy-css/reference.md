@@ -381,7 +381,8 @@ search opens it. The first `button` inside the search closes it. While the
 search is open, the kit hides the rest of the shell except the opener, so Tab and
 a screen reader stay in the search. From 769px the search is inline, and the kit
 hides the two buttons. A part with `data-show="focus"` inside the search shows
-only while the search has focus.
+only while the search has focus. In the header, from 769px, the kit hides that
+part, because Esc cannot hide it.
 
 ```html
 <header>

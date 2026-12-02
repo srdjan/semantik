@@ -190,3 +190,30 @@ the Firefox and WebKit accessibility trees for that case are not measured.
 Remaining after U9: in Chromium each Tab cycle stops once on the opener,
 which the search covers. Not measured: the native accessibility trees of
 Firefox and WebKit, and real VoiceOver output.
+
+## U10 Hide the recent searches from 769px
+
+| Unit | Model | Files | Acceptance check | Turn budget |
+| --- | --- | --- | --- | --- |
+| U10 Hide the recent searches from 769px | Sonnet | `scss/components/_search.scss`, `dist/`, `test/e2e/disclosure.spec.mjs`, `test/e2e/example.spec.mjs`, `ai/alloy-css/reference.md` | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html` pass | 30 |
+
+This unit closes the last part of UX7. From 769px the header search is an
+inline field. Focus in the field shows the panel of recent searches over the
+page, and Esc does not hide the panel. This is a probable WCAG 1.4.13 failure.
+
+The owner chose D13 B on 2026-12-01: from 769px the kit hides the panel in the
+header search, for the popover pattern and for the focus pattern. The kit adds
+the panel to the `display: none !important` list in `alloy.utilities`.
+
+The rejected option A made the search a popover at every width, with
+`autofocus`. A prototype in `demos/d13/` was measured in Chromium, Firefox
+and WebKit at 1280px. Esc then closed the search and returned the focus to
+the opener. But Tab left the centered panel, the search stayed open, and the
+panel covered the focused `Filter` field. The U9 rule at every width stopped
+this, but the whole page behind the panel went blank. Option A also reversed
+D8 A and the inline desktop search of D12 A.
+
+Remaining: a `data-show="focus"` panel in a `search` outside the shell header
+still shows over the page, and Esc does not hide it.
+The base panel rule (`position: absolute`, 4px below the field) now has no
+test, because only a `search` outside the shell header uses it.

@@ -1358,7 +1358,8 @@
   @media (width >= 769px) {
     .shell > header button[data-show=focus],
     .shell > header > button:has(+ search[popover]),
-    .shell > header search[popover] > button:first-child {
+    .shell > header search[popover] > button:first-child,
+    .shell > header search > [data-show=focus] {
       display: none !important;
     }
   }

@@ -130,7 +130,8 @@ test('the page title names Ledger as a semantic example', async ({ page }) => {
 });
 
 // The header search. Below 769px it is a popover that an opener button opens. From
-// 769px it is inline, and Tab into its field shows the panel of recent searches.
+// 769px it is inline, and the kit hides the panel of recent searches, because Esc
+// cannot hide it.
 const opener = (page) => page.getByRole('button', { name: 'Search', exact: true });
 const closer = (page) => page.getByRole('button', { name: 'Close search', exact: true });
 const searchOpen = (page) => page.locator('header search').evaluate((el) => el.matches(':popover-open'));
@@ -205,17 +206,11 @@ test.describe('the header search from 769px', () => {
     expect(await searchBox(page)).toEqual([284, 44, 480, 40]);
   });
 
-  test('at 1280px Tab into the field shows the recent searches under it', async ({ page }) => {
+  test('at 1280px Tab into the field shows no recent searches', async ({ page }) => {
     await openExample(page, 1280);
     await page.getByRole('link', { name: 'Invoices 24' }).focus();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('searchbox', { name: 'Search invoices and clients' })).toBeFocused();
-    await expect(page.locator('[data-page-recent]')).toBeVisible();
-    expect(
-      await page.locator('[data-page-recent]').evaluate((el) => {
-        const box = el.getBoundingClientRect();
-        return [box.x, box.y, box.width, box.height].map(Math.round);
-      }),
-    ).toEqual([284, 88, 480, 162]);
+    await expect(page.locator('[data-page-recent]')).toBeHidden();
   });
 });

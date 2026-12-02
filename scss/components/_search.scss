@@ -3,9 +3,10 @@
 // Popover: `search[popover]` with a button before it that opens it and a
 // button first inside it that closes it. The kit sets position: fixed, so the
 // popover stays in view after a scroll. From 769px it is inline, and the kit
-// hides both buttons. Focus: tabindex="-1" on the search keeps it open while
-// it holds the focus, and a button[data-show="focus"] directly before the
-// search closes it. Older pages use this pattern.
+// hides both buttons and the panel of recent searches. Focus: tabindex="-1" on
+// the search keeps it open while it holds the focus, and a
+// button[data-show="focus"] directly before the search closes it. Older pages
+// use this pattern.
 @layer alloy.components {
   search {
     position: relative;
@@ -166,11 +167,14 @@
   .shell > header button[data-show="focus"]:not(:has(+ search:focus-within)) {
     display: none !important;
   }
-  // From 769px the search is inline, so the popover buttons go as well.
+  // From 769px the search is inline, so the popover buttons go as well. The
+  // panel of recent searches goes too: focus in the field shows it over the
+  // page, and Esc cannot hide it (WCAG 1.4.13).
   @media (width >= 769px) {
     .shell > header button[data-show="focus"],
     .shell > header > button:has(+ search[popover]),
-    .shell > header search[popover] > button:first-child {
+    .shell > header search[popover] > button:first-child,
+    .shell > header search > [data-show="focus"] {
       display: none !important;
     }
   }

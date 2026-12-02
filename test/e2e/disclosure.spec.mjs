@@ -261,19 +261,11 @@ test.describe('search', () => {
     expect(await page.evaluate(() => document.querySelector('.shell > header search').contains(document.activeElement))).toBe(false);
   });
 
-  test('at 1280px the close button stays hidden and the panel shows below the input', async ({ page }) => {
+  test('at 1280px the close button and the panel stay hidden while the field has focus', async ({ page }) => {
     await input(page).click();
+    await expect(input(page)).toBeFocused();
     await expect(close(page)).toHaveCSS('display', 'none');
-    const panel = page.locator(`${search} > [data-show="focus"]`);
-    await expect(panel).toHaveCSS('display', 'block');
-    await expect(panel).toHaveCSS('position', 'absolute');
-    expect(
-      await page.evaluate(() => {
-        const field = document.querySelector('.shell > header search input').getBoundingClientRect();
-        const box = document.querySelector('.shell > header search > [data-show="focus"]').getBoundingClientRect();
-        return box.top - field.bottom;
-      }),
-    ).toBe(4);
+    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('display', 'none');
   });
 
   test('the panel is hidden while the search has no focus', async ({ page }) => {
