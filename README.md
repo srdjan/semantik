@@ -267,7 +267,7 @@ takes 6 ms against 3 ms, and in WebKit 13 ms against 8 ms.
 
 At the 8 rows of the example page, each measured update takes less than 3.4 ms.
 All times come from one shared machine.
-[docs/reports/verification.md](docs/reports/verification.md) gives the method
+[docs/reports/verification.md](https://github.com/srdjan/semantic/blob/main/docs/reports/verification.md) gives the method
 and the numbers.
 
 ## Licence
