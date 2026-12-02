@@ -108,3 +108,10 @@ test('the Client field has the focus when the New invoice dialog opens', async (
   await page.getByRole('button', { name: 'New invoice', exact: true }).click();
   await expect(page.locator('#client')).toBeFocused();
 });
+
+test('a rate of 95.50 is valid', async ({ page }) => {
+  await openExample(page, 1280);
+  await page.getByRole('button', { name: 'New invoice', exact: true }).click();
+  await page.locator('#rate').fill('95.5');
+  expect(await page.locator('#rate').evaluate((el) => el.validity.valid)).toBe(true);
+});
