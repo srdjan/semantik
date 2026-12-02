@@ -18,6 +18,13 @@ function run(...args) {
   return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr), copied };
 }
 
+// Runs the CLI from the repository root, so that a path such as example.html resolves.
+function runAtRoot(...args) {
+  const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd: fileURLToPath(new URL('..', import.meta.url)) });
+  const lines = (text) => text.trimEnd().split('\n');
+  return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr) };
+}
+
 const USAGE = [
   'usage:',
   '  npx semantic skill [--to folder]   add the Claude skill to this project',
@@ -51,4 +58,8 @@ test('skill copies the Claude skill into .claude/skills/alloy-css', () => {
     stderr: [''],
     copied: true,
   });
+});
+
+test('check finds no problem in example.html', () => {
+  assert.deepEqual(runAtRoot('check', 'example.html'), { code: 0, stdout: ['No problems found.'], stderr: [''] });
 });

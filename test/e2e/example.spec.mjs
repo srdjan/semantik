@@ -36,3 +36,17 @@ test('a second click on a Remind button leaves the toast open', async ({ page })
   await remind.click();
   expect(await toastOpen(page)).toBe(true);
 });
+
+test('at 375px the Download link and the Edit control of a row in the All table are visible', async ({ page }) => {
+  await openExample(page, 375, 812);
+  await expect(page.locator('#invoices [aria-label="Download INV-0149"]')).toBeVisible();
+  await expect(page.locator('#invoices [aria-label="Edit INV-0149"]')).toBeVisible();
+});
+
+test('at 375px each Remind button of the Overdue table is visible', async ({ page }) => {
+  await openExample(page, 375, 812);
+  await page.locator('.tabs label', { hasText: 'Overdue' }).click();
+  const remind = page.locator('table').nth(1).getByRole('button', { name: 'Remind', exact: true });
+  await expect(remind).toHaveCount(3);
+  await expect(remind.filter({ visible: true })).toHaveCount(3);
+});
