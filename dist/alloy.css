@@ -1624,8 +1624,8 @@
   .shell > nav[popover] li > a[aria-current]:not([aria-current=false]),
   .shell > aside[popover] nav li > a[aria-current]:not([aria-current=false]) {
     font-weight: 600;
-    color: var(--color-primary-dark-1);
-    background-color: var(--color-primary-light-1);
+    color: var(--ink-primary-dark-1, var(--color-primary-dark-1));
+    background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
   }
 }
 @layer alloy.utilities {

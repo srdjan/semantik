@@ -4,7 +4,7 @@
 // test/fixtures/2x/overlays.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test, expect } from '@playwright/test';
-import { blockRemote, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -202,6 +202,19 @@ test.describe('drawer', () => {
     await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('color', 'rgb(79, 37, 177)');
     await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('font-weight', '600');
   });
+
+  // UX9: the dark themes tint the current link and lift its text, not a near-white block.
+  for (const [theme, background, color] of [
+    ['dark', 'color(srgb 0.300403 0.286543 0.349606)', 'color(srgb 0.8614 0.82675 0.94225)'],
+    ['midnight', 'color(srgb 0.28064 0.285356 0.43682)', 'color(srgb 0.8614 0.82675 0.94225)'],
+  ]) {
+    test(`in the ${theme} theme the current link has the tinted background and the lifted text`, async ({ page }) => {
+      await open(page, 1280);
+      await applyThemeFile(page, dist, `themes/${theme}.css`);
+      await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('background-color', background);
+      await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('color', color);
+    });
+  }
 });
 
 // Flow "Toast".

@@ -103,11 +103,12 @@
     }
   }
   // The current page: the light primary background and the dark primary text.
+  // The dark themes define --tint-* and --ink-*, and these tokens replace the palette steps there.
   .shell > nav[popover] li > a[aria-current]:not([aria-current="false"]),
   .shell > aside[popover] nav li > a[aria-current]:not([aria-current="false"]) {
     font-weight: 600;
-    color: var(--color-primary-dark-1);
-    background-color: var(--color-primary-light-1);
+    color: var(--ink-primary-dark-1, var(--color-primary-dark-1));
+    background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
   }
 }
 
