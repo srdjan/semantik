@@ -159,8 +159,8 @@ CSS, these change:
   borders.
 - `body` takes the kit background, text colour and font. `h1` to `h6` take the
   kit sizes, so an `h1` is 40px.
-- Links take the link colour and have no underline. In 1.x, links took the
-  colour of the text around them.
+- Links take the link colour and have no underline. In Alloy CSS 1.x, links took
+  the colour of the text around them.
 - A `ul` or `ol` keeps its markers and a 20px start padding, except with
   `role="list"`, inside `nav`, and as `menu`.
 - Keyboard focus shows the kit ring.
@@ -219,7 +219,7 @@ and line, and it exits with code 1 when it finds a problem. A usage error, such
 as a path that does not exist, gives exit code 2. It reports these problems:
 
 - A class that the kit does not define. For a 1.x class, the report gives the
-  2.0 replacement.
+  semantic replacement.
 - A `data-*` value that is not in the vocabulary, or an attribute or value on an
   element that never uses it, for example `data-stack` on a `div`.
 - A broken markup rule. One example is `data-tooltip` without `aria-label`.
@@ -236,10 +236,10 @@ classes of an icon font.
 Until the package is published, run `node path/to/semantic/bin/cli.mjs` where
 these commands say `npx semantic`.
 
-## Migrating from 1.x
+## Migrating from Alloy CSS 1.x
 
-2.0 replaces the 1.x utility classes with elements, a few classes and data
-attributes. A 1.x page needs new markup. [docs/migration.md](docs/migration.md)
+semantic replaces the Alloy CSS 1.x utility classes with elements, a few
+classes and data attributes. A 1.x page needs new markup. [docs/migration.md](docs/migration.md)
 lists each change and tells you what to do.
 
 ## Browsers
@@ -260,7 +260,7 @@ Safari 26. Without it, the browser centres the menu in the viewport.
 ## Performance
 
 The kit uses `:has()` for tabs, toggles, folds and stacked tables. On a large
-page, this makes a full style update slower than in 1.x. In a table of 1,000
+page, this makes a full style update slower than in Alloy CSS 1.x. In a table of 1,000
 rows, a full style update takes 2.3 to 2.9 times as long as in 1.x. A checkbox
 change in that table takes 9 ms in Chromium, against 23 ms in 1.x. In Firefox it
 takes 6 ms against 3 ms, and in WebKit 13 ms against 8 ms.

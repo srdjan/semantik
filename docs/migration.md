@@ -1,10 +1,10 @@
-# Migrating from 1.x to 2.0
+# Migrating from Alloy CSS 1.x to semantic
 
-This guide is for the author of a page that uses Alloy CSS 1.x. semantic 2.0
+This guide is for the author of a page that uses Alloy CSS 1.x. semantic
 replaces the utility classes with elements, 16 classes and 12 data attributes.
-2.0 has no 1.x compatibility file. A 1.x page needs new markup.
+semantic has no 1.x compatibility file. A 1.x page needs new markup.
 
-[ai/alloy-css/reference.md](../ai/alloy-css/reference.md) lists the full 2.0
+[ai/alloy-css/reference.md](../ai/alloy-css/reference.md) lists the full semantic
 vocabulary. This guide does not repeat it.
 
 A 1.x class appears in this guide as a code span without a dot, for example
@@ -13,7 +13,7 @@ A 1.x class appears in this guide as a code span without a dot, for example
 ## Warning: the center classes
 
 In 1.x, the classes `center`, `center-x` and `center-y` centre an element with
-absolute position. 2.0 has a `.center` class with another meaning: a centred
+absolute position. semantic has a `.center` class with another meaning: a centred
 column with a maximum width. The checker accepts `center`, so a 1.x page changes
 without a report.
 
@@ -38,12 +38,12 @@ CSS:
 
 ## Steps
 
-1. Link the 2.0 sheet. Replace the 1.x link with `dist/alloy.css`, and link a
+1. Link the semantic sheet. Replace the 1.x link with `dist/alloy.css`, and link a
    theme after it if you use one.
 2. Import the icon sheet into `layer(icons)`, before the kit link. The sample is
    below.
 3. Run `npx semantic check templates/`. The checker lists each 1.x class with
-   its 2.0 replacement. Until the package is published, run
+   its semantic replacement. Until the package is published, run
    `node path/to/semantic/bin/cli.mjs check templates/`.
 4. Replace each class that the checker lists. Use the tables below to choose
    between an element, a class and a data attribute.
@@ -96,7 +96,7 @@ A 1.x card with a button:
 </div>
 ```
 
-The same card in 2.0:
+The same card in semantic:
 
 ```html
 <section class="card stack" aria-labelledby="settings-title">
@@ -108,10 +108,10 @@ The same card in 2.0:
 
 ## Mapping by 1.x file
 
-The first column names a file of the 1.x Sass source. The second column names
-the 2.0 replacement.
+The first column names a file of the Alloy CSS 1.x Sass source. The second column names
+the semantic replacement.
 
-| 1.x file                                                                              | 2.0                                                                                                                                                                                                        |
+| 1.x file                                                                              | semantic                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `_tokens.scss`, `_variable.scss`, `_mixin.scss`                                       | Custom properties in the `alloy.tokens` layer, in three tiers and a tone tier. The mixins are internal. Use the tokens in page CSS.                                                                        |
 | `_reset.scss`                                                                         | The `alloy.reset` layer resets margins by element type, not on every element. The `alloy.base` layer holds the body and the focus ring.                                                                    |
@@ -123,7 +123,7 @@ the 2.0 replacement.
 | `_container.scss`                                                                     | `.center`. Add `data-width="narrow"` for the 960px column.                                                                                                                                                 |
 | `_flex.scss`                                                                          | `.stack`, `.cluster` and `.grid`. Set the gap with the custom property `--gap`.                                                                                                                            |
 | `_spacing.scss`, `_size.scss`, `_border-radius.scss`, `_shadow.scss`, `_opacity.scss` | Component rules and tokens. There are no classes. Write a one-off in page CSS.                                                                                                                             |
-| `_positioning.scss`                                                                   | Component rules for the sticky header and the sticky drawer column. There are no classes. 2.0 has no sticky table header.                                                                                  |
+| `_positioning.scss`                                                                   | Component rules for the sticky header and the sticky drawer column. There are no classes. semantic has no sticky table header.                                                                             |
 | `_overflow.scss`                                                                      | A table region owns its overflow and has a thin scrollbar. The tab row of `.tabs` hides its scrollbar. The class `scrollbar-thin` is removed.                                                              |
 | `_scroll-snap.scss`                                                                   | Removed. Page CSS sets scroll snap where a page needs it.                                                                                                                                                  |
 | `_animate.scss`                                                                       | Removed. Dialogs, popovers, menus, drawers and toasts animate themselves with `@starting-style`.                                                                                                           |
@@ -144,7 +144,7 @@ the 2.0 replacement.
 | `_skeleton.scss`                                                                      | A region with `aria-busy="true"` and `inert`. Use `data-skeleton` on its children.                                                                                                                         |
 | `themes/dark.scss`, `themes/midnight.scss`, `themes/_dark-extras.scss`                | The files `dist/themes/dark.css` and `dist/themes/midnight.css`. They swap tokens. The roles of `--tint-*`, `--tint-border-*` and `--ink-*` stay.                                                          |
 
-A short sample of three 1.x parts and their 2.0 form follows. The 1.x disclosure
+A short sample of three 1.x parts and their semantic form follows. The 1.x disclosure
 row:
 
 ```html 1.x
@@ -159,7 +159,7 @@ row:
 </details>
 ```
 
-The 2.0 disclosure row:
+The semantic disclosure row:
 
 ```html
 <details open>
@@ -180,7 +180,7 @@ The 1.x toggle button:
 </label>
 ```
 
-The 2.0 toggle button:
+The semantic toggle button:
 
 ```html
 <label class="toggle">
@@ -216,7 +216,7 @@ The 1.x orders table:
 </table>
 ```
 
-The 2.0 orders table:
+The semantic orders table:
 
 ```html
 <div role="region" aria-label="Orders" tabindex="0">
@@ -248,7 +248,7 @@ The 2.0 orders table:
 
 These 1.x classes need a mapping by use, not by file.
 
-| 1.x class                                                                                                         | 2.0                                                                                                                                        |
+| 1.x class                                                                                                         | semantic                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `text-muted` on `span`, `p` or `div`                                                                              | `small`, or the muted part of a component: `dt`, `caption`, `th`, or a meta line in a card.                                                |
 | `text-muted` on `a`, `button` or `i`                                                                              | Nothing. A ghost button, a nav link and an icon inherit their colour from the component rule.                                              |
@@ -270,18 +270,18 @@ These 1.x classes need a mapping by use, not by file.
 | `hidden-xs`, `hidden-md-greater`                                                                                  | `data-hide="xs"`. `data-hide="md-up"`.                                                                                                     |
 | The other `hidden-*` classes: `hidden-screen`, `hidden-md`, `hidden-lg`, `hidden-xs-greater`, `hidden-lg-greater` | Page CSS.                                                                                                                                  |
 
-The element rules in 2.0 give `small` the muted colour and the 12px size. They
+The element rules in semantic give `small` the muted colour and the 12px size. They
 give `b` and `strong` the weight 600. They give `time` and `data` no wrapping
 and tabular figures. A `code`, a `kbd` and a `pre` keep the 1.x rules.
 
-## What 2.0 does not have
+## What semantic does not have
 
-| 1.x feature                                              | 2.0                                                                                                                                                                                                                              |
+| 1.x feature                                              | semantic                                                                                                                                                                                                                         |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `visually-hidden`                                        | Stays as the class `.visually-hidden`. No element means hidden on screen and read by assistive technology.                                                                                                                       |
 | Viewport hide classes                                    | Two stay: `data-hide="xs"` and `data-hide="md-up"`. The drawer button must hide where the drawer docks, and a dialog footer button hides on phones. In a table, `data-hide="stacked"` follows the table state, not the viewport. |
 | The loading look of `skeleton`                           | The skeleton rules keep `!important`. A loading region must hide text and colours from all page styles.                                                                                                                          |
-| One-off sizes, for example a width or an offset          | Page CSS, or a component token. 2.0 has no general size classes. A share bar is a `meter`.                                                                                                                                       |
+| One-off sizes, for example a width or an offset          | Page CSS, or a component token. semantic has no general size classes. A share bar is a `meter`.                                                                                                                                  |
 | Entrance animations (`animate-*`)                        | Removed. Dialogs, popovers, menus, drawers and toasts animate themselves and keep the reduced-motion rules. Write another entrance in page CSS.                                                                                  |
 | Scroll snap classes                                      | Removed. Page CSS sets snap.                                                                                                                                                                                                     |
 | `icon-until-focus-sm`                                    | Removed. Write it in page CSS with a `:focus-within` rule.                                                                                                                                                                       |
@@ -293,54 +293,54 @@ and tabular figures. A `code`, a `kbd` and a `pre` keep the 1.x rules.
 Each change below differs from 1.x on purpose. The number is the number in
 section 9 of [plan.md](plan.md).
 
-1. Menu without anchor positioning. In 1.x, a browser without anchor positioning
-   shows an open menu at the top-left corner of the page. In 2.0, a menu is a
+1. Menu without anchor positioning. In Alloy CSS 1.x, a browser without anchor positioning
+   shows an open menu at the top-left corner of the page. In semantic, a menu is a
    bottom sheet below 769px. At 769px and wider, it is below its button, or
    centred in the viewport when the browser has no anchor positioning. You do
    not need to act.
 2. Reveal on hover. In 1.x, a `show-on-parent-hover` part is hidden on a touch
    device. A tap on the parent link shows the part and also follows the link. In
-   2.0, a `data-show="hover"` part is hidden only where hover exists. On a touch
+   semantic, a `data-show="hover"` part is hidden only where hover exists. On a touch
    device it stays visible. Check each page that uses it.
 3. Focus ring colour. In 1.x, tabs and label toggles draw the focus ring in the
-   primary colour. In 2.0, every part uses `--color-focus-ring`. To follow your
+   primary colour. In semantic, every part uses `--color-focus-ring`. To follow your
    brand, set that token.
 4. Link colour by default. In 1.x, a link inherits the text colour, and the `a`
-   class gives the link colour. In 2.0, a link has the link colour. Remove the
+   class gives the link colour. In semantic, a link has the link colour. Remove the
    `a` and `a-color-reset` classes. Check links inside coloured blocks.
-5. Table stacking. In 2.0, a table with `data-stack` stacks when its region is
+5. Table stacking. In semantic, a table with `data-stack` stacks when its region is
    narrower than 769px, not when the viewport is. A table in a narrow column
    stacks on a wide screen. Check these tables.
-6. List markers. In 2.0, a `ul` or `ol` keeps its markers unless it has
+6. List markers. In semantic, a `ul` or `ol` keeps its markers unless it has
    `role="list"` or sits in `nav` or `menu`. Add `role="list"` to a list that
    must have no markers.
-7. One tooltip look. In 2.0, every tooltip has the raised look. The 1.x example
+7. One tooltip look. In semantic, every tooltip has the raised look. The 1.x example
    had 3 inverse tips in the header. They now match the other tips. Use page CSS
    if you need another look.
-8. Row hover. In 2.0, a table row that holds a link, a button or a form control
+8. Row hover. In semantic, a table row that holds a link, a button or a form control
    highlights on hover. 1.x needed `table-hovered`. Remove that class.
 9. Coarse-pointer labels. With a coarse pointer, a `label` around a checkbox or
    a radio is at least 44px tall. You do not need to act.
 10. Hidden beats page CSS. In 1.x, a page rule that sets `display` shows an
-    element that has `hidden`. In 2.0, `hidden` and every kit hiding rule win
+    element that has `hidden`. In semantic, `hidden` and every kit hiding rule win
     over page CSS. To show the element, remove the attribute.
 11. Link tips in old browsers. A browser without the alt-text form of `content`
     shows no tooltip on a link: Firefox 125 to 127. 1.x shows the tip there.
     Keep an `aria-label` on each link with a tip, because the label is the name
     of the link.
-12. Icon button box. 2.0 draws the header icon buttons, the dialog close button
+12. Icon button box. semantic draws the header icon buttons, the dialog close button
     and the toast close button with the button rules. Most of the change is not
     visible. Two parts are visible. The dialog close button has the ghost button
     colour (the primary text colour), not the secondary text colour. The search
     close button is a 40px square. It is 8px shorter than the 1.x button. Its
     icon is level with the centre of the search field. A ghost button or link in
     a table cell stays muted and turns primary on hover, as in 1.x.
-13. Button labels do not wrap. A 2.0 button keeps its label on one line. Shorten
+13. Button labels do not wrap. A semantic button keeps its label on one line. Shorten
     a long label, or write a page rule.
 14. One disabled look. Every disabled button has the same look: surface
     background, subtle border and muted text. 1.x kept the variant colours under
     a wash. Check disabled primary and danger buttons.
-15. File input. 2.0 does not give `input` of type file the field look. The
+15. File input. semantic does not give `input` of type file the field look. The
     browser draws it.
 16. Summary text. Put the text directly in `summary`. The `summary` carries the
     font (14px on 20px, weight 600). The `data-show` parts inherit this font. A

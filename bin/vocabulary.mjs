@@ -1,5 +1,5 @@
 // What the checker cannot read from the CSS: attributes that take free text or
-// no value, the one permitted list, and the 2.0 hint for each 1.x class.
+// no value, the one permitted list, and the hint for each 1.x class.
 
 export const FREE_TEXT = ['data-tooltip', 'data-label'];
 export const BOOLEAN = ['data-stack', 'data-fold'];
@@ -41,7 +41,7 @@ export const HINTS = [
   ['container-1320', 'center'],
   ['container-960', 'center with data-width="narrow"'],
   ['equal(-.*)?', 'grid'],
-  ['center(-.*)?', 'page CSS: the 2.0 center class is a centred column'],
+  ['center(-.*)?', 'page CSS: the kit center class is a centred column'],
   ['align-.*', 'stack, cluster or grid, or page CSS'],
   ['(block|inline)(-.*)?', 'stack, cluster or grid, or component rules'],
   ['(fill|grow|shrink|order)(-.*)?', 'component rules, or page CSS'],

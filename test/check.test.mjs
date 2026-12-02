@@ -151,7 +151,7 @@ const HINT_LINES = [
   'hints.html:1  .font-style-italic  semantic: em, i, or page CSS',
   'hints.html:1  .letter-spacing-1  semantic: the text element or the component, or page CSS',
   'hints.html:1  .line-height-1  semantic: the text element or the component, or page CSS',
-  'hints.html:1  .center-md  semantic: page CSS: the 2.0 center class is a centred column',
+  'hints.html:1  .center-md  semantic: page CSS: the kit center class is a centred column',
   'hints.html:1  .align-start  semantic: stack, cluster or grid, or page CSS',
   'hints.html:1  .block  semantic: stack, cluster or grid, or component rules',
   'hints.html:1  .inline  semantic: stack, cluster or grid, or component rules',
@@ -264,7 +264,7 @@ test('a class in a page <style> block counts for that page only', () => {
 
 // Hints
 
-test('a 1.x class gets its 2.0 replacement', () => {
+test('a 1.x class gets its replacement', () => {
   assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `123 problems. ${TAIL}`]);
 });
 

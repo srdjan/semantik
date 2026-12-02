@@ -1,6 +1,6 @@
 ---
 name: alloy-css
-description: Write semantic HTML for alloy.css, the Alloy CSS 2.0 kit in the semantic package. Use when building or editing pages in a project that links alloy.css, or when asked to style markup with Alloy.
+description: Write semantic HTML for alloy.css, the stylesheet of the semantic package. Use when building or editing pages in a project that links alloy.css, or when asked to style markup with Alloy.
 ---
 
 # Alloy CSS
@@ -50,7 +50,7 @@ a dialog, a menu, tabs, a table, a form field.
 
 ## Quick map
 
-From an intent to the 2.0 form:
+From an intent to the kit form:
 
 | You want | Write |
 |---|---|
