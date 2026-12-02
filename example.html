@@ -984,7 +984,10 @@
       </main>
     </div>
 
-    <!-- New invoice: a dialog. A form with method="dialog" closes it when sent. -->
+    <!-- New invoice: a dialog. A form with method="dialog" closes it when sent.
+         A real app posts the form. After the redirect the server names the
+         result in the page title and in a callout first in main, with no
+         role="status" (see "Callout" in ai/alloy-css/reference.md). -->
     <dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
       <form method="dialog">
         <section>
