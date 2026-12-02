@@ -375,16 +375,19 @@ Values: `data-show="on"`, `data-show="off"` and `data-show="on-narrow"`.
 
 ### Search
 
-A `search` element holds a `form`. In the `header` of `.shell`, the search fills
-the screen on focus below 769px. A `button` with `data-show="focus"` directly
-before the search is the close button. A part with `data-show="focus"` inside
-the search shows only while the search has focus.
+A `search` element holds a `form`. In the `header` of `.shell`, below 769px, the
+search is a popover that fills the screen. The `button` directly before the
+search opens it. The first `button` inside the search closes it. From 769px the
+search is inline, and the kit hides the two buttons. A part with
+`data-show="focus"` inside the search shows only while the search has focus.
 
 ```html
 <header>
-  <button type="button" data-variant="ghost" data-show="focus"
-    aria-label="Close search"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
-  <search tabindex="-1">
+  <button type="button" popovertarget="search" aria-label="Search"
+    data-variant="ghost"><i class="material-icons" aria-hidden="true">search</i></button>
+  <search id="search" popover tabindex="-1">
+    <button type="button" popovertarget="search" popovertargetaction="hide"
+      aria-label="Close search" data-variant="ghost"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
     <form action="/invoices">
       <input type="search" name="q" placeholder="Search"
         aria-label="Search invoices and clients" autocomplete="off"
@@ -397,6 +400,9 @@ the search shows only while the search has focus.
   </search>
 </header>
 ```
+
+An older page can keep a `button` with `data-show="focus"` directly before a
+`search` with `tabindex="-1"`: the search then fills the screen on focus.
 
 ### Reveal on hover
 
