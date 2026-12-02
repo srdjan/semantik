@@ -333,9 +333,18 @@
       line-height: var(--line-height-body-2);
       color: var(--ink-primary-dark-1, var(--color-primary-dark-1));
     }
+    /* The count row has the measured height of the filter field above it, so a
+       tick does not change the bar height and the rows do not move. */
     @media (width <= 576px) {
       [data-page-bulk] > b {
         inline-size: 100%;
+        min-block-size: 32px;
+        align-content: center;
+      }
+    }
+    @media (width <= 576px) and (pointer: coarse) {
+      [data-page-bulk] > b {
+        min-block-size: 40px;
       }
     }
     /* 336, 381, 425: the foot of a panel. */

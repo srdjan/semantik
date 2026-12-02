@@ -51,27 +51,35 @@ test('at 375px each Remind button of the Overdue table is visible', async ({ pag
   await expect(remind.filter({ visible: true })).toHaveCount(3);
 });
 
-// Ticking a row swaps the toolbar for the bulk bar, which is 20px shorter on a touch
-// screen. Chromium and Firefox keep the row in place by scroll anchoring. WebKit has
-// no scroll anchoring, so its row moves up by 20px.
-const rowTopAfterTick = { chromium: 127, firefox: 127, webkit: 107 };
+// Ticking a row swaps the toolbar for the bulk bar. The two bars have the same
+// height, so the ticked row stays in place. Chromium and Firefox would also keep
+// it in place by scroll anchoring; WebKit has no scroll anchoring.
+const bulkLayout = (page) =>
+  page.evaluate(() => ({
+    header: document.querySelector('header').getBoundingClientRect().bottom,
+    bar: document.querySelector('[data-page-bulk]').getBoundingClientRect().top,
+    row: document.querySelector('#invoices tbody tr:nth-child(7)').getBoundingClientRect().top,
+  }));
+const tickRow7 = (page) => page.locator('#invoices tbody tr').nth(6).getByRole('checkbox').check();
 
 test.describe('with a touch screen at 375px', () => {
   test.use({ hasTouch: true });
 
-  test('the bulk bar sticks under the header while its row is in view', async ({ page, browserName }) => {
+  test('the bulk bar sticks under the header, and the ticked row stays in place', async ({ page }) => {
     await openExample(page, 375, 812);
     await page.evaluate(() => scrollTo(0, 2000));
-    const measure = () =>
-      page.evaluate(() => ({
-        header: document.querySelector('header').getBoundingClientRect().bottom,
-        bar: document.querySelector('[data-page-bulk]').getBoundingClientRect().top,
-        row: document.querySelector('#invoices tbody tr:nth-child(7)').getBoundingClientRect().top,
-      }));
-    expect(await measure()).toEqual({ header: 65, bar: 0, row: 127 });
-    await page.locator('#invoices tbody tr').nth(6).getByRole('checkbox').check();
-    expect(await measure()).toEqual({ header: 65, bar: 65, row: rowTopAfterTick[browserName] });
+    expect(await bulkLayout(page)).toEqual({ header: 65, bar: 0, row: 127 });
+    await tickRow7(page);
+    expect(await bulkLayout(page)).toEqual({ header: 65, bar: 65, row: 127 });
   });
+});
+
+test('at 375px with a mouse the bulk bar sticks under the header, and the ticked row stays in place', async ({ page }) => {
+  await openExample(page, 375, 812);
+  await page.evaluate(() => scrollTo(0, 1880));
+  expect(await bulkLayout(page)).toEqual({ header: 65, bar: 0, row: 127 });
+  await tickRow7(page);
+  expect(await bulkLayout(page)).toEqual({ header: 65, bar: 65, row: 127 });
 });
 
 test('Edit and Finish open an invoice through a link, not through a button', async ({ page }) => {
