@@ -42,6 +42,7 @@ of one unit read files of another (`dist/alloy.css`, `bin/check.mjs`).
 | U3 Docs and metadata | Sonnet | `README.md`, `docs/migration.md`, `ai/alloy-css/SKILL.md`, `ai/alloy-css/reference.md`, `package.json`, `package-lock.json` | `npm test` passes; `npm pack --dry-run` lists no file under `docs/` except `docs/migration.md` | 50 |
 | U4 Example page | Sonnet | `example.html`, `test/e2e/example.spec.mjs`, census support per D6 | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html` pass | 70 |
 | U5 Search prototype | Sonnet | `demos/search-popover/` only (gitignored) | Measured results at 375px and 1280px, reported to Opus | 40 |
+| U6 Search popover | Sonnet | `scss/components/_popover.scss`, `dist/`, `example.html`, e2e specs | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html` pass | 60 |
 
 U4 starts with the frozen census copy (decision D6). U5 writes no tracked
 file.
@@ -105,3 +106,23 @@ page. The frozen copy changes only when a kit change needs it.
 
 Baseline before the fixes: `npm run test:e2e` passed 2,595 tests in 3.2
 minutes.
+
+## Decisions D7 and D8: the search popover (UX7)
+
+The U5 prototype (`demos/search-popover/results.md`) fixed the three phone
+defects in Chromium, Firefox and WebKit. The owner chose on 2026-12-01:
+
+- D7 A: exclude `search` from `$panel` in `scss/components/_popover.scss`.
+  Without this change the kit hides the closed popover with
+  `display: none !important`, and the desktop search disappears.
+- D8 A: no `autofocus` on the input. With it, each desktop page load opens
+  the recent searches. A phone user taps twice: once to open, once to type.
+
+### U6 Search popover
+
+After U4. First the kit change with its test, then `example.html`: an opener
+button before the search, `search` with `popover`, a close button inside it
+with `popovertargetaction="hide"`, and the page CSS of the prototype. The
+header `button[data-show="focus"]` goes. Not measured: the dark theme, real
+iOS Safari, screen reader output. In WebKit focus goes to `body` after a
+close (probable cause: Safari does not focus a button on click).
