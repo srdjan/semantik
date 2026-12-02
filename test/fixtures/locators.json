@@ -1902,7 +1902,13 @@
       "css": "div.flex-gutter-8.margin-bottom-16 > div.width-25:first-child > div"
     },
     "owner": "U7",
-    "v2": { "page": "example", "css": "dl.stats > div:first-child" }
+    "v2": {
+      "page": "example",
+      "css": "dl.stats > div:first-child",
+      "skip": {
+        "height": "The 1.x baseline draws the icon names as text, and U13 clips them in a 1em box. U8 compares geometry with the icon box."
+      }
+    }
   },
   {
     "key": "card-section",
@@ -1969,6 +1975,9 @@
           "dark": "color(srgb 0.9475 0.7025 0.743333)",
           "midnight": "color(srgb 0.9475 0.7025 0.743333)"
         }
+      },
+      "skip": {
+        "height": "The 1.x baseline draws the icon names as text, and U13 clips them in a 1em box. U8 compares geometry with the icon box."
       }
     }
   },

@@ -146,6 +146,11 @@ The kit has no icon size classes. The parent of an icon sets its size:
 An icon in another place keeps the 24px of the sheet. Another icon font needs
 `--allow` in the checker.
 
+The kit gives each `.material-icons` a 1em square box that clips its content. If
+the icon font does not load, the name of the icon stays inside that box. The name
+does not cover other text and does not widen the layout. With the font, the box
+is the size of the glyph.
+
 ### Scrollbars
 
 The browser draws its own scrollbars. The kit changes two. A table region has a

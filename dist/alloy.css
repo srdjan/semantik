@@ -395,6 +395,15 @@
   }
 }
 @layer alloy.components {
+  .material-icons {
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: 1em;
+    block-size: 1em;
+    overflow: hidden;
+  }
+}
+@layer alloy.components {
   :where(button, a[data-variant], span[data-variant], label[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
     --control-h: 40px;
     --control-lh: 24px;

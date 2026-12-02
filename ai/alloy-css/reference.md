@@ -25,6 +25,8 @@ The files are `dist/alloy.css`, `dist/themes/dark.css` and
 `dist/themes/midnight.css`. Each file has a minified copy with the extension
 `.min.css`. Omit the `media` attribute to make the page always dark. An icon is
 an `i` element with the class `.material-icons` and `aria-hidden="true"`.
+The kit gives each icon a 1em square box that clips its content. Without the
+icon font, the name of the icon stays in that box.
 
 ## Tokens and themes
 

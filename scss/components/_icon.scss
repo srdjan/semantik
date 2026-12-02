@@ -1,0 +1,13 @@
+// An icon (README "Icons"): a 1em box that clips. Without the icon font, the
+// name of the icon stays in the box and does not cover the next text.
+// flex-shrink: 0 keeps 1em in a flex row, because a box that clips has no
+// minimum width.
+@layer alloy.components {
+  .material-icons {
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: 1em;
+    block-size: 1em;
+    overflow: hidden;
+  }
+}

@@ -148,7 +148,7 @@ test.describe('menu', () => {
   test('the export menu opens below its button with the end edges aligned', async ({ page }) => {
     await open(page, 1280);
     await button(page, 'Export').click();
-    expect(await rect(page, '#export')).toEqual([197, 141, 418, 231]);
+    expect(await rect(page, '#export')).toEqual([176, 141, 396, 231]);
   });
 
   test('the notifications panel is 340px wide at 1280px', async ({ page }) => {
@@ -157,16 +157,24 @@ test.describe('menu', () => {
     expect(await style(page, '#notifications', 'width')).toBe('340px');
   });
 
-  test('in the range menu the current item has weight 600 and the primary colour, with its icon at the end', async ({ page }) => {
+  // The current row and the end of its icon. The row's 12px end padding puts the
+  // icon's end 12px before the row's end. Firefox starts the row at x 353.57, and
+  // the other engines at x 353.3, so the rounded values differ by 1px.
+  const currentRange = {
+    chromium: { row: [353, 182, 555, 218], iconEnd: 543 },
+    firefox: { row: [354, 182, 556, 218], iconEnd: 544 },
+    webkit: { row: [353, 182, 555, 218], iconEnd: 543 },
+  };
+
+  test('in the range menu the current item has weight 600 and the primary colour, with its icon at the end', async ({ page, browserName }) => {
     await open(page, 1280);
     await button(page, 'Last 90 days').click();
     expect(await style(page, '#range a[aria-current]', 'font-weight')).toBe('600');
     expect(await style(page, '#range a:not([aria-current])', 'font-weight')).toBe('400');
     expect(await style(page, '#range a[aria-current]', 'color')).toBe('rgb(118, 73, 223)');
     expect(await style(page, '#range a[aria-current] > i', 'color')).toBe('rgb(118, 73, 223)');
-    // The row ends at 619, and its 12px end padding puts the icon's end at 607.
-    expect(await rect(page, '#range a[aria-current]')).toEqual([417, 182, 619, 218]);
-    expect((await rect(page, '#range a[aria-current] > i'))[2]).toBe(607);
+    expect(await rect(page, '#range a[aria-current]')).toEqual(currentRange[browserName].row);
+    expect((await rect(page, '#range a[aria-current] > i'))[2]).toBe(currentRange[browserName].iconEnd);
   });
 });
 

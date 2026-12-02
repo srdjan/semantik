@@ -2007,6 +2007,12 @@ shrank from 16px to 12.67px at 375px.
 | ------------ | ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | U13 Icon box | Sonnet | the icon rule, a test for text overflow, the docs | `scss/components/_icon.scss`; `scss/alloy.scss`; `dist/`; `test/e2e/overflow.spec.mjs`; `README.md`; `ai/alloy-css/reference.md` | the new test fails before the rule and passes after it in the 6 projects; `npm test` and `npm run test:e2e` pass; the 12.1 limits apply | 30          |
 
+The rule changed four values that were measured with the icon names as text.
+The export and range menu rectangles in `test/e2e/overlays.spec.mjs` take the
+new measured values. The user approved a `skip` of `height` for `card-stat` and
+`callout`, because a `changes` entry holds one value for each theme and these
+heights change with the width.
+
 ## 13. Risks
 
 1. Element defaults reach markup that the author did not write for Alloy, for
