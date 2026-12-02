@@ -441,6 +441,36 @@ test.describe('search popover in the shell header', () => {
     await expect(search(page)).toHaveCSS('background-color', 'rgb(36, 36, 39)');
     await expect(search(page)).toHaveCSS('color', 'rgb(244, 244, 245)');
   });
+
+  const focused = (page) =>
+    page.evaluate(() => (document.activeElement === document.body ? 'BODY' : document.activeElement.getAttribute('aria-label')));
+
+  // While the search is open, the kit hides the page behind it from Tab and from
+  // assistive technology. The opener stays, so Esc can return the focus to it.
+  test('at 375px the open search leaves only the opener and the search in the accessibility tree', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await opener(page).click();
+    expect(await page.locator('html').ariaSnapshot()).toBe(`- document:
+  - banner:
+    - button "Search"
+    - search:
+      - button "Close search"
+      - searchbox "Search invoices and clients"`);
+  });
+
+  // Bundled WebKit, as Safari, does not Tab to buttons, so there the cycle comes back to the field.
+  const tabBack = { chromium: 'Search', firefox: 'Search invoices and clients', webkit: 'Search invoices and clients' };
+
+  test('at 375px Tab after the last recent search leaves the page, then comes back into the search', async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await opener(page).click();
+    await page.getByRole('searchbox', { name: 'Search invoices and clients' }).focus();
+    await page.locator('header search a').last().focus();
+    await page.keyboard.press('Tab');
+    const first = await focused(page);
+    await page.keyboard.press('Tab');
+    expect([first, await focused(page)]).toEqual(['BODY', tabBack[browserName]]);
+  });
 });
 
 // Plan section 5.5 permits body class="shell". The page behind the open search must lock there too.

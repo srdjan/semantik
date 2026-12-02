@@ -162,3 +162,31 @@ The kit finds the opener as the button directly before the search, and the
 close button as the first button inside the search. The focus pattern
 (`button[data-show="focus"]` and `search tabindex="-1"`) stays for existing
 pages. The frozen census copy `test/fixtures/2x/example.html` does not change.
+
+## U9 Hide the page behind the open search
+
+| Unit | Model | Files | Acceptance check | Turn budget |
+| --- | --- | --- | --- | --- |
+| U9 Hide the page behind the open search | Sonnet | `scss/components/_search.scss`, `dist/`, `test/fixtures/2x/search-popover.html`, `test/e2e/disclosure.spec.mjs`, `ai/alloy-css/reference.md` | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html test/fixtures/2x/search-popover.html` pass | 40 |
+
+A proxy check of screen reader output found a defect of U8. The proxy is the
+Playwright accessibility snapshot, the native Chromium accessibility tree and
+the Tab order, measured in `demos/a11y/`. Below 769px the open search covers
+the screen, but Tab leaves it. In Chromium and Firefox, Tab after the last
+recent search goes to the header buttons behind the search. In WebKit, Tab
+after the field goes to the fields in `main`. The search stays open, so the
+focused control is not visible: a probable WCAG 2.4.11 failure. The Chromium
+accessibility tree also keeps `main` while the search is open.
+
+U9 hides, while the search is open, the other children of `.shell` and the
+other children of the header. The opener stays, so Esc returns the focus to
+it. A prototype that also hid the opener left the focus on `body` after the
+open and after Esc, in all three engines.
+
+A rule that hid `.shell` itself and showed the search again also worked in
+Chromium. It was rejected: the visible search then has a hidden ancestor, and
+the Firefox and WebKit accessibility trees for that case are not measured.
+
+Remaining after U9: in Chromium each Tab cycle stops once on the opener,
+which the search covers. Not measured: the native accessibility trees of
+Firefox and WebKit, and real VoiceOver output.

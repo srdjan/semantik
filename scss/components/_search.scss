@@ -134,6 +134,12 @@
     html:has(.shell > header search:popover-open) {
       overflow: hidden;
     }
+    // While the search is open, the page behind it hides, so Tab and a screen
+    // reader stay in the search. The opener stays, so Esc returns the focus to it.
+    .shell:has(> header search:popover-open) > :not(header),
+    .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
+      visibility: hidden;
+    }
   }
   @media (width >= 769px) {
     .shell > header search[popover] {

@@ -377,9 +377,11 @@ Values: `data-show="on"`, `data-show="off"` and `data-show="on-narrow"`.
 
 A `search` element holds a `form`. In the `header` of `.shell`, below 769px, the
 search is a popover that fills the screen. The `button` directly before the
-search opens it. The first `button` inside the search closes it. From 769px the
-search is inline, and the kit hides the two buttons. A part with
-`data-show="focus"` inside the search shows only while the search has focus.
+search opens it. The first `button` inside the search closes it. While the
+search is open, the kit hides the rest of the shell except the opener, so Tab and
+a screen reader stay in the search. From 769px the search is inline, and the kit
+hides the two buttons. A part with `data-show="focus"` inside the search shows
+only while the search has focus.
 
 ```html
 <header>

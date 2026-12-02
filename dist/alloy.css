@@ -1329,6 +1329,10 @@
     html:has(.shell > header search:popover-open) {
       overflow: hidden;
     }
+    .shell:has(> header search:popover-open) > :not(header),
+    .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
+      visibility: hidden;
+    }
   }
   @media (width >= 769px) {
     .shell > header search[popover] {
