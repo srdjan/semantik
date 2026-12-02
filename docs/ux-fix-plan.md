@@ -1,0 +1,100 @@
+# Plan: fixes from the UX audit
+
+Source: `docs/reports/ux-audit.md` (commit 46a8fca). The owner approved the
+recommended options of D1 to D5 on 2026-12-01:
+
+- D1 B: correct the product text, the metadata, the version, the lockfile, the
+  `files` list and the CLI messages. Keep the technical names `alloy.css`,
+  `alloy.*`, `alloy-table`, `alloy-css` and the bin `alloy-check`.
+- D2 B: style and document link tabs in the existing `.tabs` row, with no new
+  class. The example keeps its radio tabs.
+- D3 A: stick the bulk bar under the 65px header.
+- D4 A: build a prototype of a search popover. The kit change waits for the
+  result of the prototype.
+- D5 A: apply UX1, UX2, UX5, UX6, UX8, UX9, UX12, UX14, UX18, UX23 and UX25.
+
+## Rules for each unit
+
+- Before each bug fix, write a test that fails because of the bug. Run it and
+  see the failure. Then fix, and see the test pass.
+- Test through the public surface: the CLI, the checker output, or the page in
+  Playwright. Assert literal expected values.
+- Each fix gets its own commit on main, with explicit paths in `git add`. End
+  the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  Never push. Never branch.
+- Before each commit, run `npm test` and each touched e2e spec in all six
+  Playwright projects.
+- A deliberate change that a census test reports gets a recorded reason in
+  `test/fixtures/locators.json` (`changes`, `skip` or `geometrySkip`), with
+  the UX label. Do not delete a check to make it pass.
+- After a change to `scss/`, run `npm run build` and commit `dist/` with the
+  source.
+
+## Units
+
+The units run one after another in the main working tree, because the tests
+of one unit read files of another (`dist/alloy.css`, `bin/check.mjs`).
+
+| Unit | Model | Files | Acceptance check | Turn budget |
+| --- | --- | --- | --- | --- |
+| U1 Checker and CLI | Sonnet | `bin/check.mjs`, `bin/cli.mjs`, `test/check.test.mjs`, a new `test/cli.test.mjs`, `ai/alloy-css/reference.md` (the two UX2 examples only) | `npm test` passes; the two new rules report on the old example markup | 60 |
+| U2 Kit styles | Sonnet | `scss/components/_drawer.scss`, `_check.scss`, `_float-label.scss`, `_tabs.scss`, `dist/`, e2e specs and fixtures | `npm test` and the touched e2e specs pass in six projects | 60 |
+| U3 Docs and metadata | Sonnet | `README.md`, `docs/migration.md`, `ai/alloy-css/SKILL.md`, `ai/alloy-css/reference.md`, `package.json`, `package-lock.json` | `npm test` passes; `npm pack --dry-run` lists no file under `docs/` except `docs/migration.md` | 50 |
+| U4 Example page | Sonnet | `example.html`, `test/e2e/example.spec.mjs`, census support per D6 | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html` pass | 70 |
+| U5 Search prototype | Sonnet | `demos/search-popover/` only (gitignored) | Measured results at 375px and 1280px, reported to Opus | 40 |
+
+U4 waits for decision D6 (the census page). U5 writes no tracked file.
+
+### U1 Checker and CLI
+
+- UX1 rule: a `button` or `input` whose plain `popovertarget` value names an
+  element in the same file with `popover="manual"` and `role="status"` or
+  `role="alert"` must have `popovertargetaction` with the value `show` or
+  `hide`. A button inside the popover that it names is exempt.
+- UX2 rule: a `td` with `data-hide="stacked"` that holds a `button` or an `a`
+  is a problem. Correct the two examples in `reference.md` (near lines 519 and
+  532) so that the docs test passes.
+- UX18: `cli.mjs` with an unknown command prints `Unknown command: <name>` and
+  the usage to stderr, exit code 2. No command prints the usage to stdout, exit
+  code 0, as now.
+- UX25: `skill --to` without a folder prints a usage error to stderr, exit
+  code 2, and copies nothing.
+- D1 B in the CLI: the skill message says "the semantic skill". The checker
+  usage and error prefix say `semantic check`. A 1.x hint says `semantic:` in
+  place of `2.0:`.
+
+### U2 Kit styles
+
+- UX9: `_drawer.scss` lines 109-110 use `--ink-primary-dark-1` and
+  `--tint-primary-light-1` with the palette tokens as fallbacks.
+- UX12: `prefers-reduced-motion: reduce` turns off the switch track and knob
+  transitions and the float label transition.
+- D2 B: an `a` in a `nav` row of `.tabs` has the tab look, and
+  `a[aria-current="page"]` has the chosen-tab look, also in forced colours.
+  Radio tabs do not change.
+
+### U3 Docs and metadata
+
+- `package.json`: `homepage` and `repository` point at
+  `github.com/srdjan/semantic`; `author` is the owner; `files` lists
+  `docs/migration.md` in place of `docs`.
+- `package-lock.json`: version `0.1.0`.
+- Product text says "semantic", not "2.0" or "Alloy CSS 2.0". "1.x" becomes
+  "Alloy CSS 1.x" where the text needs the full name. The credit to Alloy CSS
+  1.3.0 stays.
+- README: the local command comes before the first `npx` command.
+- `reference.md`: the UX5 result pattern after a POST (the page `title` and a
+  callout without `role="status"`); D2 link tabs.
+
+### U4 Example page
+
+UX1 (`popovertargetaction="show"` on the 9 openers), UX2, UX3 (D3 A), UX5 (a
+comment at the form), UX6 (Edit and Finish become links), UX8 (delete the
+"Review them" label), UX14 (`autofocus` on Client), UX23 (`step="0.01"` on
+Rate), and D1 B in the title, the description and the comments.
+
+## Open decision
+
+D6: the census page. With UX2 and UX8 applied, 37 of the 80 geometry census
+entries fail (measured in Chromium). The owner chooses how the census treats
+the changed page.
