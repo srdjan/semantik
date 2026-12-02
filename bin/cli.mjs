@@ -38,7 +38,7 @@ if (command === "check") {
   const target = toFlag >= 0
     ? folder
     : join(".claude", "skills", "alloy-css");
-  const replaced = existsSync(target);
+  const replaced = existsSync(join(target, "SKILL.md"));
   cpSync(join(here, "..", "ai", "alloy-css"), target, { recursive: true });
   const shown = relative(process.cwd(), target) || ".";
   console.log(

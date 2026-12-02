@@ -9,13 +9,28 @@ import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../bin/cli.mjs', import.meta.url));
 
-function run(...args) {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+// copied: SKILL.md is in the default folder, .claude/skills/alloy-css.
+function runIn(dir, args) {
   const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd: dir });
-  const copied = existsSync(join(dir, '.claude'));
-  rmSync(dir, { recursive: true });
+  const copied = existsSync(join(dir, '.claude', 'skills', 'alloy-css', 'SKILL.md'));
   const lines = (text) => text.trimEnd().split('\n');
   return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr), copied };
+}
+
+function run(...args) {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  const result = runIn(dir, args);
+  rmSync(dir, { recursive: true });
+  return result;
+}
+
+// Runs the CLI twice in one folder and returns the second result.
+function runTwice(...args) {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  runIn(dir, args);
+  const result = runIn(dir, args);
+  rmSync(dir, { recursive: true });
+  return result;
 }
 
 // Runs the CLI from the repository root, so that a path such as example.html resolves.
@@ -52,6 +67,45 @@ test('skill copies the Claude skill into .claude/skills/alloy-css', () => {
     code: 0,
     stdout: [
       'Added the semantic skill in .claude/skills/alloy-css/',
+      'Claude Code uses it from your next session.',
+      'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
+    ],
+    stderr: [''],
+    copied: true,
+  });
+});
+
+test('skill --to a folder copies the skill there', () => {
+  assert.deepEqual(run('skill', '--to', 'my-skills'), {
+    code: 0,
+    stdout: [
+      'Added the semantic skill in my-skills/',
+      'Claude Code uses it from your next session.',
+      'Other AI tools: point your AGENTS.md or rules file at my-skills/SKILL.md.',
+    ],
+    stderr: [''],
+    copied: false,
+  });
+});
+
+test('skill --to the current folder says ./ and Added, because the skill was not there', () => {
+  assert.deepEqual(run('skill', '--to', '.'), {
+    code: 0,
+    stdout: [
+      'Added the semantic skill in ./',
+      'Claude Code uses it from your next session.',
+      'Other AI tools: point your AGENTS.md or rules file at ./SKILL.md.',
+    ],
+    stderr: [''],
+    copied: false,
+  });
+});
+
+test('a second skill run says Updated', () => {
+  assert.deepEqual(runTwice('skill'), {
+    code: 0,
+    stdout: [
+      'Updated the semantic skill in .claude/skills/alloy-css/',
       'Claude Code uses it from your next session.',
       'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
     ],
