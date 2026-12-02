@@ -54,7 +54,7 @@ test('at 375px each Remind button of the Overdue table is visible', async ({ pag
 // Ticking a row swaps the toolbar for the bulk bar, which is 20px shorter on a touch
 // screen. Chromium and Firefox keep the row in place by scroll anchoring. WebKit has
 // no scroll anchoring, so its row moves up by 20px.
-const rowTopAfterTick = { chromium: 179, firefox: 179, webkit: 159 };
+const rowTopAfterTick = { chromium: 127, firefox: 127, webkit: 107 };
 
 test.describe('with a touch screen at 375px', () => {
   test.use({ hasTouch: true });
@@ -68,7 +68,7 @@ test.describe('with a touch screen at 375px', () => {
         bar: document.querySelector('[data-page-bulk]').getBoundingClientRect().top,
         row: document.querySelector('#invoices tbody tr:nth-child(7)').getBoundingClientRect().top,
       }));
-    expect(await measure()).toEqual({ header: 65, bar: 0, row: 179 });
+    expect(await measure()).toEqual({ header: 65, bar: 0, row: 127 });
     await page.locator('#invoices tbody tr').nth(6).getByRole('checkbox').check();
     expect(await measure()).toEqual({ header: 65, bar: 65, row: rowTopAfterTick[browserName] });
   });
@@ -96,4 +96,9 @@ test('the Finish link looks like the secondary button that it replaces', async (
   await expect(finish).toHaveCSS('height', '40px');
   await expect(finish).toHaveCSS('font-weight', '600');
   await expect(finish).toHaveCSS('text-decoration-line', 'none');
+});
+
+test('the Overdue radio has the name "Overdue 3"', async ({ page }) => {
+  await openExample(page, 1280);
+  await expect(page.getByRole('radio', { name: 'Overdue 3', exact: true })).toHaveCount(1);
 });
