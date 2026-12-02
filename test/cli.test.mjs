@@ -44,7 +44,7 @@ test('skill copies the Claude skill into .claude/skills/alloy-css', () => {
   assert.deepEqual(run('skill'), {
     code: 0,
     stdout: [
-      'Added the Alloy CSS skill in .claude/skills/alloy-css/',
+      'Added the semantic skill in .claude/skills/alloy-css/',
       'Claude Code uses it from your next session.',
       'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
     ],

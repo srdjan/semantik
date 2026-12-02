@@ -42,7 +42,7 @@ if (command === "check") {
   cpSync(join(here, "..", "ai", "alloy-css"), target, { recursive: true });
   const shown = relative(process.cwd(), target) || ".";
   console.log(
-    `${replaced ? "Updated" : "Added"} the Alloy CSS skill in ${shown}/`,
+    `${replaced ? "Updated" : "Added"} the semantic skill in ${shown}/`,
   );
   console.log("Claude Code uses it from your next session.");
   console.log(

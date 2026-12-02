@@ -332,7 +332,7 @@ function problemsIn(text, kit) {
           if (kit.classes.has(className) || page.classes.has(className) || allowed.has(className) || seen.has(`${line} ${className}`)) continue;
           seen.add(`${line} ${className}`);
           const hint = HINTS.find(([pattern]) => pattern.test(className))?.[1];
-          report(line, hint ? `.${className}  2.0: ${hint}` : `.${className}`);
+          report(line, hint ? `.${className}  semantic: ${hint}` : `.${className}`);
         }
       } else if (name === 'style' && plain) {
         for (const declaration of splitTop(value, (c) => c === ';')) {
@@ -362,10 +362,10 @@ const sheets = [join(dirname(fileURLToPath(import.meta.url)), '../dist/alloy.css
 // known. Without this, the kit's own example failed its first check.
 const allowed = new Set(['material-icons', 'material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
   'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp']);
-const USAGE = 'usage: alloy-check [paths...] [--css your.css ...] [--allow name,name]';
+const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
 // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
 function fail(reason) {
-  console.error(`alloy-check: ${reason}\n${USAGE}`);
+  console.error(`semantic check: ${reason}\n${USAGE}`);
   process.exit(2);
 }
 for (let i = 0; i < args.length; i++) {
