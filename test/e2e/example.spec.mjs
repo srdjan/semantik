@@ -73,3 +73,27 @@ test.describe('with a touch screen at 375px', () => {
     expect(await measure()).toEqual({ header: 65, bar: 65, row: rowTopAfterTick[browserName] });
   });
 });
+
+test('Edit and Finish open an invoice through a link, not through a button', async ({ page }) => {
+  await openExample(page, 1280);
+  await expect(page.getByRole('link', { name: 'Edit INV-0149' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Edit INV-0149' })).toHaveCount(0);
+  await page.locator('.tabs label', { hasText: 'Drafts' }).click();
+  await expect(page.getByRole('link', { name: 'Finish INV-0149' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Finish INV-0149' })).toHaveCount(0);
+});
+
+test('the Finish link looks like the secondary button that it replaces', async ({ page }) => {
+  await openExample(page, 1280);
+  await page.locator('.tabs label', { hasText: 'Drafts' }).click();
+  const finish = page.getByRole('link', { name: 'Finish INV-0149' });
+  await expect(finish).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(finish).toHaveCSS('color', 'rgb(58, 64, 95)');
+  await expect(finish).toHaveCSS('border-top-width', '1px');
+  await expect(finish).toHaveCSS('border-top-color', 'rgb(221, 227, 233)');
+  await expect(finish).toHaveCSS('border-top-left-radius', '4px');
+  await expect(finish).toHaveCSS('padding', '7px 16px');
+  await expect(finish).toHaveCSS('height', '40px');
+  await expect(finish).toHaveCSS('font-weight', '600');
+  await expect(finish).toHaveCSS('text-decoration-line', 'none');
+});
