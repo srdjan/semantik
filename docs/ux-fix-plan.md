@@ -43,7 +43,8 @@ of one unit read files of another (`dist/alloy.css`, `bin/check.mjs`).
 | U4 Example page | Sonnet | `example.html`, `test/e2e/example.spec.mjs`, census support per D6 | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html` pass | 70 |
 | U5 Search prototype | Sonnet | `demos/search-popover/` only (gitignored) | Measured results at 375px and 1280px, reported to Opus | 40 |
 
-U4 waits for decision D6 (the census page). U5 writes no tracked file.
+U4 starts with the frozen census copy (decision D6). U5 writes no tracked
+file.
 
 ### U1 Checker and CLI
 
@@ -93,8 +94,14 @@ comment at the form), UX6 (Edit and Finish become links), UX8 (delete the
 "Review them" label), UX14 (`autofocus` on Client), UX23 (`step="0.01"` on
 Rate), and D1 B in the title, the description and the comments.
 
-## Open decision
+## Decision D6: the census page
 
-D6: the census page. With UX2 and UX8 applied, 37 of the 80 geometry census
-entries fail (measured in Chromium). The owner chooses how the census treats
-the changed page.
+With UX2 and UX8 applied, 37 of the 80 geometry census entries failed
+(measured in Chromium). The owner chose option A on 2026-12-01. U4 first
+copies `example.html` as it is at commit 46a8fca to
+`test/fixtures/2x/example.html`. The geometry and style censuses then read
+that frozen copy. `example.spec.mjs` and the new behaviour tests read the root
+page. The frozen copy changes only when a kit change needs it.
+
+Baseline before the fixes: `npm run test:e2e` passed 2,595 tests in 3.2
+minutes.
