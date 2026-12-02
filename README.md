@@ -199,6 +199,9 @@ An AI tool writes better pages when it reads the rules first. The package has a
 skill for this: `ai/alloy-css/SKILL.md` holds the rules, and `reference.md`
 holds the markup of each part.
 
+Until the package is published, run `node path/to/semantic/bin/cli.mjs` where
+these commands say `npx semantic`.
+
 ```
 npx semantic skill
 ```
@@ -232,9 +235,6 @@ as a path that does not exist, gives exit code 2. It reports these problems:
 The option `--css your.css` adds the classes of your own stylesheet. The option
 `--allow name,name` skips the classes in a comma-separated list, such as the
 classes of an icon font.
-
-Until the package is published, run `node path/to/semantic/bin/cli.mjs` where
-these commands say `npx semantic`.
 
 ## Migrating from Alloy CSS 1.x
 
