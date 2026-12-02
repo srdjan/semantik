@@ -402,6 +402,16 @@ test.describe('search popover in the shell header', () => {
     await expect(page.locator('html')).toHaveCSS('overflow', 'visible');
   });
 
+  // The padding of search:focus-within must not move the field under the Close search button.
+  test('at 375px with the focus in the field the field still starts after the Close search button', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await opener(page).click();
+    const field = page.getByRole('searchbox', { name: 'Search invoices and clients' });
+    await field.click();
+    await expect(field).toBeFocused();
+    expect(await boxOf(field)).toEqual([44, 8, 319, 40]);
+  });
+
   test('at 800px the search is inline and has no Search or Close search button', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 900 });
     await expect(opener(page)).toBeHidden();
