@@ -608,6 +608,21 @@ tone.
 </div>
 ```
 
+A callout can show the result of a form that the server receives. After the
+redirect, the server puts the result in the page `title`. A screen reader reads
+the `title` on each navigation. The server also renders a callout first in
+`main`. Text that is present at load is not a status change, so this callout has
+no `role="status"`.
+
+```html
+<title>INV-0150 sent | Invoices | Ledger</title>
+...
+<div class="callout" data-tone="success">
+  <i class="material-icons" aria-hidden="true">check_circle</i>
+  <p><b>INV-0150 is sent</b> to Okafor Legal.</p>
+</div>
+```
+
 ### Stats and meter
 
 The class `.stats` goes on a `dl`. Each `div` in it holds a `dt` and a `dd`, and
