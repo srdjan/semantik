@@ -603,8 +603,8 @@ tone.
 <div class="callout" data-tone="danger">
   <i class="material-icons" aria-hidden="true">error_outline</i>
   <p><b>3 invoices are overdue</b>, $4,860 in total.</p>
-  <label for="tab-overdue" data-variant="secondary"
-    data-size="sm">Review them</label>
+  <a href="/invoices?status=overdue" data-variant="secondary"
+    data-size="sm">Review them</a>
 </div>
 ```
 
