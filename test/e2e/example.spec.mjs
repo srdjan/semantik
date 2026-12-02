@@ -163,6 +163,14 @@ test.describe('the header search with a touch screen at 375px', () => {
     expect(await searchBox(page)).toEqual([0, 0, 375, 812]);
   });
 
+  test('after a scroll a click on the Search button opens the search over the whole screen', async ({ page }) => {
+    await openExample(page, 375, 812);
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    await opener(page).click();
+    expect(await searchOpen(page)).toBe(true);
+    expect(await searchBox(page)).toEqual([0, 0, 375, 812]);
+  });
+
   test('Escape closes the search and returns the focus to the Search button, in WebKit to body', async ({ page, browserName }) => {
     await openExample(page, 375, 812);
     await opener(page).click();

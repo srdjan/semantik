@@ -6,7 +6,7 @@
 // this partial hides a closed panel with !important. A running close transition
 // still beats !important, so the close motion plays.
 //
-// A search with popover is not a panel: the page styles it.
+// A search with popover is not a panel: the shell header styles it in _search.scss.
 // The selector weighs nothing, so a component rule or a page rule overrides it.
 $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"], search, .shell > :is(nav, aside)))';
 

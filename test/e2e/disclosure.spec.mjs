@@ -4,7 +4,7 @@
 // is test/fixtures/2x/disclosure.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test, expect } from '@playwright/test';
-import { blockRemote, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, fixtures, iconBox, injectStyle, openPage, pageOptions, prependStyle } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -363,6 +363,73 @@ test.describe('with forced colours', () => {
   test('the chevron and the search icon draw in CanvasText', async ({ page }) => {
     expect(await pseudo(page, 'details[name="faq"] > summary', '::after', 'background-color')).toBe('rgb(0, 0, 0)');
     expect(await pseudo(page, '.shell > header search form', '::before', 'background-color')).toBe('rgb(0, 0, 0)');
+  });
+});
+
+// The header search as a popover (docs/ux-fix-plan.md, U8): the kit styles it, a page needs only markup.
+test.describe('search popover in the shell header', () => {
+  const popoverUrl = `file://${fixtures}2x/search-popover.html`;
+  const opener = (page) => page.getByRole('button', { name: 'Search', exact: true });
+  const closer = (page) => page.getByRole('button', { name: 'Close search', exact: true });
+  const search = (page) => page.locator('header search');
+  const boxOf = (locator) =>
+    locator.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return [box.x, box.y, box.width, box.height].map(Math.round);
+    });
+
+  test.beforeEach(async ({ page }) => {
+    await openPage(page, popoverUrl);
+    await prependStyle(page, `@layer icons { ${iconBox} }`);
+  });
+
+  test('at 375px after a scroll a click on Search opens the search over the whole screen', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    await opener(page).click();
+    expect(await boxOf(search(page))).toEqual([0, 0, 375, 812]);
+    await expect(search(page)).toHaveCSS('position', 'fixed');
+  });
+
+  test('at 375px the open search shows the Close search button, locks the html element, and Close search closes it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await opener(page).click();
+    expect(await boxOf(closer(page))).toEqual([4, 8, 40, 40]);
+    expect(await boxOf(page.getByRole('searchbox', { name: 'Search invoices and clients' }))).toEqual([44, 8, 319, 40]);
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await closer(page).click();
+    await expect(search(page)).toBeHidden();
+    await expect(page.locator('html')).toHaveCSS('overflow', 'visible');
+  });
+
+  test('at 800px the search is inline and has no Search or Close search button', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await expect(opener(page)).toBeHidden();
+    await expect(closer(page)).toBeHidden();
+    await expect(search(page)).toHaveCSS('display', 'block');
+    expect(await boxOf(search(page))).toEqual([24, 12, 480, 40]);
+  });
+
+  test('at 1280px the search is inline and has no Search or Close search button', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(opener(page)).toBeHidden();
+    await expect(closer(page)).toBeHidden();
+    await expect(search(page)).toHaveCSS('display', 'block');
+    expect(await boxOf(search(page))).toEqual([24, 12, 480, 40]);
+  });
+
+  test('at 800px a page rule without a layer does not show the Search button', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await injectStyle(page, 'button { display: inline-flex; }');
+    await expect(opener(page)).toBeHidden();
+  });
+
+  test('at 375px in the dark theme the open search has the dark base background and the dark text colour', async ({ page }) => {
+    await applyThemeFile(page, dist, 'themes/dark.css');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await opener(page).click();
+    await expect(search(page)).toHaveCSS('background-color', 'rgb(36, 36, 39)');
+    await expect(search(page)).toHaveCSS('color', 'rgb(244, 244, 245)');
   });
 });
 

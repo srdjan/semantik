@@ -1,7 +1,11 @@
 // Search (docs/plan.md section 7.13). The icon is a mask on the form. In the
-// shell header, below 769px, the search fills the screen while it holds the
-// focus. tabindex="-1" on the search keeps it open when a click lands inside
-// it. A button[data-show="focus"] directly before the search closes it.
+// shell header, below 769px, the search fills the screen in one of two ways.
+// Popover: `search[popover]` with a button before it that opens it and a
+// button first inside it that closes it. The kit sets position: fixed, so the
+// popover stays in view after a scroll. From 769px it is inline, and the kit
+// hides both buttons. Focus: tabindex="-1" on the search keeps it open while
+// it holds the focus, and a button[data-show="focus"] directly before the
+// search closes it. Older pages use this pattern.
 @layer alloy.components {
   search {
     position: relative;
@@ -102,6 +106,51 @@
       z-index: 1001;
     }
   }
+
+  // The header search as a popover. A rule here beats the UA popover styles,
+  // which are not in a layer. The UA margin: auto must not reach a flex item.
+  // These rules come after the focus pattern, so the padding here beats the
+  // padding of search:focus-within.
+  @media (width < 769px) {
+    .shell > header search[popover] {
+      position: fixed;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      margin: 0;
+      border: 0;
+      padding: var(--space-2) var(--space-3);
+      padding-inline-start: 44px;
+      overflow-y: auto;
+      color: inherit;
+      background-color: var(--color-bg-base);
+    }
+    .shell > header search[popover] > button:first-child {
+      position: absolute;
+      top: var(--space-2);
+      inset-inline-start: var(--space-1);
+    }
+    html:has(.shell > header search:popover-open) {
+      overflow: hidden;
+    }
+  }
+  @media (width >= 769px) {
+    .shell > header search[popover] {
+      display: block;
+      position: relative;
+      inset: auto;
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: 480px;
+      margin: 0;
+      border: 0;
+      padding: 0;
+      overflow: visible;
+      color: inherit;
+      background: none;
+    }
+  }
 }
 
 @layer alloy.utilities {
@@ -111,8 +160,11 @@
   .shell > header button[data-show="focus"]:not(:has(+ search:focus-within)) {
     display: none !important;
   }
+  // From 769px the search is inline, so the popover buttons go as well.
   @media (width >= 769px) {
-    .shell > header button[data-show="focus"] {
+    .shell > header button[data-show="focus"],
+    .shell > header > button:has(+ search[popover]),
+    .shell > header search[popover] > button:first-child {
       display: none !important;
     }
   }

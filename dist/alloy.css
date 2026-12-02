@@ -1306,13 +1306,55 @@
       z-index: 1001;
     }
   }
+  @media (width < 769px) {
+    .shell > header search[popover] {
+      position: fixed;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      margin: 0;
+      border: 0;
+      padding: var(--space-2) var(--space-3);
+      padding-inline-start: 44px;
+      overflow-y: auto;
+      color: inherit;
+      background-color: var(--color-bg-base);
+    }
+    .shell > header search[popover] > button:first-child {
+      position: absolute;
+      top: var(--space-2);
+      inset-inline-start: var(--space-1);
+    }
+    html:has(.shell > header search:popover-open) {
+      overflow: hidden;
+    }
+  }
+  @media (width >= 769px) {
+    .shell > header search[popover] {
+      display: block;
+      position: relative;
+      inset: auto;
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: 480px;
+      margin: 0;
+      border: 0;
+      padding: 0;
+      overflow: visible;
+      color: inherit;
+      background: none;
+    }
+  }
 }
 @layer alloy.utilities {
   .shell > header button[data-show=focus]:not(:has(+ search:focus-within)) {
     display: none !important;
   }
   @media (width >= 769px) {
-    .shell > header button[data-show=focus] {
+    .shell > header button[data-show=focus],
+    .shell > header > button:has(+ search[popover]),
+    .shell > header search[popover] > button:first-child {
       display: none !important;
     }
   }
