@@ -119,6 +119,12 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   #{$switch}:is(:disabled, [aria-disabled="true"]):checked {
     --check-bg: var(--color-primary-1);
   }
+  // Less motion asked for: the track and the knob change at once.
+  @media (prefers-reduced-motion: reduce) {
+    #{$switch}, #{$switch}::before {
+      transition: none;
+    }
+  }
 
   // A label that holds a checkbox or a radio: the box and its text on one
   // line, one label per row; put several in a cluster for a line of them. The

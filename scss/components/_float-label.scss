@@ -40,4 +40,10 @@
   .float-label > :focus + label {
     color: var(--ink-primary-1, var(--color-primary-1));
   }
+  // Less motion asked for: the label moves at once.
+  @media (prefers-reduced-motion: reduce) {
+    .float-label > label {
+      transition: none;
+    }
+  }
 }

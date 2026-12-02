@@ -432,3 +432,30 @@ test('a meter at 50 of 100 shows its fill against the track with forced colours'
   expect([png.colorAt(50, 2), png.colorAt(98, 2)]).toEqual([fill, fill]);
   expect([png.colorAt(100, 2), png.colorAt(150, 2)]).toEqual([track, track]);
 });
+
+// UX12: the switch track, the switch knob and the float label move with a transition,
+// and reduced motion turns it off. These tests open the page without openPage,
+// because openPage injects `transition: none` on every element.
+test.describe('transitions and reduced motion', () => {
+  const durations = (page) =>
+    page.evaluate(() => {
+      const read = (el, pseudo) => getComputedStyle(el, pseudo).transitionDuration;
+      const input = document.querySelector('#notify');
+      return [read(input), read(input, '::before'), read(document.querySelector('#float-name + label'))];
+    });
+  const openRaw = async (page, reducedMotion) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(url, { waitUntil: 'load' });
+  };
+
+  test('with reduced motion the switch track, the switch knob and the float label have no transition', async ({ page }) => {
+    await openRaw(page, 'reduce');
+    expect(await durations(page)).toEqual(['0s', '0s', '0s']);
+  });
+
+  test('without a preference the switch track and knob take 0.3s and the float label 0.15s, 0.15s and 0.15s', async ({ page }) => {
+    await openRaw(page, 'no-preference');
+    expect(await durations(page)).toEqual(['0.3s', '0.3s', '0.15s, 0.15s, 0.15s']);
+  });
+});
