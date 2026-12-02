@@ -125,4 +125,9 @@ button before the search, `search` with `popover`, a close button inside it
 with `popovertargetaction="hide"`, and the page CSS of the prototype. The
 header `button[data-show="focus"]` goes. Not measured: the dark theme, real
 iOS Safari, screen reader output. In WebKit focus goes to `body` after a
-close (probable cause: Safari does not focus a button on click).
+close. `overlays.spec.mjs` records the same WebKit behaviour for the dialog:
+the bundled WebKit does not focus a button on a click.
+
+The prototype hides the opener and the close button with `data-hide="md-up"`.
+That value hides at 993px and wider, but the search is inline from 769px. U6
+hides both buttons with a page rule at 769px and wider, and tests 800px.
