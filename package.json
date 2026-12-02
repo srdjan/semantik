@@ -1,6 +1,6 @@
 {
   "name": "semantic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "One stylesheet for server-rendered HTML: elements, a few component classes and data attributes. Dialogs, menus, tabs and toasts work with JavaScript off.",
   "style": "dist/alloy.css",
   "files": [
