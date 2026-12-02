@@ -8,7 +8,7 @@
     "scss",
     "ai",
     "bin",
-    "docs",
+    "docs/migration.md",
     "example.html"
   ],
   "bin": {
@@ -31,12 +31,15 @@
     "no-javascript",
     "html"
   ],
-  "homepage": "https://alloyhtml.com/docs",
+  "homepage": "https://github.com/srdjan/semantic#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/alloyhtml/css.git"
+    "url": "git+https://github.com/srdjan/semantic.git"
   },
-  "author": "Fandy Pradana",
+  "author": "Srdjan Strbanovic",
+  "contributors": [
+    "Fandy Pradana"
+  ],
   "license": "MIT",
   "publishConfig": {
     "access": "public"
