@@ -518,6 +518,7 @@ A `table` needs no class. A wide table goes in a `div` with `role="region"`,
 rows become cards when the region is narrower than 769px. A stacked table keeps
 its `role` attributes. In a stacked row, a `td` with `data-label` is a line of
 the card, with the label at the start. A `td` with `data-hide="stacked"` hides.
+A cell with a button or a link must not hide: give it `data-label` instead.
 Each other `td` stays on the top line, for example the checkbox, the title and
 the amount. A top-line cell grows to fill the room, unless it holds a form
 control, a button, a `details` or only a `data` element.
@@ -685,7 +686,8 @@ The `hidden` attribute hides an element. It wins over page CSS. The `data-hide`
 attribute hides an element in a case. Use `data-hide="xs"` to hide at 576px and
 narrower. Use `data-hide="md-up"` to hide at 993px and wider. Use
 `data-hide="print"` to hide in print. Use `data-hide="stacked"` on a `th` or a
-`td` in a stacked table.
+`td` in a stacked table. A cell with a button or a link must not hide: give it
+`data-label` instead.
 
 The class `.visually-hidden` hides an element on screen. Assistive technology
 still reads it.
