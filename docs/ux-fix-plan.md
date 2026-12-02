@@ -217,3 +217,28 @@ Remaining: a `data-show="focus"` panel in a `search` outside the shell header
 still shows over the page, and Esc does not hide it.
 The base panel rule (`position: absolute`, 4px below the field) now has no
 test, because only a `search` outside the shell header uses it.
+
+## U11 Show a focus panel outside the header in the flow
+
+| Unit | Model | Files | Acceptance check | Turn budget |
+| --- | --- | --- | --- | --- |
+| U11 Show a focus panel outside the header in the flow | Sonnet | `scss/components/_search.scss`, `dist/`, `test/fixtures/2x/disclosure.html`, `test/e2e/disclosure.spec.mjs`, `ai/alloy-css/reference.md` | `npm test`, `npm run test:e2e` and `node bin/cli.mjs check example.html test/fixtures/2x/disclosure.html` pass | 30 |
+
+This unit closes the gap that U10 left. A page can put a `data-show="focus"`
+panel in a `search` outside the shell header. The kit showed that panel over
+the page at every width, and Esc could not hide it: a probable WCAG 1.4.13
+failure. No page in this repository did this.
+
+The owner chose D14 A on 2026-12-01: the kit deletes the rule that puts the
+panel over the page, so the panel shows in the flow and covers no content.
+Below 769px the header panel took its padding from that rule. The header rule
+now sets the padding itself, so the phone layout does not change. A test locks
+the phone padding at the value measured before the change.
+
+The deleted rule also drew a surface on the hidden header panel. So the parity
+census entry `show-on-parent-focus` in `test/fixtures/locators.json` failed on
+21 properties. Opus measured the new values in Chromium, Firefox and WebKit, at
+375px, 768px and 1280px, in the three themes. The values do not change with the
+engine or the width. The entry lists them as change 22 in section 9 of
+`docs/plan.md`: transparent background, no border, no radius and no padding.
+The border colours equal the text colour of each theme.

@@ -58,19 +58,6 @@
     border-radius: 20px;
   }
 
-  // The panel of recent searches. What is inside it is not styled here.
-  search > [data-show="focus"] {
-    position: absolute;
-    inset-inline: 0;
-    top: calc(100% + 4px);
-    z-index: 4;
-    padding: var(--space-2);
-    background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: 12px;
-    box-shadow: var(--shadow-3);
-  }
-
   @media (width < 769px) {
     .shell > header search:focus-within {
       position: fixed;
@@ -84,13 +71,11 @@
     .shell > header button[data-show="focus"] + search:focus-within {
       padding-inline-start: 44px;
     }
+    // The panel of recent searches. The kit sets no position, so a panel
+    // shows in the flow and covers no content.
     .shell > header search:focus-within > [data-show="focus"] {
-      position: static;
       margin-top: var(--space-2);
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      background: none;
+      padding: var(--space-2);
     }
     html:has(.shell > header search:focus-within) {
       overflow: hidden;

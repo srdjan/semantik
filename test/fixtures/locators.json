@@ -953,7 +953,135 @@
     "owner": "U5",
     "v2": {
       "page": "example",
-      "css": ".shell > header search > [data-show=\"focus\"]"
+      "css": ".shell > header search > [data-show=\"focus\"]",
+      "changes": {
+        "background-color": {
+          "change": 22,
+          "light": "rgba(0, 0, 0, 0)",
+          "dark": "rgba(0, 0, 0, 0)",
+          "midnight": "rgba(0, 0, 0, 0)"
+        },
+        "border-top-color": {
+          "change": 22,
+          "light": "rgb(58, 64, 95)",
+          "dark": "rgb(244, 244, 245)",
+          "midnight": "rgb(248, 250, 251)"
+        },
+        "border-right-color": {
+          "change": 22,
+          "light": "rgb(58, 64, 95)",
+          "dark": "rgb(244, 244, 245)",
+          "midnight": "rgb(248, 250, 251)"
+        },
+        "border-bottom-color": {
+          "change": 22,
+          "light": "rgb(58, 64, 95)",
+          "dark": "rgb(244, 244, 245)",
+          "midnight": "rgb(248, 250, 251)"
+        },
+        "border-left-color": {
+          "change": 22,
+          "light": "rgb(58, 64, 95)",
+          "dark": "rgb(244, 244, 245)",
+          "midnight": "rgb(248, 250, 251)"
+        },
+        "border-top-width": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "border-right-width": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "border-bottom-width": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "border-left-width": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "border-top-style": {
+          "change": 22,
+          "light": "none",
+          "dark": "none",
+          "midnight": "none"
+        },
+        "border-right-style": {
+          "change": 22,
+          "light": "none",
+          "dark": "none",
+          "midnight": "none"
+        },
+        "border-bottom-style": {
+          "change": 22,
+          "light": "none",
+          "dark": "none",
+          "midnight": "none"
+        },
+        "border-left-style": {
+          "change": 22,
+          "light": "none",
+          "dark": "none",
+          "midnight": "none"
+        },
+        "border-top-left-radius": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "border-top-right-radius": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "border-bottom-right-radius": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "border-bottom-left-radius": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "padding-top": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "padding-right": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "padding-bottom": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        },
+        "padding-left": {
+          "change": 22,
+          "light": "0px",
+          "dark": "0px",
+          "midnight": "0px"
+        }
+      }
     }
   },
   {

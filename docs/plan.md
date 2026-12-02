@@ -1461,6 +1461,17 @@ whether it is confirmed or probable.
     375px and 768px. The Status badges move by up to 1.5px at 1280px (measured
     in the three engines). The geometry entries list these values in
     `geometrySkip`.
+22. Recent searches panel. Confirmed by design (D14 A, U11 in
+    `docs/ux-fix-plan.md`): the 1.x example draws the `.show-on-parent-focus`
+    part as an absolute raised panel with utilities (`example.html:75`). That
+    panel covers the content below the field. 2.0 gives a `data-show="focus"`
+    part no position and no surface, so the part shows in the flow. In the
+    header below 769px, the open search gives the part 8px padding and an 8px
+    top margin. From 769px the kit hides the part in the header (U10). In the
+    parity state the part is hidden, so the change is not visible there. The
+    `show-on-parent-focus` entry lists the measured values: transparent
+    background, no border, no radius and no padding. The border colour is the
+    text colour, because no rule sets it.
 
 ## 10. Checker, AI skill, documents and example
 

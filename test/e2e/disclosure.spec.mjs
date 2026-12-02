@@ -250,6 +250,8 @@ test.describe('search', () => {
     await expect(close(page)).toHaveCSS('position', 'fixed');
     await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
     await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('position', 'static');
+    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('padding', '8px');
+    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('margin-top', '8px');
   });
 
   test('at 375px a click on the close button returns the header', async ({ page }) => {
@@ -270,6 +272,15 @@ test.describe('search', () => {
 
   test('the panel is hidden while the search has no focus', async ({ page }) => {
     await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('display', 'none');
+  });
+
+  // Esc cannot hide a panel that the focus shows, so outside the shell header
+  // the panel shows in the flow and covers no content.
+  test('a panel in a search outside the header shows in the flow', async ({ page }) => {
+    await page.getByRole('searchbox', { name: 'Filter invoices' }).focus();
+    const panel = page.locator('.tabs search > [data-show="focus"]');
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS('position', 'static');
   });
 
   test('the icon is 40px wide, and 32px wide beside a small field', async ({ page }) => {
@@ -402,6 +413,15 @@ test.describe('search popover in the shell header', () => {
     await field.click();
     await expect(field).toBeFocused();
     expect(await boxOf(field)).toEqual([44, 8, 319, 40]);
+  });
+
+  test('at 375px the open search shows the recent searches in the flow with their padding', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await opener(page).click();
+    await page.getByRole('searchbox', { name: 'Search invoices and clients' }).focus();
+    const panel = page.locator('header search > [data-show="focus"]');
+    await expect(panel).toHaveCSS('position', 'static');
+    await expect(panel).toHaveCSS('padding', '8px');
   });
 
   test('at 800px the search is inline and has no Search or Close search button', async ({ page }) => {

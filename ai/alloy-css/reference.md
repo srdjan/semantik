@@ -382,7 +382,8 @@ search is open, the kit hides the rest of the shell except the opener, so Tab an
 a screen reader stay in the search. From 769px the search is inline, and the kit
 hides the two buttons. A part with `data-show="focus"` inside the search shows
 only while the search has focus. In the header, from 769px, the kit hides that
-part, because Esc cannot hide it.
+part, because Esc cannot hide it. Elsewhere the part shows in the flow, so it
+covers no content.
 
 ```html
 <header>
