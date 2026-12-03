@@ -134,7 +134,7 @@ the semantic replacement.
 | `_details.scss`                                                                       | A `summary` draws its own chevron. `data-show="open"` and `data-show="closed"` replace `show-when-open` and `show-when-closed`. The class `rotate-when-open` goes away.                                    |
 | `_toggle.scss`                                                                        | `.toggle` with `data-show="on"`, `data-show="off"` and `data-show="on-narrow"`.                                                                                                                            |
 | `_tabs.scss`                                                                          | `.tabs` with a `role="radiogroup"` row and `section` panels.                                                                                                                                               |
-| `_show-on-parent.scss`                                                                | `data-show="hover"` and `data-show="focus"`. The shell header `search` replaces `fullscreen-on-focus-sm` and `close-fullscreen`. `icon-until-focus-sm` is removed.                                         |
+| `_show-on-parent.scss`                                                                | `data-show="hover"` and `data-show="focus"`. The shell header `search` replaces `fullscreen-on-focus-sm`. A `button` with `data-show="focus"` directly before it replaces `close-fullscreen`. `icon-until-focus-sm` is removed.                                         |
 | `_dialog.scss`                                                                        | The `dialog` element. `data-placement="end"` replaces `dialog-end`.                                                                                                                                        |
 | `_drawer.scss`                                                                        | A `nav` or `aside` with `popover`, as a child of `.shell`. `data-placement="end"` replaces `drawer-end`.                                                                                                   |
 | `_menu.scss`                                                                          | A `menu` with `popover` is a menu. A `div` with `popover` is a panel. Each child of a menu is an `li`.                                                                                                     |
@@ -250,12 +250,12 @@ These 1.x classes need a mapping by use, not by file.
 
 | 1.x class                                                                                                         | semantic                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `text-muted` on `span`, `p` or `div`                                                                              | `small`, or the muted part of a component: `dt`, `caption`, `th`, or a meta line in a card.                                                |
+| `text-muted` on `span`, `p` or `div`                                                                              | `small`, or the muted part of a component, for example the head row of a table or the count in a tab label.                                                |
 | `text-muted` on `a`, `button` or `i`                                                                              | Nothing. A ghost button, a nav link and an icon inherit their colour from the component rule.                                              |
-| `text-muted` on `tr`                                                                                              | The table rule for a row state, or page CSS.                                                                                               |
+| `text-muted` on `tr`                                                                                              | The table rule for the head row, or page CSS.                                                                                               |
 | `text-secondary`                                                                                                  | The secondary part of a component, `small`, or page CSS. In the example page, the uses were on `span`, `td`, `i`, `p`, `div` and `button`. |
-| `font-weight-600`                                                                                                 | `b` for visual weight, `strong` for importance, or the component: a heading, `th` or a `.badge`.                                           |
-| `text-nowrap`, `tabular-nums`                                                                                     | `time` and `data`. They do not wrap and use tabular figures. A `.badge` and a button do not wrap.                                          |
+| `font-weight-600`                                                                                                 | `b` for visual weight, `strong` for importance, or the component, for example a button, a tab label or the current nav link.                                           |
+| `text-nowrap`, `text-tabular`                                                                                     | `time` and `data`. They do not wrap and use tabular figures. A `.badge` and a button do not wrap.                                          |
 | `a`, `a-color-reset`                                                                                              | Nothing. A link has the link colour. Nav links, menu items and button links reset it in their component rules.                             |
 | `equal`                                                                                                           | `.grid`, or the top line of a stacked table row, which shares its width equally.                                                           |
 | `ul-square`                                                                                                       | Page CSS.                                                                                                                                  |
@@ -312,11 +312,11 @@ section 9 of [plan.md](plan.md).
    narrower than 769px, not when the viewport is. A table in a narrow column
    stacks on a wide screen. Check these tables.
 6. List markers. In semantic, a `ul` or `ol` keeps its markers unless it has
-   `role="list"` or sits in `nav` or `menu`. Add `role="list"` to a list that
-   must have no markers.
+   `role="list"` or sits in `nav`. A `menu` has no markers. Add `role="list"` to
+   a list that must have no markers.
 7. One tooltip look. In semantic, every tooltip has the raised look. The 1.x example
-   had 3 inverse tips in the header. They now match the other tips. Use page CSS
-   if you need another look.
+   had 3 inverse tips: 2 in the header and 1 on the dialog close button. They now
+   match the other tips. Use page CSS if you need another look.
 8. Row hover. In semantic, a table row that holds a link, a button or a form control
    highlights on hover. 1.x needed `table-hovered`. Remove that class.
 9. Coarse-pointer labels. With a coarse pointer, a `label` around a checkbox or
@@ -355,3 +355,8 @@ section 9 of [plan.md](plan.md).
     not change in a visible way.
 21. Tabular figures. `time` and `data` use tabular figures. A column of dates or
     amounts can change width by up to 1.8px at 1280px.
+22. Recent searches panel. In 1.x, a `show-on-parent-focus` part is a raised
+    panel that covers the content below the field. In semantic, a
+    `data-show="focus"` part has no position and no surface, so it shows in the
+    flow. From 769px, the kit hides the part in the shell header search, because
+    Esc cannot hide it. You do not need to act.

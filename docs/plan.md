@@ -73,9 +73,10 @@ A structural selector, for example `.shell > header search`, is permitted only
 when that structure has one meaning in the kit. When a structure can have two
 meanings, the kit uses an explicit hook from rung 4 or rung 5.
 
-Two hooks name a viewport width: `data-hide="xs"` and `data-hide="md-up"`.
-Section 8 records them as residue, because no element, state or container rule
-can carry their meaning.
+Three hooks name a viewport width: `data-hide="xs"`, `data-hide="md-up"` and
+`data-show="on-narrow"`, which replaces the 1.x `show-when-on-sm`. Section 8
+records the two `data-hide` hooks as residue, because no element, state or
+container rule can carry their meaning.
 
 ## 3. Decisions
 
@@ -325,8 +326,9 @@ declaration carries its reason in a source comment.
 
 ### 5.2 Tokens
 
-Tokens have three tiers. All 1.x token names stay unchanged, because brand
-overrides and page CSS use them.
+Tokens have three tiers. The 1.x token names stay unchanged, because brand
+overrides and page CSS use them. The exception is `--fullscreen-padding`, which
+U5 removed.
 
 1. Primitive tokens: the palette `--color-{hue}-{step}` (HSL values unchanged,
    per D6), the space scale, radii, shadows, font sizes, font families and
@@ -335,9 +337,9 @@ overrides and page CSS use them.
    `--color-text-*`, `--color-link`, `--color-link-hover` and
    `--color-focus-ring`. The new tone tier is also here.
 3. Component tokens: the 1.x `--field-*`, `--control-radius`, `--button-radius`,
-   `--choice-picked`, `--switch-off`, `--skeleton-color`, `--drawer-*`,
-   `--dialog-width`, `--fullscreen-padding` and `--shell-top`. New components
-   add their own tokens, for example `--card-padding` and `--gap`.
+   `--choice-picked`, `--switch-off`, `--skeleton-color`, `--drawer-*`
+   and `--dialog-width`. New components add their own tokens, for example
+   `--gap`.
 
 The space scale comes from the 1.x gap list `$sizes-gutter` (`_flex.scss:51`):
 
@@ -417,7 +419,8 @@ Every component that has a native disabled state also accepts
 `aria-current="true"` for the picked menu item and `aria-disabled="true"` on a
 pagination `span`.
 
-Hover rules go inside `@media (hover: hover) and (pointer: fine)`. Focus rings
+Hover rules go inside `@media (hover: hover) and (pointer: fine)`. The tooltip
+and a `data-show="hover"` part use `(hover: hover)` alone. Focus rings
 use `:focus-visible` and `--color-focus-ring` everywhere. Interactive targets
 keep the 1.x heights: 40px with a fine pointer and 48px with a coarse pointer. A
 control inside the shell header keeps the 40px height. With a coarse pointer, a
@@ -433,7 +436,9 @@ forbids a mix of physical and logical keywords.
 
 Per D5, layout primitives wrap and resize intrinsically. An auto-fit grid and a
 wrapping cluster need no breakpoint. Components that change shape use container
-queries. Viewport media queries remain for the app shell and the overlays only.
+queries. Viewport media queries remain for the app shell, the overlays, the
+header search, the stats group, the toggle part `on-narrow` and the `data-hide`
+hooks.
 The drawer docks at 993px and wider, the menu becomes a bottom sheet below
 769px, and the header search fills the screen on focus below 769px. Below 577px,
 the dialog fills the screen and the toast fills the width of the bottom edge. A
@@ -441,26 +446,28 @@ dialog, a menu and a toast are in the top layer, and the viewport is their
 containing block, so a container query cannot size them.
 
 The 1.x breakpoints are desktop-first (`max-width`). The 2.0 viewport queries
-are mobile-first (`min-width`), so the base rule is the phone layout. The
-breakpoint values stay: 576, 768, 992 and 1200 pixels.
+go in both directions. The stats group starts from the phone layout and adds
+columns with `width >=`. The toast, the menu, the toggle and `data-hide="xs"`
+start from the wide layout and change it with `width <` or `width <=`. The 2.0
+queries keep the 1.x values 576, 768 and 992 pixels. No 2.0 rule uses 1200.
 
 The table scroll region is the only query container. `card`, `stats` and
 `.shell > main` are not containers. `container-type: inline-size` makes the
 intrinsic inline size of an element zero, so a card in a shrink-to-fit flex item
 would collapse. Containment can also make an element the containing block for
-its fixed-position descendants. A card and a stats group adapt with intrinsic
-layout, so they need no container. The descendants that leave the table region
-are popovers and dialogs, which are in the top layer, so containment does not
-affect them. Section 13 records the remaining risk.
+its fixed-position descendants. A card adapts with intrinsic layout, and a
+stats group follows the viewport, so neither needs a container. The descendants
+that leave the table region are popovers and dialogs, which are in the top
+layer, so containment does not affect them. Section 13 records the remaining risk.
 
-The drawer is the one exception to mobile-first queries. Its slide-in rules,
-including its closed state, sit inside `@media (width < 993px)`, as in 1.x
-(section 5.1).
+The slide-in rules of the drawer, including its closed state, sit inside
+`@media (width < 993px)`, as in 1.x (section 5.1).
 
 ### 5.5 Vocabulary
 
-The checker allows the classes in the first table, the Material Icons classes
-and the user's `--allow` list. It allows no other class.
+The checker allows the classes in the first table, the Material Icons classes,
+the user's `--allow` list, the classes of each `--css` sheet and the classes of
+the page's own `<style>`. It allows no other class.
 
 | Class                       | Element                     | Meaning                                          | Replaces (1.x)                                         |
 | --------------------------- | --------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
@@ -471,7 +478,7 @@ and the user's `--allow` list. It allows no other class.
 | `grid`                      | any                         | Auto-fit columns with a minimum width            | `width-50 width-100-md`, gutter rows, `equal`          |
 | `card`                      | `section`, `article`, `div` | Raised surface with padding                      | `bg-raised border border-subtle rounded-12 padding-20` |
 | `badge`                     | `span`                      | Short status label with a tone                   | the pill composition                                   |
-| `avatar`                    | `img`, `span`               | Round picture or initials                        | `size-32px circle bg-*`                                |
+| `avatar`                    | `img`, `span`, `button`     | Round picture or initials                        | `size-32px circle bg-*`                                |
 | `callout`                   | `aside`, `div`              | Notice in the page flow, with a tone             | the banner composition                                 |
 | `stats`                     | `dl`                        | Group of stat cards                              | the stat composition                                   |
 | `tabs`                      | `div`                       | Radio tabs with panels                           | `tabs`, `tab`, `panel`                                 |
@@ -485,11 +492,11 @@ that is not in the list.
 
 | Attribute        | Values                                                       | Used on                                                                                                                                            |
 | ---------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-variant`   | `primary`, `secondary`, `ghost`, `danger`                    | button, link or `span` that acts as a button (a button without the attribute is secondary; a link or a `span` needs a value)                       |
+| `data-variant`   | `primary`, `secondary`, `ghost`, `danger`                    | button, link, `span` or `label` that acts as a button (a button without the attribute is secondary; a link, a `span` or a `label` needs a value)                       |
 | `data-variant`   | `stroke`                                                     | checkbox, radio (the default is fill)                                                                                                              |
 | `data-variant`   | `bare`                                                       | input, select, textarea                                                                                                                            |
 | `data-variant`   | one of `striped`, `bordered`, `plain`                        | table                                                                                                                                              |
-| `data-size`      | `sm`, `lg`                                                   | button, input, select, textarea; table takes `sm` only (compact)                                                                                   |
+| `data-size`      | `sm`, `lg`                                                   | button, input, select, textarea; table takes `sm` only (compact); `avatar` takes `sm` only                                                                                   |
 | `data-tone`      | `accent`, `info`, `success`, `danger`, `neutral`             | `badge`, `callout`, `avatar`, any text element                                                                                                     |
 | `data-placement` | `up`, `end`, or `up end`                                     | tooltip (the default is below and centred); menu, dialog and drawer take `end` only                                                                |
 | `data-tooltip`   | free text, or empty for the `aria-label`                     | a button or link that has an `aria-label`                                                                                                          |
@@ -551,7 +558,8 @@ The build changes in steps:
    `dist/`.
 2. U1 replaces the entry `scss/index.scss` with `scss/alloy.scss` in
    `build.mjs`, and deletes `scss/index.scss` and `scss/_core.scss`. The new
-   entry declares the layer order and loads each 2.0 module with `@use`. Sass
+   entry loads each 2.0 module with `@use`. The first module,
+   `layers/_reset.scss`, declares the layer order. Sass
    permits `@use` only at the top level of a file, so each module wraps its
    rules in its own `@layer` block.
 3. From U1 on, `dist/alloy.css` holds only the 2.0 modules that the units have
@@ -601,10 +609,10 @@ file. Section 12 defines the units.
 | `_details.scss`                                                                       | `summary` draws its own chevron; `data-show="open"` and `data-show="closed"` replace `.show-when-open` and `.show-when-closed`; `.rotate-when-open` goes away                        | U5       |
 | `_toggle.scss`                                                                        | `toggle` with `data-show="on"`, `"off"` and `"on-narrow"`                                                                                                                            | U5       |
 | `_tabs.scss`                                                                          | `tabs` with a `[role="radiogroup"]` row and `section` panels                                                                                                                         | U5       |
-| `_show-on-parent.scss`                                                                | `data-show="hover"` and `data-show="focus"`; header `search` replaces `.fullscreen-on-focus-sm` and `.close-fullscreen`; `.icon-until-focus-sm` is removed (section 8)               | U5       |
+| `_show-on-parent.scss`                                                                | `data-show="hover"` and `data-show="focus"`; header `search` replaces `.fullscreen-on-focus-sm`; a `button[data-show="focus"]` directly before it replaces `.close-fullscreen`; `.icon-until-focus-sm` is removed (section 8)               | U5       |
 | `_dialog.scss`                                                                        | `dialog` by element; `data-placement="end"` replaces `.dialog-end`                                                                                                                   | U6       |
 | `_drawer.scss`                                                                        | `.shell > :is(nav, aside)[popover]`; `data-placement="end"` replaces `.drawer-end`                                                                                                   | U6       |
-| `_menu.scss`                                                                          | `:where([popover]:not([popover="manual"], .shell > :is(nav, aside)))` is an anchored panel; `menu[popover]` adds list item styles (section 7.9)                                      | U6       |
+| `_menu.scss`                                                                          | `:where([popover]:not([popover="manual"], [role="status"], [role="alert"], search, .shell > :is(nav, aside)))` is an anchored panel; `menu[popover]` adds list item styles (section 7.9)                                      | U6       |
 | `_toast.scss`                                                                         | `[popover][role="status"]` and `[popover][role="alert"]`                                                                                                                             | U6       |
 | `_tooltip.scss`                                                                       | `[data-tooltip]` with `::after` text (D8)                                                                                                                                            | U6       |
 | `_table.scss`                                                                         | `table` by element; `data-variant`, `data-size`, `data-stack`, `data-hide="stacked"`, `details[data-fold]`; `[role="region"][tabindex]:has(> table)` scrolls                         | U7       |
@@ -615,12 +623,12 @@ These 1.x classes need a mapping by use, not by file:
 
 | 1.x class                                                                         | 2.0 replacement                                                                                                                                                                                                         |
 | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text-muted` on `span`, `p`, `div`                                                | `small`, or the muted part of a component (`dt`, `caption`, `th`, a meta line in a card)                                                                                                                                |
+| `text-muted` on `span`, `p`, `div`                                                | `small`, or the muted part of a component (the head row of a table, the count in a tab label)                                                                                                                                |
 | `text-muted` on `a`, `button`, `i`                                                | the component rule: a `ghost` button, a nav link and an icon inherit their colour                                                                                                                                       |
-| `text-muted` on `tr`                                                              | the table rule for a row state, or page CSS; U8 records each case                                                                                                                                                       |
+| `text-muted` on `tr`                                                              | the table rule for the head row, or page CSS; U8 records each case                                                                                                                                                       |
 | `text-secondary` (42 uses: `span` 15, `td` 10, `i` 8, `p` 4, `div` 4, `button` 1) | the secondary part of a component, `small`, or page CSS; U8 records each case                                                                                                                                           |
-| `font-weight-600`                                                                 | `b` for visual weight, `strong` for importance, or the component (a heading, `th`, a `badge`)                                                                                                                           |
-| `text-nowrap`, `tabular-nums`                                                     | `time` and `data`, which do not wrap and use tabular figures; a `badge` and a button do not wrap                                                                                                                        |
+| `font-weight-600`                                                                 | `b` for visual weight, `strong` for importance, or the component (a button, a tab label, the current nav link)                                                                                                                           |
+| `text-nowrap`, `text-tabular`                                                     | `time` and `data`, which do not wrap and use tabular figures; a `badge` and a button do not wrap                                                                                                                        |
 | `a`, `a-color-reset`                                                              | `a` has the link colour by default; nav links, menu items and button links reset it in their component rules                                                                                                            |
 | `equal`                                                                           | `grid`, or the top line of a stacked row, which shares its width equally                                                                                                                                                |
 | `ul-square`                                                                       | page CSS                                                                                                                                                                                                                |
@@ -956,11 +964,12 @@ closed popover. Below that width, it is a panel that slides in, and its closed
 state hides it (section 5.1). A `nav` with `popover` in another place is not a
 drawer.
 
-Every popover that is not `manual` and is not the drawer is an anchored panel.
-The selector is
-`:where([popover]:not([popover="manual"], .shell > :is(nav, aside)))`. It weighs
-nothing, so a component rule overrides it. The selector excludes the drawer,
-because the closed state of the panel would otherwise hide the docked drawer. A
+Every popover that is not `manual`, not a toast, not a `search` and not the
+drawer is an anchored panel. The selector is
+`:where([popover]:not([popover="manual"], [role="status"], [role="alert"], search, .shell > :is(nav, aside)))`.
+It weighs nothing, so a component rule overrides it. The selector excludes the
+drawer, because the closed state of the panel would otherwise hide the docked
+drawer. A
 `menu` with `popover` adds list item styles. The `menu` element exposes the
 `list` role, not the ARIA `menu` role, so the markup promises no keyboard
 contract that the kit cannot keep. A popover that is not a list (the
@@ -1213,7 +1222,7 @@ shell and the components replace. The `cluster` default is `--space-3` (12px):
 both `flex-gutter-N` rows use 8px. The `grid` also reads `--grid-min`, the
 minimum column width, with the default `24rem`. The comment in
 `scss/layers/_layout.scss` gives the derivation. A component sets `--gap` on the
-primitive element itself, for example `.card > header > .cluster`, because a
+primitive element itself, for example `td > .cluster`, because a
 value on an ancestor does not reach a primitive that declares its own default. A
 one-off gap goes in page CSS or in an inline custom property. An inline `--gap`
 is a presentation escape hatch, and the reference says so.
@@ -1380,9 +1389,9 @@ whether it is confirmed or probable.
 5. Table stacking. Confirmed by design: stacking follows the width of the table
    region, not the viewport.
 6. List markers. Confirmed by design: `ul` and `ol` keep their markers unless
-   they have `role="list"` or sit in `nav` or `menu`.
-7. One tooltip look. Confirmed by design: the 3 inverse header tips take the
-   raised look of the other 16 tips.
+   they have `role="list"` or sit in `nav`. A `menu` has no markers.
+7. One tooltip look. Confirmed by design: the 3 inverse tips, 2 in the header
+   and 1 on the dialog close button, take the raised look of the other 16 tips.
 8. Row hover. Confirmed by design: rows that hold a link, a button or a form
    control highlight on hover without an opt-in class.
 9. Coarse-pointer labels. Confirmed by design: with a coarse pointer, a label
@@ -1492,7 +1501,8 @@ then reports these problems in HTML and template files:
 2. A `data-*` value that is not in the list, or a value on an element where the
    stylesheet never uses it, for example `data-variant="stroke"` on a `button`.
    A free-text or boolean attribute on an element where the stylesheet never
-   uses it is a problem too, for example `data-stack` on a `div`.
+   uses it is a problem too, for example `data-stack` on a `div`. A boolean
+   attribute with a value is a problem, for example `data-stack="true"`.
 3. A markup rule failure:
    - `data-tooltip` without `aria-label`.
    - A child of `menu[popover]` that is not `li`.
@@ -1501,6 +1511,9 @@ then reports these problems in HTML and template files:
    - A `data-show="focus"` element that is not inside a `search` and not a
      `button` directly before the shell header `search`.
    - A `style` attribute that sets a property other than a custom property.
+   - A `button` or `input` outside a manual `role="status"` or `role="alert"`
+     popover that toggles it without `popovertargetaction="show"` or `"hide"`.
+   - A `td` or `th` with `data-hide="stacked"` that holds a `button` or an `a`.
 4. A page-owned `data-*` name that starts with a kit attribute name, for example
    `data-tones`.
 

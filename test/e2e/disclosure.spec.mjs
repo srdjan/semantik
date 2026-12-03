@@ -68,7 +68,7 @@ test.describe('tabs', () => {
     await expect(tab).toHaveCSS('outline-offset', '2px');
   });
 
-  // D2 B: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
+  // D2 B in docs/ux-fix-plan.md: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
   test.describe('link tabs', () => {
     const tabLook = (page, selector) =>
       page.evaluate((sel) => {

@@ -37,9 +37,9 @@ after `dark.css`, so it keeps the dark extras.
 ```css
 /* my-theme.css: link it after alloy.css and themes/dark.css. */
 :root {
-  --color-bg-base: #242427; /* the page */
+  --color-bg-base: #242427; /* the page and form fields */
   --color-bg-surface: #080808; /* hover and disabled fills */
-  --color-bg-raised: #404045; /* cards, buttons, fields, panels */
+  --color-bg-raised: #404045; /* cards, buttons, panels */
   --color-border-subtle: #4e4e54; /* dividers, field edges */
   --color-border-strong: #8a8a8f; /* checkbox edges, focused fields: keep 3:1 */
   --color-text-primary: #f4f4f5;
@@ -282,10 +282,12 @@ The class `.choices` goes on a `fieldset`. It shows radio options as chips.
 
 ### Accordion
 
-A `details` element is a box. A `details` with a `name` joins an accordion, and
-one item opens at a time. A part with `data-show="open"` shows while the element
-is open. A part with `data-show="closed"` shows while it is closed. A summary
-with these parts draws no chevron.
+A `details` element without a `name` is a box, except the fold of a table row
+(`data-fold`). A `details` with a `name` joins an accordion: a line separates
+the items, and one item opens at a time. In the `summary`, a part with
+`data-show="open"` shows while the element is open. A part with
+`data-show="closed"` shows while it is closed. A summary with these parts draws
+no chevron.
 
 ```html
 <details name="faq">

@@ -184,8 +184,10 @@ CSS, these change:
   and `meter`, and each element with the `popover` attribute, except a manual
   popover that is not a toast.
 
-Your own CSS without a layer wins over every kit rule. The exception is a rule
-that hides an element: `hidden` and `data-hide` use `!important`. The kit puts
+Your own CSS without a layer wins over every kit rule, except a declaration with
+`!important`. The rules that hide an element use `!important`, for example
+`hidden` and `data-hide`. The opacity of a disabled button and the colours and
+animation of a skeleton use it too. The kit puts
 its rules in six layers, `alloy.reset`, `alloy.tokens`, `alloy.base`,
 `alloy.layout`, `alloy.components` and `alloy.utilities`.
 

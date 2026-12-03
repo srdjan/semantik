@@ -1,6 +1,6 @@
 // Behaviour of the foundations: layers, hiding, links, lists, text-level
 // elements, tones, focus, scroll lock and the 1.x token values. Expected
-// colours are literals from the 1.x palette (docs/plan.md section 6): link
+// colours are literals from the 1.x palette (docs/plan.md section 5.2): link
 // hsl(258, 70%, 36%), link hover and focus ring hsl(258, 75%, 30%), muted text
 // hsl(216, 15%, 44%), red-dark-1 hsl(350, 80%, 30%).
 import { test, expect } from '@playwright/test';

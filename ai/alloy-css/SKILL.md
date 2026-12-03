@@ -85,7 +85,7 @@ From common Tailwind names:
 | `text-sm text-gray-500` | `small` |
 | `font-bold`, `font-semibold` | `b`, `strong` |
 | `rounded-full` | `.avatar` |
-| `bg-red-100 text-red-800` | `data-tone="danger"` |
+| `bg-red-100 text-red-800` | `.badge` or `.callout` with `data-tone="danger"` |
 | `btn btn-primary` | `<button data-variant="primary">` |
 | `lg:hidden` | `data-hide="md-up"` (hides at 993px and wider) |
 | `sr-only` | `.visually-hidden` |
