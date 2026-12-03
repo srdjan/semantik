@@ -66,16 +66,28 @@ function isDefined(span) {
     || new RegExp(`\\[${name}~?=["']?${escape(value)}["']?\\]`).test(kitCss);
 }
 
+function checkSamples(samples) {
+  const files = Object.fromEntries(samples.map((sample, index) => [`${index + 1}.html`, sample]));
+  assert.deepEqual(checkFiles(files), PASS);
+}
+
+function checkInlineStartTags({ spans }) {
+  checkSamples(spans.filter((span) => /^<[a-zA-Z]/.test(span)));
+}
+
+test('inline HTML examples do not share parents or IDs', () => {
+  checkInlineStartTags(readMarkdown([
+    '`<menu popover>` and `<article>`',
+    '`<hr id="sent" role="status" popover="manual">`',
+    '`<button popovertarget="sent">`',
+  ].join('\n\n')));
+});
+
 const CHECKS = [
   ['each html block passes the checker', ({ blocks }) => {
-    const samples = blocks.filter((block) => block.info === 'html');
-    const files = Object.fromEntries(samples.map((block, index) => [`${index + 1}.html`, block.text]));
-    assert.deepEqual(checkFiles(files), PASS);
+    checkSamples(blocks.filter((block) => block.info === 'html').map((block) => block.text));
   }],
-  ['each inline start tag passes the checker', ({ spans }) => {
-    const tags = spans.filter((span) => /^<[a-zA-Z]/.test(span));
-    assert.deepEqual(checkFiles({ 'tags.html': tags.join('\n') }), PASS);
-  }],
+  ['each inline start tag passes the checker', checkInlineStartTags],
   ['each inline class and data value is defined', ({ spans }) => {
     assert.deepEqual(spans.filter((span) => !isDefined(span)), []);
   }],
