@@ -16,7 +16,7 @@ export const HINTS = [
   ['font-family-.*', 'code, kbd or pre for mono, page CSS for other fonts'],
   ['font-style-.*', 'em, i, or page CSS'],
   ['(letter-spacing|line-height)-.*', 'the text element or the component, or page CSS'],
-  ['text-nowrap|tabular-nums', 'time or data'],
+  ['text-nowrap|text-tabular', 'time or data'],
   ['a|a-color-reset', 'no class: a has the link colour, and components reset it'],
   ['h[1-6](-.*)?', 'the h1 to h6 elements'],
   ['ul-unstyled', 'role="list" on the ul or ol'],
