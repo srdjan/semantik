@@ -20,7 +20,7 @@ async function home(): Promise<Response> {
     <section class="stack">
       <h2>${escape(folder || '/')}</h2>
       <ul>${names.sort().map((name) => `
-        <li><a href="${escape(encodeURI(`/${folder}${name}`))}">${escape(name)}</a></li>`).join('')}
+        <li><a href="/${(folder + name).split('/').map(encodeURIComponent).join('/')}">${escape(name)}</a></li>`).join('')}
       </ul>
     </section>`);
   return new Response(
