@@ -523,6 +523,22 @@ test('a td without data-label in table[data-stack] is not a problem', () => {
   assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
 });
 
+test('optional table tags keep controls in their own cells and rows', () => {
+  const html = `<table data-stack role="table"><tbody>
+<tr><th data-hide="stacked"><p>Status
+<td><button type="button">Edit</button>
+<tr><td data-hide="stacked">Details
+<th scope="row"><a href="/details">Open</a>
+<tr><td data-hide="stacked">Other
+<tr><td><a href="/other">Open</a>
+<tr><th data-hide="stacked"><button type="button">Hidden</button>
+</table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:8  th[data-hide="stacked"] hides a button or link when the table stacks', ...P1],
+  });
+});
+
 test('a region with data-skeleton children needs inert when aria-busy is true', () => {
   const html = `<section aria-busy="true" inert><h2 data-skeleton="none">T</h2></section>
 <section aria-busy="true"><h2 data-skeleton="none">T</h2></section>

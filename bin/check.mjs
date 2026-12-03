@@ -23,7 +23,9 @@ const SKIP_DIRS = new Set(['node_modules', 'vendor', 'dist', 'build']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
 // A start tag of one of these closes an open element of the same name.
-const IMPLIED_END = new Set(['li', 'td', 'th', 'tr', 'p', 'option', 'dt', 'dd']);
+const IMPLIED_END = new Set(['li', 'p', 'option', 'dt', 'dd']);
+const TABLE_CELLS = new Set(['td', 'th']);
+const TABLE_BOUNDARIES = new Set(['table', 'tbody', 'thead', 'tfoot', 'template']);
 
 const TEMPLATE = /\{|<[%?]/;
 // A class name starts with a letter, _ or -, so .5rem isn't one.
@@ -159,6 +161,19 @@ function readCss(css, vocab) {
 const COMPONENT = /^[A-Z].*[a-z]/;
 const tagName = (name) => (COMPONENT.test(name) ? name : name.toLowerCase());
 
+function impliedParent(current, tag) {
+  if (IMPLIED_END.has(tag) && current.tag === tag) return current.parent;
+  if (!TABLE_CELLS.has(tag) && tag !== 'tr') return current;
+
+  // A new cell closes either kind of cell. A new row closes the old row
+  // and its cells. Stop at the nearest row group, table, or template.
+  for (let open = current; open.parent && !TABLE_BOUNDARIES.has(open.tag); open = open.parent) {
+    if (open.tag === 'tr') return tag === 'tr' ? open.parent : current;
+    if (tag !== 'tr' && TABLE_CELLS.has(open.tag)) return open.parent;
+  }
+  return current;
+}
+
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
 function parse(text) {
@@ -195,7 +210,7 @@ function parse(text) {
       const tag = tagName(start[2]);
       const elementLine = lineAt(i);
       const { attrs, end, selfClosing } = readAttributes(text, tagStart.lastIndex, lineAt);
-      if (IMPLIED_END.has(tag) && current.tag === tag) current = current.parent;
+      current = impliedParent(current, tag);
       const element = { tag, attrs, line: elementLine, parent: current, children: [] };
       current.children.push(element);
       elements.push(element);
