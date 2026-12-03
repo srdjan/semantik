@@ -22,7 +22,7 @@ Semantic uses native HTML for interaction and CSS for presentation. The checker 
 | Done | 12. Mark the plan's measured items as measured. |
 | Done | 13. Ignore new local demos. |
 | Done | 14. Document the limits of the CSS tooltip. |
-| Blocked on owner | 15. Provide the npm scope for `semantic` and verify publication access. |
+| Blocked on owner | 15. Provide the npm scope for `semantic` and verify publication access. The [open items](../plan.md#open-items) track it. |
 | Done | 16. Include the README illustration in the npm archive. |
 | Done | 17. Keep the tracked demos locally and link to the archived review evidence. |
 | Done | 18. Prototype and test visible labels for the invoice actions. |

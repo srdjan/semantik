@@ -2114,6 +2114,31 @@ This section records measurements from the conversion and the follow-up work.
 10. U4 kept the 1.x hover border on invalid fields. The later
     [evidence review](reports/disagree-with-evidence.md) records the correction.
 
+### Open items
+
+This is the one list of open work. Each item links to its source.
+
+- Provide the npm scope for `semantic` and verify publication access. Blocked
+  on the owner. [Evidence review, item 15](reports/disagree-with-evidence.md#todo)
+- Check the development dependency audit again when Stryker can resolve
+  supported fixes. [Evidence review, item 19](reports/disagree-with-evidence.md#19-the-development-dependency-audit-needs-a-supported-upgrade)
+- Evaluate visible labels as the script-free replacement where tips cover
+  content. The prototype is measured. This changes a public interaction and
+  needs approval. [Evidence review, owner decision 3](reports/disagree-with-evidence.md#owner-decisions-and-follow-up)
+- UX11: under `(pointer: coarse)`, give `td > label` inline padding, and
+  measure the result against the next target. [UX audit](reports/ux-audit.md#ux11-the-row-checkbox-label-is-20px-wide-on-a-touch-screen)
+- UX13: use a toast text without a count, for example "Sent. You'll hear when
+  it's opened." [UX audit](reports/ux-audit.md#ux13-the-toast-text-is-singular-and-the-toast-covers-the-activity-panel)
+- UX16: a forced-colours fix for the primary button that keeps the height
+  needs a prototype in forced colours. [UX audit](reports/ux-audit.md#ux16-in-forced-colours-the-primary-button-looks-like-the-others)
+- UX19: delete the note at the foot of the sidebar if it repeats other
+  content. Otherwise put the banner inside the shell header. [UX audit](reports/ux-audit.md#ux19-the-note-at-the-foot-of-the-sidebar-is-clipped-at-the-top-of-the-page)
+- UX20: rename the submit button "Create invoice". [UX audit](reports/ux-audit.md#ux20-send-invoice-is-unclear-when-email-it-to-the-client-now-is-off)
+- UX22: if the device check shows no feedback, add `:active` rules under
+  `(pointer: coarse)`. [UX audit](reports/ux-audit.md#ux22-secondary-ghost-and-danger-buttons-have-no-press-state-on-touch)
+- K10: check the inline tags of `test/docs.test.mjs` one by one. The CLI test
+  of K10 exists in `test/cli.test.mjs`. [U10 report](reports/verification.md#53-checker-findings)
+
 ## 15. Validation log
 
 ### Round 1
