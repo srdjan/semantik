@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { locators, properties, themes } from './support/styles.mjs';
+
+const changeReasons = {
+  4: 'The base style gives links their own colour.',
+  7: 'All tooltips use the raised surface.',
+  12: 'Icon buttons use the kit button box.',
+  16: 'The summary element sets the text style.',
+  17: 'The toast sets the text style.',
+  18: 'The callout sets the tone colour.',
+  19: 'The table sets the text style for cells.',
+  20: 'Avatar buttons use the initials avatar font.',
+  22: 'Recent searches in the inline panel follow the document flow.',
+};
+
+test('each parity exception names a measured property and records its reason', () => {
+  for (const { key, v2 } of locators) {
+    for (const [property, change] of Object.entries(v2?.changes ?? {})) {
+      const label = `${key}.changes.${property}`;
+      assert.ok(properties.includes(property), `${label} must name a measured style`);
+      assert.ok(Object.hasOwn(changeReasons, change.change), `${label} must name a recorded change`);
+      for (const theme of Object.keys(themes)) assert.match(change[theme], /\S/, `${label} needs a value for ${theme}`);
+    }
+    for (const [property, reason] of Object.entries(v2?.skip ?? {})) {
+      const label = `${key}.skip.${property}`;
+      assert.ok(properties.includes(property), `${label} must name a measured style`);
+      assert.match(reason, /\S/, `${label} needs a reason`);
+    }
+    for (const [property, reason] of Object.entries(v2?.geometrySkip ?? {})) {
+      const label = `${key}.geometrySkip.${property}`;
+      assert.ok(['x', 'y', 'width', 'height'].includes(property), `${label} must name a measured box value`);
+      assert.match(reason, /\S/, `${label} needs a reason`);
+    }
+  }
+});
