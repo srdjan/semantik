@@ -496,6 +496,10 @@ tooltip shows below the control. The value `data-placement="up"` puts it above.
 The value `data-placement="end"` aligns it to the end edge. The list
 `data-placement="up end"` does both.
 
+The CSS tooltip disappears when the pointer leaves the control. Esc does not
+hide it while focus stays on the control. Put essential instructions in visible
+text next to the control.
+
 ```html
 <button type="button" data-variant="ghost" data-size="sm"
   aria-label="Edit INV-0149"
