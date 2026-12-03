@@ -22,10 +22,10 @@ Semantic uses native HTML for interaction and CSS for presentation. The checker 
 | Done | 12. Mark the plan's measured items as measured. |
 | Done | 13. Ignore new local demos. |
 | Done | 14. Document the limits of the CSS tooltip. |
-| Blocked on owner | 15. Choose the npm package identity and confirm the registry setup. |
-| Blocked on owner | 16. Choose how the published README will load its image. |
-| Blocked on owner | 17. Choose how to remove tracked demos while preserving review evidence. |
-| Blocked on owner | 18. Decide whether to replace the tooltip pattern. |
+| Blocked on owner | 15. Provide the npm scope for `semantic` and verify publication access. |
+| Done | 16. Include the README illustration in the npm archive. |
+| Done | 17. Keep the tracked demos locally and link to the archived review evidence. |
+| Done | 18. Prototype and test visible labels for the invoice actions. |
 | Rejected | 19. Force a downgrade of the mutation tool or override its declared dependency ranges. There is no supported update within those ranges. |
 
 ## Findings and corrections
@@ -103,8 +103,8 @@ The first focused Stryker run killed 51 of 53 mutations. Two mutations nested a 
 
 The dev checks used a clean source snapshot, an HTTP regression probe, and Playwright MCP. The follow-up checked the invalid field in the running page. `deno check --frozen dev.ts`, `npm pack --dry-run`, and `git diff --check` passed. The review cataloged the committed demos and parsed the tracked JSON fixtures. It did not replay every recorded prototype or run the full randomized exploration suite.
 
-## Owner decisions
+## Owner decisions and follow-up
 
-1. **npm release.** I recommend choosing an available name in a scope you control. I will keep the technical CSS and CLI names and verify an image URL or package the GIF. The other option is to keep clone-only distribution and pause the tag publish workflow.
-2. **Committed demos.** I recommend removing the 112 files from future checkouts, keeping local copies, and replacing report links with links to fixed commits. The other option is to keep the current archive as an explicit exception.
-3. **Tooltip pattern.** I recommend testing visible labels as the script-free replacement where tips cover content. The other option is to keep the documented CSS behavior.
+1. **npm release.** The owner chose `semantic` under a scope they control. The owner will provide that scope. The registry still assigns unscoped `semantic` to another project. The local `npm whoami` request returned HTTP 401. The README GIF now ships in the archive because the public image URL returned HTTP 404. The archive grew from 98,950 to 2,298,693 bytes.
+2. **Committed demos.** The owner approved removal from future checkouts. All 112 local file hashes matched before and after removal from the Git index. Historical reports now link to the archived evidence. [Archived demos](https://github.com/srdjan/semantic/tree/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos)
+3. **Tooltip pattern.** The owner approved a prototype. The local `demos/tooltip-labels/index.html` uses visible labels for 16 invoice actions. The actions fit at 320px, 375px, 768px, and 1280px in Chromium, Firefox, and WebKit with scripts off. At 320px the labels can wrap. At 1280px the actions column grew from 104px to 214px in all three engines. Playwright MCP confirmed that Remind opens and closes the status. The kit still uses its existing tooltip pattern.
