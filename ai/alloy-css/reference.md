@@ -435,6 +435,10 @@ A modal is a `dialog`. A button opens it with `commandfor` and
 `header`, one body element and a `footer`, inside a `section`. The value
 `data-placement="end"` makes the dialog a side panel.
 
+Dialog command buttons need Chrome or Edge 135, Firefox 144, or Safari 26.2.
+If a project supports earlier versions, it needs another way to open and close
+the dialog. A link to a server-rendered form page is a script-free option.
+
 ```html
 <button type="button" data-variant="primary" commandfor="new-invoice"
   command="show-modal">New invoice</button>

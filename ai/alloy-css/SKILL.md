@@ -41,7 +41,8 @@ a dialog, a menu, tabs, a table, a form field.
    radius or a shadow comes from a token, such as `--color-bg-surface` or
    `--radius-8`.
 7. **No script.** A modal is a `dialog` that a button opens with `commandfor`
-   and `command="show-modal"`. A menu or a drawer is a `popover`. An accordion
+   and `command="show-modal"`. Check the dialog browser requirements in
+   `reference.md`. A menu or a drawer is a `popover`. An accordion
    is a `details`. Tabs are radio buttons. On a page that a server renders for
    each tab, tabs can be links with `aria-current="page"` in a `nav`. Copy the
    markup from `reference.md`.
