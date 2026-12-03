@@ -1,4 +1,4 @@
-// Details and accordion (docs/plan.md section 7.14, change 16). A summary
+// Details and accordion (bfb1435:docs/plan.md section 7.14, change 16). A summary
 // draws its own chevron with a mask, and the chevron turns while the details
 // is open. A summary that holds data-show parts draws no chevron: the parts
 // say "Show" and "Hide" instead. A details with a name is an accordion item:
@@ -83,7 +83,7 @@
 
 @layer alloy.utilities {
   // Content that differs by state. !important, because a page rule without a
-  // layer would show the part (docs/plan.md section 5.1).
+  // layer would show the part (bfb1435:docs/plan.md section 5.1).
   details:not([open]) > summary [data-show="open"],
   details[open] > summary [data-show="closed"] {
     display: none !important;

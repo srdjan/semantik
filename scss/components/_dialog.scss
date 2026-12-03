@@ -1,4 +1,4 @@
-// A native dialog (docs/plan.md section 7.17). A button with commandfor="id"
+// A native dialog (bfb1435:docs/plan.md section 7.17). A button with commandfor="id"
 // command="show-modal" opens it; Escape, a click outside it (closedby="any")
 // or a command="close" button closes it. The page behind it stops scrolling
 // (alloy.base). The browser hides a closed dialog, and this partial never

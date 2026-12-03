@@ -1,4 +1,4 @@
-// Contrast census (docs/plan.md section 11.6, report in docs/reports/contrast.md).
+// Contrast census (bfb1435:docs/plan.md section 11.6, report in bfb1435:docs/reports/contrast.md).
 // Each text pair must reach 4.5:1, except a pair in `knownIssues`, whose exact
 // ratio the test asserts. No token changes to pass: a 1.x value stays (D14).
 import { test, expect } from '@playwright/test';

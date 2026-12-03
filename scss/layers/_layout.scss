@@ -1,6 +1,6 @@
 // Layout primitives and the app shell. A primitive reads --gap and declares its
 // own default at zero specificity, so a nested primitive never inherits the gap
-// of its parent. Section 7.15 and 7.9 of docs/plan.md.
+// of its parent. Section 7.15 and 7.9 of bfb1435:docs/plan.md.
 @layer alloy.layout {
   // Vertical flow. Default 16px: the 1.x example has 4 `flex flex-column
   // flex-gap-N` elements, 3 with flex-gap-16 and 1 with flex-gap-4.

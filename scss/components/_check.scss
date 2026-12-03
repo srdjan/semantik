@@ -1,4 +1,4 @@
-// Checkbox, radio and switch (docs/plan.md section 7.4, decision D9). The
+// Checkbox, radio and switch (bfb1435:docs/plan.md section 7.4, decision D9). The
 // input has appearance: none and is the box itself: 20px, with the border and
 // the corner of a field. Its ::before draws the mark: a mask icon for a
 // check or a dash, a dot for a radio, a knob for a switch.

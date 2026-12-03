@@ -1,7 +1,7 @@
 // Census over the locator map: each entry that has a `v2` locator must read the
 // same 29 computed properties on its 2.0 fixture page as in the 1.x baseline,
 // at every width and in every theme, except for the differences that the entry
-// lists in `changes` (section 9 of docs/plan.md) and `skip`.
+// lists in `changes` (section 9 of bfb1435:docs/plan.md) and `skip`.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {

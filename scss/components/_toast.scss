@@ -1,4 +1,4 @@
-// A toast (docs/plan.md section 7.17): a manual popover with role="status" or
+// A toast (bfb1435:docs/plan.md section 7.17): a manual popover with role="status" or
 // role="alert". It stays until its close button (or a script) hides it, and it
 // never blocks the page. When to show it is the decision of the app. A button
 // with popovertarget="id" opens it.

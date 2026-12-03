@@ -1,4 +1,4 @@
-// Search (docs/plan.md section 7.13). The icon is a mask on the form. In the
+// Search (bfb1435:docs/plan.md section 7.13). The icon is a mask on the form. In the
 // shell header, below 769px, the search fills the screen in one of two ways.
 // Popover: `search[popover]` with a button before it that opens it and a
 // button first inside it that closes it. The kit sets position: fixed, so the
@@ -148,7 +148,7 @@
 @layer alloy.utilities {
   // The close button shows only below 769px, and only while the search holds
   // the focus. !important, because a page rule without a layer would show it
-  // (docs/plan.md section 5.1).
+  // (bfb1435:docs/plan.md section 5.1).
   .shell > header button[data-show="focus"]:not(:has(+ search:focus-within)) {
     display: none !important;
   }

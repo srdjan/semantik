@@ -1,5 +1,5 @@
 // Behaviour of the disclosure components: tabs, bulk bar, accordion, search and
-// hover reveal (docs/plan.md sections 7.10, 7.11, 7.13, 7.14, 9 and 11.5).
+// hover reveal (bfb1435:docs/plan.md sections 7.10, 7.11, 7.13, 7.14, 9 and 11.5).
 // Expected values are literals, measured in the three bundled engines. The page
 // is test/fixtures/2x/disclosure.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
@@ -68,7 +68,7 @@ test.describe('tabs', () => {
     await expect(tab).toHaveCSS('outline-offset', '2px');
   });
 
-  // D2 B in docs/ux-fix-plan.md: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
+  // D2 B in bfb1435:docs/ux-fix-plan.md: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
   test.describe('link tabs', () => {
     const tabLook = (page, selector) =>
       page.evaluate((sel) => {
@@ -369,7 +369,7 @@ test.describe('with forced colours', () => {
   });
 });
 
-// The header search as a popover (docs/ux-fix-plan.md, U8): the kit styles it, a page needs only markup.
+// The header search as a popover (bfb1435:docs/ux-fix-plan.md, U8): the kit styles it, a page needs only markup.
 test.describe('search popover in the shell header', () => {
   const popoverUrl = `file://${fixtures}2x/search-popover.html`;
   const opener = (page) => page.getByRole('button', { name: 'Search', exact: true });

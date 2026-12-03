@@ -1,5 +1,5 @@
 // Behaviour of the overlays: dialog, menu, drawer, toast, tooltip and reduced
-// motion (docs/plan.md sections 7.2, 7.9, 7.17, 9 and 11.5). Expected values are
+// motion (bfb1435:docs/plan.md sections 7.2, 7.9, 7.17, 9 and 11.5). Expected values are
 // literals, measured in the three bundled engines. The page is
 // test/fixtures/2x/overlays.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.

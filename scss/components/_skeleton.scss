@@ -1,4 +1,4 @@
-// Skeleton (docs/plan.md section 7.16): a loading placeholder. A region with
+// Skeleton (bfb1435:docs/plan.md section 7.16): a loading placeholder. A region with
 // aria-busy="true" and inert turns every innermost element inside it into a
 // bar. data-skeleton="whole" fills an element as one block;
 // data-skeleton="none" keeps a part readable. A region without element
@@ -49,7 +49,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     // Only input and textarea have a placeholder, and the parser gives them no
     // element children, so the region needs no :has() here. With :has() and
     // ::placeholder in one selector, Chromium restyles the whole document on
-    // a checkbox change (docs/reports/verification.md section 4.6).
+    // a checkbox change (bfb1435:docs/reports/verification.md section 4.6).
     &::placeholder,
     :not(#{$none}, #{$none} *)::placeholder {
       color: transparent !important;

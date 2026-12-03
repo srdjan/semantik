@@ -1,6 +1,6 @@
 @use "../mixin" as m;
 
-// Buttons (docs/plan.md section 7.1). A `button`, an `input` of type submit,
+// Buttons (bfb1435:docs/plan.md section 7.1). A `button`, an `input` of type submit,
 // button or reset, and a link or `span` that carries a data-variant. The base
 // rules select at zero weight (:where). A variant, a size and a state add one
 // attribute or pseudo-class, so no page rule needs more than that to win, and
@@ -155,7 +155,7 @@ $base: "#{$els}, #{$inputs}";
 
     // The icon rules select the icon itself, not through :has(): a :has()
     // rule that styles a descendant makes Chromium restyle more elements on
-    // each checkbox change (docs/reports/verification.md section 4.6).
+    // each checkbox change (bfb1435:docs/reports/verification.md section 4.6).
     > .material-icons:only-child {
       font-size: 24px;
       margin: 0;
@@ -206,7 +206,7 @@ $base: "#{$els}, #{$inputs}";
     // iOS dims a disabled button (the UA stylesheet lowers its opacity), and
     // the wash already fades it. Important so that no page rule can bring the
     // dimming back. Needed in WebKit on iOS only; the bundled WebKit cannot
-    // show it (docs/plan.md section 5.1).
+    // show it (bfb1435:docs/plan.md section 5.1).
     opacity: 1 !important;
   }
 }

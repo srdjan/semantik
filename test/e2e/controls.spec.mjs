@@ -1,5 +1,5 @@
 // Behaviour of the controls: buttons, fields, checkboxes, radios, switches and
-// meters (docs/plan.md sections 7.1 to 7.5, 7.8, 9 and 11.5). Expected values
+// meters (bfb1435:docs/plan.md sections 7.1 to 7.5, 7.8, 9 and 11.5). Expected values
 // are literals, measured in the three bundled engines. The page is
 // test/fixtures/2x/controls.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
@@ -327,7 +327,7 @@ test.describe('danger and disabled', () => {
   }
 });
 
-// The reason for opacity: 1 !important (docs/plan.md section 5.1): iOS dims a
+// The reason for opacity: 1 !important (bfb1435:docs/plan.md section 5.1): iOS dims a
 // disabled button. Measured in the bundled engines on a page without the kit:
 // the computed opacity is 1 in Chromium, Firefox and WebKit. The bundled WebKit
 // does not show the iOS rule, so the declaration stays.

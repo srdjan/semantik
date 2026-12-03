@@ -4,7 +4,7 @@
 // coordinates) at every width as in the 1.x geometry baseline, except for the box
 // values that the entry lists in `geometrySkip`. Both runs add the icon
 // box in place of the blocked icon font: the 2.0 run puts it first in `head` in the
-// `icons` layer. Section 11.4 of docs/plan.md describes the comparison.
+// `icons` layer. Section 11.4 of bfb1435:docs/plan.md describes the comparison.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {

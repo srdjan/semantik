@@ -1,4 +1,4 @@
-// Tabs (docs/plan.md section 7.10). Each tab is a <label> that holds a radio;
+// Tabs (bfb1435:docs/plan.md section 7.10). Each tab is a <label> that holds a radio;
 // the radios share a name, so one is chosen at a time and the arrow keys move
 // between them. A server-rendered page uses links instead: a <nav> row of <a>
 // tabs, the one with aria-current="page" chosen, and one <section> that the

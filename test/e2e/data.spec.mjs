@@ -1,5 +1,5 @@
 // Behaviour of the data display: table, skeleton, containment, avatar and
-// callout (docs/plan.md sections 7.6, 7.7, 7.12, 7.16 and 11.5). Expected
+// callout (bfb1435:docs/plan.md sections 7.6, 7.7, 7.12, 7.16 and 11.5). Expected
 // values are literals, measured in the three bundled engines. The page is
 // test/fixtures/2x/data.html. Every evaluate is synchronous, because a promise
 // evaluate never settles in Firefox with JavaScript off.

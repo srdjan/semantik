@@ -1,5 +1,5 @@
 // Behaviour of the layout primitives, the shell and the visibility hooks.
-// Expected values are literals from docs/plan.md sections 5.4, 7.9, 7.15 and 8.
+// Expected values are literals from bfb1435:docs/plan.md sections 5.4, 7.9, 7.15 and 8.
 import { test, expect } from '@playwright/test';
 import { blockRemote, fixtures, injectStyle, openPage, pageOptions } from '../support/styles.mjs';
 
