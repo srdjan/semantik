@@ -4,7 +4,7 @@ This guide is for the author of a page that uses Alloy CSS 1.x. semantic
 replaces the utility classes with elements, 16 classes and 12 data attributes.
 semantic has no 1.x compatibility file. A 1.x page needs new markup.
 
-[ai/alloy-css/reference.md](../ai/alloy-css/reference.md) lists the full semantic
+The archived [vocabulary reference](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/ai/alloy-css/reference.md) lists the full semantic
 vocabulary. This guide does not repeat it.
 
 A 1.x class appears in this guide as a code span without a dot, for example
@@ -291,7 +291,7 @@ and tabular figures. A `code`, a `kbd` and a `pre` keep the 1.x rules.
 ## Deliberate changes
 
 Each change below differs from 1.x on purpose. The number is the number in
-section 9 of [plan.md](plan.md).
+section 9 of the archived [conversion plan](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/plan.md#9-deliberate-behavior-changes).
 
 1. Menu without anchor positioning. In Alloy CSS 1.x, a browser without anchor positioning
    shows an open menu at the top-left corner of the page. In semantic, a menu is a

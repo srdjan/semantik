@@ -62,8 +62,8 @@ changes.
 ```
 
 The Save button opens the dialog. The Close button and the Esc key close it. The
-page has no script. The full vocabulary is in
-[ai/alloy-css/reference.md](ai/alloy-css/reference.md).
+page has no script. The archived [vocabulary reference](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/ai/alloy-css/reference.md) lists the full
+vocabulary.
 
 ## Make it yours
 
@@ -95,12 +95,12 @@ these custom properties. Each value below is the default in `dist/alloy.css`.
 The dark themes set their own `--color-link` and `--color-focus-ring`, and a
 `:root` rule in your CSS wins over a theme. When you set these two tokens, also
 set a lighter value under the same condition as the theme link, for example
-`@media (prefers-color-scheme: dark)`. The section "Tokens and themes" of
-[ai/alloy-css/reference.md](ai/alloy-css/reference.md) shows an example.
+`@media (prefers-color-scheme: dark)`. The section "Tokens and themes" of the archived
+[vocabulary reference](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/ai/alloy-css/reference.md#tokens-and-themes) shows an example.
 
 The kit does not load fonts. A full brand also sets tints and dark shades. The
-section "Tokens and themes" of
-[ai/alloy-css/reference.md](ai/alloy-css/reference.md) lists them.
+section "Tokens and themes" of the archived
+[vocabulary reference](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/ai/alloy-css/reference.md#tokens-and-themes) lists them.
 
 ### Dark mode
 

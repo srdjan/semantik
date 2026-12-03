@@ -1,8 +1,9 @@
 // Checks the code in the published documents. For each document in
-// DOCUMENTS, three checks:
+// DOCUMENTS, four checks:
 //   1. Each fenced block with the info string `html` passes bin/check.mjs.
 //   2. Each inline span that is an HTML start tag passes bin/check.mjs.
-//   3. Each inline span that is a class selector (.card) or a data attribute
+//   3. Each relative link names a file in the repository.
+//   4. Each inline span that is a class selector (.card) or a data attribute
 //      (data-tone="danger", [data-tone="danger"]) names something that
 //      dist/alloy.css or bin/vocabulary.mjs defines.
 // A 1.x sample uses the info string `html 1.x`, and a 1.x class in prose is a
@@ -11,9 +12,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOLEAN, FREE_TEXT, PERMITTED_LISTS } from '../bin/vocabulary.mjs';
 
@@ -41,7 +42,8 @@ function readMarkdown(text) {
     else prose.push(line);
   }
   const spans = prose.flatMap((line) => [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1]));
-  return { blocks, spans };
+  const links = prose.flatMap((line) => [...line.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]));
+  return { blocks, spans, links };
 }
 
 function checkFiles(files) {
@@ -88,6 +90,10 @@ const CHECKS = [
     checkSamples(blocks.filter((block) => block.info === 'html').map((block) => block.text));
   }],
   ['each inline start tag passes the checker', checkInlineStartTags],
+  ['each relative link names a file in the repository', ({ links }, path) => {
+    const relative = links.filter((link) => !/^(?:[a-z]+:|#)/.test(link));
+    assert.deepEqual(relative.filter((link) => !existsSync(fromRoot(join(dirname(path), link.split('#')[0])))), []);
+  }],
   ['each inline class and data value is defined', ({ spans }) => {
     assert.deepEqual(spans.filter((span) => !isDefined(span)), []);
   }],
@@ -95,5 +101,5 @@ const CHECKS = [
 
 for (const path of DOCUMENTS) {
   const document = readMarkdown(readFileSync(fromRoot(path), 'utf8'));
-  for (const [check, run] of CHECKS) test(`${path}: ${check}`, () => run(document));
+  for (const [check, run] of CHECKS) test(`${path}: ${check}`, () => run(document, path));
 }
