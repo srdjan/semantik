@@ -15,11 +15,13 @@ const changeReasons = {
 };
 
 test('each parity exception names a measured property and records its reason', () => {
+  const used = new Set();
   for (const { key, v2 } of locators) {
     for (const [property, change] of Object.entries(v2?.changes ?? {})) {
       const label = `${key}.changes.${property}`;
       assert.ok(properties.includes(property), `${label} must name a measured style`);
       assert.ok(Object.hasOwn(changeReasons, change.change), `${label} must name a recorded change`);
+      used.add(String(change.change));
       for (const theme of Object.keys(themes)) assert.match(change[theme], /\S/, `${label} needs a value for ${theme}`);
     }
     for (const [property, reason] of Object.entries(v2?.skip ?? {})) {
@@ -32,5 +34,9 @@ test('each parity exception names a measured property and records its reason', (
       assert.ok(['x', 'y', 'width', 'height'].includes(property), `${label} must name a measured box value`);
       assert.match(reason, /\S/, `${label} needs a reason`);
     }
+  }
+  for (const [change, reason] of Object.entries(changeReasons)) {
+    assert.match(reason, /\S/, `change ${change} needs a reason`);
+    assert.ok(used.has(change), `change ${change} must be used by a parity exception`);
   }
 });
