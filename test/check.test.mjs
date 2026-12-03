@@ -535,9 +535,9 @@ test('a td without data-label in table[data-stack] is not a problem', () => {
 
 test('optional table tags keep controls in their own cells and rows', () => {
   const html = `<table data-stack role="table"><tbody>
-<tr><th data-hide="stacked"><p>Status
+<tr aria-busy="true"><th data-hide="stacked"><p>Status
 <td><button type="button">Edit</button>
-<tr><td data-hide="stacked">Details
+<tr><td data-hide="stacked">Details<span data-skeleton="whole">Preparing</span>
 <th scope="row"><a href="/details">Open</a>
 <tr><td data-hide="stacked">Other
 <tr><td><a href="/other">Open</a>
