@@ -20,15 +20,17 @@ stylesheet and no script.
 The package is not published. Take the files from a clone of this repository:
 
 - `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified
-  kit. The minified file is 63,952 bytes, or 10,555 bytes after `gzip`.
+  kit.
 - `dist/themes/` holds the two dark themes.
 
-To rebuild the files, run `npm install` and then `npm run build`. A Sass project
-can `@use` the entry file `scss/alloy.scss`.
+Run `npm ci` in the clone before you rebuild or start the dev server. To
+rebuild the files once, run `npm run build`. A Sass project can `@use` the entry
+file `scss/alloy.scss`.
 
 To see the example and the test pages, run `deno task dev` and open
-http://localhost:8080. The home page links every HTML page in the clone. The task
-rebuilds `dist/` when a file in `scss/` changes.
+http://localhost:8080. The home page lists the HTML pages it finds outside
+dependency and hidden folders. The task rebuilds `dist/` when a file in `scss/`
+changes.
 
 ## A first page
 
