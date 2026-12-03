@@ -2138,6 +2138,12 @@ This is the one list of open work. Each item links to its source.
   `(pointer: coarse)`. [UX audit](reports/ux-audit.md#ux22-secondary-ghost-and-danger-buttons-have-no-press-state-on-touch)
 - K10: check the inline tags of `test/docs.test.mjs` one by one. The CLI test
   of K10 exists in `test/cli.test.mjs`. [U10 report](reports/verification.md#53-checker-findings)
+- RTL: with `dir="rtl"`, the toast stays in the bottom right corner, the end
+  dialog and the end drawer stay at the right edge, the start drawer stays at
+  the left edge, and a bordered table has no line between its two leftmost
+  columns. Measured in Chromium, Firefox and WebKit on 2026-12-03. Decide
+  whether these four rules use logical sides or the kit states that it does
+  not support RTL. [Section 5.3](#53-selector-rules)
 
 ## 15. Validation log
 
