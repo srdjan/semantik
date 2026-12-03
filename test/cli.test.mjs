@@ -62,6 +62,14 @@ test('skill --to followed by an option prints a usage error and copies nothing',
   assert.deepEqual(run('skill', '--to', '--force'), { code: 2, stdout: [''], stderr: ['semantic skill: --to needs a folder', ...USAGE], copied: false });
 });
 
+test('skill with an unknown option prints a usage error and copies nothing', () => {
+  assert.deepEqual(run('skill', '--too', 'my-skills'), { code: 2, stdout: [''], stderr: ['semantic skill: unknown argument --too', ...USAGE], copied: false });
+});
+
+test('skill with an extra argument after the folder prints a usage error', () => {
+  assert.deepEqual(run('skill', '--to', 'my-skills', 'extra'), { code: 2, stdout: [''], stderr: ['semantic skill: unknown argument extra', ...USAGE], copied: false });
+});
+
 test('skill writes the Claude skill to .claude/skills/alloy-css', () => {
   assert.deepEqual(run('skill'), {
     code: 0,

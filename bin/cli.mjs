@@ -22,14 +22,15 @@ if (command === "check") {
   process.argv = [process.argv[0], join(here, "check.mjs"), ...rest];
   await import("./check.mjs");
 } else if (command === "skill") {
-  const toFlag = rest.indexOf("--to");
-  const folder = rest[toFlag + 1];
-  if (toFlag >= 0 && (!folder || folder.startsWith("--"))) {
+  const [flag, folder, ...extra] = rest;
+  if (flag !== undefined && flag !== "--to") {
+    fail(`semantic skill: unknown argument ${flag}`);
+  }
+  if (flag === "--to" && (!folder || folder.startsWith("--"))) {
     fail("semantic skill: --to needs a folder");
   }
-  const target = toFlag >= 0
-    ? folder
-    : join(".claude", "skills", "alloy-css");
+  if (extra.length) fail(`semantic skill: unknown argument ${extra[0]}`);
+  const target = folder ?? join(".claude", "skills", "alloy-css");
   const skill = join(target, "SKILL.md");
   const replaced = existsSync(skill);
   mkdirSync(target, { recursive: true });
