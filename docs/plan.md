@@ -26,15 +26,13 @@ interactive parts already use the platform: `<dialog>`, `popover`,
 `<details name>`, radio inputs and `:has()`. These parts convert with little
 effort.
 
-The converted kit keys styles on meaning. A selector names an element, a native
-state, an ARIA state, a component noun, or a value from a closed `data-*`
-vocabulary. No class or attribute value names a CSS value. The plan replaces
-2,937 classes with 14 component nouns and 1 utility class (section 5.5). Every
-`data-*` attribute takes values from a closed list or holds free text, and the
-checker enforces the list.
+The converted kit keys styles on meaning first. A selector names an element,
+a native state, an ARIA state, a component noun, or a value from a closed
+`data-*` vocabulary. The kit replaces 2,937 classes with 16 (section 5.5).
+The checker validates enumerated values for kit attributes.
 
-Presentation without meaning does not get a hook. It goes into page CSS, or into
-a custom property in a `style` attribute, for example
+Individual presentation values go into page CSS or into a custom property in
+a `style` attribute, for example
 `style="--gap: var(--space-2)"`.
 
 The work has 11 units (section 12). Opus does the import, the baseline, the
@@ -45,10 +43,10 @@ components. A Playwright parity suite compares each fixture with a baseline from
 
 ## 2. Definition of semantic CSS in this project
 
-A style rule selects an element by what the element is, or by the state that it
-is in. A style rule never selects an element by how it must look. The hook
+A style rule first uses what an element is or the state it is in. The hook
 ladder gives the order of preference. A rule uses the highest rung that can
-carry the meaning.
+carry the meaning. A component can offer named presentation choices such as
+`data-size="sm"`. Page CSS and custom properties handle individual style values.
 
 1. An HTML element: `button`, `table`, `dialog`, `menu`, `search`, `small`, `b`,
    `time`, `data`, `meter`.
@@ -64,8 +62,8 @@ carry the meaning.
 
 The kit forbids four things:
 
-1. A class or attribute value that names a CSS property, a CSS value, a scale
-   step or a breakpoint.
+1. A general-purpose class or attribute value that names a CSS property, CSS
+   value, scale step or breakpoint. This section records two viewport exceptions.
 2. A BEM-style modifier class, because a class list can hold two conflicting
    modifiers.
 3. A `data-*` attribute that takes a list of values that can conflict.
@@ -2060,9 +2058,9 @@ heights change with the width.
 9. Agents invent vocabulary. The checker rejects unknown classes and values, and
    the AI skill lists the closed vocabulary.
 
-## 14. Measurements and open items
+## 14. Measurements and follow-up
 
-These items have no value yet. The plan does not estimate them.
+This section records measurements from the conversion and the follow-up work.
 
 1. Size of `dist/alloy.css`, expanded, minified and gzipped, after U10. Measured
    in U10: 75,627 bytes expanded, 62,871 minified, 11,066 and 10,388 with
@@ -2089,7 +2087,7 @@ These items have no value yet. The plan does not estimate them.
    `docs/reports/verification.md`.
 5. Anchor positioning, `<search>`, `content: attr() / ""` and `meter` styling
    support per bundled engine, from U0. Measured: `docs/reports/u0-platform.md`.
-6. Default gap of each layout primitive, from U3.
+6. U3 records the default gaps in section 7.15.
 7. Turns used per unit compared with its budget, recorded for later planning.
    Recorded in U10: 10 of the 11 recorded units used more than the budget. Most
    executors reported tool calls, not turns, so the comparison is approximate.
@@ -2100,9 +2098,8 @@ These items have no value yet. The plan does not estimate them.
    has no such label. U5 or U8 sets the rule when a page needs one.
 9. Checkbox margin in a table cell. A checkbox at the start of its label gets a
    12px end margin, also in a table cell. U7 resets it in the table rule.
-10. Invalid field on hover. As in 1.x, the hover border replaces the red border
-    of an invalid field, because the hover rule has a higher specificity. U4
-    keeps the 1.x behavior. A later unit decides on a fix.
+10. U4 kept the 1.x hover border on invalid fields. The later
+    [evidence review](reports/disagree-with-evidence.md) records the correction.
 
 ## 15. Validation log
 
