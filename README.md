@@ -208,11 +208,11 @@ An AI tool writes better pages when it reads the rules first. The package has a
 skill for this: `ai/alloy-css/SKILL.md` holds the rules, and `reference.md`
 holds the markup of each part.
 
-Until the package is published, run `node path/to/semantic/bin/cli.mjs` where
-these commands say `npx semantic`.
+Run these commands in your project. Replace `/path/to/semantic` with the path
+to your clone of this repository.
 
 ```
-npx semantic skill
+node /path/to/semantic/bin/cli.mjs skill
 ```
 
 The command copies `ai/alloy-css` to `.claude/skills/alloy-css`, where Claude
@@ -223,7 +223,7 @@ read the same two files. Point your `AGENTS.md` or rules file at
 Then check what the AI wrote:
 
 ```
-npx semantic check templates/
+node /path/to/semantic/bin/cli.mjs check templates/
 ```
 
 The checker reads HTML and template files. It prints each problem with its file

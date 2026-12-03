@@ -42,8 +42,8 @@ function runAtRoot(...args) {
 
 const USAGE = [
   'usage:',
-  '  npx semantic skill [--to folder]   add the Claude skill to this project',
-  '  npx semantic check [paths...]      check classes, data attributes and markup rules',
+  '  semantic skill [--to folder]   add the Claude skill to this project',
+  '  semantic check [paths...]      check classes, data attributes and markup rules',
 ];
 
 test('no command prints the usage to stdout and exits 0', () => {

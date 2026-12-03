@@ -93,12 +93,12 @@ From common Tailwind names:
 
 Run the checker on what you wrote. It lists each class and each `data-*`
 value that the kit does not define, and each markup rule that fails, with its
-file and line:
+file and line. Replace `/path/to/semantic` with the path to the semantic clone.
 
 ```
-npx semantic check templates/
+node /path/to/semantic/bin/cli.mjs check templates/
 ```
 
 Pass `--css` for the project stylesheet and `--allow` for an icon font class.
 Fix everything that the checker lists before you finish. To add this skill to
-a project, run `npx semantic skill`.
+a project, run `node /path/to/semantic/bin/cli.mjs skill` from the project folder.

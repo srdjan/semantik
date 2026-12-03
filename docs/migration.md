@@ -42,9 +42,9 @@ CSS:
    theme after it if you use one.
 2. Import the icon sheet into `layer(icons)`, before the kit link. The sample is
    below.
-3. Run `npx semantic check templates/`. The checker lists each 1.x class with
-   its semantic replacement. Until the package is published, run
-   `node path/to/semantic/bin/cli.mjs check templates/`.
+3. Run `node /path/to/semantic/bin/cli.mjs check templates/` from your project.
+   Replace `/path/to/semantic` with the path to your clone. The checker lists
+   each 1.x class with its semantic replacement.
 4. Replace each class that the checker lists. Use the tables below to choose
    between an element, a class and a data attribute.
 5. Move each one-off look to page CSS. Start every selector at a data attribute

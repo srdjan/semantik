@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// The package's own command, so npx needs only its name:
+// The package exposes these commands when installed:
 //
-//   npx semantic skill [--to folder]   copy the Claude skill into this project
-//   npx semantic check [paths...]      the same as alloy-check
+//   semantic skill [--to folder]   copy the Claude skill into this project
+//   semantic check [paths...]      the same as alloy-check
 //
 // The skill lands in .claude/skills/alloy-css, where Claude Code finds it.
 // It is two plain Markdown files, so any other AI tool can read them too.
@@ -16,8 +16,8 @@ const [command, ...rest] = process.argv.slice(2);
 
 const usage = [
   "usage:",
-  "  npx semantic skill [--to folder]   add the Claude skill to this project",
-  "  npx semantic check [paths...]      check classes, data attributes and markup rules",
+  "  semantic skill [--to folder]   add the Claude skill to this project",
+  "  semantic check [paths...]      check classes, data attributes and markup rules",
 ].join("\n");
 
 // A usage error goes to stderr with exit code 2.
