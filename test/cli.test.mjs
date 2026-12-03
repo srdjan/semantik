@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -102,7 +102,52 @@ test('the installed skill contains the check reminder', () => {
     const result = runIn(dir, ['skill']);
     assert.equal(result.code, 0);
     assert.equal(readFileSync(join(dir, '.claude/skills/alloy-css/SKILL.md'), 'utf8'),
-      '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nRun the repository checks for the files you change.\n');
+      '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run `npx semantic check`.\nFix each problem that it reports.\n');
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('a skill run over the old skill removes the reference.md that the old SKILL.md named', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  try {
+    const folder = join(dir, '.claude/skills/alloy-css');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'SKILL.md'), '`reference.md`, next to this file, lists each topic.\n');
+    writeFileSync(join(folder, 'reference.md'), 'old vocabulary\n');
+    assert.deepEqual({ ...runIn(dir, ['skill']), reference: existsSync(join(folder, 'reference.md')) }, {
+      code: 0,
+      stdout: [
+        'Updated the semantic skill in .claude/skills/alloy-css/',
+        'Removed .claude/skills/alloy-css/reference.md, which the skill no longer uses.',
+        'Claude Code uses it from your next session.',
+        'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
+      ],
+      stderr: [''],
+      copied: true,
+      reference: false,
+    });
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('a skill run keeps a reference.md that the replaced SKILL.md does not name', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  try {
+    writeFileSync(join(dir, 'SKILL.md'), 'My own skill.\n');
+    writeFileSync(join(dir, 'reference.md'), 'My own notes.\n');
+    assert.deepEqual({ ...runIn(dir, ['skill', '--to', '.']), reference: readFileSync(join(dir, 'reference.md'), 'utf8') }, {
+      code: 0,
+      stdout: [
+        'Updated the semantic skill in ./',
+        'Claude Code uses it from your next session.',
+        'Other AI tools: point your AGENTS.md or rules file at ./SKILL.md.',
+      ],
+      stderr: [''],
+      copied: false,
+      reference: 'My own notes.\n',
+    });
   } finally {
     rmSync(dir, { recursive: true });
   }
