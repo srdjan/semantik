@@ -76,7 +76,8 @@ $part: ":where(dialog > section, dialog > form > section)";
     // Pinned to the edge of the window, over the scrollbar's reserved strip
     // too (100vw counts it, 100% doesn't), so no sliver of page shows beside
     // it on a computer with a classic scrollbar.
-    inset: 0 calc(100% - 100vw) 0 auto;
+    inset-block: 0;
+    inset-inline: auto calc(100% - 100vw);
     border-radius: 0;
   }
   dialog[data-placement="end"]:not([open]) {
@@ -85,6 +86,15 @@ $part: ":where(dialog > section, dialog > form > section)";
   @starting-style {
     dialog[data-placement="end"][open] {
       transform: translateX(24px);
+    }
+  }
+  // translateX has no logical form, so a right-to-left page slides in from the left.
+  dialog[data-placement="end"]:not([open]):where(:dir(rtl)) {
+    transform: translateX(-24px);
+  }
+  @starting-style {
+    dialog[data-placement="end"][open]:where(:dir(rtl)) {
+      transform: translateX(-24px);
     }
   }
   @media (width < 577px) {

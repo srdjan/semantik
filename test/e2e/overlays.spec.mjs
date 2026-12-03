@@ -352,6 +352,16 @@ const startingTransform = (page, show, selector) =>
     { show, selector },
   );
 
+// The page with no motion preference. The reload follows the switch. In U5,
+// without the reload, the switch did not reach a pseudo-element; the reload
+// keeps these reads on a fresh page.
+async function noPreference(page, width) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(url);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+}
+
 test.describe('reduced motion', () => {
   test('the drawer at 375px has transition-duration 0s', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
@@ -375,15 +385,6 @@ test.describe('reduced motion', () => {
     expect(await style(page, '#sent', 'transition-property')).toBe('opacity, transform, display, overlay');
     expect(await style(page, '#sent', 'transition-duration')).toBe('0.2s, 0.2s, 0.2s, 0.2s');
   });
-
-  // The reload follows the switch. In U5, without the reload, the switch did
-  // not reach a pseudo-element; the reload keeps these reads on a fresh page.
-  async function noPreference(page, width) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(url);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.reload();
-  }
 
   test.describe('with no preference', () => {
     test('the drawer at 375px has the transition-duration 0.25s and starts 260px to the start side', async ({ page }) => {
@@ -426,5 +427,71 @@ test.describe('search with popover', () => {
       document.body.insertAdjacentHTML('beforeend', '<search id="closed-search" popover><form><input type="search" aria-label="Find"></form></search>');
     });
     expect(await style(page, '#closed-search', 'display')).toBe('block');
+  });
+});
+
+// A right-to-left page mirrors the toast, the end dialog, both drawers and the
+// slide of the end dialog. Measured in the three bundled engines.
+test.describe('right-to-left page', () => {
+  const rtl = (page) =>
+    page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+    });
+  const setPlacementEnd = (page, selector) =>
+    page.evaluate((sel) => document.querySelector(sel).setAttribute('data-placement', 'end'), selector);
+
+  test('right-to-left: the toast sits 24px from the bottom left corner', async ({ page }) => {
+    await open(page, 1280);
+    await rtl(page);
+    await button(page, 'Send reminder').click();
+    const [left, , , bottom] = await rect(page, '#sent');
+    expect([left, 900 - bottom]).toEqual([24, 24]);
+  });
+
+  test('right-to-left: the end dialog sits at the left edge', async ({ page }) => {
+    await open(page, 1280);
+    await rtl(page);
+    await button(page, 'Filters').click();
+    expect(await rect(page, '#filters')).toEqual([0, 0, 400, 900]);
+  });
+
+  test('right-to-left: the drawer at 375px sits at the right edge', async ({ page }) => {
+    await open(page, 375);
+    await rtl(page);
+    await button(page, 'Menu').click();
+    expect(await rect(page, '#nav')).toEqual([115, 0, 375, 900]);
+  });
+
+  test('right-to-left: the end drawer at 375px sits at the left edge', async ({ page }) => {
+    await open(page, 375);
+    await rtl(page);
+    await setPlacementEnd(page, '#nav');
+    await button(page, 'Menu').click();
+    expect(await rect(page, '#nav')).toEqual([0, 0, 260, 900]);
+  });
+
+  test('right-to-left: the drawer at 375px starts 260px to the right', async ({ page }) => {
+    await noPreference(page, 375);
+    await rtl(page);
+    expect(await startingTransform(page, 'showPopover', '#nav')).toBe('matrix(1, 0, 0, 1, 260, 0)');
+  });
+
+  test('right-to-left: the end drawer at 375px starts 260px to the left', async ({ page }) => {
+    await noPreference(page, 375);
+    await rtl(page);
+    await setPlacementEnd(page, '#nav');
+    expect(await startingTransform(page, 'showPopover', '#nav')).toBe('matrix(1, 0, 0, 1, -260, 0)');
+  });
+
+  test('right-to-left: the end dialog starts 24px to the left with no motion preference', async ({ page }) => {
+    await noPreference(page, 1280);
+    await rtl(page);
+    expect(await startingTransform(page, 'showModal', '#filters')).toBe('matrix(1, 0, 0, 1, -24, 0)');
+  });
+
+  test('right-to-left: the end dialog does not move with reduced motion', async ({ page }) => {
+    await page.goto(url);
+    await rtl(page);
+    expect(await startingTransform(page, 'showModal', '#filters')).toBe('none');
   });
 });

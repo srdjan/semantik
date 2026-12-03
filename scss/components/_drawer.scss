@@ -38,6 +38,16 @@
       --drawer-inset: 0 0 0 auto;
       --drawer-from: 100%;
     }
+    // A right-to-left page mirrors both drawers. The tokens take the mirrored
+    // values because translateX has no logical form.
+    .shell > :is(nav, aside)[popover]:dir(rtl) {
+      --drawer-inset: 0 0 0 auto;
+      --drawer-from: 100%;
+    }
+    .shell > :is(nav, aside)[popover][data-placement="end"]:dir(rtl) {
+      --drawer-inset: 0 auto 0 0;
+      --drawer-from: -100%;
+    }
     .shell > :is(nav, aside)[popover]:popover-open {
       transform: translateX(0);
     }

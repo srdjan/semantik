@@ -428,9 +428,11 @@ label around a checkbox or a radio is at least 44px tall. This is a new 2.0 rule
 from the `checkbox` guide, and section 9 lists it.
 
 Properties use logical names where a right-to-left layout must flip them, for
-example `margin-inline-start`. Anchor positions use logical keywords only, for
-example `block-end span-inline-end`. The `viewport-aware-dropdowns` guide
-forbids a mix of physical and logical keywords.
+example `margin-inline-start`. Where a property has no logical form, for example
+`translateX`, a `:dir(rtl)` rule gives the mirrored value (section 12.3).
+Anchor positions use logical keywords only, for example
+`block-end span-inline-end`. The `viewport-aware-dropdowns` guide forbids a mix
+of physical and logical keywords.
 
 ### 5.4 Responsive strategy
 
@@ -2164,11 +2166,6 @@ This is the one list of open work. Each item links to its source.
   `(pointer: coarse)`. [UX audit](reports/ux-audit.md#ux22-secondary-ghost-and-danger-buttons-have-no-press-state-on-touch)
 - K10: check the inline tags of `test/docs.test.mjs` one by one. The CLI test
   of K10 exists in `test/cli.test.mjs`. [U10 report](reports/verification.md#53-checker-findings)
-- RTL: with `dir="rtl"`, the toast stays in the bottom right corner, the end
-  dialog and the end drawer stay at the right edge, the start drawer stays at
-  the left edge, and a bordered table has no line between its two leftmost
-  columns. Measured in Chromium, Firefox and WebKit on 2026-12-03. U14 gives
-  these four rules logical sides. [Section 12.3](#123-right-to-left-sides)
 
 ## 15. Validation log
 

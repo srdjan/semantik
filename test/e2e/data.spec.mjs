@@ -116,6 +116,17 @@ test.describe('table variants', () => {
     expect(await style(page, '#invoices td:last-child', 'border-right-width')).toBe('0px');
   });
 
+  test('in a right-to-left page bordered draws the lines between columns on the left side of each cell', async ({ page }) => {
+    await open(page, 1280);
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+    });
+    await setAttribute(page, '#invoices', 'data-variant', 'bordered');
+    expect(await style(page, '#invoices td:nth-child(3)', 'border-left-style')).toBe('solid');
+    expect(await style(page, '#invoices td:last-child', 'border-left-width')).toBe('0px');
+    expect(await style(page, '#invoices td:first-child', 'border-right-style')).toBe('none');
+  });
+
   test('plain draws no line between rows', async ({ page }) => {
     await open(page, 1280);
     expect(await style(page, '#invoices tbody tr:nth-child(2)', 'border-top-style')).toBe('solid');

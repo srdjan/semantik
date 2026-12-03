@@ -18,7 +18,8 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     position: fixed;
-    inset: auto 0 0 auto;
+    inset-block: auto 0;
+    inset-inline: auto 0;
     margin: var(--space-6);
     max-inline-size: calc(100vw - 48px);
     // It comes in with a small fade and grow, which reads the same from any edge.
