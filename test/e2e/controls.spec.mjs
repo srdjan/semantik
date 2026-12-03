@@ -33,6 +33,24 @@ test('a default button, a small button, a field and a submit input have the 1.x 
   await expect(page.locator('#remember-label')).toHaveCSS('height', '24px');
 });
 
+test('hover keeps the error border on a field marked invalid by the server', async ({ page }) => {
+  const field = page.getByRole('textbox', { name: 'Email', exact: true });
+  await field.hover();
+  await expect(field).toHaveCSS('border-top-color', 'rgb(217, 38, 68)');
+});
+
+test('hover keeps the error border after native validation', async ({ page }) => {
+  const field = page.getByRole('textbox', { name: 'Email address' });
+  await field.fill('alex@');
+  await field.press('Tab');
+  await expect(field).toHaveCSS('border-top-color', 'rgb(217, 38, 68)');
+  await field.hover();
+  await expect(field).toHaveCSS('border-top-color', 'rgb(217, 38, 68)');
+  await field.fill('alex@example.com');
+  await field.press('Tab');
+  await expect(field).toHaveCSS('border-top-color', 'color(srgb 0.67415 0.71325 0.76585)');
+});
+
 test('the icon of an icon-only button is 24px with no margin, and 20px in a small one', async ({ page }) => {
   const icon = page.getByRole('button', { name: 'Notifications, 3 new' }).locator('.material-icons');
   await expect(icon).toHaveCSS('font-size', '24px');

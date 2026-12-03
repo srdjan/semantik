@@ -556,7 +556,7 @@
     color: var(--field-placeholder, var(--color-text-muted));
   }
   @media (hover: hover) and (pointer: fine) {
-    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):hover:not(:disabled, [aria-disabled=true], [readonly], :focus), select:hover:not(:disabled, [aria-disabled=true], [readonly], :focus), textarea:hover:not(:disabled, [aria-disabled=true], [readonly], :focus) {
+    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus), select:where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus), textarea:where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus) {
       border-color: var(--field-border-hover, color-mix(in srgb, var(--color-border-strong) 50%, var(--color-border-subtle)));
     }
   }

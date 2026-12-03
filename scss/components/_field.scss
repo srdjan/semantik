@@ -49,9 +49,9 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     color: var(--field-placeholder, var(--color-text-muted));
   }
 
-  // Hover is for a mouse only; touch has no hover.
+  // The later invalid rules take precedence over hover.
   @media (hover: hover) and (pointer: fine) {
-    @include on(":hover:not(:disabled, [aria-disabled='true'], [readonly], :focus)") {
+    @include on(":where(:hover):not(:disabled, [aria-disabled='true'], [readonly], :focus)") {
       border-color: var(--field-border-hover, color-mix(in srgb, var(--color-border-strong) 50%, var(--color-border-subtle)));
     }
   }
