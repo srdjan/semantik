@@ -2024,6 +2024,32 @@ new measured values. The user approved a `skip` of `height` for `card-stat` and
 `callout`, because a `changes` entry holds one value for each theme and these
 heights change with the width.
 
+### 12.3 Right-to-left sides
+
+Section 5.3 asks for logical properties where a right-to-left layout must flip.
+A probe with `dir="rtl"` found four rules that keep their left-to-right sides,
+in Chromium, Firefox and WebKit. The toast stays in the bottom right corner.
+The end dialog and the end drawer stay at the right edge. The start drawer
+stays at the left edge. A bordered table has no line between its two leftmost
+columns.
+
+Decision: the owner chose logical sides on 2026-12-03.
+
+- The toast uses `inset-block: auto 0` and `inset-inline: auto 0`.
+- The end dialog uses `inset-block: 0` and `inset-inline: auto calc(100% - 100vw)`.
+  Its 24px slide is negative in a `:dir(rtl)` rule, because `translateX` has
+  no logical form.
+- The drawer keeps the 1.x tokens `--drawer-inset` and `--drawer-from`. A
+  `:dir(rtl)` rule gives them the mirrored values, so the drawer docks at the
+  right and the end drawer at the left.
+- A bordered table draws its column lines with `border-inline-end`.
+
+Not measured: the side of a classic scrollbar in a right-to-left page.
+
+| Unit          | Model  | Scope                                    | Files                                                                                                                                          | Acceptance check                                                                                                                                                                      | Turn budget |
+| ------------- | ------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| U14 RTL sides | Sonnet | the four rules, browser tests in RTL     | `scss/components/_toast.scss`, `_dialog.scss`, `_drawer.scss`, `_table.scss`; `dist/`; `test/e2e/overlays.spec.mjs`, `data.spec.mjs` | the new tests fail before the rules and pass after them in the 6 projects; `npm test` and `npm run test:e2e` pass, and no tracked fixture or snapshot changes; the 12.1 limits apply | 30          |
+
 ## 13. Risks
 
 1. Element defaults reach markup that the author did not write for Alloy, for
@@ -2141,9 +2167,8 @@ This is the one list of open work. Each item links to its source.
 - RTL: with `dir="rtl"`, the toast stays in the bottom right corner, the end
   dialog and the end drawer stay at the right edge, the start drawer stays at
   the left edge, and a bordered table has no line between its two leftmost
-  columns. Measured in Chromium, Firefox and WebKit on 2026-12-03. Decide
-  whether these four rules use logical sides or the kit states that it does
-  not support RTL. [Section 5.3](#53-selector-rules)
+  columns. Measured in Chromium, Firefox and WebKit on 2026-12-03. U14 gives
+  these four rules logical sides. [Section 12.3](#123-right-to-left-sides)
 
 ## 15. Validation log
 
