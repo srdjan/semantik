@@ -18,7 +18,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test \"test/**/*.test.mjs\"",
+    "test": "node build.mjs --check && node --test \"test/**/*.test.mjs\"",
     "test:e2e": "node build.mjs && playwright test",
     "test:explore": "node build.mjs && for spec in test/explore/*.mjs; do for width in 375 1280; do bombadil browser test \"file://$PWD/test/fixtures/2x/$(basename \"$spec\" .mjs).html\" \"$spec\" --headless --width \"$width\" --height 900 --time-limit 60s --exit-on-violation || exit $?; done; done",
     "test:mutation": "stryker run",

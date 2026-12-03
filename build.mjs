@@ -1,5 +1,5 @@
 // scss/ -> dist/: the kit and each theme, readable and minified.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { compile } from 'sass';
 
 const files = {
@@ -8,12 +8,19 @@ const files = {
   'themes/midnight': 'scss/themes/midnight.scss',
 };
 
-mkdirSync('dist/themes', { recursive: true });
+const check = process.argv.includes('--check');
+if (!check) mkdirSync('dist/themes', { recursive: true });
 for (const [name, entry] of Object.entries(files)) {
   for (const style of ['expanded', 'compressed']) {
     const { css } = compile(entry, { style, loadPaths: ['scss'] });
-    writeFileSync(`dist/${name}${style === 'compressed' ? '.min' : ''}.css`, css + '\n');
+    const path = `dist/${name}${style === 'compressed' ? '.min' : ''}.css`;
+    const output = css + '\n';
+    if (!check) writeFileSync(path, output);
+    else if (!existsSync(path) || readFileSync(path, 'utf8') !== output) {
+      console.error(`${path} differs from the Sass build. Run npm run build.`);
+      process.exitCode = 1;
+    }
   }
 }
 
-console.log('built dist/');
+if (!check) console.log('built dist/');
