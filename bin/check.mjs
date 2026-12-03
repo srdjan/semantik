@@ -286,10 +286,12 @@ function checkValue(name, value, tag, kit, page) {
     return BOOLEAN.includes(name) && value ? `${name}="${value}"  takes no value` : undefined;
   }
   const known = kit.values.get(name);
-  if (!known || page.values.get(name)?.has(value) || PERMITTED_LISTS[name]?.includes(value)) return undefined;
-  const types = known.get(value);
-  if (!types) return `${name}="${value}"  is not in the vocabulary`;
-  return types.has('*') || types.has(tag) ? undefined : `${name}="${value}"  is not used on <${tag}>`;
+  if (!known || PERMITTED_LISTS[name]?.includes(value)) return undefined;
+  const kitTypes = known.get(value);
+  const pageTypes = page.values.get(name)?.get(value);
+  if (!kitTypes && !pageTypes) return `${name}="${value}"  is not in the vocabulary`;
+  const styled = [kitTypes, pageTypes].some((types) => types?.has('*') || types?.has(tag));
+  return styled ? undefined : `${name}="${value}"  is not used on <${tag}>`;
 }
 
 // What the markup rules say about one element.

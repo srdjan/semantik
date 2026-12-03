@@ -402,6 +402,16 @@ test('a page <style> block adds values for kit attributes, for that page only', 
   assert.deepEqual(check({ 'a.html': styled, 'b.html': plain }).lines, ['b.html:1  data-tone="red"  is not in the vocabulary', ...P1]);
 });
 
+test('a page <style> block adds a kit value only on the element it styles', () => {
+  const html = `<style>button[data-variant="extra"] { color: red }</style>
+<button data-variant="extra">Styled</button>
+<div data-variant="extra">Unstyled</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:3  data-variant="extra"  is not used on <div>', ...P1],
+  });
+});
+
 test('a page-owned name that starts with a kit name is reported, even when the page styles it', () => {
   const html = '<style>[data-tones=a] { color: red }</style>\n<div data-tones="a" data-tone-x data-tooltips="t" data-labels="l" data-page-thing="ok">x</div>';
   assert.deepEqual(check({ 'a.html': html }).lines, [
