@@ -109,7 +109,7 @@ minutes.
 
 ## Decisions D7 and D8: the search popover (UX7)
 
-The U5 prototype (`demos/search-popover/results.md`) fixed the three phone
+The U5 prototype ([`demos/search-popover/results.md`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/search-popover/results.md)) fixed the three phone
 defects in Chromium, Firefox and WebKit. The owner chose on 2026-12-01:
 
 - D7 A: exclude `search` from `$panel` in `scss/components/_popover.scss`.
@@ -171,7 +171,7 @@ pages. The frozen census copy `test/fixtures/2x/example.html` does not change.
 
 A proxy check of screen reader output found a defect of U8. The proxy is the
 Playwright accessibility snapshot, the native Chromium accessibility tree and
-the Tab order, measured in `demos/a11y/`. Below 769px the open search covers
+the Tab order, measured in [`demos/a11y/`](https://github.com/srdjan/semantic/tree/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/a11y). Below 769px the open search covers
 the screen, but Tab leaves it. In Chromium and Firefox, Tab after the last
 recent search goes to the header buttons behind the search. In WebKit, Tab
 after the field goes to the fields in `main`. The search stays open, so the
@@ -206,7 +206,7 @@ header search, for the popover pattern and for the focus pattern. The kit adds
 the panel to the `display: none !important` list in `alloy.utilities`.
 
 The rejected option A made the search a popover at every width, with
-`autofocus`. A prototype in `demos/d13/` was measured in Chromium, Firefox
+`autofocus`. A prototype in [`demos/d13/`](https://github.com/srdjan/semantic/tree/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/d13) was measured in Chromium, Firefox
 and WebKit at 1280px. Esc then closed the search and returned the focus to
 the opener. But Tab left the centered panel, the search stayed open, and the
 panel covered the focused `Filter` field. The U9 rule at every width stopped

@@ -26,7 +26,7 @@ owner. These labels are different from the U labels of the plan.
   keys. Source of the SCSS, the docs and the CLI.
   `node bin/cli.mjs check example.html` (exit 0). The web-app-designer
   disclosure checker on a copy of example.html. `npm pack --dry-run`.
-- Screenshots: `demos/ux-audit/` (local, gitignored, not committed).
+- Screenshots: [`demos/ux-audit/`](https://github.com/srdjan/semantic/tree/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit).
 - Limits: no Firefox or WebKit run, no real phone, no screen reader, no users
   and no analytics. Each score and severity is an expert assessment, not a
   measured user outcome. One evaluator set the score, so the score is not a
@@ -102,11 +102,11 @@ actions and the status feedback.
 - Fix, measured in the browser at 375px with touch:
   - Overdue table: remove `data-hide="stacked"` from the 3 Remind cells. The
     Remind button (77 by 40px) stays on the top line of each card
-    (`demos/ux-audit/m-proto-overdue.png`).
+    ([`demos/ux-audit/m-proto-overdue.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/m-proto-overdue.png)).
   - All table: replace `data-hide="stacked"` with `data-label="Actions"` on the
     8 action cells. The card gets an "Actions" line with the 40 by 40px icons
-    (`demos/ux-audit/m-proto.png`). When the cells keep no attribute, the
-    number wraps to "INV-" and "0148" (`demos/ux-audit/m-proto-topline.png`).
+    ([`demos/ux-audit/m-proto.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/m-proto.png)). When the cells keep no attribute, the
+    number wraps to "INV-" and "0148" ([`demos/ux-audit/m-proto-topline.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/m-proto-topline.png)).
   - Remove `data-hide="stacked"` from the two Actions header cells (lines 640
     and 800). Otherwise the shown action cells have no column header for a
     screen reader.
@@ -135,7 +135,7 @@ actions and the status feedback.
   - Option A (recommended): keep the order, and stick the bar under the header.
     Measured with a tick on row 7: the row stayed at the same position at
     375px and at 1280px. The bar sat directly under the sticky header and got
-    the hits (`demos/ux-audit/m-proto-under-header.png`). The header is 65px
+    the hits ([`demos/ux-audit/m-proto-under-header.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/m-proto-under-header.png)). The header is 65px
     tall at both widths, because it keeps 40px controls on a touch screen
     (`_button.scss` lines 181-186).
   - Option B: move the bar after the table, sticky at the foot of the
@@ -144,7 +144,7 @@ actions and the status feedback.
     cannot change the DOM order for one width only.
   - Option C: stick the bar at the top over the header. No row moved, but the
     bar is as wide as the card, so the header shows at its edge
-    (`demos/ux-audit/m-proto-cab.png`).
+    ([`demos/ux-audit/m-proto-cab.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/m-proto-cab.png)).
   - The bar is 104px tall at 375px after `document.fonts.ready`, as in
     Fable's run. An earlier run of this audit measured 156px before the icon
     font loaded (see UX26).
@@ -289,7 +289,7 @@ actions and the status feedback.
 - Heuristic: H8, with H4. Severity 1: a look defect on every dark page with the
   drawer. The contrast of the text stays high.
 - Observed: the item is rgb(79, 37, 177) text on rgb(248, 245, 255), on an
-  aside of rgb(64, 64, 69) (`demos/ux-audit/d-dark.png`).
+  aside of rgb(64, 64, 69) ([`demos/ux-audit/d-dark.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/d-dark.png)).
 - Cause (confirmed by a grep): these two declarations are the only uses of a
   light or dark palette token without its `--tint-*` or `--ink-*` theme
   fallback. Both themes define the fallbacks (`dist/themes/dark.css` lines 25
@@ -362,7 +362,7 @@ actions and the status feedback.
 
 #### UX16. In forced colours the primary button looks like the others
 
-- Where: "New invoice" against "Export" (`demos/ux-audit/d-forced.png`).
+- Where: "New invoice" against "Export" ([`demos/ux-audit/d-forced.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/d-forced.png)).
 - Heuristic: H4. Severity 1: the main action loses its emphasis for Windows
   high-contrast users. Fable did not repeat this check.
 - Fix: open. A 2px border adds 2px of height, because the padding assumes a
@@ -478,7 +478,7 @@ actions and the status feedback.
   close on Esc, focus returns to the opener, and the modal dialog keeps focus
   inside. The manual toast closes only with its button, by design.
 - The stacked table gives the same data a phone shape. The labelled lines read
-  well (`demos/ux-audit/m-table.png`).
+  well ([`demos/ux-audit/m-table.png`](https://github.com/srdjan/semantic/blob/4d86699e3c25ebe302ed58772f830cf6a3fd785d/demos/ux-audit/m-table.png)).
 - Touch sizing is correct: on a coarse pointer the fields have 16px text, the
   controls are 48px (sm 40px), and a checkbox label is 44px tall. Hover rules
   apply only to a fine pointer.
