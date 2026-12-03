@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +62,7 @@ test('skill --to followed by an option prints a usage error and copies nothing',
   assert.deepEqual(run('skill', '--to', '--force'), { code: 2, stdout: [''], stderr: ['semantic skill: --to needs a folder', ...USAGE], copied: false });
 });
 
-test('skill copies the Claude skill into .claude/skills/alloy-css', () => {
+test('skill writes the Claude skill to .claude/skills/alloy-css', () => {
   assert.deepEqual(run('skill'), {
     code: 0,
     stdout: [
@@ -75,7 +75,7 @@ test('skill copies the Claude skill into .claude/skills/alloy-css', () => {
   });
 });
 
-test('skill --to a folder copies the skill there', () => {
+test('skill --to a folder writes the skill there', () => {
   assert.deepEqual(run('skill', '--to', 'my-skills'), {
     code: 0,
     stdout: [
@@ -86,6 +86,18 @@ test('skill --to a folder copies the skill there', () => {
     stderr: [''],
     copied: false,
   });
+});
+
+test('the installed skill contains the check reminder', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  try {
+    const result = runIn(dir, ['skill']);
+    assert.equal(result.code, 0);
+    assert.equal(readFileSync(join(dir, '.claude/skills/alloy-css/SKILL.md'), 'utf8'),
+      '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nRun the repository checks for the files you change.\n');
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });
 
 test('skill --to the current folder says ./ and Added, because the skill was not there', () => {

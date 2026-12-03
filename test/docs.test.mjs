@@ -1,4 +1,4 @@
-// Checks the code in the documents (plan section 10). For each document in
+// Checks the code in the published documents. For each document in
 // DOCUMENTS, three checks:
 //   1. Each fenced block with the info string `html` passes bin/check.mjs.
 //   2. Each inline span that is an HTML start tag passes bin/check.mjs.
@@ -21,7 +21,7 @@ const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 const cli = fromRoot('bin/check.mjs');
 const kitCss = readFileSync(fromRoot('dist/alloy.css'), 'utf8');
 
-const DOCUMENTS = ['README.md', 'docs/migration.md', 'ai/alloy-css/SKILL.md', 'ai/alloy-css/reference.md'];
+const DOCUMENTS = ['README.md', 'docs/migration.md'];
 const PASS = { code: 0, output: 'No problems found.' };
 
 // Fenced blocks open and close with three backticks. The info string is the

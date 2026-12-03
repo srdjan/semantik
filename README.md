@@ -206,25 +206,10 @@ These names can collide with the names in your app:
   `--dash-`, `--choice-` or `--button-`.
 - The keyframes `skeleton-pulse`.
 
-## With AI
+## Check markup
 
-An AI tool writes better pages when it reads the rules first. The package has a
-skill for this: `ai/alloy-css/SKILL.md` holds the rules, and `reference.md`
-holds the markup of each part.
-
-Run these commands in your project. Replace `/path/to/semantic` with the path
-to your clone of this repository.
-
-```
-node /path/to/semantic/bin/cli.mjs skill
-```
-
-The command copies `ai/alloy-css` to `.claude/skills/alloy-css`, where Claude
-Code finds it. The option `--to folder` picks another folder. Other tools can
-read the same two files. Point your `AGENTS.md` or rules file at
-`.claude/skills/alloy-css/SKILL.md`.
-
-Then check what the AI wrote:
+Run the checker from your project. Replace `/path/to/semantic` with the path to
+your clone of this repository.
 
 ```
 node /path/to/semantic/bin/cli.mjs check templates/
@@ -248,6 +233,10 @@ as a path that does not exist, gives exit code 2. It reports these problems:
 The option `--css your.css` adds the classes of your own stylesheet. The option
 `--allow name,name` skips the classes in a comma-separated list, such as the
 classes of an icon font.
+
+The `semantic skill` command installs a short check reminder in
+`.claude/skills/alloy-css/SKILL.md`. The option `--to folder` sets its folder.
+The kit's working markup is in [example.html](example.html).
 
 ## Migrating from Alloy CSS 1.x
 

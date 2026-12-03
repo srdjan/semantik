@@ -1,13 +1,5 @@
 #!/usr/bin/env node
-// The package exposes these commands when installed:
-//
-//   semantic skill [--to folder]   copy the Claude skill into this project
-//   semantic check [paths...]      the same as alloy-check
-//
-// The skill lands in .claude/skills/alloy-css, where Claude Code finds it.
-// It is two plain Markdown files, so any other AI tool can read them too.
-
-import { cpSync, existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,8 +30,18 @@ if (command === "check") {
   const target = toFlag >= 0
     ? folder
     : join(".claude", "skills", "alloy-css");
-  const replaced = existsSync(join(target, "SKILL.md"));
-  cpSync(join(here, "..", "ai", "alloy-css"), target, { recursive: true });
+  const skill = join(target, "SKILL.md");
+  const replaced = existsSync(skill);
+  mkdirSync(target, { recursive: true });
+  writeFileSync(skill, [
+    "---",
+    "name: alloy-css",
+    "description: Check pages that use alloy.css.",
+    "---",
+    "",
+    "Run the repository checks for the files you change.",
+    "",
+  ].join("\n"));
   const shown = relative(process.cwd(), target) || ".";
   console.log(
     `${replaced ? "Updated" : "Added"} the semantic skill in ${shown}/`,
