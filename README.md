@@ -269,8 +269,11 @@ takes 6 ms against 3 ms, and in WebKit 13 ms against 8 ms.
 
 At the 8 rows of the example page, each measured update takes less than 3.4 ms.
 All times come from one shared machine.
-[docs/reports/verification.md](https://github.com/srdjan/semantic/blob/main/docs/reports/verification.md) gives the method
-and the numbers.
+The archived verification report gives the method and the results.
+[Verification report](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/reports/verification.md)
+
+The archived conversion plan records design decisions and open work.
+[Conversion plan](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/plan.md#open-items)
 
 ## Licence
 
