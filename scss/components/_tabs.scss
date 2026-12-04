@@ -64,9 +64,11 @@ $rows: ".tabs > #{$row}:first-child, .tabs > :first-child #{$row}, .tabs > nav:f
     color: var(--ink-primary-1, var(--color-primary-1));
     border-bottom-color: var(--color-primary-1);
   }
-  .tabs #{$row} > label:has(> input:focus-visible) {
+  // The ring sits inside the tab: the row scrolls sideways, so it clips a ring
+  // outside the tab.
+  #{tab(':has(> input:focus-visible)', ':focus-visible')} {
     outline: 2px solid var(--color-focus-ring);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
   // Forced colours (Windows high contrast) give every border one colour, so
   // the checked tab would look like the others. System colours stay.

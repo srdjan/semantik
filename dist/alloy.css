@@ -1147,9 +1147,9 @@
     color: var(--ink-primary-1, var(--color-primary-1));
     border-bottom-color: var(--color-primary-1);
   }
-  .tabs [role=radiogroup] > label:has(> input:focus-visible) {
+  .tabs [role=radiogroup] > label:has(> input:focus-visible), .tabs > nav:first-child > a:focus-visible, .tabs > :first-child nav > a:focus-visible {
     outline: 2px solid var(--color-focus-ring);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
   @media (forced-colors: active) {
     .tabs [role=radiogroup] > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {

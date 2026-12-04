@@ -4,6 +4,7 @@
 // is test/fixtures/2x/disclosure.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test, expect } from '@playwright/test';
+import { decodePng } from '../support/png.mjs';
 import { applyThemeFile, blockRemote, dist, fixtures, iconBox, injectStyle, openPage, pageOptions, prependStyle } from '../support/styles.mjs';
 
 test.use(pageOptions);
@@ -65,7 +66,14 @@ test.describe('tabs', () => {
     await expect(tab).toHaveCSS('outline-color', focusRing);
     await expect(tab).toHaveCSS('outline-style', 'solid');
     await expect(tab).toHaveCSS('outline-width', '2px');
-    await expect(tab).toHaveCSS('outline-offset', '2px');
+    await expect(tab).toHaveCSS('outline-offset', '-2px');
+  });
+
+  test('a keyboard focus on a tab shows the ring on the top edge of the label', async ({ page }) => {
+    await page.keyboard.press('Shift');
+    await page.locator('#tab-overdue').focus();
+    const png = decodePng(await page.locator('.tabs label:has(#tab-overdue)').screenshot());
+    expect(png.colorAt(10, 1)).toBe(focusRing);
   });
 
   // D2 B in bfb1435:docs/ux-fix-plan.md: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
@@ -112,7 +120,14 @@ test.describe('tabs', () => {
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-color', focusRing);
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-style', 'solid');
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-width', '2px');
-      await expect(page.locator('#link-overdue')).toHaveCSS('outline-offset', '2px');
+      await expect(page.locator('#link-overdue')).toHaveCSS('outline-offset', '-2px');
+    });
+
+    test('a keyboard focus on a link shows the ring on the top edge of the link', async ({ page }) => {
+      await page.keyboard.press('Shift');
+      await page.locator('#link-overdue').focus();
+      const png = decodePng(await page.locator('#link-overdue').screenshot());
+      expect(png.colorAt(10, 1)).toBe(focusRing);
     });
 
     test('the section shows, because no radio is chosen', async ({ page }) => {
