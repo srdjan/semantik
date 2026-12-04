@@ -37,6 +37,13 @@ test('a second click on a Remind button leaves the toast open', async ({ page })
   expect(await toastOpen(page)).toBe(true);
 });
 
+// The demo banner pushes the sticky sidebar 32px down, so its foot is below the
+// viewport at load. Nothing that the sidebar shows may sit there.
+test('at 1280x900 the last item of the sidebar ends inside the viewport at load', async ({ page }) => {
+  await openExample(page, 1280, 900);
+  expect(await page.locator('#nav').evaluate((aside) => Math.round(aside.lastElementChild.getBoundingClientRect().bottom))).toBe(296);
+});
+
 // One toast answers one Remind and "Remind all 3", so its text names no count.
 test('the toast after "Remind all 3" says that the reminders are sent, with no count', async ({ page }) => {
   await openExample(page, 1280);
