@@ -37,6 +37,14 @@ test('a second click on a Remind button leaves the toast open', async ({ page })
   expect(await toastOpen(page)).toBe(true);
 });
 
+// One toast answers one Remind and "Remind all 3", so its text names no count.
+test('the toast after "Remind all 3" says that the reminders are sent, with no count', async ({ page }) => {
+  await openExample(page, 1280);
+  await page.locator('.tabs label', { hasText: 'Overdue' }).click();
+  await page.getByRole('button', { name: 'Remind all 3' }).click();
+  await expect(page.locator('#sent p')).toHaveText("Sent. You'll hear when a client opens a reminder.");
+});
+
 test('at 375px the Download link and the Edit control of a row in the All table are visible', async ({ page }) => {
   await openExample(page, 375, 812);
   await expect(page.locator('#invoices [aria-label="Download INV-0149"]')).toBeVisible();
