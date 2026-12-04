@@ -478,6 +478,20 @@
     background-color: var(--color-primary-3);
     border-color: var(--color-primary-3);
   }
+  @media (pointer: coarse) {
+    button:where(:not([data-variant], .avatar)):active:not(:disabled, [aria-disabled=true]),
+    input:where([type=submit], [type=button], [type=reset]):where(:not([data-variant])):active:not(:disabled, [aria-disabled=true]),
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=secondary]:active:not(:disabled, [aria-disabled=true]),
+    input:where([type=submit], [type=button], [type=reset])[data-variant=secondary]:active:not(:disabled, [aria-disabled=true]) {
+      background-color: var(--color-bg-surface);
+    }
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=ghost]:active:not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=ghost]:active:not(:disabled, [aria-disabled=true]) {
+      background-color: var(--color-bg-surface);
+    }
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=danger]:active:not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=danger]:active:not(:disabled, [aria-disabled=true]) {
+      background-color: var(--color-bg-surface);
+    }
+  }
   @media (forced-colors: active) {
     :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary], input:where([type=submit], [type=button], [type=reset])[data-variant=primary] {
       --color-primary-1: Highlight;

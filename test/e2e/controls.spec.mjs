@@ -81,6 +81,31 @@ test.describe('with a coarse pointer', () => {
     await expect(page.locator('#remember-label')).toHaveCSS('height', '44px');
     await expect(page.locator('table label')).toHaveCSS('height', '44px');
   });
+
+  // A held mouse button sets :active in all three engines, also with a touch screen.
+  test('a pressed secondary, ghost or danger button takes the surface fill', async ({ page }) => {
+    const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true });
+    const danger = page.getByRole('button', { name: 'Review them', exact: true });
+    await exportButton(page).hover();
+    await page.mouse.down();
+    await expect(exportButton(page)).toHaveCSS('background-color', 'rgb(248, 250, 251)');
+    await page.mouse.up();
+    await dismiss.hover();
+    await page.mouse.down();
+    await expect(dismiss).toHaveCSS('background-color', 'rgb(248, 250, 251)');
+    await page.mouse.up();
+    await danger.hover();
+    await page.mouse.down();
+    await expect(danger).toHaveCSS('background-color', 'rgb(248, 250, 251)');
+    await page.mouse.up();
+  });
+});
+
+// With a mouse the press drops the hover fill, as in 1.x.
+test('with a mouse a pressed Export button shows the raised fill', async ({ page }) => {
+  await exportButton(page).hover();
+  await page.mouse.down();
+  await expect(exportButton(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
 // The approved skip of the parity entries button-default, button-primary and button-sm.

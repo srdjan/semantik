@@ -129,6 +129,20 @@ $base: "#{$els}, #{$inputs}";
     border-color: var(--color-primary-3);
   }
 
+  // A touch screen has no hover, so a pressed secondary, ghost or danger
+  // button takes the hover fill.
+  @media (pointer: coarse) {
+    @include secondary(":active:not(:disabled, [aria-disabled='true'])") {
+      background-color: var(--color-bg-surface);
+    }
+    @include on('[data-variant="ghost"]:active:not(:disabled, [aria-disabled="true"])') {
+      background-color: var(--color-bg-surface);
+    }
+    @include on('[data-variant="danger"]:active:not(:disabled, [aria-disabled="true"])') {
+      background-color: var(--color-bg-surface);
+    }
+  }
+
   // Forced colours give every button the same colours. System colours stay, so
   // the primary button takes Highlight at rest, on hover and on press.
   @media (forced-colors: active) {
