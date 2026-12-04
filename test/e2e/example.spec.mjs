@@ -104,6 +104,18 @@ test.describe('with a touch screen at 375px', () => {
     await tickRow7(page);
     expect(await bulkLayout(page)).toEqual({ header: 65, bar: 65, row: 127 });
   });
+
+  // Width, height and the gap to the invoice link, in px.
+  test('at 375px on a touch screen the row checkbox label is 44 by 44px, 12px before the invoice link', async ({ page }) => {
+    await openExample(page, 375, 812);
+    const box = await page.evaluate(() => {
+      const row = document.querySelector('#invoices tbody tr');
+      const label = row.querySelector('td:first-child label').getBoundingClientRect();
+      const link = row.querySelector('td:nth-child(2) a').getBoundingClientRect();
+      return [label.width, label.height, link.left - label.right];
+    });
+    expect(box).toEqual([44, 44, 12]);
+  });
 });
 
 test('at 375px with a mouse the bulk bar sticks under the header, and the ticked row stays in place', async ({ page }) => {

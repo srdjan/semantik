@@ -1889,6 +1889,12 @@
   td > label > input:first-child {
     margin-inline-end: 0;
   }
+  @media (pointer: coarse) {
+    td > label:has(> input:is([type=checkbox], [type=radio])[aria-label]) {
+      min-inline-size: 44px;
+      justify-content: center;
+    }
+  }
   table[data-size=sm] :is(th, td) {
     padding: var(--space-2) var(--space-3);
   }

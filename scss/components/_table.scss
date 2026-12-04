@@ -82,6 +82,14 @@
   td > label > input:first-child {
     margin-inline-end: 0;
   }
+  // With a thumb, a row checkbox with no visible text gets a label 44px wide,
+  // so the tap target is 44 by 44px.
+  @media (pointer: coarse) {
+    td > label:has(> input:is([type="checkbox"], [type="radio"])[aria-label]) {
+      min-inline-size: 44px;
+      justify-content: center;
+    }
+  }
 
   // Variants.
   table[data-size="sm"] :is(th, td) {
