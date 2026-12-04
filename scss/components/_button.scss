@@ -25,6 +25,15 @@ $base: "#{$els}, #{$inputs}";
     @content;
   }
 }
+// The hover fill of a secondary, ghost or danger button, in one state.
+@mixin surface-fill($state) {
+  @include secondary($state) {
+    background-color: var(--color-bg-surface);
+  }
+  @include on(':is([data-variant="ghost"], [data-variant="danger"])#{$state}') {
+    background-color: var(--color-bg-surface);
+  }
+}
 
 @layer alloy.components {
   #{$base} {
@@ -110,15 +119,7 @@ $base: "#{$els}, #{$inputs}";
 
   // Hover is for a mouse only. The press state follows it.
   @media (hover: hover) and (pointer: fine) {
-    @include secondary(":hover:not(:active, :disabled, [aria-disabled='true'])") {
-      background-color: var(--color-bg-surface);
-    }
-    @include on('[data-variant="ghost"]:hover:not(:active, :disabled, [aria-disabled="true"])') {
-      background-color: var(--color-bg-surface);
-    }
-    @include on('[data-variant="danger"]:hover:not(:active, :disabled, [aria-disabled="true"])') {
-      background-color: var(--color-bg-surface);
-    }
+    @include surface-fill(":hover:not(:active, :disabled, [aria-disabled='true'])");
     @include on('[data-variant="primary"]:hover:not(:active, :disabled, [aria-disabled="true"])') {
       background-color: var(--color-primary-2);
       border-color: var(--color-primary-2);
@@ -132,15 +133,7 @@ $base: "#{$els}, #{$inputs}";
   // A touch screen has no hover, so a pressed secondary, ghost or danger
   // button takes the hover fill.
   @media (pointer: coarse) {
-    @include secondary(":active:not(:disabled, [aria-disabled='true'])") {
-      background-color: var(--color-bg-surface);
-    }
-    @include on('[data-variant="ghost"]:active:not(:disabled, [aria-disabled="true"])') {
-      background-color: var(--color-bg-surface);
-    }
-    @include on('[data-variant="danger"]:active:not(:disabled, [aria-disabled="true"])') {
-      background-color: var(--color-bg-surface);
-    }
+    @include surface-fill(":active:not(:disabled, [aria-disabled='true'])");
   }
 
   // Forced colours give every button the same colours. System colours stay, so
