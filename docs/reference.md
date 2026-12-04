@@ -391,6 +391,10 @@ only while the search has focus. In the header, from 769px, the kit hides that
 part, because Esc cannot hide it. Elsewhere the part shows in the flow, so it
 covers no content.
 
+The search field has no `autofocus`. From 769px the field is inline, so
+`autofocus` puts the focus in it when the page loads. On a phone the open search
+therefore shows no recent searches until the user taps the field.
+
 ```html
 <header>
   <button type="button" popovertarget="search" aria-label="Search"
