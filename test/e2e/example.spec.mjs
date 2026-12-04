@@ -54,6 +54,12 @@ test('each Remind button of the All table shows the forward_to_inbox icon, not t
   ]);
 });
 
+test('the notifications and the recent activity list the newest event first', async ({ page }) => {
+  await openExample(page, 1280);
+  await expect(page.locator('#notifications li small')).toHaveText(['Nov 12', 'Nov 12', 'Nov 11']);
+  await expect(page.locator('[data-page-activity] li > small')).toHaveText(['Nov 12', 'Nov 12', 'Nov 12', 'Nov 11']);
+});
+
 test('at 375px each Remind button of the Overdue table is visible', async ({ page }) => {
   await openExample(page, 375, 812);
   await page.locator('.tabs label', { hasText: 'Overdue' }).click();
