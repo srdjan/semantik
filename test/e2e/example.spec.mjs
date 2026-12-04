@@ -134,6 +134,13 @@ test('the Client field has the focus when the New invoice dialog opens', async (
   await expect(page.locator('#client')).toBeFocused();
 });
 
+// The switch decides the email, so the button names only the result.
+test('the New invoice dialog footer has Save draft and Create invoice', async ({ page }) => {
+  await openExample(page, 1280);
+  await page.getByRole('button', { name: 'New invoice', exact: true }).click();
+  await expect(page.locator('#new-invoice footer button[type="submit"]')).toHaveText(['Save draft', 'Create invoice']);
+});
+
 test('a rate of 95.50 is valid', async ({ page }) => {
   await openExample(page, 1280);
   await page.getByRole('button', { name: 'New invoice', exact: true }).click();
