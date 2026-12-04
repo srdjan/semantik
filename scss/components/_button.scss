@@ -129,6 +129,17 @@ $base: "#{$els}, #{$inputs}";
     border-color: var(--color-primary-3);
   }
 
+  // Forced colours give every button the same colours. System colours stay, so
+  // the primary button takes Highlight at rest, on hover and on press.
+  @media (forced-colors: active) {
+    @include on('[data-variant="primary"]') {
+      --color-primary-1: Highlight;
+      --color-primary-2: Highlight;
+      --color-primary-3: Highlight;
+      --color-on-primary: HighlightText;
+    }
+  }
+
   // Sizes: compact for table rows, toolbars and chips; large for a hero call
   // to action.
   @include on('[data-size="sm"]') {

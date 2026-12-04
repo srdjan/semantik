@@ -478,6 +478,14 @@
     background-color: var(--color-primary-3);
     border-color: var(--color-primary-3);
   }
+  @media (forced-colors: active) {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary], input:where([type=submit], [type=button], [type=reset])[data-variant=primary] {
+      --color-primary-1: Highlight;
+      --color-primary-2: Highlight;
+      --color-primary-3: Highlight;
+      --color-on-primary: HighlightText;
+    }
+  }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
     --control-h: 32px;
     --control-lh: 20px;

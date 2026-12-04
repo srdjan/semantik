@@ -145,6 +145,14 @@ const forcedColours = {
   },
 };
 
+// The primary button in forced colours: the Highlight fill and text of each
+// engine, and the fill of the disabled primary button.
+const primaryColours = {
+  chromium: { fill: 'rgba(5, 0, 73, 0.8)', text: 'rgb(255, 255, 255)', disabledFill: 'rgb(255, 255, 255)' },
+  firefox: { fill: 'rgb(51, 153, 255)', text: 'rgb(255, 255, 255)', disabledFill: 'rgba(233, 233, 237, 0.5)' },
+  webkit: { fill: 'rgba(128, 188, 254, 0.6)', text: 'rgb(0, 0, 0)', disabledFill: 'rgb(248, 250, 251)' },
+};
+
 // The outline colour of a focused chip label and a focused link. Bundled WebKit
 // keeps the author colours (measured in U11d).
 const focusColours = {
@@ -188,6 +196,23 @@ test.describe('with forced colours', () => {
     await expect(page.locator('#plain-link')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('#plain-link')).toHaveCSS('outline-width', '2px');
     await expect(page.locator('#plain-link')).toHaveCSS('outline-color', focusColours[browserName].link);
+  });
+
+  test('the primary button is filled with Highlight and keeps it on hover and on press', async ({ page, browserName }) => {
+    const expected = primaryColours[browserName];
+    const button = page.getByRole('button', { name: 'New invoice', exact: true });
+    await expect(button).toHaveCSS('background-color', expected.fill);
+    await expect(button).toHaveCSS('color', expected.text);
+    await expect(button).toHaveCSS('border-top-color', expected.fill);
+    await expect(button).toHaveCSS('border-top-width', '1px');
+    await button.hover();
+    await expect(button).toHaveCSS('background-color', expected.fill);
+    await page.mouse.down();
+    await expect(button).toHaveCSS('background-color', expected.fill);
+  });
+
+  test('a disabled primary button is not filled with Highlight', async ({ page, browserName }) => {
+    await expect(page.getByRole('button', { name: 'Disabled primary', exact: true })).toHaveCSS('background-color', primaryColours[browserName].disabledFill);
   });
 
   test('the checked choice is filled with Highlight and an unchecked choice keeps a white fill', async ({ page, browserName }) => {
