@@ -43,6 +43,17 @@ test('at 375px the Download link and the Edit control of a row in the All table 
   await expect(page.locator('#invoices [aria-label="Edit INV-0149"]')).toBeVisible();
 });
 
+// The bell means Notifications in the header, so a row Remind shows an envelope.
+test('each Remind button of the All table shows the forward_to_inbox icon, not the bell', async ({ page }) => {
+  await openExample(page, 1280);
+  await expect(page.locator('#invoices button[aria-label^="Send a reminder"] > .material-icons')).toHaveText([
+    'forward_to_inbox',
+    'forward_to_inbox',
+    'forward_to_inbox',
+    'forward_to_inbox',
+  ]);
+});
+
 test('at 375px each Remind button of the Overdue table is visible', async ({ page }) => {
   await openExample(page, 375, 812);
   await page.locator('.tabs label', { hasText: 'Overdue' }).click();
