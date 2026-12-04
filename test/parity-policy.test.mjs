@@ -12,6 +12,7 @@ const changeReasons = {
   19: 'The table sets the text style for cells.',
   20: 'Avatar buttons use the initials avatar font.',
   22: 'Recent searches in the inline panel follow the document flow.',
+  23: 'The neutral tone uses a fill above the card in the dark themes.',
 };
 
 test('each parity exception names a measured property and records its reason', () => {

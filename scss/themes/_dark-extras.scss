@@ -20,6 +20,10 @@
     --tint-border-light-2: var(--color-border-subtle);
     --tint-border-light-3: var(--color-border-subtle);
 
+    // The neutral tone: a fill one step above the card, as the coloured tints
+    // are, not the near-black sunken well.
+    --tint-neutral: var(--color-border-subtle);
+
     // The default border (.border, <hr>, table lines) without a colour class:
     // the light palette's light-3 would be a near-white line here.
     --color-border-default: var(--color-border-subtle);

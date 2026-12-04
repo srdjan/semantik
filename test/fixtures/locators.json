@@ -1845,6 +1845,14 @@
     "v2": {
       "page": "example",
       "css": "#invoices tbody tr:nth-child(1) td:nth-child(5) > .badge",
+      "changes": {
+        "background-color": {
+          "change": 23,
+          "light": "rgb(236, 240, 243)",
+          "dark": "rgb(78, 78, 84)",
+          "midnight": "rgb(79, 85, 114)"
+        }
+      },
       "geometrySkip": {
         "x": "Tabular figures in time and data change the invoice column widths by up to 1.8px (section 9, change 21)."
       }

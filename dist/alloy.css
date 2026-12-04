@@ -222,7 +222,7 @@
     --tone-border: var(--tint-border-red-light-3, var(--color-red-light-3));
   }
   [data-tone=neutral] {
-    --tone-bg: var(--color-bg-sunken);
+    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
     --tone-fg: var(--color-text-secondary);
     --tone-border: var(--color-border-subtle);
   }
@@ -2019,7 +2019,7 @@
     font-weight: 500;
   }
   .badge:not([data-tone]) {
-    --tone-bg: var(--color-bg-sunken);
+    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
     --tone-fg: var(--color-text-secondary);
     --tone-border: var(--color-border-subtle);
   }
@@ -2070,7 +2070,7 @@
     color: var(--tone-fg);
   }
   .callout:not([data-tone]) {
-    --tone-bg: var(--color-bg-sunken);
+    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
     --tone-fg: var(--color-text-secondary);
     --tone-border: var(--color-border-subtle);
   }

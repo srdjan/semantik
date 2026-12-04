@@ -15,7 +15,7 @@
   }
   // The values of data-tone="neutral" (_tokens.scss).
   .callout:not([data-tone]) {
-    --tone-bg: var(--color-bg-sunken);
+    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
     --tone-fg: var(--color-text-secondary);
     --tone-border: var(--color-border-subtle);
   }

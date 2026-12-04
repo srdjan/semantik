@@ -89,7 +89,7 @@
     }
   }
   [data-tone="neutral"] {
-    --tone-bg: var(--color-bg-sunken);
+    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
     --tone-fg: var(--color-text-secondary);
     --tone-border: var(--color-border-subtle);
   }
