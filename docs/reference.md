@@ -1,0 +1,750 @@
+# semantic vocabulary reference
+
+This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
+Elements carry most of the look. The kit has 16 classes and 12 data attributes.
+Each topic below shows markup that passes the checker and lists the values that
+the topic takes.
+
+## Page setup
+
+Link the kit and, if needed, a theme. Put the icon sheet in `layer(icons)`
+before the kit link. Without the layer, the icon sheet sets every icon to 24px
+and overrides the kit icon sizes.
+
+```html
+<style>
+@import url("https://fonts.googleapis.com/icon?family=Material+Icons")
+  layer(icons);
+</style>
+<link rel="stylesheet" href="/assets/css/alloy.css">
+<link rel="stylesheet" href="/assets/css/themes/dark.css"
+  media="(prefers-color-scheme: dark)">
+```
+
+The files are `dist/alloy.css`, `dist/themes/dark.css` and
+`dist/themes/midnight.css`. Each file has a minified copy with the extension
+`.min.css`. Omit the `media` attribute to make the page always dark. An icon is
+an `i` element with the class `.material-icons` and `aria-hidden="true"`.
+The kit gives each icon a 1em square box that clips its content. Without the
+icon font, the name of the icon stays in that box.
+
+## Tokens and themes
+
+A theme sets the colours of surfaces, text and borders. The kit is light. The
+files `dark.css` and `midnight.css` are the two themes. A theme of your own goes
+after `dark.css`, so it keeps the dark extras. The dark extras include
+`--tint-neutral`, the fill of the neutral tone.
+
+```css
+/* my-theme.css: link it after alloy.css and themes/dark.css. */
+:root {
+  --color-bg-base: #242427; /* the page and form fields */
+  --color-bg-surface: #080808; /* hover and disabled fills */
+  --color-bg-raised: #404045; /* cards, buttons, panels */
+  --color-border-subtle: #4e4e54; /* dividers, field edges */
+  --color-border-strong: #8a8a8f; /* checkbox edges, focused fields: keep 3:1 */
+  --color-text-primary: #f4f4f5;
+  --color-text-secondary: #cdcdd4;
+  --color-text-muted: #ababb1; /* keep 4.5:1 on cards */
+}
+```
+
+A brand sets the product colour, the fonts and the corners of fields and
+buttons. Link the brand file after alloy.css.
+
+```css
+/* my-brand.css */
+:root {
+  --brand-primary-1: hsl(158, 80%, 29%); /* fills, brand text */
+  --brand-primary-2: hsl(158, 82%, 25%); /* hover */
+  --brand-primary-3: hsl(158, 85%, 21%); /* pressed */
+  --brand-primary-light-1: hsl(150, 70%, 97%); /* tints behind badges */
+  --brand-primary-light-2: hsl(150, 70%, 94%);
+  --brand-primary-light-3: hsl(150, 70%, 90%);
+  --brand-primary-dark-1: hsl(158, 85%, 22%); /* brand text on a tint */
+  --brand-primary-dark-2: hsl(158, 90%, 16%);
+  --brand-primary-dark-3: hsl(158, 95%, 12%);
+
+  /* The dark themes: lighter, so brand text reads on dark cards. */
+  --brand-dark-primary-1: hsl(158, 55%, 50%);
+  --brand-dark-primary-2: hsl(158, 60%, 58%);
+  --brand-dark-primary-3: hsl(158, 65%, 66%);
+  --brand-dark-on-primary: hsl(160, 30%, 10%); /* text on a brand fill */
+
+  /* Links and the focus ring do not follow the brand on their own. */
+  --color-link: hsl(158, 80%, 26%);
+  --color-focus-ring: hsl(158, 80%, 26%);
+
+  --font-family-heading: 'Merriweather', Georgia, serif;
+  --font-family-base: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* The corners of fields and buttons, and the fill of fields. */
+  --control-radius: 0;
+  --field-bg: var(--color-bg-base);
+}
+
+/* A :root rule wins over a theme, so give the dark themes a lighter link
+   and ring, under the same condition as the theme link. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-link: hsl(158, 55%, 60%);
+    --color-focus-ring: hsl(158, 55%, 60%);
+  }
+}
+```
+
+The dark link value has a contrast of 5.41:1 or more on every surface of the two
+dark themes (computed). Without the `@media` block, the light value has 2.79:1
+on the dark page and 1.86:1 on a dark raised surface.
+
+Keep white button text at 4.5:1 or more against `--brand-primary-1`. The kit
+does not load fonts. Add the `@font-face` rules of your fonts in your own
+stylesheet.
+
+The spacing scale has nine steps. Use these tokens in page CSS and in `--gap`.
+
+| Token | `--space-0` | `--space-1` | `--space-2` | `--space-3` | `--space-4` | `--space-5` | `--space-6` | `--space-7` | `--space-8` |
+| ----- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| Value | 0           | 4px         | 8px         | 12px        | 16px        | 20px        | 24px        | 32px        | 40px        |
+
+The other scales are `--radius-0`, `--radius-4`, `--radius-8`, `--radius-12`,
+`--radius-16` and `--radius-20`. Shadows are `--shadow-1` to `--shadow-4`. Font
+sizes are `--font-size-h1` to `--font-size-h6` and `--font-size-body-1` to
+`--font-size-body-4`. Each size has a matching line height token, for example
+`--line-height-body-2`. A tone sets `--tone-bg`, `--tone-fg` and
+`--tone-border`.
+
+## Text elements
+
+Use the element that has the meaning. The kit styles each element without a
+class.
+
+```html
+<h1>Heading one</h1>
+<p>Body text with <a href="#">a link</a> and <code>inline code</code>.</p>
+<p>
+  <small>Side note</small>
+  <b>Bold text</b>
+  <strong>Strong text</strong>
+  <time datetime="2026-11-30">30 Nov 2026</time>
+  <data value="1250">$1,250.00</data>
+</p>
+<p><span data-tone="danger">Payment failed</span></p>
+<ul role="list">
+  <li>A list without markers</li>
+</ul>
+```
+
+Use `h1` to `h6` for headings, `small` for a muted note, `time` for a date and
+`data` for an amount. A `ul` or `ol` keeps its markers. It loses them with
+`role="list"`, in a `nav` or in a `menu`. A `time` and a `data` element use
+tabular figures.
+
+The `data-tone` attribute sets the text colour of a text element. It takes five
+values: `data-tone="accent"`, `data-tone="info"`, `data-tone="success"`,
+`data-tone="danger"` and `data-tone="neutral"`. The kit has no warning tone.
+
+## Layout primitives
+
+A primitive lays out its children with one gap. Each primitive reads the `--gap`
+custom property. Set it in a `style` attribute for a one-off gap.
+
+```html
+<div class="stack">
+  <div class="cluster" style="--gap: var(--space-4)">
+    <h1>Invoices</h1>
+    <button type="button">Export</button>
+  </div>
+  <div class="grid">
+    <section aria-label="Panel A">
+      <p>Panel A</p>
+    </section>
+    <section aria-label="Panel B">
+      <p>Panel B</p>
+    </section>
+  </div>
+</div>
+```
+
+The class `.stack` is a vertical flow, and its default gap is `--space-4`. The
+class `.cluster` is a wrapping row of centred items, and its default gap is
+`--space-3`. The class `.grid` has auto-fit columns, and its default gap is
+`--space-2`. The custom property `--grid-min` sets the minimum column width of a
+grid. Its default is `24rem`.
+
+The class `.center` is a centred column. Its maximum width is 1320px. The value
+`data-width="narrow"` makes the maximum 960px.
+
+```html
+<main class="center">
+  <div class="center" data-width="narrow">A narrow column</div>
+</main>
+```
+
+The class `.shell` is the frame of an app page. It holds a `header`, an optional
+drawer and a `main`. The drawer is a `nav` or an `aside` with `popover`, as a
+child of `.shell`. It docks beside `main` at 993px and wider.
+
+```html
+<div class="shell">
+  <aside id="nav" popover>
+    <nav aria-label="Main">
+      <ul role="list">
+        <li><a href="#" aria-current="page">Invoices</a></li>
+        <li><a href="#">Clients</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <header>
+    <button type="button" popovertarget="nav" aria-label="Menu"
+      data-variant="ghost" data-tooltip
+      data-hide="md-up"><i class="material-icons" aria-hidden="true">menu</i></button>
+  </header>
+  <main class="center">
+    <h1>Invoices</h1>
+  </main>
+</div>
+```
+
+## Controls and forms
+
+A `button` needs no class. Without `data-variant`, a button is secondary. A link
+or a `span` that acts as a button needs a `data-variant`. Without it, a link
+stays a link.
+
+```html
+<div class="cluster">
+  <button type="button" data-variant="primary">Save</button>
+  <button type="button" data-variant="ghost">Dismiss</button>
+  <button type="button" data-variant="danger"
+    data-size="sm">Review them</button>
+  <button type="button" data-size="lg">Large</button>
+  <button type="button" disabled>Disabled</button>
+  <input type="submit" value="Save">
+</div>
+<nav aria-label="Pages" class="cluster" style="--gap: var(--space-2)">
+  <span data-variant="secondary" data-size="sm"
+    aria-disabled="true">Previous</span>
+  <a href="#" data-variant="secondary" data-size="sm">Next</a>
+</nav>
+```
+
+Values of `data-variant` on a button, a link or a `span`:
+`data-variant="primary"`, `data-variant="secondary"`, `data-variant="ghost"` and
+`data-variant="danger"`. Values of `data-size` on a button and a field:
+`data-size="sm"` and `data-size="lg"`.
+
+Text inputs, `select` and `textarea` have the field look without a class. A
+`label` that holds no checkbox or radio is a block label. Link an error to its
+field with `aria-describedby`, and mark the field with `aria-invalid="true"`.
+
+```html
+<form class="stack">
+  <div>
+    <label for="email">Email</label>
+    <input id="email" type="email" value="alex@" aria-invalid="true"
+      aria-describedby="email-error">
+    <p id="email-error"
+      data-tone="danger">Enter an email like name@example.com</p>
+  </div>
+  <div class="float-label">
+    <input id="float-name" placeholder=" " autocomplete="name">
+    <label for="float-name">Full name</label>
+  </div>
+  <input data-variant="bare" aria-label="Note"
+    placeholder="A field without a box">
+</form>
+```
+
+The class `.float-label` puts the label inside the field. The value
+`data-variant="bare"` removes the box of an input, a `select` or a `textarea`.
+
+A checkbox, a radio and a switch are `input` elements in a `label`. A checkbox
+with `role="switch"` is a switch. The value `data-variant="stroke"` draws a
+checkbox or a radio as an outline. The default is a fill. With a coarse pointer,
+the label is 44px tall or more.
+
+```html
+<div class="cluster" style="--gap: var(--space-6)">
+  <label><input type="checkbox" data-variant="stroke" checked> Checkbox (stroke)</label>
+  <label><input type="radio" name="docs-radio" checked> Radio (fill)</label>
+  <label><input type="checkbox" role="switch" checked> Email alerts</label>
+</div>
+<fieldset class="choices">
+  <legend>Payment due</legend>
+  <label><input type="radio" name="terms" value="0">On receipt</label>
+  <label><input type="radio" name="terms" value="30" checked>In 30 days</label>
+</fieldset>
+```
+
+The class `.choices` goes on a `fieldset`. It shows radio options as chips.
+
+## Disclosure
+
+### Accordion
+
+A `details` element without a `name` is a box, except the fold of a table row
+(`data-fold`). A `details` with a `name` joins an accordion: a line separates
+the items, and one item opens at a time. In the `summary`, a part with
+`data-show="open"` shows while the element is open. A part with
+`data-show="closed"` shows while it is closed. A summary with these parts draws
+no chevron.
+
+```html
+<details name="faq">
+  <summary>When does a client get a reminder on their own?</summary>
+  <p>Three days before the due date, on the day, and every seven days after.</p>
+</details>
+<details open>
+  <summary>An open row<span data-show="closed">Show</span><span data-show="open">Hide</span></summary>
+  <div>Details of the open row.</div>
+</details>
+```
+
+Values: `data-show="open"` and `data-show="closed"`.
+
+### Tabs
+
+The class `.tabs` holds a radio row and one panel for each radio. Panel n shows
+while radio n is checked. An element with the class `tabs` takes up to 12 tabs.
+The radios keep their arrow-key behaviour. A panel can also be a `.toggle`.
+
+```html
+<div class="tabs">
+  <div role="radiogroup" aria-label="Invoices">
+    <label><input type="radio" name="status" checked>All <span>24</span></label>
+    <label><input type="radio" name="status">Overdue <span>3</span></label>
+  </div>
+  <section aria-label="All invoices">
+    <p>All invoices.</p>
+  </section>
+  <section>
+    <p>Three invoices are overdue.</p>
+  </section>
+</div>
+```
+
+On a page that a server renders for each tab, the URL holds the chosen tab. A
+`nav` that is the first child of `.tabs` is a tab row. Each direct `a` child is
+a tab. The tab with `aria-current="page"` is the chosen tab. No radio is
+checked, so the first `section` shows. The server renders only the current list.
+
+```html
+<div class="tabs">
+  <nav aria-label="Invoices">
+    <a href="/invoices" aria-current="page">All <span>24</span></a>
+    <a href="/invoices?status=overdue">Overdue <span>3</span></a>
+  </nav>
+  <section aria-label="All invoices">
+    <p>All invoices.</p>
+  </section>
+</div>
+```
+
+### Toggle
+
+The class `.toggle` shows parts by the state of a checkbox inside it. A part
+with `data-show="on"` shows while the box is checked. A part with
+`data-show="off"` shows while it is not checked. A part with
+`data-show="on-narrow"` hides below 769px until the box is checked.
+
+```html
+<section class="toggle" aria-label="All invoices">
+  <div class="cluster" data-show="off">
+    <span>Filter the invoices</span>
+  </div>
+  <div role="status">
+    <div class="cluster" data-show="on">
+      <span>Selected invoices</span>
+      <button type="button" data-size="sm">Remind</button>
+    </div>
+  </div>
+  <label><input type="checkbox" name="ids" value="INV-0149">INV-0149</label>
+</section>
+
+<label class="toggle">
+  <input type="checkbox" aria-label="Save">
+  <span data-variant="secondary" data-show="off">Save</span>
+  <span data-variant="primary" data-show="on">Saved</span>
+</label>
+
+<section class="toggle" aria-label="Contents">
+  <label><input type="checkbox" name="contents">Contents</label>
+  <div data-show="on-narrow">
+    <p>The contents of this page.</p>
+  </div>
+</section>
+```
+
+Values: `data-show="on"`, `data-show="off"` and `data-show="on-narrow"`.
+
+### Search
+
+A `search` element holds a `form`. In the `header` of `.shell`, below 769px, the
+search is a popover that fills the screen. The `button` directly before the
+search opens it. The first `button` inside the search closes it. While the search
+is open, the kit hides the rest of the shell except the opener. The popover uses
+the browser's normal Tab order. Focus can leave the document before it returns
+to the opener or search. From 769px the search is inline, and the kit hides the
+two buttons. A part with `data-show="focus"` inside the search shows
+only while the search has focus. In the header, from 769px, the kit hides that
+part, because Esc cannot hide it. Elsewhere the part shows in the flow, so it
+covers no content.
+
+```html
+<header>
+  <button type="button" popovertarget="search" aria-label="Search"
+    data-variant="ghost"><i class="material-icons" aria-hidden="true">search</i></button>
+  <search id="search" popover tabindex="-1">
+    <button type="button" popovertarget="search" popovertargetaction="hide"
+      aria-label="Close search" data-variant="ghost"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
+    <form action="/invoices">
+      <input type="search" name="q" placeholder="Search"
+        aria-label="Search invoices and clients" autocomplete="off"
+        enterkeyhint="search">
+    </form>
+    <div data-show="focus">
+      <p>Recent searches</p>
+      <a href="?q=overdue">overdue</a>
+    </div>
+  </search>
+</header>
+```
+
+An older page can keep a `button` with `data-show="focus"` directly before a
+`search` with `tabindex="-1"`: the search then fills the screen on focus.
+
+### Reveal on hover
+
+A part with `data-show="hover"` shows while its parent has hover or focus. On a
+device without hover, the part stays visible.
+
+```html
+<div>
+  <button type="button" data-size="sm">Sort: Latest</button>
+  <div data-show="hover">
+    <a href="#">Latest</a>
+    <a href="#">Most read</a>
+  </div>
+</div>
+```
+
+## Overlays
+
+### Dialog
+
+A modal is a `dialog`. A button opens it with `commandfor` and
+`command="show-modal"`, and closes it with `command="close"`. A dialog holds a
+`header`, one body element and a `footer`, inside a `section`. The value
+`data-placement="end"` makes the dialog a side panel.
+
+Dialog command buttons need Chrome or Edge 135, Firefox 144, or Safari 26.2.
+If a project supports earlier versions, it needs another way to open and close
+the dialog. A link to a server-rendered form page is a script-free option.
+
+```html
+<button type="button" data-variant="primary" commandfor="new-invoice"
+  command="show-modal">New invoice</button>
+<dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
+  <form method="dialog">
+    <section>
+      <header>
+        <h2 id="new-invoice-title">New invoice</h2>
+        <button type="button" data-variant="ghost" data-size="sm"
+          aria-label="Close" data-tooltip data-placement="end"
+          commandfor="new-invoice"
+          command="close"><i class="material-icons" aria-hidden="true">close</i></button>
+      </header>
+      <div class="stack">
+        <div>
+          <label for="client">Client</label>
+          <input id="client" name="client" placeholder="Brightline Studio">
+        </div>
+      </div>
+      <footer>
+        <button type="button" data-variant="ghost" commandfor="new-invoice"
+          command="close">Cancel</button>
+        <button type="submit" data-variant="primary">Send invoice</button>
+      </footer>
+    </section>
+  </form>
+</dialog>
+```
+
+### Menu and popover
+
+A `menu` with `popover` is a menu. Each child is an `li`. A `div` with `popover`
+is a panel with no list styles. A button opens either with `popovertarget`. The
+value `data-placement="end"` aligns the panel to the end edge of the button. The
+custom property `--popover-width` sets the width of a panel. A link with
+`aria-current` shows the picked item.
+
+```html
+<button type="button" data-size="sm" popovertarget="range">Last 90 days</button>
+<menu id="range" popover data-placement="end">
+  <li><a href="#">This month</a></li>
+  <li><a href="#" aria-current="true"><span>Last 90 days</span><i class="material-icons" aria-hidden="true">check</i></a></li>
+</menu>
+<div id="notifications" popover data-placement="end"
+  style="--popover-width: 340px">
+  <p>Notifications</p>
+</div>
+```
+
+### Tooltip
+
+A button or a link with `aria-label` shows a tooltip when it has `data-tooltip`.
+The attribute takes free text. An empty value shows the `aria-label` text. The
+tooltip shows below the control. The value `data-placement="up"` puts it above.
+The value `data-placement="end"` aligns it to the end edge. The list
+`data-placement="up end"` does both.
+
+The CSS tooltip disappears when the pointer leaves the control. Esc does not
+hide it while focus stays on the control. Put essential instructions in visible
+text next to the control.
+
+```html
+<button type="button" data-variant="ghost" data-size="sm"
+  aria-label="Edit INV-0149"
+  data-tooltip="Edit"><i class="material-icons" aria-hidden="true">edit</i></button>
+<a href="#" data-variant="ghost" data-size="sm" aria-label="Download INV-0149"
+  data-tooltip="Download"
+  data-placement="up end"><i class="material-icons" aria-hidden="true">download</i></a>
+<button type="button" data-variant="ghost" data-size="sm"
+  aria-label="Duplicate INV-0149"
+  data-tooltip=""><i class="material-icons" aria-hidden="true">content_copy</i></button>
+```
+
+### Toast
+
+A popover with `role="status"` or `role="alert"` is a toast. A button with
+`popovertarget` shows it. Use `popover="manual"` so that the toast stays until
+the user closes it.
+
+```html
+<button type="button" popovertarget="sent"
+  popovertargetaction="show">Send reminder</button>
+<div id="sent" popover="manual" role="status">
+  <i class="material-icons" aria-hidden="true">check</i>
+  <p>Reminder sent. You'll hear when it's opened.</p>
+  <button type="button" data-variant="ghost" data-size="sm" aria-label="Close"
+    popovertarget="sent"
+    popovertargetaction="hide"><i class="material-icons" aria-hidden="true">close</i></button>
+</div>
+```
+
+## Data display
+
+### Table
+
+A `table` needs no class. A wide table goes in a `div` with `role="region"`,
+`aria-labelledby` and `tabindex="0"`. The region scrolls. With `data-stack`, the
+rows become cards when the region is narrower than 769px. A stacked table keeps
+its `role` attributes. In a stacked row, a `td` with `data-label` is a line of
+the card, with the label at the start. A `td` with `data-hide="stacked"` hides.
+A cell with a button or a link must not hide: give it `data-label` instead.
+Each other `td` stays on the top line, for example the checkbox, the title and
+the amount. A top-line cell grows to fill the room, unless it holds a form
+control, a button, a `details` or only a `data` element.
+
+```html
+<div role="region" aria-labelledby="inv-caption" tabindex="0">
+  <table role="table" data-stack>
+    <caption id="inv-caption" class="visually-hidden">All invoices</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader">Invoice</th>
+        <th role="columnheader">Due</th>
+        <th role="columnheader">Status</th>
+        <th role="columnheader">Amount</th>
+        <th role="columnheader"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <td role="cell"
+          data-label="Invoice"><a href="#"><b>INV-0144</b></a> <small>Oct 28</small></td>
+        <td role="cell"
+          data-label="Due"><span><time datetime="2026-11-11">Nov 11</time> <small data-tone="danger">5 days late</small></span></td>
+        <td role="cell"
+          data-label="Status"><span class="badge" data-tone="danger">Overdue</span></td>
+        <td role="cell"
+          data-label="Amount"><data value="1980">$1,980.00</data></td>
+        <td role="cell" data-label="Actions"><span class="cluster">
+          <button type="button" data-variant="ghost" data-size="sm" aria-label="Edit INV-0144" data-tooltip="Edit" data-placement="up"><i class="material-icons" aria-hidden="true">edit</i></button>
+        </span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+A cell that holds only a `data` element is a number. It is bold and lines up at
+the end. A header that holds only a `visually-hidden` span shrinks to its
+content. A row that holds a link, a button or a control highlights on hover.
+
+Values of `data-variant` on a table: `data-variant="striped"`,
+`data-variant="bordered"` and `data-variant="plain"`. The value `data-size="sm"`
+makes the cells compact. The `data-label` attribute takes free text. The
+`data-stack` attribute takes no value.
+
+The `data-fold` attribute goes on a `details` in a cell of a stacked table. It
+folds the row until the `details` opens. The fold cell shows only while the
+table is stacked.
+
+```html
+<div role="region" aria-label="Orders" tabindex="0">
+  <table role="table" data-stack data-variant="striped" data-size="sm"
+    aria-label="Orders">
+    <tbody role="rowgroup">
+      <tr role="row">
+        <td role="cell" data-label="Order">HT-104820</td>
+        <td role="cell" data-label="Total">$56.50</td>
+        <td role="cell">
+          <details data-fold>
+            <summary><span class="visually-hidden">Details of HT-104820</span></summary>
+          </details>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+### Card, badge and avatar
+
+The class `.card` is a raised surface with padding. A heading that is a child of
+the card, or of its `header`, has the card title size. The class `.badge` is a
+short status label. A badge without `data-tone` is neutral. The class `.avatar`
+is a round picture or initials. The value `data-size="sm"` makes it smaller. A
+`button` can be an avatar.
+
+```html
+<section class="card" aria-labelledby="top-clients">
+  <header>
+    <h2 id="top-clients">Top clients</h2>
+    <small>Last 90 days</small>
+  </header>
+  <p>
+    <span class="badge"
+      data-tone="success"><i class="material-icons" aria-hidden="true">check_circle</i>Paid</span>
+    <span class="avatar" data-size="sm"
+      data-tone="info"><i class="material-icons" aria-hidden="true">visibility</i></span>
+    <button type="button" class="avatar" aria-label="Account">AM</button>
+  </p>
+</section>
+```
+
+### Callout
+
+The class `.callout` is a notice in the page flow. It takes a tone. A part with
+`data-variant="secondary"` in a callout takes the text and border colours of the
+tone.
+
+```html
+<div class="callout" data-tone="danger">
+  <i class="material-icons" aria-hidden="true">error_outline</i>
+  <p><b>3 invoices are overdue</b>, $4,860 in total.</p>
+  <a href="/invoices?status=overdue" data-variant="secondary"
+    data-size="sm">Review them</a>
+</div>
+```
+
+A callout can show the result of a form that the server receives. After the
+redirect, the server puts the result in the page `title`. A screen reader reads
+the `title` on each navigation. The server also renders a callout first in
+`main`. Text that is present at load is not a status change, so this callout has
+no `role="status"`.
+
+```html
+<title>INV-0150 sent | Invoices | Ledger</title>
+...
+<div class="callout" data-tone="success">
+  <i class="material-icons" aria-hidden="true">check_circle</i>
+  <p><b>INV-0150 is sent</b> to Okafor Legal.</p>
+</div>
+```
+
+### Stats and meter
+
+The class `.stats` goes on a `dl`. Each `div` in it holds a `dt` and a `dd`, and
+it is one stat card. A `meter` is a share bar. Give it a name with
+`aria-labelledby`.
+
+```html
+<dl class="stats">
+  <div>
+    <dt>Outstanding</dt>
+    <dd><data value="18240">$18,240</data> <small>12 invoices</small></dd>
+  </div>
+  <div>
+    <dt>Overdue</dt>
+    <dd><data value="4860" data-tone="danger">$4,860</data> <small>3 invoices</small></dd>
+  </div>
+</dl>
+<span id="client-1">Lumen Architects</span>
+<meter min="0" max="14200" value="14200"
+  aria-labelledby="client-1">$14,200</meter>
+```
+
+### Skeleton
+
+A region with `aria-busy="true"` and `inert` shows its content as bars. Both
+attributes are necessary. The value `data-skeleton="whole"` fills an element as
+one block. The value `data-skeleton="none"` keeps an element visible.
+
+```html
+<section class="card" aria-busy="true" inert>
+  <h2 data-skeleton="none">Top clients</h2>
+  <p>Lumen Architects</p>
+  <span class="avatar"></span>
+  <div data-skeleton="whole">
+    <p>Alex Morgan</p>
+  </div>
+</section>
+```
+
+## Visibility
+
+The `hidden` attribute hides an element. It wins over page CSS. The `data-hide`
+attribute hides an element in a case. Use `data-hide="xs"` to hide at 576px and
+narrower. Use `data-hide="md-up"` to hide at 993px and wider. Use
+`data-hide="print"` to hide in print. Use `data-hide="stacked"` on a `th` or a
+`td` in a stacked table. A cell with a button or a link must not hide: give it
+`data-label` instead.
+
+The class `.visually-hidden` hides an element on screen. Assistive technology
+still reads it.
+
+```html
+<div data-hide="xs">Hidden at 576px and narrower</div>
+<div data-hide="md-up">Hidden at 993px and wider</div>
+<div data-hide="print">Hidden in print</div>
+<button
+  type="button"><span class="visually-hidden">Cart</span><span aria-hidden="true">+</span></button>
+```
+
+## Page CSS
+
+Use page CSS for a one-off that the kit does not have. Page CSS has no layer, so
+it wins over each kit rule, except a rule with `!important`, such as `hidden`
+and `data-hide`. Start every selector at a data attribute that the page owns. Do
+not start a page attribute name with the name of a kit attribute. The checker
+reports `data-tones`, for example. Use a `style` attribute only to set a custom
+property.
+
+```html
+<style>
+[data-page-heading] {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+[data-page-heading] h1 {
+  margin: 0;
+}
+</style>
+<div class="cluster" data-page-heading style="--gap: var(--space-4)">
+  <h1>Invoices</h1>
+  <button type="button">Export</button>
+</div>
+```

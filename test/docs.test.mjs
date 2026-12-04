@@ -22,7 +22,7 @@ const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 const cli = fromRoot('bin/check.mjs');
 const kitCss = readFileSync(fromRoot('dist/alloy.css'), 'utf8');
 
-const DOCUMENTS = ['README.md', 'docs/migration.md'];
+const DOCUMENTS = ['README.md', 'docs/migration.md', 'docs/reference.md'];
 const PASS = { code: 0, output: 'No problems found.' };
 
 // Fenced blocks open and close with three backticks. The info string is the

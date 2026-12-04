@@ -4,7 +4,7 @@ This guide is for the author of a page that uses Alloy CSS 1.x. semantic
 replaces the utility classes with elements, 16 classes and 12 data attributes.
 semantic has no 1.x compatibility file. A 1.x page needs new markup.
 
-The archived [vocabulary reference](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/ai/alloy-css/reference.md) lists the full semantic
+The [vocabulary reference](reference.md) lists the full semantic
 vocabulary. This guide does not repeat it.
 
 A 1.x class appears in this guide as a code span without a dot, for example
