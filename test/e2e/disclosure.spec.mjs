@@ -57,7 +57,7 @@ test.describe('tabs', () => {
     ).toBe(0);
   });
 
-  test('a keyboard focus on a tab draws a 2px outline in the focus ring colour', async ({ page }) => {
+  test('a keyboard focus on a tab draws a 2px outline in the focus ring colour, also on the top edge of the label', async ({ page }) => {
     // Bundled WebKit does not Tab to a radio. A key press before a script focus
     // makes the focus a keyboard focus in all three engines.
     await page.keyboard.press('Shift');
@@ -67,13 +67,7 @@ test.describe('tabs', () => {
     await expect(tab).toHaveCSS('outline-style', 'solid');
     await expect(tab).toHaveCSS('outline-width', '2px');
     await expect(tab).toHaveCSS('outline-offset', '-2px');
-  });
-
-  test('a keyboard focus on a tab shows the ring on the top edge of the label', async ({ page }) => {
-    await page.keyboard.press('Shift');
-    await page.locator('#tab-overdue').focus();
-    const png = decodePng(await page.locator('.tabs label:has(#tab-overdue)').screenshot());
-    expect(png.colorAt(10, 1)).toBe(focusRing);
+    expect(decodePng(await tab.screenshot()).colorAt(10, 1)).toBe(focusRing);
   });
 
   // D2 B in bfb1435:docs/ux-fix-plan.md: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
@@ -114,20 +108,14 @@ test.describe('tabs', () => {
       await expect(page.locator('#link-all > span')).toHaveCSS('margin-left', '4px');
     });
 
-    test('a keyboard focus on a link draws a 2px outline in the focus ring colour', async ({ page }) => {
+    test('a keyboard focus on a link draws a 2px outline in the focus ring colour, also on the top edge of the link', async ({ page }) => {
       await page.keyboard.press('Shift');
       await page.locator('#link-overdue').focus();
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-color', focusRing);
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-style', 'solid');
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-width', '2px');
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-offset', '-2px');
-    });
-
-    test('a keyboard focus on a link shows the ring on the top edge of the link', async ({ page }) => {
-      await page.keyboard.press('Shift');
-      await page.locator('#link-overdue').focus();
-      const png = decodePng(await page.locator('#link-overdue').screenshot());
-      expect(png.colorAt(10, 1)).toBe(focusRing);
+      expect(decodePng(await page.locator('#link-overdue').screenshot()).colorAt(10, 1)).toBe(focusRing);
     });
 
     test('the section shows, because no radio is chosen', async ({ page }) => {
