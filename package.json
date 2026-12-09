@@ -9,8 +9,7 @@
     "bin",
     "docs/migration.md",
     "docs/reference.md",
-    "example.html",
-    "media/example.gif"
+    "example.html"
   ],
   "bin": {
     "semantic": "bin/cli.mjs"

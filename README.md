@@ -10,7 +10,7 @@ upstream project is at
 [github.com/alloyhtml/css](https://github.com/alloyhtml/css). The package is not
 published yet.
 
-[![An invoicing app built with semantic: its menus, dialog, toast and tabs open with JavaScript turned off](media/example.gif)](example.html)
+[![An invoicing app built with semantic: its menus, dialog, toast and tabs open with JavaScript turned off](https://raw.githubusercontent.com/srdjan/semantic/main/media/example.gif)](example.html)
 
 The page in the picture is [example.html](example.html): one HTML file, this
 stylesheet and no script.
