@@ -406,6 +406,7 @@ test.describe('a read-only field with focus', () => {
   test('an editable text field shows the same border with focus', async ({ page }) => {
     await page.locator('#rw-text').focus();
     await expect(page.locator('#rw-text')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
+    await expect(page.locator('#rw-text')).toHaveCSS('outline-style', 'none');
   });
 });
 

@@ -65,10 +65,6 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     outline: none;
     border-color: var(--field-border-focus, var(--color-border-strong));
   }
-  @include on(":focus-visible") {
-    outline: none;
-    border-color: var(--field-border-focus, var(--color-border-strong));
-  }
   // Forced colours give every border one colour, so the edge cannot show
   // focus. The outline comes back.
   @media (forced-colors: active) {
@@ -211,10 +207,6 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   }
   // The container shows focus instead.
   @include on('[data-variant="bare"]:focus') {
-    outline: none;
-    box-shadow: none;
-  }
-  @include on('[data-variant="bare"]:focus-visible') {
     outline: none;
     box-shadow: none;
   }
