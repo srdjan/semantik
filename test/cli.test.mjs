@@ -102,7 +102,7 @@ test('the installed skill contains the check reminder', () => {
     const result = runIn(dir, ['skill']);
     assert.equal(result.code, 0);
     assert.equal(readFileSync(join(dir, '.claude/skills/alloy-css/SKILL.md'), 'utf8'),
-      '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run `npx semantic check`.\nFix each problem that it reports.\n');
+      '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run `npx @srdjan/semantic check`.\nFix each problem that it reports.\n');
   } finally {
     rmSync(dir, { recursive: true });
   }

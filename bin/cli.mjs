@@ -50,7 +50,7 @@ if (command === "check") {
     "description: Check pages that use alloy.css.",
     "---",
     "",
-    "After you change a page that uses alloy.css, run `npx semantic check`.",
+    "After you change a page that uses alloy.css, run `npx @srdjan/semantic check`.",
     "Fix each problem that it reports.",
     "",
   ].join("\n"));
