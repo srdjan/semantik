@@ -6,11 +6,11 @@ const engines = {
   webkit: devices['Desktop Safari'],
 };
 
-// The baseline and platform specs record tracked JSON files named after the
-// project, so they run in the JavaScript-on projects only. A normal run compares
-// the result with the tracked file and fails on a difference. A run with
+// The baseline spec records tracked JSON files named after the project, so it
+// runs in the JavaScript-on projects only. A normal run compares the result
+// with the tracked file and fails on a difference. A run with
 // ALLOY_WRITE_BASELINE=1 writes the file.
-const writesFixtures = ['**/baseline.spec.mjs', '**/platform.spec.mjs'];
+const writesFixtures = ['**/baseline.spec.mjs'];
 
 export default defineConfig({
   testDir: 'test/e2e',
