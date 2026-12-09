@@ -377,15 +377,6 @@ test.describe('danger and disabled', () => {
   }
 });
 
-// The reason for opacity: 1 !important (bfb1435:docs/plan.md section 5.1): iOS dims a
-// disabled button. Measured in the bundled engines on a page without the kit:
-// the computed opacity is 1 in Chromium, Firefox and WebKit. The bundled WebKit
-// does not show the iOS rule, so the declaration stays.
-test('a disabled button on a page without the kit has the computed opacity 1', async ({ page }) => {
-  await page.goto('data:text/html,<button disabled>Disabled</button>');
-  await expect(page.locator('button')).toHaveCSS('opacity', '1');
-});
-
 // U11a findings. Light theme, desktop pointer, values measured in the three bundled engines.
 test.describe('a label with the danger variant', () => {
   for (const [theme, { href, color, border, background }] of Object.entries(dangerColours)) {

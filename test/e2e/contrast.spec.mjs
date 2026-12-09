@@ -1,6 +1,5 @@
 // Contrast census (bfb1435:docs/plan.md section 11.6, report in bfb1435:docs/reports/contrast.md).
-// Each text pair must reach 4.5:1, except a pair in `knownIssues`, whose exact
-// ratio the test asserts. No token changes to pass: a 1.x value stays (D14).
+// Each text pair must reach 4.5:1.
 import { test, expect } from '@playwright/test';
 import { contrastRatio, round2 } from '../support/contrast.mjs';
 import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions, readToneColors, readTokenColors, themes } from '../support/styles.mjs';
@@ -15,9 +14,6 @@ const textPairs = [
   ['--color-on-primary', '--color-primary-1'],
 ];
 const tones = ['accent', 'info', 'success', 'danger', 'neutral'];
-
-// Text pairs below 4.5:1 that 1.x has: { theme, foreground, surface, ratio }. None today.
-const knownIssues = [];
 
 // The focus ring and the checked state (U4): non-text pairs that must reach 3:1
 // (WCAG 1.4.11). [foreground, surface, ratio]: the focus ring on each page
@@ -98,12 +94,12 @@ for (const [theme, href] of Object.entries(themes)) {
       return pairs.map(([foreground, surface]) => round2(contrastRatio(colors[foreground], colors[surface])));
     };
 
-    test('every text pair reaches 4.5:1 or is a known issue with its exact ratio', async ({ page }) => {
+    test('every text pair reaches 4.5:1', async ({ page }) => {
       const ratios = await measure(page, textPairs);
       const below = textPairs
         .map(([foreground, surface], i) => ({ theme, foreground, surface, ratio: ratios[i] }))
         .filter(({ ratio }) => ratio < 4.5);
-      expect(below).toEqual(knownIssues.filter((issue) => issue.theme === theme));
+      expect(below).toEqual([]);
     });
 
     for (const tone of tones) {
