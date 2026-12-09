@@ -72,7 +72,7 @@
     min-height: 100vh;
     min-height: 100dvh;
   }
-  // U6 styles the drawer. A closed popover is display: none, so the drawer
+  // _drawer.scss styles the drawer. A closed popover is display: none, so the drawer
   // column then has no width.
   .shell > :is(nav, aside)[popover] {
     grid-area: drawer;

@@ -225,8 +225,8 @@ $semantic-colors: map-merge(
   }
 
   // Typography axis. Family only -- the type scale stays fixed, as in 1.x.
-  // 'Plus Jakarta Sans' is not bundled: load it yourself (the README says
-  // how), or the stack falls back to the system font.
+  // 'Plus Jakarta Sans' is not bundled: load it yourself, or the stack
+  // falls back to the system font.
   // `system-ui` is every current browser's own UI font, so the usual
   // -apple-system / 'Segoe UI' list isn't needed after it.
   --font-family-base: 'Plus Jakarta Sans', system-ui, sans-serif;
