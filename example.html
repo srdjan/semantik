@@ -247,10 +247,6 @@
     [data-page-numbers] {
       margin-block-end: 20px;
     }
-    /* 183: the banner has 16px under it. */
-    [data-page-callout] {
-      margin-block-end: var(--space-4);
-    }
 
     /* 301, 313, 361, 368, 375: the late note keeps 4px before it. */
     [data-page-late] {
@@ -579,12 +575,6 @@
             <dd><data value="11">11 days</data> <small>2 days faster than October</small></dd>
           </div>
         </dl>
-
-        <!-- A banner that names the overdue invoices. The Overdue tab below lists them. -->
-        <div class="callout" data-tone="danger" data-page-callout>
-          <i class="material-icons" aria-hidden="true">error_outline</i>
-          <p><b>3 invoices are overdue</b>, $4,860 in total. A friendly reminder usually does it.</p>
-        </div>
 
         <!-- The invoices: tabs over four lists. -->
         <div class="tabs">

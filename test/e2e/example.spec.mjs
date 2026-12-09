@@ -99,7 +99,7 @@ test.describe('with a touch screen at 375px', () => {
 
   test('the bulk bar sticks under the header, and the ticked row stays in place', async ({ page }) => {
     await openExample(page, 375, 812);
-    await page.evaluate(() => scrollTo(0, 2000));
+    await page.evaluate(() => scrollTo(0, 1886));
     expect(await bulkLayout(page)).toEqual({ header: 65, bar: 0, row: 127 });
     await tickRow7(page);
     expect(await bulkLayout(page)).toEqual({ header: 65, bar: 65, row: 127 });
@@ -120,7 +120,7 @@ test.describe('with a touch screen at 375px', () => {
 
 test('at 375px with a mouse the bulk bar sticks under the header, and the ticked row stays in place', async ({ page }) => {
   await openExample(page, 375, 812);
-  await page.evaluate(() => scrollTo(0, 1880));
+  await page.evaluate(() => scrollTo(0, 1766));
   expect(await bulkLayout(page)).toEqual({ header: 65, bar: 0, row: 127 });
   await tickRow7(page);
   expect(await bulkLayout(page)).toEqual({ header: 65, bar: 65, row: 127 });
