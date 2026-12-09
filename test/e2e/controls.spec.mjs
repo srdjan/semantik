@@ -173,9 +173,9 @@ const forcedColours = {
 // The primary button in forced colours: the Highlight fill and text of each
 // engine, and the fill of the disabled primary button.
 const primaryColours = {
-  chromium: { fill: 'rgba(5, 0, 73, 0.8)', text: 'rgb(255, 255, 255)', disabledFill: 'rgb(255, 255, 255)' },
-  firefox: { fill: 'rgb(51, 153, 255)', text: 'rgb(255, 255, 255)', disabledFill: 'rgba(233, 233, 237, 0.5)' },
-  webkit: { fill: 'rgba(128, 188, 254, 0.6)', text: 'rgb(0, 0, 0)', disabledFill: 'rgb(248, 250, 251)' },
+  chromium: { fill: 'rgba(5, 0, 73, 0.8)', text: 'rgb(255, 255, 255)', disabledFill: 'rgba(255, 255, 255, 0)' },
+  firefox: { fill: 'rgb(51, 153, 255)', text: 'rgb(255, 255, 255)', disabledFill: 'rgba(0, 0, 0, 0)' },
+  webkit: { fill: 'rgba(128, 188, 254, 0.6)', text: 'rgb(0, 0, 0)', disabledFill: 'rgba(0, 0, 0, 0)' },
 };
 
 // The outline colour of a focused chip label and a focused link. Bundled WebKit
@@ -346,9 +346,9 @@ const dangerColours = {
   },
 };
 const disabledColours = {
-  light: { href: null, color: 'rgb(95, 109, 129)', background: 'rgb(248, 250, 251)', border: 'rgb(221, 227, 233)' },
-  dark: { href: 'themes/dark.css', color: 'rgb(171, 171, 177)', background: 'rgb(8, 8, 8)', border: 'rgb(78, 78, 84)' },
-  midnight: { href: 'themes/midnight.css', color: 'rgb(168, 177, 189)', background: 'rgb(52, 55, 75)', border: 'rgb(79, 85, 114)' },
+  light: { href: null, color: 'rgb(95, 109, 129)', border: 'rgb(221, 227, 233)' },
+  dark: { href: 'themes/dark.css', color: 'rgb(171, 171, 177)', border: 'rgb(78, 78, 84)' },
+  midnight: { href: 'themes/midnight.css', color: 'rgb(168, 177, 189)', border: 'rgb(79, 85, 114)' },
 };
 
 test.describe('danger and disabled', () => {
@@ -362,13 +362,15 @@ test.describe('danger and disabled', () => {
     });
   }
 
-  for (const [theme, { href, color, background, border }] of Object.entries(disabledColours)) {
+  // No fill, so a disabled button sits back from an enabled one on any surface.
+  for (const [theme, { href, color, border }] of Object.entries(disabledColours)) {
     for (const selector of ['#buttons button:disabled:not([data-variant])', '#buttons button[data-variant="primary"]:disabled', 'nav span[aria-disabled="true"]']) {
       test(`${selector} has one disabled look, opacity 1 and a not-allowed cursor in ${theme}`, async ({ page }) => {
         await applyThemeFile(page, dist, href);
         const control = page.locator(selector);
         await expect(control).toHaveCSS('color', color);
-        await expect(control).toHaveCSS('background-color', background);
+        await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(control).toHaveCSS('background-image', 'none');
         await expect(control).toHaveCSS('border-top-color', border);
         await expect(control).toHaveCSS('opacity', '1');
         await expect(control).toHaveCSS('cursor', 'not-allowed');

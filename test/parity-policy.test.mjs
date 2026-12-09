@@ -6,6 +6,7 @@ const changeReasons = {
   4: 'The base style gives links their own colour.',
   7: 'All tooltips use the raised surface.',
   12: 'Icon buttons use the kit button box.',
+  14: 'A disabled button has no fill.',
   16: 'The summary element sets the text style.',
   17: 'The toast sets the text style.',
   18: 'The callout sets the tone colour.',

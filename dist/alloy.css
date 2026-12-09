@@ -542,9 +542,8 @@
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]):is(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):is(:disabled, [aria-disabled=true]) {
     color: var(--color-text-muted);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     border-color: var(--color-border-subtle);
-    background-image: linear-gradient(color-mix(in srgb, var(--color-bg-base) 70%, transparent), color-mix(in srgb, var(--color-bg-base) 70%, transparent));
     cursor: not-allowed;
     opacity: 1 !important;
   }

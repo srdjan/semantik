@@ -1,5 +1,3 @@
-@use "../mixin" as m;
-
 // Buttons (bfb1435:docs/plan.md section 7.1). A `button`, an `input` of type submit,
 // button or reset, and a link or `span` that carries a data-variant. The base
 // rules select at zero weight (:where). A variant, a size and a state add one
@@ -213,14 +211,14 @@ $base: "#{$els}, #{$inputs}";
     }
   }
 
-  // One disabled look for every variant (section 9, change 14): the look of
-  // the 1.x pagination span (example.html:339), under the 1.x wash.
+  // One disabled look for every variant (section 9, change 14): no fill, the
+  // subtle border and the muted text. A fill made it look like a pressed
+  // button, and in the dark themes it was darker than an enabled one.
   @include on(':is(:disabled, [aria-disabled="true"])') {
     color: var(--color-text-muted);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     border-color: var(--color-border-subtle);
-    // The wash and the not-allowed cursor.
-    @include m.disabled();
+    cursor: not-allowed;
     // iOS dims a disabled button (the UA stylesheet lowers its opacity), and
     // the wash already fades it. Important so that no page rule can bring the
     // dimming back. Needed in WebKit on iOS only; the bundled WebKit cannot

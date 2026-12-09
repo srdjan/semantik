@@ -557,7 +557,15 @@
     "owner": "U4",
     "v2": {
       "page": "example",
-      "css": "nav[aria-label=\"Pages\"] > span[aria-disabled=\"true\"]"
+      "css": "nav[aria-label=\"Pages\"] > span[aria-disabled=\"true\"]",
+      "changes": {
+        "background-color": {
+          "change": 14,
+          "light": "rgba(0, 0, 0, 0)",
+          "dark": "rgba(0, 0, 0, 0)",
+          "midnight": "rgba(0, 0, 0, 0)"
+        }
+      }
     }
   },
   {

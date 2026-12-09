@@ -39,7 +39,7 @@ after `dark.css`, so it keeps the dark extras. The dark extras include
 /* my-theme.css: link it after alloy.css and themes/dark.css. */
 :root {
   --color-bg-base: #242427; /* the page and form fields */
-  --color-bg-surface: #080808; /* hover and disabled fills */
+  --color-bg-surface: #080808; /* hover fills */
   --color-bg-raised: #404045; /* cards, buttons, panels */
   --color-border-subtle: #4e4e54; /* dividers, field edges */
   --color-border-strong: #8a8a8f; /* checkbox edges, focused fields: keep 3:1 */

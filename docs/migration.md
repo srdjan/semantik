@@ -337,9 +337,9 @@ section 9 of the archived [conversion plan](https://github.com/srdjan/semantic/b
     a table cell stays muted and turns primary on hover, as in 1.x.
 13. Button labels do not wrap. A semantic button keeps its label on one line. Shorten
     a long label, or write a page rule.
-14. One disabled look. Every disabled button has the same look: surface
-    background, subtle border and muted text. 1.x kept the variant colours under
-    a wash. Check disabled primary and danger buttons.
+14. One disabled look. Every disabled button has the same look: no fill, a
+    subtle border and muted text. 1.x kept the variant colours under a wash.
+    Check disabled primary and danger buttons.
 15. File input. semantic does not give `input` of type file the field look. The
     browser draws it.
 16. Summary text. Put the text directly in `summary`. The `summary` carries the
