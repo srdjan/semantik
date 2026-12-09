@@ -14,7 +14,5 @@
     @include v.dark-theme-tokens;
   }
 
-  // Lighter cards than a black theme, so text on a tint needs more lift (the
-  // same shares as Midnight).
-  @include extras.dark-extras(35%, 60%);
+  @include extras.dark-extras;
 }

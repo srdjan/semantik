@@ -14,7 +14,5 @@
     @include v.midnight-theme-tokens;
   }
 
-  // Midnight's cards are lighter than Dark's, so its coloured text keeps less
-  // colour and more white to clear 4.5:1 on the tints.
-  @include extras.dark-extras(35%, 60%);
+  @include extras.dark-extras;
 }

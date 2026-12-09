@@ -5,12 +5,10 @@
 // never downloads any of it.
 @use "../variable" as v;
 
-// $ink-hue-share and $ink-brand-share: how much colour the inks keep; a
-// theme with lighter cards sets less.
-@mixin dark-extras($ink-hue-share: 45%, $ink-brand-share: 70%) {
+@mixin dark-extras {
   :root {
     // Coloured tints, borders and text, mixed for dark surfaces.
-    @include v.dark-role-colors($ink-hue-share, $ink-brand-share);
+    @include v.dark-role-colors;
 
     // The neutral light steps map to the dark surfaces and the subtle border.
     --tint-light-1: var(--color-bg-base);
