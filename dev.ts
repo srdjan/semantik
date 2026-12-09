@@ -1,5 +1,5 @@
 // `deno task dev` runs this server. The home page links every HTML page in the
-// repository, so a page in the gitignored demos/ folder shows when it exists.
+// repository in one list, with the pages of the gitignored demos/ folder last.
 // Every other path is a file of the repository.
 import { serveDir } from '@std/http/file-server';
 import { walk } from '@std/fs/walk';
@@ -11,18 +11,12 @@ const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 async function home(): Promise<Response> {
-  const folders = new Map<string, string[]>();
-  for await (const { path, name } of walk('.', { exts: ['.html'], includeDirs: false, skip })) {
-    const folder = path.slice(0, -name.length);
-    folders.set(folder, [...(folders.get(folder) ?? []), name]);
-  }
-  const sections = [...folders].sort(([a], [b]) => a.localeCompare(b)).map(([folder, names]) => `
-    <section class="stack">
-      <h2>${escape(folder || '/')}</h2>
-      <ul>${names.sort().map((name) => `
-        <li><a href="/${(folder + name).split('/').map(encodeURIComponent).join('/')}">${escape(name)}</a></li>`).join('')}
-      </ul>
-    </section>`);
+  const paths: string[] = [];
+  for await (const { path } of walk('.', { exts: ['.html'], includeDirs: false, skip })) paths.push(path);
+  const demo = (path: string) => path.startsWith('demos/');
+  paths.sort((a, b) => Number(demo(a)) - Number(demo(b)) || a.localeCompare(b));
+  const links = paths.map((path) => `
+      <li><a href="/${path.split('/').map(encodeURIComponent).join('/')}">${escape(path)}</a></li>`);
   return new Response(
     `<!DOCTYPE html>
 <html lang="en">
@@ -37,7 +31,9 @@ async function home(): Promise<Response> {
 </head>
 <body>
   <main class="center stack" data-width="narrow">
-    <h1>semantic pages</h1>${sections.join('')}
+    <h1>semantic pages</h1>
+    <ul>${links.join('')}
+    </ul>
   </main>
 </body>
 </html>
