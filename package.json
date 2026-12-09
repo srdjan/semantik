@@ -13,8 +13,7 @@
     "media/example.gif"
   ],
   "bin": {
-    "semantic": "bin/cli.mjs",
-    "alloy-check": "bin/check.mjs"
+    "semantic": "bin/cli.mjs"
   },
   "scripts": {
     "build": "node build.mjs",

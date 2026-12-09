@@ -1,4 +1,4 @@
-// Runs alloy-check the way people do, on a few files in a temp folder. The
+// Runs `semantic check` the way people do, on a few files in a temp folder. The
 // kit's own dist/alloy.css grows with each unit, so a rejection test uses only
 // values that the plan never defines.
 import { test } from 'node:test';
@@ -9,16 +9,16 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const cli = fileURLToPath(new URL('../bin/check.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../bin/cli.mjs', import.meta.url));
 const kit = fileURLToPath(new URL('./fixtures/check/kit.css', import.meta.url));
 
 function run(files, makeArgs) {
-  const dir = mkdtempSync(join(tmpdir(), 'alloy-check-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), text);
   }
-  const result = spawnSync(process.execPath, [cli, ...makeArgs(dir)], { encoding: 'utf8', cwd: dir });
+  const result = spawnSync(process.execPath, [cli, 'check', ...makeArgs(dir)], { encoding: 'utf8', cwd: dir });
   rmSync(dir, { recursive: true });
   return { code: result.status, lines: result.stdout.trimEnd().split('\n').map((line) => line.replace(`${dir}/`, '')) };
 }
@@ -1025,8 +1025,8 @@ test('page CSS comes from the style elements of the tree', () => {
 
 // A usage error goes to stderr with exit code 2, and nothing goes to stdout.
 function usageError(args) {
-  const dir = mkdtempSync(join(tmpdir(), 'alloy-check-'));
-  const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd: dir });
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));
+  const result = spawnSync(process.execPath, [cli, 'check', ...args], { encoding: 'utf8', cwd: dir });
   rmSync(dir, { recursive: true });
   return { code: result.status, stdout: result.stdout, stderr: result.stderr.trimEnd().split('\n') };
 }

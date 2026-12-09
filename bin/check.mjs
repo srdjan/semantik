@@ -1,9 +1,8 @@
-#!/usr/bin/env node
-// alloy-check: lists every class, data attribute and markup pattern in your
+// semantic check: lists every class, data attribute and markup pattern in your
 // pages that Alloy CSS does not allow, so a made-up one (an AI's or your own
 // typo) can't slip through.
 //
-//   npx alloy-check [paths...] [--css your.css ...] [--allow name,name]
+//   semantic check [paths...] [--css your.css ...] [--allow name,name]
 //
 // Paths are files or folders (default: the current folder). The kit's
 // vocabulary comes from dist/alloy.css, so it grows with the kit. --css adds
