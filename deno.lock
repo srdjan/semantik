@@ -75,7 +75,6 @@
     "packageJson": {
       "dependencies": [
         "npm:@antithesishq/bombadil@0.8.0",
-        "npm:@mdn/browser-compat-data@8.1.11",
         "npm:@playwright/test@1.65.1",
         "npm:@stryker-mutator/core@10.1.1",
         "npm:sass@1.77.6"
