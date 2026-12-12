@@ -28,6 +28,13 @@ const TABLE_CELLS = new Set(['td', 'th']);
 const TABLE_BOUNDARIES = new Set(['table', 'tbody', 'thead', 'tfoot', 'template']);
 
 const TEMPLATE = /\{|<[%?]/;
+const REFERENCE = /&#(x[\da-f]+|\d+);?|&([a-z][a-z\d]*);/gi;
+// Named references need a semicolon. The checker supports only these names.
+const NAMED_REFERENCES = new Map([
+  ['amp', '&'], ['AMP', '&'], ['apos', "'"], ['gt', '>'], ['GT', '>'], ['lt', '<'], ['LT', '<'],
+  ['quot', '"'], ['QUOT', '"'], ['nbsp', '\u00a0'], ['NonBreakingSpace', '\u00a0'], ['Tab', '\t'], ['NewLine', '\n'],
+]);
+const WINDOWS_1252 = new TextDecoder('windows-1252');
 // A class name starts with a letter, _ or -, so .5rem isn't one.
 const CLASS = /\.(-?(?:[_a-zA-Z]|\\.)(?:\\.|[\w-])*)/g;
 const STRINGS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
@@ -229,6 +236,16 @@ function parse(text, nativeTemplates) {
   return elements;
 }
 
+function decodeAttribute(value) {
+  return value.replace(REFERENCE, (reference, number, name) => {
+    if (name) return NAMED_REFERENCES.get(name) ?? reference;
+    const code = /^x/i.test(number) ? parseInt(number.slice(1), 16) : Number(number);
+    if (!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return '\ufffd';
+    if (code >= 0x80 && code <= 0x9f) return WINDOWS_1252.decode(Uint8Array.of(code));
+    return String.fromCodePoint(code);
+  });
+}
+
 // Attributes in double, single or no quotes, or a {braced} expression (JSX
 // and Svelte), up to the ">" that ends the tag.
 function readAttributes(text, from, lineAt) {
@@ -269,6 +286,8 @@ function readAttributes(text, from, lineAt) {
       attr.value = bare.exec(text)[0];
       i = bare.lastIndex;
     }
+    attr.dynamic = TEMPLATE.test(attr.value);
+    if (!attr.dynamic) attr.value = decodeAttribute(attr.value);
   }
   return { attrs, end: i + 1, selfClosing: text[i - 1] === '/' };
 }
@@ -314,7 +333,7 @@ function markupRules(element, report, byId) {
     report(element.line, 'aria-busy="true" region has data-skeleton children but no inert');
   }
   const target = attrOf(element, 'popovertarget');
-  const popover = target?.value != null && !TEMPLATE.test(target.value) ? byId.get(target.value) : undefined;
+  const popover = target?.value != null && !target.dynamic ? byId.get(target.value) : undefined;
   const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value);
   const action = attrOf(element, 'popovertargetaction')?.value;
   if (['button', 'input'].includes(tag) && popover && attrOf(popover, 'popover')?.value === 'manual' && status && !['show', 'hide'].includes(action)) {
@@ -340,18 +359,18 @@ function problemsIn(text, kit, kitNames, nativeTemplates) {
   for (const element of elements) {
     if (!scopes.has(element.scope)) scopes.set(element.scope, { page: newVocabulary(), byId: new Map() });
     const { page, byId } = scopes.get(element.scope);
-    const id = attrOf(element, 'id')?.value;
-    if (id && !byId.has(id)) byId.set(id, element);
+    const id = attrOf(element, 'id');
+    if (id?.value && !id.dynamic && !byId.has(id.value)) byId.set(id.value, element);
     if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }
   const seen = new Set();
   for (const element of elements) {
     const { page, byId } = scopes.get(element.scope);
     for (const attr of element.attrs) {
-      const { name, value, line } = attr;
-      const plain = value !== null && !TEMPLATE.test(value);
+      const { name, value, line, dynamic } = attr;
+      const plain = value !== null && !dynamic;
       if ((name === 'class' || name === 'classname') && plain) {
-        for (const className of value.split(/\s+/).filter(Boolean)) {
+        for (const className of value.split(/[\t\n\f\r ]+/).filter(Boolean)) {
           if (kit.classes.has(className) || page.classes.has(className) || allowed.has(className) || seen.has(`${line} ${className}`)) continue;
           seen.add(`${line} ${className}`);
           const hint = HINTS.find(([pattern]) => pattern.test(className))?.[1];

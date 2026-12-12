@@ -231,6 +231,11 @@ as a path that does not exist, gives exit code 2. It reports these problems:
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
 
+For static attribute values, the checker decodes decimal and hexadecimal
+character references. With a trailing semicolon, it also decodes
+`amp`, `AMP`, `apos`, `gt`, `GT`, `lt`, `LT`, `quot`, `QUOT`, `nbsp`,
+`NonBreakingSpace`, `Tab` and `NewLine`. Other names stay literal.
+
 The option `--css your.css` adds the classes of your own stylesheet. The option
 `--allow name,name` skips the classes in a comma-separated list, such as the
 classes of an icon font.

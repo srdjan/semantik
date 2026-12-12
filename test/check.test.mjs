@@ -1108,6 +1108,41 @@ test('a Vue template and Svelte fragment can use their file styles', () => {
   assert.deepEqual(checkDist({ 'a.vue': vue, 'a.svelte': svelte }), { code: 0, lines: NONE });
 });
 
+test('numeric character references match plain class and data values at the source line', () => {
+  const encoded = `<button
+  class="stack&#32;cluster&#xA;made-up"
+  data-variant="pr&#105;m&#X61;ry">1</button>
+<button class=stack&#x20;cluster data-variant=pr&#105mary>2</button>`;
+  const plain = `<button
+  class="stack cluster made-up"
+  data-variant="primary">1</button>
+<button class="stack cluster" data-variant="primary">2</button>`;
+  assert.deepEqual(checkDist({ 'encoded.html': encoded, 'plain.html': plain }), {
+    code: 1,
+    lines: ['encoded.html:2  .made-up', 'plain.html:2  .made-up', ...P2],
+  });
+});
+
+test('static references decode before markup checks and preserve literal braces', () => {
+  const html = `<p class="stack&Tab;cluster&NewLine;card">1</p>
+<p class="stack&nbsp;cluster">2</p>
+<p class="&#123;literal">3</p>
+<p class="{{ name &amp; value }}">4</p>
+<button aria-label="&#32;" data-tooltip>5</button>
+<button popovertarget="&#97;&#38;&#34;&#39;&#60;&#62;€">6</button>
+<div id="a&amp;&quot;&apos;&lt;&gt;&#128;" role="st&#97;tus" popover="man&#117;al"></div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:2  .stack\u00a0cluster',
+      'a.html:3  .{literal',
+      'a.html:5  <button> has data-tooltip but aria-label is blank',
+      'a.html:6  <button> toggles the status popover #a&"\'<>€: add popovertargetaction="show"',
+      ...P4,
+    ],
+  });
+});
+
 // A usage error goes to stderr with exit code 2, and nothing goes to stdout.
 function usageError(args) {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));
