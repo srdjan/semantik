@@ -566,7 +566,7 @@
     line-height: var(--control-lh);
     color: var(--field-text, var(--color-text-primary));
     background-color: var(--field-bg, var(--color-bg-raised));
-    border: 1px solid var(--field-border, var(--color-border-subtle));
+    border: 1px solid var(--field-border, var(--color-border-strong));
     border-radius: var(--control-radius, 4px);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
@@ -576,7 +576,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus), select:where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus), textarea:where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus) {
-      border-color: var(--field-border-hover, color-mix(in srgb, var(--color-border-strong) 50%, var(--color-border-subtle)));
+      border-color: var(--field-border-hover, var(--color-text-muted));
     }
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):focus, select:focus, textarea:focus {
@@ -776,7 +776,7 @@
     opacity: 0.5;
   }
   input[type=checkbox]:is([role=switch], [switch]) {
-    --check-bg: var(--switch-off, var(--color-border-subtle));
+    --check-bg: var(--switch-off, var(--color-border-strong));
     --check-mark: var(--color-white);
     --switch-edge: 0px;
     inline-size: 48px;
@@ -784,6 +784,9 @@
     border: 0;
     border-radius: 1000px;
     transition: background-color 0.3s;
+  }
+  input[type=checkbox]:is([role=switch], [switch]):where(:not(:checked, :indeterminate, :disabled, [aria-disabled=true])) {
+    --check-mark: var(--switch-off-knob, var(--color-white));
   }
   input[type=checkbox]:is([role=switch], [switch])::before {
     inset: auto;

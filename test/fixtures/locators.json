@@ -580,42 +580,90 @@
     "page": "example",
     "v1": { "css": "#client" },
     "owner": "U4",
-    "v2": { "page": "example", "css": "#client" }
+    "v2": {
+      "page": "example", "css": "#client",
+      "changes": {
+        "border-top-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-right-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-bottom-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-left-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" }
+      }
+    }
   },
   {
     "key": "field-date",
     "page": "example",
     "v1": { "css": "#issued" },
     "owner": "U4",
-    "v2": { "page": "example", "css": "#issued" }
+    "v2": {
+      "page": "example", "css": "#issued",
+      "changes": {
+        "border-top-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-right-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-bottom-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-left-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" }
+      }
+    }
   },
   {
     "key": "field-text",
     "page": "example",
     "v1": { "css": "#item" },
     "owner": "U4",
-    "v2": { "page": "example", "css": "#item" }
+    "v2": {
+      "page": "example", "css": "#item",
+      "changes": {
+        "border-top-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-right-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-bottom-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-left-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" }
+      }
+    }
   },
   {
     "key": "field-number",
     "page": "example",
     "v1": { "css": "#hours" },
     "owner": "U4",
-    "v2": { "page": "example", "css": "#hours" }
+    "v2": {
+      "page": "example", "css": "#hours",
+      "changes": {
+        "border-top-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-right-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-bottom-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-left-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" }
+      }
+    }
   },
   {
     "key": "field-textarea",
     "page": "example",
     "v1": { "css": "textarea[name='note']" },
     "owner": "U4",
-    "v2": { "page": "example", "css": "textarea[name=\"note\"]" }
+    "v2": {
+      "page": "example", "css": "textarea[name=\"note\"]",
+      "changes": {
+        "border-top-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-right-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-bottom-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-left-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" }
+      }
+    }
   },
   {
     "key": "field-sm",
     "page": "example",
     "v1": { "role": "searchbox", "name": "Filter invoices" },
     "owner": "U5",
-    "v2": { "page": "example", "role": "searchbox", "name": "Filter invoices" }
+    "v2": {
+      "page": "example", "role": "searchbox", "name": "Filter invoices",
+      "changes": {
+        "border-top-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-right-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-bottom-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-left-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" }
+      }
+    }
   },
   {
     "key": "check-fill-label",
@@ -723,7 +771,15 @@
     "page": "components",
     "v1": { "role": "textbox", "name": "Full name" },
     "owner": "U4",
-    "v2": { "page": "controls", "role": "textbox", "name": "Full name" }
+    "v2": {
+      "page": "controls", "role": "textbox", "name": "Full name",
+      "changes": {
+        "border-top-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-right-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-bottom-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" },
+        "border-left-color": { "change": 26, "light": "rgb(123, 137, 157)", "dark": "rgb(138, 138, 143)", "midnight": "rgb(146, 160, 175)" }
+      }
+    }
   },
   {
     "key": "float-label-label",

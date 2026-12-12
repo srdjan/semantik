@@ -82,10 +82,9 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   }
 
   // A switch: the input is the track, 48px by 24px, and ::before is the knob.
-  // Off, a soft track, so a row of switches doesn't read as the darkest thing
-  // in a form; the shadow of the knob keeps it found.
+  // The off track and its knob have contrasting fills.
   #{$switch} {
-    --check-bg: var(--switch-off, var(--color-border-subtle));
+    --check-bg: var(--switch-off, var(--color-border-strong));
     --check-mark: var(--color-white);
     // The track has no border, so the knob sits 2px from its edge.
     --switch-edge: 0px;
@@ -94,6 +93,9 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     border: 0;
     border-radius: 1000px;
     transition: background-color 0.3s;
+  }
+  #{$switch}:where(:not(:checked, :indeterminate, :disabled, [aria-disabled="true"])) {
+    --check-mark: var(--switch-off-knob, var(--color-white));
   }
   #{$switch}::before {
     inset: auto;

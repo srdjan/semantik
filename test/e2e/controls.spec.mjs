@@ -48,7 +48,7 @@ test('hover keeps the error border after native validation', async ({ page }) =>
   await expect(field).toHaveCSS('border-top-color', 'rgb(217, 38, 68)');
   await field.fill('alex@example.com');
   await field.press('Tab');
-  await expect(field).toHaveCSS('border-top-color', 'color(srgb 0.67415 0.71325 0.76585)');
+  await expect(field).toHaveCSS('border-top-color', 'rgb(95, 109, 129)');
 });
 
 test('the icon of an icon-only button is 24px with no margin, and 20px in a small one', async ({ page }) => {
@@ -285,7 +285,7 @@ test.describe('switch', () => {
 
   test('a click on the switch attribute switches it on and moves the knob from 2px to 26px', async ({ page }) => {
     expect(await pseudoStyle(page, '#alerts', '::before', 'inset-inline-start')).toBe('2px');
-    await expect(page.locator('#alerts')).toHaveCSS('background-color', 'rgb(221, 227, 233)');
+    await expect(page.locator('#alerts')).toHaveCSS('background-color', 'rgb(123, 137, 157)');
     await page.locator('#alerts').click();
     await expect(page.locator('#alerts')).toBeChecked();
     expect(await pseudoStyle(page, '#alerts', '::before', 'inset-inline-start')).toBe('26px');
@@ -297,7 +297,7 @@ test.describe('switch', () => {
     await page.getByRole('switch', { name: 'Email alerts' }).click();
     await expect(page.locator('#notify')).not.toBeChecked();
     expect(await pseudoStyle(page, '#notify', '::before', 'inset-inline-start')).toBe('2px');
-    await expect(page.locator('#notify')).toHaveCSS('background-color', 'rgb(221, 227, 233)');
+    await expect(page.locator('#notify')).toHaveCSS('background-color', 'rgb(123, 137, 157)');
   });
 
   test('a click on the label text switches it too', async ({ page }) => {

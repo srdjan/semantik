@@ -36,11 +36,8 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
 
     color: var(--field-text, var(--color-text-primary));
     background-color: var(--field-bg, var(--color-bg-raised));
-    // A faint edge, so twenty fields on a page stay calm; it darkens a little
-    // under the pointer and more on focus, in grey, with no glow. (Checkboxes
-    // and radios keep the strong edge: an empty box must be easy to see.) A
-    // filled look is one line: --field-bg: var(--color-bg-base).
-    border: 1px solid var(--field-border, var(--color-border-subtle));
+    // Empty fields use the same strong edge as unchecked boxes.
+    border: 1px solid var(--field-border, var(--color-border-strong));
     border-radius: var(--control-radius, 4px);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
@@ -52,7 +49,7 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   // The later invalid rules take precedence over hover.
   @media (hover: hover) and (pointer: fine) {
     @include on(":where(:hover):not(:disabled, [aria-disabled='true'], [readonly], :focus)") {
-      border-color: var(--field-border-hover, color-mix(in srgb, var(--color-border-strong) 50%, var(--color-border-subtle)));
+      border-color: var(--field-border-hover, var(--color-text-muted));
     }
   }
 
