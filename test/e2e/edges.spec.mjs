@@ -33,10 +33,12 @@ for (const { theme, href, surface, edge, hover, knob, focus } of cases) {
       await page.evaluate(() => {
         document.body.insertAdjacentHTML('beforeend', `
           <form aria-label="page">
+            <input aria-label="Before">
             <input aria-label="Empty field">
             <label><input type="checkbox" role="switch">Updates</label>
           </form>
           <form aria-label="card" class="card">
+            <input aria-label="Before">
             <input aria-label="Empty field">
             <label><input type="checkbox" role="switch">Updates</label>
           </form>
@@ -64,8 +66,8 @@ for (const { theme, href, surface, edge, hover, knob, focus } of cases) {
       const field = form(page).getByRole('textbox', { name: 'Empty field' });
       const background = await color(page.locator(canvas), 'background-color');
       await expect(field).toHaveCSS('outline-style', 'none');
-      await page.keyboard.press('Tab');
-      await field.focus();
+      await form(page).getByRole('textbox', { name: 'Before' }).press('Tab');
+      await expect(field).toBeFocused();
       await expect(field).toHaveCSS('outline-style', 'solid');
       await expect(field).toHaveCSS('outline-width', '2px');
       expectContrast(await color(field, 'outline-color'), background, focus);

@@ -291,5 +291,6 @@ test('a skeleton keeps nested headings and opted-out images visible', async ({ p
     </section>`));
   await expect(page.locator('#loading h2')).toHaveCSS('color', 'rgb(58, 64, 95)');
   await expect(page.locator('#loading svg')).toBeVisible();
+  await expect(page.locator('#loading svg')).toHaveCSS('opacity', '1');
   await expect(page.locator('#loading p')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
 });
