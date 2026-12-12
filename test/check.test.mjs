@@ -752,9 +752,8 @@ p:not(.y):nth-child(2n of [data-zed=a]) { color: red }`;
 <p data-zed="q">11</p>`;
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
     'a.html:1  data-lead="b"  is not in the vocabulary',
-    'a.html:3  data-solos starts with the kit attribute data-solo',
     'a.html:7  data-esc="q"  is not in the vocabulary',
-    ...P3,
+    ...P2,
   ]);
 });
 
@@ -777,12 +776,14 @@ test('a free-text attribute takes any value, even when a stylesheet lists values
   assert.deepEqual(check({ 'a.html': '<p data-label="anything">x</p>', 'own.css': '[data-label=known] { color: red }' }, '--css', 'own.css'), { code: 0, lines: NONE });
 });
 
-test('the longest kit attribute name that starts the page name is the one reported', () => {
-  const css = '[data-tip=a] { color: red } [data-tip-long=b] { color: red }';
-  assert.deepEqual(check({ 'a.html': '<p data-tip-longer="x">x</p>', 'own.css': css }, '--css', 'own.css').lines, [
-    'a.html:1  data-tip-longer starts with the kit attribute data-tip-long',
-    ...P1,
-  ]);
+test('only distribution attributes reserve prefixes in inline or external CSS', () => {
+  const css = '[data-tones=red] {} [data-page] {}';
+  const html = '<div data-tones="red" data-page data-page-title>x</div>';
+  const expected = ['a.html:2  data-tones starts with the kit attribute data-tone', ...P1];
+  assert.deepEqual(checkDist({ 'a.html': `<style>${css}</style>\n${html}` }), { code: 1, lines: expected });
+  assert.deepEqual(run({ 'a.html': `\n${html}`, 'own.css': css }, () => ['--css', 'own.css']), { code: 1, lines: expected });
+  assert.deepEqual(checkDist({ 'a.html': `<style>${css}</style>\n<div data-page data-page-title>x</div>` }), { code: 0, lines: NONE });
+  assert.deepEqual(run({ 'a.html': '<div data-page data-page-title>x</div>', 'own.css': css }, () => ['--css', 'own.css']), { code: 0, lines: NONE });
 });
 
 test('a style attribute is split at ";" outside quotes and escapes, and a property is trimmed', () => {

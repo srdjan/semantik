@@ -325,7 +325,7 @@ function markupRules(element, report, byId) {
   }
 }
 
-function problemsIn(text, kit) {
+function problemsIn(text, kit, kitNames) {
   const found = [];
   const report = (line, message) => found.push({ line, message });
   // A page's own <style> block counts as defined, for that page.
@@ -337,7 +337,6 @@ function problemsIn(text, kit) {
     if (id && !byId.has(id)) byId.set(id, element);
   }
   for (const element of elements) if (element.tag === 'style') readCss(element.raw, page);
-  const kitNames = [...kit.names].sort((a, b) => b.length - a.length);
   const seen = new Set();
   for (const element of elements) {
     for (const attr of element.attrs) {
@@ -355,14 +354,14 @@ function problemsIn(text, kit) {
           const property = declaration.split(':')[0].trim();
           if (!property.startsWith('--')) report(line, `style sets ${property}, not a custom property`);
         }
-      } else if (kit.names.has(name)) {
-        if (value === null || plain) {
+      } else {
+        const kitName = kitNames.find((candidate) => name.startsWith(candidate));
+        if (kitName && kitName !== name) {
+          report(line, `${name} starts with the kit attribute ${kitName}`);
+        } else if (kit.names.has(name) && (value === null || plain)) {
           const message = checkValue(name, value ?? '', element.tag, kit, page);
           if (message) report(line, message);
         }
-      } else {
-        const kitName = kitNames.find((candidate) => name.startsWith(candidate));
-        if (kitName) report(line, `${name} starts with the kit attribute ${kitName}`);
       }
     }
     markupRules(element, report, byId);
@@ -397,7 +396,10 @@ for (const path of [...sheets, ...paths]) if (!existsSync(path)) fail(`${path} d
 for (const sheet of sheets) if (statSync(sheet).isDirectory()) fail(`${sheet} is a folder, not a stylesheet`);
 
 const kit = newVocabulary();
-for (const sheet of sheets) readCss(readFileSync(sheet, 'utf8'), kit);
+const [kitSheet, ...extraSheets] = sheets;
+readCss(readFileSync(kitSheet, 'utf8'), kit);
+const kitNames = [...kit.names].sort((a, b) => b.length - a.length);
+for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
 
 // A file that the command names is checked whatever its extension. A folder
 // walk checks the markup extensions only.
@@ -413,7 +415,7 @@ function* files(path, named) {
 let problems = 0;
 for (const path of paths) {
   for (const file of files(path, true)) {
-    for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit)) {
+    for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames)) {
       console.log(`${file}:${line}  ${message}`);
       problems++;
     }
