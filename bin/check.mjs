@@ -24,7 +24,7 @@ const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
 // A start tag of one of these closes an open element of the same name.
 const IMPLIED_END = new Set(['li', 'p', 'option', 'dt', 'dd']);
 const TABLE_CELLS = new Set(['td', 'th']);
-const TABLE_BOUNDARIES = new Set(['table', 'tbody', 'thead', 'tfoot', 'template']);
+const ROW_GROUPS = new Set(['tbody', 'thead', 'tfoot']);
 
 const TEMPLATE = /\{|<[%?]/;
 const REFERENCE = /&#(x[\da-f]+|\d+);?|&([a-z][a-z\d]*);/gi;
@@ -171,11 +171,13 @@ const COMPONENT = /^[A-Z].*[a-z]/;
 function impliedParent(current, tag) {
   if (tag === 'li' && current.tag === 'p') current = current.parent;
   if (IMPLIED_END.has(tag) && current.tag === tag) return current.parent;
-  if (!TABLE_CELLS.has(tag) && tag !== 'tr') return current;
+  const group = ROW_GROUPS.has(tag);
+  if (!group && !TABLE_CELLS.has(tag) && tag !== 'tr') return current;
 
-  // A new cell closes either kind of cell. A new row closes the old row
-  // and its cells. Stop at the nearest row group, table, or template.
-  for (let open = current; open.parent && !TABLE_BOUNDARIES.has(open.tag); open = open.parent) {
+  // A new row group closes the previous group, including open rows and cells.
+  for (let open = current; open.parent; open = open.parent) {
+    if (open.tag === 'table' || open.tag === 'template') return group ? open : current;
+    if (group) continue;
     if (open.tag === 'tr') return tag === 'tr' ? open.parent : current;
     if (tag !== 'tr' && TABLE_CELLS.has(open.tag)) return open.parent;
   }
@@ -188,52 +190,43 @@ function parse(text, extension) {
   const nativeTemplates = extension !== '.vue';
   const html = extension === '.html' || extension === '.htm';
   const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
-  const root = { parent: null, children: [] };
   const elements = [];
-  let current = root;
-  let position = 0;
+  let current = { parent: null };
   let line = 1;
   let counted = 0;
   const lineAt = (index) => {
-    for (; counted < index; counted++) if (text[counted] === '\n') line++;
+    line += text.slice(counted, index).split(/\r\n|[\r\n]/).length - 1;
+    counted = index;
     return line;
   };
-  const tagStart = /<(\/?)([a-zA-Z][\w:.-]*)/y;
-  for (let i = text.indexOf('<'); i >= 0; i = text.indexOf('<', position)) {
-    tagStart.lastIndex = i;
-    const start = tagStart.exec(text);
-    if (text.startsWith('<!--', i)) {
-      const end = text.indexOf('-->', i + 4);
-      position = end < 0 ? text.length : end + 3;
-    } else if (!start) {
-      position = i + 1;
-    } else if (start[1]) {
-      const tag = tagName(start[2]);
+  const tags = /<!--[\s\S]*?(?:-->|$)|<\/([a-zA-Z][\w:.-]*)[^>]*>?|<([a-zA-Z][\w:.-]*)/g;
+  let start;
+  while ((start = tags.exec(text))) {
+    if (start[1]) {
+      const tag = tagName(start[1]);
       for (let open = current; open.parent; open = open.parent) {
         if (open.tag === tag) {
           current = open.parent;
           break;
         }
       }
-      const end = text.indexOf('>', tagStart.lastIndex);
-      position = end < 0 ? text.length : end + 1;
-    } else {
+    } else if (start[2]) {
       const tag = tagName(start[2]);
-      const elementLine = lineAt(i);
-      const { attrs, end, selfClosing } = readAttributes(text, tagStart.lastIndex, lineAt);
+      const elementLine = lineAt(start.index);
+      const { attrs, end, selfClosing } = readAttributes(text, tags.lastIndex, lineAt);
       current = impliedParent(current, tag);
       const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
       const element = { tag, attrs, line: elementLine, parent: current, children: [], scope };
-      current.children.push(element);
+      current.children?.push(element);
       elements.push(element);
-      position = end;
+      tags.lastIndex = end;
       if (selfClosing || VOID.has(tag)) continue;
       if (RAW_TEXT.has(tag)) {
         const close = new RegExp(`</${tag}(?=[\\t\\n\\f\\r />])[^>]*>`, 'ig');
-        close.lastIndex = position;
+        close.lastIndex = end;
         const closing = close.exec(text);
-        element.raw = text.slice(position, closing ? closing.index : text.length);
-        position = closing ? close.lastIndex : text.length;
+        element.raw = text.slice(end, closing ? closing.index : text.length);
+        tags.lastIndex = closing ? close.lastIndex : text.length;
       } else current = element;
     }
   }
