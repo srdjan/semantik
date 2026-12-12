@@ -436,7 +436,7 @@
   :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons {
     font-size: 20px;
   }
-  :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons:first-child {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]):where(:not(.avatar)) > .material-icons:first-child {
     margin-inline-end: var(--space-2);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons:last-child:not(:first-child) {
@@ -507,18 +507,18 @@
     --control-h: 48px;
     padding-inline: var(--space-6);
   }
-  :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) {
+  :is(button, a[data-variant])[aria-label]:not(.avatar):has(> .material-icons:only-child) {
     min-inline-size: var(--control-h);
     inline-size: max-content;
     block-size: var(--control-h);
     padding: 0;
     border-radius: var(--radius-8);
   }
-  :is(button, a[data-variant])[aria-label] > .material-icons:only-child {
+  :is(button, a[data-variant])[aria-label]:not(.avatar) > .material-icons:only-child {
     font-size: 24px;
     margin: 0;
   }
-  :is(button, a[data-variant])[aria-label][data-size=sm] > .material-icons:only-child {
+  :is(button, a[data-variant])[aria-label]:not(.avatar)[data-size=sm] > .material-icons:only-child {
     font-size: 20px;
   }
   @media (pointer: coarse) {
@@ -2086,6 +2086,12 @@
   .avatar[data-tone] {
     background-color: var(--tone-bg);
     color: var(--tone-fg);
+  }
+  .avatar > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: inherit;
   }
   .avatar > .material-icons {
     font-size: 16px;

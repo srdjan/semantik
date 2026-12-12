@@ -25,6 +25,12 @@
     background-color: var(--tone-bg);
     color: var(--tone-fg);
   }
+  .avatar > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
   .avatar > .material-icons {
     font-size: 16px;
   }

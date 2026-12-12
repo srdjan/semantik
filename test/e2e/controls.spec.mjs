@@ -543,3 +543,22 @@ test('an accessible name does not squeeze visible text into an icon square', asy
   const button = page.getByRole('button', { name: 'Download invoice', exact: true });
   expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
+
+test('an avatar button keeps its round shape and centered icon', async ({ page }) => {
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <button class="avatar" aria-label="Profile"><i class="material-icons" aria-hidden="true">A</i></button>`));
+  const avatar = page.getByRole('button', { name: 'Profile', exact: true });
+  expect(await avatar.evaluate(el => getComputedStyle(el).borderRadius)).toBe('50%');
+  await expect(avatar.locator('i')).toHaveCSS('margin-inline-end', '0px');
+  await expect(avatar.locator('i')).toHaveCSS('font-size', '16px');
+});
+
+test('an avatar clips a square profile picture to a circle', async ({ page }) => {
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <div style="background:white"><span class="avatar" id="photo">
+      <img width="40" height="40" alt="Profile" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='red'/%3E%3C/svg%3E">
+    </span></div>`));
+  const image = decodePng(await page.locator('#photo').screenshot());
+  expect(image.colorAt(20, 20)).toBe('rgb(255, 0, 0)');
+  expect(image.colorAt(1, 1)).toBe('rgb(255, 255, 255)');
+});

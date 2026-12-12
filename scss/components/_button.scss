@@ -84,7 +84,7 @@ $base: "#{$els}, #{$inputs}";
   #{$els} > .material-icons {
     font-size: 20px;
   }
-  #{$els} > .material-icons:first-child {
+  #{$els}:where(:not(.avatar)) > .material-icons:first-child {
     margin-inline-end: var(--space-2);
   }
   #{$els} > .material-icons:last-child:not(:first-child) {
@@ -160,7 +160,7 @@ $base: "#{$els}, #{$inputs}";
 
   // Text nodes do not count for :only-child. Let visible text widen the square.
   // The icon keeps 24px, and 20px in a small button.
-  :is(button, a[data-variant])[aria-label] {
+  :is(button, a[data-variant])[aria-label]:not(.avatar) {
     &:has(> .material-icons:only-child) {
       min-inline-size: var(--control-h);
       inline-size: max-content;
