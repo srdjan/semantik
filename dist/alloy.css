@@ -1753,6 +1753,7 @@
     flex-grow: 1;
   }
   [popover]:is([role=status], [role=alert]) button[data-variant=ghost] {
+    outline-color: currentColor;
     color: inherit;
   }
   @media (hover: hover) and (pointer: fine) {

@@ -94,6 +94,21 @@ for (const [theme, href] of Object.entries(themes)) {
       return pairs.map(([foreground, surface]) => round2(contrastRatio(colors[foreground], colors[surface])));
     };
 
+    test('the toast close ring contrasts with the inverse surface', async ({ page }) => {
+      await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', `
+        <button id="send" popovertarget="toast" popovertargetaction="show">Send</button>
+        <div id="toast" popover="manual" role="status">Sent
+          <button data-variant="ghost" popovertarget="toast" popovertargetaction="hide" autofocus>Close</button>
+        </div>`));
+      await page.locator('#send').press('Enter');
+      const close = page.locator('#toast button');
+      await expect(close).toBeFocused();
+      await expect(close).toHaveCSS('outline-style', 'solid');
+      const ring = await close.evaluate(el => getComputedStyle(el).outlineColor);
+      const surface = await page.locator('#toast').evaluate(el => getComputedStyle(el).backgroundColor);
+      expect(contrastRatio(ring, surface)).toBeGreaterThanOrEqual(3);
+    });
+
     test('every text pair reaches 4.5:1', async ({ page }) => {
       const ratios = await measure(page, textPairs);
       const below = textPairs

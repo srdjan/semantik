@@ -49,6 +49,7 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
   }
   // A ghost button takes the colour of the toast and has no hover background.
   #{$toast} button[data-variant="ghost"] {
+    outline-color: currentColor;
     color: inherit;
   }
   @media (hover: hover) and (pointer: fine) {
