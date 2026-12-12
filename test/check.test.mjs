@@ -1163,3 +1163,25 @@ test('a second option cannot supply the value of the first', () => {
   assert.deepEqual(usageError(['--allow', '--help']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
   assert.deepEqual(usageError(['--css', '--allow', 'icon']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
 });
+
+test('native HTML tag names ignore case and raw text ends only at the matching end tag', () => {
+  const html = `<Button data-tooltip aria-label="Print">Print</Button>
+<Script type="application/json">"</scripture><span class=made-up>"</script>
+<textarea>Example </textarea-more><i class="unused"></textarea>
+<Table data-stack></table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: ['a.html:4  table[data-stack] has no role="table"', ...P1] });
+});
+
+test('a new list item closes the preceding item and its paragraph', () => {
+  const html = '<menu popover><li><p>One<li>Two</li>\n<div>Three</div></menu>';
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: ['a.html:2  <div> in menu[popover] is not li', ...P1] });
+});
+
+test('comments in inline CSS do not add or conceal declarations', () => {
+  const html = `<div style="/* spacing; */ --gap: 1rem; --text: '/*'; /* note */ color: red"></div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: ['a.html:1  style sets color, not a custom property', ...P1] });
+});
+
+test('a directory scan checks mixed-case HTML extensions', () => {
+  assert.deepEqual(checkDist({ 'page.HTML': '<p class="oops">' }), { code: 1, lines: ['page.HTML:1  .oops', ...P1] });
+});

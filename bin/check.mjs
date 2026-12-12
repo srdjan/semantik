@@ -138,7 +138,6 @@ function addAttribute(text, types, vocab) {
   if (!match) return;
   const [, rawName, op, double, single, bare] = match;
   const name = rawName.toLowerCase();
-  vocab.names.add(name);
   if (!vocab.types.has(name)) vocab.types.set(name, new Set());
   for (const type of types) vocab.types.get(name).add(type);
   const value = double ?? single ?? bare;
@@ -149,7 +148,7 @@ function addAttribute(text, types, vocab) {
   for (const type of types) byValue.get(value).add(type);
 }
 
-const newVocabulary = () => ({ classes: new Set(), names: new Set(), types: new Map(), values: new Map() });
+const newVocabulary = () => ({ classes: new Set(), types: new Map(), values: new Map() });
 
 // Reads a stylesheet into a vocabulary: its classes, its data attribute names
 // with the element types of their selectors, and each data value with the
@@ -166,9 +165,9 @@ function readCss(css, vocab) {
 // A tag name that starts with a capital and has a lowercase letter, such as
 // Link, is a component and keeps its case. HTML names are read as lowercase.
 const COMPONENT = /^[A-Z].*[a-z]/;
-const tagName = (name) => (COMPONENT.test(name) ? name : name.toLowerCase());
 
 function impliedParent(current, tag) {
+  if (tag === 'li' && current.tag === 'p') current = current.parent;
   if (IMPLIED_END.has(tag) && current.tag === tag) return current.parent;
   if (!TABLE_CELLS.has(tag) && tag !== 'tr') return current;
 
@@ -183,7 +182,10 @@ function impliedParent(current, tag) {
 
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
-function parse(text, nativeTemplates) {
+function parse(text, extension) {
+  const nativeTemplates = !FRAMEWORK_TEMPLATES.has(extension);
+  const html = extension === '.html' || extension === '.htm';
+  const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
   const root = { parent: null, children: [] };
   const elements = [];
   let current = root;
@@ -225,7 +227,7 @@ function parse(text, nativeTemplates) {
       position = end;
       if (selfClosing || VOID.has(tag)) continue;
       if (RAW_TEXT.has(tag)) {
-        const close = new RegExp(`</${tag}[^>]*>`, 'ig');
+        const close = new RegExp(`</${tag}(?=[\\t\\n\\f\\r />])[^>]*>`, 'ig');
         close.lastIndex = position;
         const closing = close.exec(text);
         element.raw = text.slice(position, closing ? closing.index : text.length);
@@ -353,10 +355,10 @@ function markupRules(element, report, byId) {
   }
 }
 
-function problemsIn(text, kit, kitNames, nativeTemplates) {
+function problemsIn(text, kit, kitNames, extension) {
   const found = [];
   const report = (line, message) => found.push({ line, message });
-  const elements = parse(text, nativeTemplates);
+  const elements = parse(text, extension);
   const scopes = new Map();
   for (const element of elements) {
     if (!scopes.has(element.scope)) scopes.set(element.scope, { page: newVocabulary(), byId: new Map() });
@@ -379,7 +381,8 @@ function problemsIn(text, kit, kitNames, nativeTemplates) {
           report(line, hint ? `.${className}  semantic: ${hint}` : `.${className}`);
         }
       } else if (name === 'style' && plain) {
-        for (const declaration of splitTop(value, (c) => c === ';')) {
+        const css = value.replace(CSS_TOKEN, (token) => token.startsWith('/*') ? ' ' : token);
+        for (const declaration of splitTop(css, (c) => c === ';')) {
           const property = declaration.split(':')[0].trim();
           if (!property.startsWith('--')) report(line, `style sets ${property}, not a custom property`);
         }
@@ -387,7 +390,7 @@ function problemsIn(text, kit, kitNames, nativeTemplates) {
         const kitName = kitNames.find((candidate) => name.startsWith(candidate));
         if (kitName && kitName !== name) {
           report(line, `${name} starts with the kit attribute ${kitName}`);
-        } else if (kit.names.has(name) && (value === null || plain)) {
+        } else if (kit.types.has(name) && (value === null || plain)) {
           const message = checkValue(name, value ?? '', element.tag, kit, page);
           if (message) report(line, message);
         }
@@ -431,7 +434,7 @@ for (const sheet of sheets) if (statSync(sheet).isDirectory()) fail(`${sheet} is
 const kit = newVocabulary();
 const [kitSheet, ...extraSheets] = sheets;
 readCss(readFileSync(kitSheet, 'utf8'), kit);
-const kitNames = [...kit.names].sort((a, b) => b.length - a.length);
+const kitNames = [...kit.types.keys()].sort((a, b) => b.length - a.length);
 for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
 
 // A file that the command names is checked whatever its extension. A folder
@@ -442,14 +445,14 @@ function* files(path, named) {
     for (const entry of readdirSync(path).sort()) {
       if (!SKIP_DIRS.has(entry) && !entry.startsWith('.')) yield* files(join(path, entry), false);
     }
-  } else if (named || MARKUP.has(extname(path))) yield path;
+  } else if (named || MARKUP.has(extname(path).toLowerCase())) yield path;
 }
 
 let problems = 0;
 for (const path of paths) {
   for (const file of files(path, true)) {
-    const nativeTemplates = !FRAMEWORK_TEMPLATES.has(extname(file).toLowerCase());
-    for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, nativeTemplates)) {
+    const extension = extname(file).toLowerCase();
+    for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, extension)) {
       console.log(`${file}:${line}  ${message}`);
       problems++;
     }
