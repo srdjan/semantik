@@ -495,3 +495,22 @@ test.describe('right-to-left page', () => {
     expect(await startingTransform(page, 'showModal', '#filters')).toBe('none');
   });
 });
+
+test('Tab skips a closed stack dialog before opening and after Escape', async ({ page }) => {
+  await open(page, 1280);
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', `
+    <button id="start" commandfor="stacked" command="show-modal">Start</button>
+    <dialog id="stacked" class="stack"><section><input aria-label="Note"></section></dialog>
+    <input id="next" aria-label="Next">`));
+  const start = page.locator('#start');
+  await start.focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#next')).toBeFocused();
+  await start.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#stacked input')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(start).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#next')).toBeFocused();
+});

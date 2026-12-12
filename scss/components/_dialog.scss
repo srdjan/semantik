@@ -1,8 +1,7 @@
 // A native dialog (bfb1435:docs/plan.md section 7.17). A button with commandfor="id"
 // command="show-modal" opens it; Escape, a click outside it (closedby="any")
 // or a command="close" button closes it. The page behind it stops scrolling
-// (alloy.base). The browser hides a closed dialog, and this partial never
-// sets display, so it needs no hiding rule in alloy.utilities.
+// (alloy.base). A layout class can override browser hiding on a closed dialog.
 //
 // A dialog holds a section with a header, one body element and a footer. The
 // section keeps the header and the footer from becoming landmarks.
@@ -142,5 +141,11 @@ $part: ":where(dialog > section, dialog > form > section)";
   }
   #{$part} > :not(header, footer) {
     padding: var(--space-6);
+  }
+}
+
+@layer alloy.utilities {
+  dialog:not([open]) {
+    display: none !important;
   }
 }

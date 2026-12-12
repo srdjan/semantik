@@ -1600,6 +1600,11 @@
     padding: var(--space-6);
   }
 }
+@layer alloy.utilities {
+  dialog:not([open]) {
+    display: none !important;
+  }
+}
 @layer alloy.components {
   .shell > :is(nav, aside)[popover] {
     padding: 0;
