@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import { check as checkFiles } from '../bin/check.mjs';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -396,6 +397,17 @@ test('combined tooltip placement uses the distribution host rules', () => {
   });
 });
 
+test('a page can extend the hosts for an existing kit value', () => {
+  const html = `<style>p[data-variant=primary] { color: red }</style>
+<button data-variant="primary">Save</button>
+<p data-variant="primary">Saved</p>
+<section data-variant="primary">Archive</section>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:4  data-variant="primary"  is not used on <section>', ...P1],
+  });
+});
+
 test('boolean attributes take no value, free-text and value-less attributes take any', () => {
   const html = `<table data-stack role="table"></table>
 <table data-stack="" role="table"></table>
@@ -588,6 +600,24 @@ test('optional table tags keep controls in their own cells and rows', () => {
   assert.deepEqual(checkDist({ 'a.html': html }), {
     code: 1,
     lines: ['a.html:8  th[data-hide="stacked"] hides a button or link when the table stacks', ...P1],
+  });
+});
+
+test('a row in a nested table stays inside the outer cell', () => {
+  const html = `<table><tbody><tr aria-busy="true"><td>
+<table><tr><td data-skeleton="whole">Preparing</td></tr></table>
+</td></tr></tbody></table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:1  aria-busy="true" region has data-skeleton children but no inert', ...P1],
+  });
+});
+
+test('an inline skeleton stays inside its busy paragraph', () => {
+  const html = '<p aria-busy="true"><span data-skeleton="whole">Preparing</span></p>';
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:1  aria-busy="true" region has data-skeleton children but no inert', ...P1],
   });
 });
 
@@ -1066,6 +1096,16 @@ test('page CSS comes from the style elements of the tree', () => {
   assert.deepEqual(check({ 'a.html': media }), { code: 0, lines: NONE });
 });
 
+test('raw text outside a style element cannot define a page class', () => {
+  const html = `<script>const sample = \`.script-only { color: red }\`;</script>
+<textarea>.example-only { color: red }</textarea>
+<p class="script-only example-only">Sample</p>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:3  .script-only', 'a.html:3  .example-only', ...P2],
+  });
+});
+
 test('checking continues after an empty JSX style element', () => {
   const invalid = '<><style /><p className="made-up">Hi</p></>';
   assert.deepEqual(checkDist({ 'a.jsx': invalid }), { code: 1, lines: ['a.jsx:1  .made-up', ...P1] });
@@ -1106,6 +1146,14 @@ test('native templates keep inert descendants out of live markup rules', () => {
     code: 1,
     lines: ['a.html:2  data-show="focus" is not inside search or a button directly before it', ...P1],
   });
+});
+
+test('a row template inside a table cell can use its local styles', () => {
+  const html = `<table><tbody><tr><td><template>
+<style>.row-template { color: red }</style>
+<tr class="row-template"><td>New row</td></tr>
+</template></td></tr></tbody></table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 0, lines: NONE });
 });
 
 test('a Vue template and Svelte fragment can use their file styles', () => {
@@ -1149,6 +1197,40 @@ test('static references decode before markup checks and preserve literal braces'
   });
 });
 
+test('uppercase named references and numeric references resolve to the same ID', () => {
+  const html = `<button popovertarget="a&#38;&#34;&#60;&#62;&#160;z">Show</button>
+<div id="a&AMP;&QUOT;&LT;&GT;&NonBreakingSpace;z" role="status" popover="manual">Ready</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:1  <button> toggles the status popover #a&"<>\u00a0z: add popovertargetaction="show"', ...P1],
+  });
+});
+
+test('numeric references preserve Unicode boundaries and replace invalid code points', () => {
+  const html = `<p class="zero-&#0; above-max-&#x110000;">Invalid</p>
+<p class="surrogate-start-&#xD800; surrogate-end-&#xDFFF;">Surrogates</p>
+<p class="private-use-&#xE000; maximum-&#x10FFFF; windows-&#x9F;">Valid</p>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  .zero-\ufffd',
+      'a.html:1  .above-max-\ufffd',
+      'a.html:2  .surrogate-start-\ufffd',
+      'a.html:2  .surrogate-end-\ufffd',
+      'a.html:3  .private-use-\ue000',
+      'a.html:3  .maximum-\u{10ffff}',
+      'a.html:3  .windows-Ÿ',
+      '',
+      `7 problems. ${TAIL}`,
+    ],
+  });
+});
+
+test('class tokens split on all HTML ASCII whitespace', () => {
+  const html = '<p class="stack&#9;cluster&#10;card&#12;badge&#13;center&#32;made-up">Text</p>';
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: ['a.html:1  .made-up', ...P1] });
+});
+
 // A usage error goes to stderr with exit code 2, and nothing goes to stdout.
 function usageError(args) {
   const out = [];
@@ -1168,6 +1250,7 @@ test('a usage error prints the reason and the usage to stderr and exits with cod
 test('a second option cannot supply the value of the first', () => {
   assert.deepEqual(usageError(['--allow', '--help']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
   assert.deepEqual(usageError(['--css', '--allow', 'icon']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
+  assert.deepEqual(usageError(['--allow', '-h']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
 });
 
 test('native HTML tag names ignore case and raw text ends only at the matching end tag', () => {
@@ -1175,7 +1258,10 @@ test('native HTML tag names ignore case and raw text ends only at the matching e
 <Script type="application/json">"</scripture><span class=made-up>"</script>
 <textarea>Example </textarea-more><i class="unused"></textarea>
 <Table data-stack></table>`;
-  assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: ['a.html:4  table[data-stack] has no role="table"', ...P1] });
+  assert.deepEqual(checkDist({ 'a.htm': html, 'a.html': html }), {
+    code: 1,
+    lines: ['a.htm:4  table[data-stack] has no role="table"', 'a.html:4  table[data-stack] has no role="table"', ...P2],
+  });
 });
 
 test('a new list item closes the preceding item and its paragraph', () => {
@@ -1188,6 +1274,14 @@ test('comments in inline CSS do not add or conceal declarations', () => {
   assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: ['a.html:1  style sets color, not a custom property', ...P1] });
 });
 
+test('a comment cannot join two hyphens into a custom property', () => {
+  const html = '<div style="-/**/-gap: 1rem"></div>';
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:1  style sets - -gap, not a custom property', ...P1],
+  });
+});
+
 test('a directory scan checks mixed-case HTML extensions', () => {
   assert.deepEqual(checkDist({ 'page.HTML': '<p class="oops">' }), { code: 1, lines: ['page.HTML:1  .oops', ...P1] });
 });
@@ -1196,4 +1290,18 @@ test('allowed classes and extra styles stay local to each check', () => {
   const files = { 'page.html': '<p class="a-ok b-ok">', 'own.css': '.b-ok {}' };
   assert.deepEqual(check(files, '--allow', 'a-ok', '--css', 'own.css'), { code: 0, lines: NONE });
   assert.deepEqual(checkDist(files), { code: 1, lines: ['page.html:1  .a-ok', 'page.html:1  .b-ok', ...P2] });
+});
+
+test('the checker script scans the current folder when run directly without paths', () => {
+  const script = fileURLToPath(new URL('../bin/check.mjs', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-check-script-'));
+  try {
+    writeFileSync(join(dir, 'page.html'), '<p class="made-up">Text</p>');
+    const result = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, `page.html:1  .made-up\n\n1 problem. ${TAIL}\n`);
+    assert.equal(result.stderr, '');
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });
