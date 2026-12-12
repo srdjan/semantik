@@ -5,8 +5,12 @@
 // (bfb1435:docs/plan.md section 5.4): a table stacks when its region is narrow, not
 // when the viewport is narrow. The markup keeps explicit table roles, because
 // Safari can drop table semantics when display changes.
+$region: '[role="region"][tabindex]';
+$stack: ':where(#{$region}) > table[data-stack]';
+$row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
+
 @layer alloy.components {
-  [role="region"][tabindex]:has(> table) {
+  #{$region}:has(> table) {
     container: alloy-table / inline-size;
     overflow-x: auto;
     scrollbar-width: thin;
@@ -14,7 +18,6 @@
 
   table {
     width: 100%;
-    border-collapse: collapse;
   }
   // The head is 12px on 16px, muted. The body is 14px on 20px.
   thead tr {
@@ -108,7 +111,7 @@
   // dark. Use stronger text on these fills to keep small text legible.
   :where(table[data-variant="striped"] tbody tr:nth-of-type(odd)) {
     background-color: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
-    small:not([data-tone]) { color: var(--color-text-secondary); }
+    --color-text-muted: var(--color-text-secondary);
   }
 
   // Hover is for a mouse only. A row that holds a link, a button or a form
@@ -119,7 +122,7 @@
     }
     tbody tr:has(a, button, input, select, textarea):hover {
       background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
-      small:not([data-tone]) { color: var(--color-text-secondary); }
+      --color-text-muted: var(--color-text-secondary);
     }
   }
 
@@ -131,10 +134,10 @@
   //     holds no control grows to fill the room (the 1.x equal).
   //   - The header row stays for screen readers and does not show.
   @container alloy-table (width <= 768px) {
-    table[data-stack] {
+    #{$stack} {
       display: block;
     }
-    table[data-stack] thead {
+    #{$stack} > thead {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -142,13 +145,13 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    table[data-stack] tbody {
+    #{$stack} > tbody {
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
       padding: var(--space-3);
     }
-    table[data-stack] tbody tr {
+    #{$stack} > tbody > tr {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -157,11 +160,11 @@
       border: 1px solid var(--color-border-default, var(--color-light-3));
       border-radius: var(--radius-8);
     }
-    table[data-stack] td {
+    #{$row} > td {
       display: block;
       padding: 0;
     }
-    table[data-stack] td[data-label] {
+    #{$row} > td[data-label] {
       order: 1;
       flex-basis: 100%;
       display: flex;
@@ -171,12 +174,16 @@
       margin-block-start: var(--space-2);
       text-align: end;
     }
-    table[data-stack] td[data-label]::before {
+    #{$row} > td[data-label] > .cluster {
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+    #{$row} > td[data-label]::before {
       content: attr(data-label);
       color: var(--color-text-muted);
       text-align: start;
     }
-    table[data-stack] td:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
+    #{$row} > td:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
       flex: 1 0 0%;
     }
   }
@@ -187,17 +194,20 @@
 @layer alloy.utilities {
   // A cell or header for a wide table only.
   @container alloy-table (width <= 768px) {
-    table[data-stack] :where(td, th)[data-hide="stacked"] {
+    #{$row} > :where(td, th)[data-hide="stacked"] {
       display: none !important;
     }
     // A closed fold hides the labelled lines of its row.
-    table[data-stack] tr:has(details[data-fold]:not([open])) > td[data-label] {
+    #{$row}:has(> td > details[data-fold]:not([open])) > td[data-label] {
       display: none !important;
     }
   }
   // The fold cell shows only in a stacked table.
+  table[data-stack]:not(#{$region} > *) > tbody > tr > td:has(> details[data-fold]) {
+    display: none !important;
+  }
   @container alloy-table (width > 768px) {
-    table[data-stack] td:has(> details[data-fold]) {
+    #{$row} > td:has(> details[data-fold]) {
       display: none !important;
     }
   }

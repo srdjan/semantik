@@ -1854,7 +1854,6 @@
   }
   table {
     width: 100%;
-    border-collapse: collapse;
   }
   thead tr {
     font-size: var(--font-size-body-3);
@@ -1929,9 +1928,7 @@
   }
   :where(table[data-variant=striped] tbody tr:nth-of-type(odd)) {
     background-color: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
-  }
-  :where(table[data-variant=striped] tbody tr:nth-of-type(odd)) small:not([data-tone]) {
-    color: var(--color-text-secondary);
+    --color-text-muted: var(--color-text-secondary);
   }
   @media (hover: hover) and (pointer: fine) {
     td :is(button, a)[data-variant=ghost]:hover {
@@ -1939,16 +1936,14 @@
     }
     tbody tr:has(a, button, input, select, textarea):hover {
       background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
-    }
-    tbody tr:has(a, button, input, select, textarea):hover small:not([data-tone]) {
-      color: var(--color-text-secondary);
+      --color-text-muted: var(--color-text-secondary);
     }
   }
   @container alloy-table (width <= 768px) {
-    table[data-stack] {
+    :where([role=region][tabindex]) > table[data-stack] {
       display: block;
     }
-    table[data-stack] thead {
+    :where([role=region][tabindex]) > table[data-stack] > thead {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -1956,13 +1951,13 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    table[data-stack] tbody {
+    :where([role=region][tabindex]) > table[data-stack] > tbody {
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
       padding: var(--space-3);
     }
-    table[data-stack] tbody tr {
+    :where([role=region][tabindex]) > table[data-stack] > tbody > tr {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1971,11 +1966,11 @@
       border: 1px solid var(--color-border-default, var(--color-light-3));
       border-radius: var(--radius-8);
     }
-    table[data-stack] td {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td {
       display: block;
       padding: 0;
     }
-    table[data-stack] td[data-label] {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td[data-label] {
       order: 1;
       flex-basis: 100%;
       display: flex;
@@ -1985,27 +1980,34 @@
       margin-block-start: var(--space-2);
       text-align: end;
     }
-    table[data-stack] td[data-label]::before {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td[data-label] > .cluster {
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td[data-label]::before {
       content: attr(data-label);
       color: var(--color-text-muted);
       text-align: start;
     }
-    table[data-stack] td:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
       flex: 1 0 0%;
     }
   }
 }
 @layer alloy.utilities {
   @container alloy-table (width <= 768px) {
-    table[data-stack] :where(td, th)[data-hide=stacked] {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
       display: none !important;
     }
-    table[data-stack] tr:has(details[data-fold]:not([open])) > td[data-label] {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr):has(> td > details[data-fold]:not([open])) > td[data-label] {
       display: none !important;
     }
   }
+  table[data-stack]:not([role=region][tabindex] > *) > tbody > tr > td:has(> details[data-fold]) {
+    display: none !important;
+  }
   @container alloy-table (width > 768px) {
-    table[data-stack] td:has(> details[data-fold]) {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]) {
       display: none !important;
     }
   }

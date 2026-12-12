@@ -109,24 +109,30 @@ for (const [theme, href] of Object.entries(themes)) {
       expect(contrastRatio(ring, surface)).toBeGreaterThanOrEqual(3);
     });
 
-    test('muted text on a striped card row stays legible through hover', async ({ page }) => {
+    test('striped and hovered card rows keep text and stacked labels legible', async ({ page }) => {
       await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
-        <article class="card" id="ledger"><table data-variant="striped"><tbody>
-          <tr><td><small>Reference</small></td><td><a href="#details">Details</a></td></tr>
-        </tbody></table></article>`));
-      const row = page.locator('#ledger tr');
-      const ratio = async () => {
-        const [text, tint, card] = await row.evaluate(el => [
+        <article class="card" id="ledger"><div role="region" tabindex="0" style="width:375px">
+          <table data-stack role="table" data-variant="striped"><tbody>
+            <tr><td data-label="Ref"><small>One</small></td><td><a href="#">Details</a></td></tr>
+            <tr><td data-label="Ref"><small>Two</small></td><td><a href="#">Details</a></td></tr>
+          </tbody></table>
+        </div></article>`));
+      const rows = page.locator('#ledger tr');
+      const checkRow = async (row) => {
+        const [text, label, tint, card] = await row.evaluate(el => [
           getComputedStyle(el.querySelector('small')).color,
+          getComputedStyle(el.querySelector('td'), '::before').color,
           getComputedStyle(el).backgroundColor,
           getComputedStyle(el.closest('article')).backgroundColor,
         ]);
         const { r, g, b } = composite(parseColor(tint), parseColor(card));
-        return contrastRatio(text, `rgb(${r}, ${g}, ${b})`);
+        const background = `rgb(${r}, ${g}, ${b})`;
+        expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(label, background)).toBeGreaterThanOrEqual(4.5);
       };
-      expect(await ratio()).toBeGreaterThanOrEqual(4.5);
-      await row.hover();
-      expect(await ratio()).toBeGreaterThanOrEqual(4.5);
+      await checkRow(rows.first());
+      await rows.last().hover();
+      await checkRow(rows.last());
     });
 
     test('every text pair reaches 4.5:1', async ({ page }) => {

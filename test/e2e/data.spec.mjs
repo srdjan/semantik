@@ -294,3 +294,37 @@ test('a skeleton keeps nested headings and opted-out images visible', async ({ p
   await expect(page.locator('#loading svg')).toHaveCSS('opacity', '1');
   await expect(page.locator('#loading p')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
 });
+
+test('only a directly wrapped table stacks at 768px in a wide viewport', async ({ page }) => {
+  await open(page, 1280);
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <div role="region" tabindex="0" id="region" style="width:769px">
+      <table data-stack role="table"><tbody><tr><td>
+        <table data-stack role="table" id="inner"><tbody><tr><td>Nested</td></tr></tbody></table>
+      </td></tr></tbody></table>
+    </div>`));
+  expect(await style(page, '#region > table > tbody > tr', 'display')).toBe('table-row');
+  await setAttribute(page, '#region', 'style', 'width:768px');
+  expect(await style(page, '#region > table > tbody > tr', 'display')).toBe('flex');
+  expect(await style(page, '#inner', 'display')).toBe('table');
+  expect(await style(page, '#inner tr', 'display')).toBe('table-row');
+  expect(await style(page, '#inner td', 'display')).toBe('table-cell');
+});
+
+test('a fold stays hidden when a table has no scroll region', async ({ page }) => {
+  await open(page, 1280);
+  await page.locator('#orders table').evaluate(table => table.parentElement.replaceWith(table));
+  expect(await style(page, '#orders td:last-child', 'display')).toBe('none');
+  expect(await style(page, '#orders td[data-label="Total"]', 'display')).toBe('table-cell');
+});
+
+test('two actions wrap inside a stacked cell without horizontal scrolling', async ({ page }) => {
+  await open(page, 1280);
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <div id="actions" role="region" tabindex="0" style="width:340px">
+      <table data-stack role="table"><tbody><tr><td data-label="Actions">
+        <span class="cluster"><button>Approve now</button><button>Request changes</button></span>
+      </td></tr></tbody></table>
+    </div>`));
+  expect(await page.locator('#actions').evaluate(el => el.scrollWidth)).toBe(340);
+});
