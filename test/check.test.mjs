@@ -1024,6 +1024,13 @@ test('page CSS comes from the style elements of the tree', () => {
   assert.deepEqual(check({ 'a.html': media }), { code: 0, lines: NONE });
 });
 
+test('checking continues after an empty JSX style element', () => {
+  const invalid = '<><style /><p className="made-up">Hi</p></>';
+  assert.deepEqual(checkDist({ 'a.jsx': invalid }), { code: 1, lines: ['a.jsx:1  .made-up', ...P1] });
+  const valid = '<><style /><p className="stack">Hi</p></>';
+  assert.deepEqual(checkDist({ 'a.jsx': valid }), { code: 0, lines: NONE });
+});
+
 // A usage error goes to stderr with exit code 2, and nothing goes to stdout.
 function usageError(args) {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));

@@ -336,7 +336,7 @@ function problemsIn(text, kit, kitNames) {
     const id = attrOf(element, 'id')?.value;
     if (id && !byId.has(id)) byId.set(id, element);
   }
-  for (const element of elements) if (element.tag === 'style') readCss(element.raw, page);
+  for (const element of elements) if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   const seen = new Set();
   for (const element of elements) {
     for (const attr of element.attrs) {
