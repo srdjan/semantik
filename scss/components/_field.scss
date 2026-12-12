@@ -36,7 +36,6 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
 
     color: var(--field-text, var(--color-text-primary));
     background-color: var(--field-bg, var(--color-bg-raised));
-    // Empty fields use the same strong edge as unchecked boxes.
     border: 1px solid var(--field-border, var(--color-border-strong));
     border-radius: var(--control-radius, 4px);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;

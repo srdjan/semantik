@@ -12,6 +12,7 @@
 // The colour is --skeleton-color (_tokens.scss and the dark themes).
 $region: "[aria-busy='true'][inert]";
 $none: "[data-skeleton='none']";
+$masked: ":not(#{$none}, #{$none} *)";
 $whole: "[data-skeleton='whole']";
 // Controls, avatars and meters are one bar whatever is inside them.
 $block: "button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar";
@@ -19,7 +20,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
 @layer alloy.components {
   // A wrapper may pass transparent text to a kept child. A component with
   // its own text colour still wins over this fallback.
-  :where(#{$region} :not(#{$none}, #{$none} *) > #{$none}) {
+  :where(#{$region} #{$masked} > #{$none}) {
     color: var(--color-text-primary);
   }
 
@@ -49,7 +50,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     // that has to cover everything, including inline background images and
     // text colours set by stronger kit rules.
     &:not(:has(*)),
-    :not(#{$none}, #{$none} *) {
+    #{$masked} {
       color: transparent !important;
     }
     // Only input and textarea have a placeholder, and the parser gives them no
@@ -57,7 +58,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     // ::placeholder in one selector, Chromium restyles the whole document on
     // a checkbox change (bfb1435:docs/reports/verification.md section 4.6).
     &::placeholder,
-    :not(#{$none}, #{$none} *)::placeholder {
+    #{$masked}::placeholder {
       color: transparent !important;
     }
 
@@ -67,7 +68,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     // inside them.
     &:not(:has(*)),
     *:not(:has(*)):not(#{$none}):not(#{$none} *),
-    :is(#{$block}):not(#{$none}, #{$none} *),
+    :is(#{$block})#{$masked},
     &#{$whole},
     #{$whole} {
       background-color: var(--skeleton-color) !important;
@@ -82,7 +83,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
 
     // Inside a control or a whole block, the parts stay out of sight: the bar
     // is the control or the block.
-    :is(button, :is(a, span, label)[data-variant], .avatar, #{$whole}):not(#{$none}, #{$none} *) *,
+    :is(button, :is(a, span, label)[data-variant], .avatar, #{$whole})#{$masked} *,
     &#{$whole} * {
       visibility: hidden;
     }
@@ -97,11 +98,11 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
 
     // A picture is a bar too: the image is moved out of its own box, so the
     // bar behind it shows, at the same size. Video and frames just hide.
-    img:not(#{$none}, #{$none} *) {
+    img#{$masked} {
       object-fit: none;
       object-position: -99999px -99999px;
     }
-    :is(video, iframe, svg):not(#{$none}, #{$none} *) {
+    :is(video, iframe, svg)#{$masked} {
       visibility: hidden;
     }
   }

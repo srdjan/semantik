@@ -3,6 +3,8 @@
 // visible while it is a closed popover. Below that width it is a panel that
 // slides in from the start edge (the end edge with data-placement="end"), and
 // a button with popovertarget="id" opens it. No script.
+$width: var(--drawer-width, 260px);
+
 @layer alloy.components {
   .shell > :is(nav, aside)[popover] {
     padding: 0;
@@ -24,7 +26,7 @@
       position: fixed;
       inset: var(--drawer-inset, 0 auto 0 0);
       margin: 0;
-      inline-size: var(--drawer-width, 260px);
+      inline-size: $width;
       max-inline-size: 85vw;
       // On a phone, 100vh runs on behind the browser's toolbar. 100dvh is the
       // height you can see. The first line is for a browser without it.
@@ -82,7 +84,7 @@
     // An open drawer stays in the top layer. Reserve its column until it closes.
     // Set --drawer-width on the shell to share a custom width with that column.
     .shell:has(> :is(nav, aside)[popover]:popover-open) {
-      --_drawer-track: var(--drawer-width, 260px);
+      --_drawer-track: #{$width};
       grid-template-columns: var(--_drawer-track) minmax(0, 1fr);
     }
     .shell > :is(nav, aside)[popover]:popover-open {
@@ -95,7 +97,7 @@
       inset-block-start: 0;
       align-self: start;
       margin: 0;
-      inline-size: var(--drawer-width, 260px);
+      inline-size: $width;
       block-size: 100vh;
       block-size: 100dvh;
       transform: none;

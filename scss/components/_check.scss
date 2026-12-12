@@ -82,7 +82,6 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   }
 
   // A switch: the input is the track, 48px by 24px, and ::before is the knob.
-  // The off track and its knob have contrasting fills.
   #{$switch} {
     --check-bg: var(--switch-off, var(--color-border-strong));
     --check-mark: var(--color-white);

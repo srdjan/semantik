@@ -93,7 +93,6 @@
     }
   }
 
-  // An open popover keeps its fixed layout when the viewport changes.
   .shell > header search[popover]:popover-open {
     position: fixed;
     inset: 0;

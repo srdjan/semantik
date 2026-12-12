@@ -19,6 +19,9 @@ $rows: "#{$radio-row}, .tabs > nav:first-child, .tabs > :first-child nav";
   @return "#{$radio-row} > label#{$radio}, .tabs > nav:first-child > a#{$link}, .tabs > :first-child nav > a#{$link}";
 }
 
+$picked: "input[type=radio]:checked";
+$active: tab(':has(> #{$picked})', '[aria-current="page"]');
+
 @layer alloy.components {
   .tabs {
     background-color: var(--color-bg-raised);
@@ -61,7 +64,7 @@ $rows: "#{$radio-row}, .tabs > nav:first-child, .tabs > :first-child nav";
       color: var(--color-text-primary);
     }
   }
-  #{tab(':has(> input[type=radio]:checked)', '[aria-current="page"]')} {
+  #{$active} {
     color: var(--ink-primary-1, var(--color-primary-1));
     border-bottom-color: var(--color-primary-1);
   }
@@ -77,7 +80,7 @@ $rows: "#{$radio-row}, .tabs > nav:first-child, .tabs > :first-child nav";
     #{tab()} {
       border-bottom-color: Canvas;
     }
-    #{tab(':has(> input[type=radio]:checked)', '[aria-current="page"]')} {
+    #{$active} {
       border-bottom-color: Highlight;
     }
   }
@@ -105,7 +108,7 @@ $rows: "#{$radio-row}, .tabs > nav:first-child, .tabs > :first-child nav";
 // Tab n is the n-th label of the row. The rules hide a panel; none shows one.
 @function checked($n: "") {
   $label: if($n == "", "label", "label:nth-of-type(#{$n})");
-  @return "> #{$row}:first-child > #{$label} > input[type=radio]:checked, > :first-child #{$row} > #{$label} > input[type=radio]:checked";
+  @return "> #{$row}:first-child > #{$label} > #{$picked}, > :first-child #{$row} > #{$label} > #{$picked}";
 }
 
 @layer alloy.utilities {
