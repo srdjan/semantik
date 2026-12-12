@@ -603,6 +603,16 @@ test('optional table tags keep controls in their own cells and rows', () => {
   });
 });
 
+test('row groups close the preceding cells and rows when end tags are omitted', () => {
+  const html = `<table>
+<thead aria-busy="true"><tr><th data-hide="stacked">Name
+<tbody><tr><td><button>Edit</button><span data-skeleton="whole">Loading</span>
+<tbody aria-busy="true"><tr><td data-hide="stacked">Fees
+<tfoot><tr><td><a href="#">Total</a><span data-skeleton="whole">Loading</span>
+</table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
 test('a row in a nested table stays inside the outer cell', () => {
   const html = `<table><tbody><tr aria-busy="true"><td>
 <table><tr><td data-skeleton="whole">Preparing</td></tr></table>
@@ -645,16 +655,6 @@ test('data-show="focus" belongs in a search or on the button before the header s
 <search><button data-show="focus" aria-label="x">in search</button></search>
 <div data-show="hover">fine</div>`;
   const message = 'data-show="focus" is not inside search or a button directly before it';
-test('row groups close the preceding cells and rows when end tags are omitted', () => {
-  const html = `<table>
-<thead aria-busy="true"><tr><th data-hide="stacked">Name
-<tbody><tr><td><button>Edit</button><span data-skeleton="whole">Loading</span>
-<tbody aria-busy="true"><tr><td data-hide="stacked">Fees
-<tfoot><tr><td><a href="#">Total</a><span data-skeleton="whole">Loading</span>
-</table>`;
-  assert.deepEqual(checkDist({ 'a.html': html }), { code: 0, lines: NONE });
-});
-
   assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:5  ${message}`, `a.html:6  ${message}`, `a.html:7  ${message}`, ...P3]);
 });
 
@@ -750,6 +750,15 @@ test('script, style, textarea and title keep no markup', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:6  <button> has data-tooltip but no aria-label', ...P1]);
 });
 
+test('source lines count CR, CRLF and LF once each', () => {
+  const html = '<!-- hidden -->\r<p\r\nclass="first-error">\n</p>\r<button data-tooltip>';
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: [
+    'a.html:3  .first-error',
+    'a.html:5  <button> has data-tooltip but no aria-label',
+    ...P2,
+  ] });
+});
+
 test('comments, doctypes and stray end tags do not change the tree', () => {
   const html = `<!doctype html>
 <!-- <menu popover><p class="made-up">x</p></menu> -->
@@ -792,15 +801,6 @@ test('classes come from dist/alloy.css as well as from --css', () => {
 
 test('a string, a bracket, an escape or a ";" in parentheses keeps its text out of the class list', () => {
   const css = `.sa:lang(".fake-a"), .sb:lang('.fake-b') { color: red }
-test('source lines count CR, CRLF and LF once each', () => {
-  const html = '<!-- hidden -->\r<p\r\nclass="first-error">\n</p>\r<button data-tooltip>';
-  assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: [
-    'a.html:3  .first-error',
-    'a.html:5  <button> has data-tooltip but no aria-label',
-    ...P2,
-  ] });
-});
-
 .sc[x=.fake-c "xy"], .sd[x=.fake-d 'xy'], .se[x=.fake-e] { color: red }
 .sf"xy" { color: red }
 .sg\\{h, .sh { color: red }
