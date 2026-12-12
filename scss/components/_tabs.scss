@@ -10,12 +10,13 @@
 // The utilities block at the end holds every rule that hides a panel, so no
 // rule sets display to show one.
 $row: "[role='radiogroup']";
-$rows: ".tabs > #{$row}:first-child, .tabs > :first-child #{$row}, .tabs > nav:first-child, .tabs > :first-child nav";
+$radio-row: ":is(.tabs > #{$row}:first-child, .tabs > :first-child #{$row})";
+$rows: "#{$radio-row}, .tabs > nav:first-child, .tabs > :first-child nav";
 
 // The selectors of a tab: a label of a radio row and a link of a nav row. $radio
 // and $link are appended to each, so the two kinds share each rule.
 @function tab($radio: "", $link: $radio) {
-  @return ".tabs #{$row} > label#{$radio}, .tabs > nav:first-child > a#{$link}, .tabs > :first-child nav > a#{$link}";
+  @return "#{$radio-row} > label#{$radio}, .tabs > nav:first-child > a#{$link}, .tabs > :first-child nav > a#{$link}";
 }
 
 @layer alloy.components {
@@ -60,7 +61,7 @@ $rows: ".tabs > #{$row}:first-child, .tabs > :first-child #{$row}, .tabs > nav:f
       color: var(--color-text-primary);
     }
   }
-  #{tab(':has(> input:checked)', '[aria-current="page"]')} {
+  #{tab(':has(> input[type=radio]:checked)', '[aria-current="page"]')} {
     color: var(--ink-primary-1, var(--color-primary-1));
     border-bottom-color: var(--color-primary-1);
   }
@@ -76,7 +77,7 @@ $rows: ".tabs > #{$row}:first-child, .tabs > :first-child #{$row}, .tabs > nav:f
     #{tab()} {
       border-bottom-color: Canvas;
     }
-    #{tab(':has(> input:checked)', '[aria-current="page"]')} {
+    #{tab(':has(> input[type=radio]:checked)', '[aria-current="page"]')} {
       border-bottom-color: Highlight;
     }
   }
@@ -89,7 +90,7 @@ $rows: ".tabs > #{$row}:first-child, .tabs > :first-child #{$row}, .tabs > nav:f
 
   // The radio stays in the page for keyboards and screen readers, unseen,
   // over the whole label.
-  .tabs #{$row} > label > input {
+  #{$radio-row} > label > input[type="radio"] {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -104,7 +105,7 @@ $rows: ".tabs > #{$row}:first-child, .tabs > :first-child #{$row}, .tabs > nav:f
 // Tab n is the n-th label of the row. The rules hide a panel; none shows one.
 @function checked($n: "") {
   $label: if($n == "", "label", "label:nth-of-type(#{$n})");
-  @return "> #{$row} > #{$label} > input:checked, > :first-child #{$row} > #{$label} > input:checked";
+  @return "> #{$row}:first-child > #{$label} > input[type=radio]:checked, > :first-child #{$row} > #{$label} > input[type=radio]:checked";
 }
 
 @layer alloy.utilities {

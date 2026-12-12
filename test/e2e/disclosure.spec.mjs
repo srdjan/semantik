@@ -513,3 +513,17 @@ test.describe('search with the shell on the body', () => {
     expect(await scrollY(page)).toBe(0);
   });
 });
+
+test('radio options in a tab panel stay visible and independent of the tab row', async ({ page }) => {
+  await panel(page, 1).evaluate(el => el.insertAdjacentHTML('beforeend', `
+    <div role="radiogroup" aria-label="Terms">
+      <label><input type="radio" name="terms" checked>Today</label>
+      <label><input type="radio" name="terms">Tomorrow</label>
+    </div>`));
+  const today = page.getByRole('radio', { name: 'Today' });
+  await expect(today).toHaveCSS('opacity', '1');
+  await expect(today).toHaveCSS('width', '20px');
+  await today.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Tomorrow' })).toBeChecked();
+  await expect(panel(page, 1)).toBeVisible();
+});

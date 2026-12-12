@@ -1115,7 +1115,7 @@
     border: 1px solid var(--color-border-subtle);
     border-radius: 12px;
   }
-  .tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup], .tabs > nav:first-child, .tabs > :first-child nav {
+  :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]), .tabs > nav:first-child, .tabs > :first-child nav {
     display: flex;
     gap: var(--space-6);
     padding-inline: var(--space-5);
@@ -1124,10 +1124,10 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .tabs > [role=radiogroup]:first-child::-webkit-scrollbar, .tabs > :first-child [role=radiogroup]::-webkit-scrollbar, .tabs > nav:first-child::-webkit-scrollbar, .tabs > :first-child nav::-webkit-scrollbar {
+  :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup])::-webkit-scrollbar, .tabs > nav:first-child::-webkit-scrollbar, .tabs > :first-child nav::-webkit-scrollbar {
     display: none;
   }
-  .tabs [role=radiogroup] > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
+  :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
     display: block;
     position: relative;
     cursor: pointer;
@@ -1141,32 +1141,32 @@
     text-decoration: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    .tabs [role=radiogroup] > label:hover, .tabs > nav:first-child > a:hover, .tabs > :first-child nav > a:hover {
+    :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:hover, .tabs > nav:first-child > a:hover, .tabs > :first-child nav > a:hover {
       color: var(--color-text-primary);
     }
   }
-  .tabs [role=radiogroup] > label:has(> input:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
+  :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input[type=radio]:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
     color: var(--ink-primary-1, var(--color-primary-1));
     border-bottom-color: var(--color-primary-1);
   }
-  .tabs [role=radiogroup] > label:has(> input:focus-visible), .tabs > nav:first-child > a:focus-visible, .tabs > :first-child nav > a:focus-visible {
+  :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input:focus-visible), .tabs > nav:first-child > a:focus-visible, .tabs > :first-child nav > a:focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: -2px;
   }
   @media (forced-colors: active) {
-    .tabs [role=radiogroup] > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
+    :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
       border-bottom-color: Canvas;
     }
-    .tabs [role=radiogroup] > label:has(> input:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
+    :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input[type=radio]:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
       border-bottom-color: Highlight;
     }
   }
-  .tabs [role=radiogroup] > label > span, .tabs > nav:first-child > a > span, .tabs > :first-child nav > a > span {
+  :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label > span, .tabs > nav:first-child > a > span, .tabs > :first-child nav > a > span {
     margin-inline-start: var(--space-1);
     font-weight: 500;
     color: var(--color-text-muted);
   }
-  .tabs [role=radiogroup] > label > input {
+  :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label > input[type=radio] {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -1178,40 +1178,40 @@
   }
 }
 @layer alloy.utilities {
-  .tabs:has(> [role=radiogroup] > label > input:checked, > :first-child [role=radiogroup] > label > input:checked):not(:has(> [role=radiogroup] > label:nth-of-type(1) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(1) > input:checked)) > section:nth-of-type(1) {
+  .tabs:has(> [role=radiogroup]:first-child > label > input[type=radio]:checked, > :first-child [role=radiogroup] > label > input[type=radio]:checked):not(:has(> [role=radiogroup]:first-child > label:nth-of-type(1) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(1) > input[type=radio]:checked)) > section:nth-of-type(1) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(2) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(2) > input:checked)) > section:nth-of-type(2) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(2) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(2) > input[type=radio]:checked)) > section:nth-of-type(2) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(3) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(3) > input:checked)) > section:nth-of-type(3) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(3) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(3) > input[type=radio]:checked)) > section:nth-of-type(3) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(4) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(4) > input:checked)) > section:nth-of-type(4) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(4) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(4) > input[type=radio]:checked)) > section:nth-of-type(4) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(5) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(5) > input:checked)) > section:nth-of-type(5) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(5) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(5) > input[type=radio]:checked)) > section:nth-of-type(5) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(6) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(6) > input:checked)) > section:nth-of-type(6) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(6) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(6) > input[type=radio]:checked)) > section:nth-of-type(6) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(7) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(7) > input:checked)) > section:nth-of-type(7) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(7) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(7) > input[type=radio]:checked)) > section:nth-of-type(7) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(8) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(8) > input:checked)) > section:nth-of-type(8) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(8) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(8) > input[type=radio]:checked)) > section:nth-of-type(8) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(9) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(9) > input:checked)) > section:nth-of-type(9) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(9) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(9) > input[type=radio]:checked)) > section:nth-of-type(9) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(10) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(10) > input:checked)) > section:nth-of-type(10) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(10) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(10) > input[type=radio]:checked)) > section:nth-of-type(10) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(11) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(11) > input:checked)) > section:nth-of-type(11) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(11) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(11) > input[type=radio]:checked)) > section:nth-of-type(11) {
     display: none !important;
   }
-  .tabs:not(:has(> [role=radiogroup] > label:nth-of-type(12) > input:checked, > :first-child [role=radiogroup] > label:nth-of-type(12) > input:checked)) > section:nth-of-type(12) {
+  .tabs:not(:has(> [role=radiogroup]:first-child > label:nth-of-type(12) > input[type=radio]:checked, > :first-child [role=radiogroup] > label:nth-of-type(12) > input[type=radio]:checked)) > section:nth-of-type(12) {
     display: none !important;
   }
   .tabs > section:nth-of-type(n + 13) {
