@@ -570,3 +570,16 @@ test('an avatar clips a square profile picture to a circle', async ({ page }) =>
   expect(image.colorAt(20, 20)).toBe('rgb(255, 0, 0)');
   expect(image.colorAt(1, 1)).toBe('rgb(255, 255, 255)');
 });
+
+test('a skeleton hides the meter fill and the switch knob', async ({ page }) => {
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <section id="busy" aria-busy="true" inert style="width:200px">
+      <meter value="0.5"></meter>
+      <input type="checkbox" role="switch" checked>
+    </section>`));
+  const meter = decodePng(await page.locator('#busy meter').screenshot());
+  const toggle = decodePng(await page.locator('#busy input').screenshot());
+  expect([meter.colorAt(50, 2), meter.colorAt(150, 2), toggle.colorAt(36, 12)]).toEqual([
+    'rgb(231, 231, 231)', 'rgb(231, 231, 231)', 'rgb(231, 231, 231)',
+  ]);
+});

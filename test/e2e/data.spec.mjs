@@ -328,3 +328,16 @@ test('two actions wrap inside a stacked cell without horizontal scrolling', asyn
     </div>`));
   expect(await page.locator('#actions').evaluate(el => el.scrollWidth)).toBe(340);
 });
+
+test('a skeleton keeps an opted-out subtree visible across whole blocks', async ({ page }) => {
+  await open(page, 1280);
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <section id="mixed" aria-busy="true" inert>
+      <div data-skeleton="whole"><b data-skeleton="none">Keep</b><i>Wait</i></div>
+      <div data-skeleton="none"><span data-skeleton="whole">Ready</span></div>
+    </section>`));
+  expect(await style(page, '#mixed b', 'visibility')).toBe('visible');
+  expect(await style(page, '#mixed i', 'visibility')).toBe('hidden');
+  expect(await style(page, '#mixed span', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  expect(await style(page, '#mixed span', 'color')).toBe('rgb(58, 64, 95)');
+});

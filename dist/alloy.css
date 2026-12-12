@@ -2213,16 +2213,26 @@
   [aria-busy=true][inert]:not(:has(*)),
   [aria-busy=true][inert] *:not(:has(*)):not([data-skeleton=none]):not([data-skeleton=none] *),
   [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar):not([data-skeleton=none], [data-skeleton=none] *), [aria-busy=true][inert][data-skeleton=whole],
-  [aria-busy=true][inert] [data-skeleton=whole] {
+  [aria-busy=true][inert] [data-skeleton=whole]:not([data-skeleton=none], [data-skeleton=none] *) {
     background-color: var(--skeleton-color) !important;
     background-image: none !important;
     border-color: transparent;
   }
+  [aria-busy=true][inert]:is(meter), [aria-busy=true][inert] meter:not([data-skeleton=none], [data-skeleton=none] *) {
+    --color-bg-sunken: var(--skeleton-color);
+    --color-primary-1: var(--skeleton-color);
+  }
+  [aria-busy=true][inert]:is(input)::before, [aria-busy=true][inert] input:not([data-skeleton=none], [data-skeleton=none] *)::before {
+    visibility: hidden;
+  }
   [aria-busy=true][inert] :is(td, th):not(:has(*)) {
     background-clip: content-box;
   }
-  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], .avatar, [data-skeleton=whole]):not([data-skeleton=none], [data-skeleton=none] *) *, [aria-busy=true][inert][data-skeleton=whole] * {
+  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], .avatar, [data-skeleton=whole]):not([data-skeleton=none], [data-skeleton=none] *) :not([data-skeleton=none], [data-skeleton=none] *), [aria-busy=true][inert][data-skeleton=whole] :not([data-skeleton=none], [data-skeleton=none] *) {
     visibility: hidden;
+  }
+  [aria-busy=true][inert] [data-skeleton=whole] [data-skeleton=none], [aria-busy=true][inert][data-skeleton=whole] [data-skeleton=none] {
+    visibility: visible;
   }
   [aria-busy=true][inert]:not(:has(*)):not(:is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar, .badge)),
   [aria-busy=true][inert] *:not(:has(*)):not(:is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar, .badge)) {

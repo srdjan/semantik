@@ -70,11 +70,20 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     *:not(:has(*)):not(#{$none}):not(#{$none} *),
     :is(#{$block})#{$masked},
     &#{$whole},
-    #{$whole} {
+    #{$whole}#{$masked} {
       background-color: var(--skeleton-color) !important;
       background-image: none !important;
       border-color: transparent;
     }
+    // The native meter paints its own track and fill above the background.
+    &:is(meter), meter#{$masked} {
+      --color-bg-sunken: var(--skeleton-color);
+      --color-primary-1: var(--skeleton-color);
+    }
+    &:is(input)::before, input#{$masked}::before {
+      visibility: hidden;
+    }
+
     // A table cell holding its text directly is a bar inside its padding, so
     // a row reads as separate bars rather than one solid strip.
     :is(td, th):not(:has(*)) {
@@ -83,9 +92,13 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
 
     // Inside a control or a whole block, the parts stay out of sight: the bar
     // is the control or the block.
-    :is(button, :is(a, span, label)[data-variant], .avatar, #{$whole})#{$masked} *,
-    &#{$whole} * {
+    :is(button, :is(a, span, label)[data-variant], .avatar, #{$whole})#{$masked} #{$masked},
+    &#{$whole} #{$masked} {
       visibility: hidden;
+    }
+    #{$whole} #{$none},
+    &#{$whole} #{$none} {
+      visibility: visible;
     }
 
     // Corners: a bar gets soft ones, unless it is a control, an avatar or a
