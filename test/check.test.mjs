@@ -458,6 +458,14 @@ test('braces inside expression strings do not start or end attributes', () => {
   });
 });
 
+test('multi-character strings and template literals can contain unmatched braces', () => {
+  const jsx = '<p title={format("open {")} className="after-string"></p>\n' +
+    '<p title={format(`open {`)} className="after-template"></p>';
+  assert.deepEqual(checkDist({ 'a.jsx': jsx }), {
+    code: 1, lines: ['a.jsx:1  .after-string', 'a.jsx:2  .after-template', ...P2],
+  });
+});
+
 test('unfinished attribute values consume the rest of the file', () => {
   const files = {
     'a.html': '<div data-tone="wrong-double',
@@ -661,6 +669,13 @@ test('row groups close the preceding cells and rows when end tags are omitted', 
 <tbody aria-busy="true"><tr><td data-hide="stacked">Fees
 <tfoot><tr><td><a href="#">Total</a><span data-skeleton="whole">Loading</span>
 </table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
+test('a table header closes a column group with an omitted end tag', () => {
+  const html = `<table><colgroup aria-busy="true"><col>
+<thead><tr><th><span data-skeleton="whole">Title</span>
+<tbody><tr><td>Item</table>`;
   assert.deepEqual(checkDist({ 'a.html': html }), { code: 0, lines: NONE });
 });
 

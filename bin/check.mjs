@@ -185,7 +185,7 @@ function parse(text, extension) {
   const html = extension === '.html' || extension === '.htm';
   const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
   const elements = [];
-  let current = { parent: null };
+  let current = {};
   let line = 1;
   let counted = 0;
   const lineAt = (index) => {
@@ -193,7 +193,7 @@ function parse(text, extension) {
     counted = index;
     return line;
   };
-  const tags = /<!--[\s\S]*?(?:-->|$)|<\/([a-zA-Z][\w:.-]*)[^>]*>?|<([a-zA-Z][\w:.-]*)/g;
+  const tags = /<!--[\s\S]*?(?:-->|$)|<\/([a-zA-Z][\w:.-]*)[^>]*|<([a-zA-Z][\w:.-]*)/g;
   let start;
   while ((start = tags.exec(text))) {
     if (start[1]) {
