@@ -293,7 +293,10 @@ function readAttributes(text, from, lineAt) {
 }
 
 const attrOf = (element, name) => element.attrs.find((attr) => attr.name === name);
-const below = (element) => element.children.flatMap((child) => child.scope === element.scope ? [child, ...below(child)] : []);
+function someBelow(element, matches) {
+  return element.children.some((child) =>
+    child.scope === element.scope && (matches(child) || someBelow(child, matches)));
+}
 function ancestor(element, tag) {
   for (let up = element.parent; up && up.scope === element.scope; up = up.parent) if (up.tag === tag) return up;
   return undefined;
@@ -329,7 +332,7 @@ function markupRules(element, report, byId) {
   if (tag === 'table' && attrOf(element, 'data-stack') && attrOf(element, 'role')?.value !== 'table') {
     report(element.line, 'table[data-stack] has no role="table"');
   }
-  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && below(element).some((inner) => attrOf(inner, 'data-skeleton'))) {
+  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && someBelow(element, (inner) => attrOf(inner, 'data-skeleton'))) {
     report(element.line, 'aria-busy="true" region has data-skeleton children but no inert');
   }
   const target = attrOf(element, 'popovertarget');
@@ -341,7 +344,7 @@ function markupRules(element, report, byId) {
     for (let up = element.parent; up; up = up.parent) inside ||= up === popover;
     if (!inside) report(element.line, `<${tag}> toggles the status popover #${target.value}: add popovertargetaction="show"`);
   }
-  if (['td', 'th'].includes(tag) && attrOf(element, 'data-hide')?.value === 'stacked' && below(element).some((inner) => ['button', 'a'].includes(inner.tag))) {
+  if (['td', 'th'].includes(tag) && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, (inner) => ['button', 'a'].includes(inner.tag))) {
     report(element.line, `${tag}[data-hide="stacked"] hides a button or link when the table stacks`);
   }
   const closeButton = tag === 'button' && element.parent.tag === 'header' && element.parent.children[element.parent.children.indexOf(element) + 1]?.tag === 'search';
@@ -353,7 +356,6 @@ function markupRules(element, report, byId) {
 function problemsIn(text, kit, kitNames, nativeTemplates) {
   const found = [];
   const report = (line, message) => found.push({ line, message });
-  // A template's contents share IDs and styles only within that template.
   const elements = parse(text, nativeTemplates);
   const scopes = new Map();
   for (const element of elements) {
@@ -381,7 +383,7 @@ function problemsIn(text, kit, kitNames, nativeTemplates) {
           const property = declaration.split(':')[0].trim();
           if (!property.startsWith('--')) report(line, `style sets ${property}, not a custom property`);
         }
-      } else {
+      } else if (name.startsWith('data-')) {
         const kitName = kitNames.find((candidate) => name.startsWith(candidate));
         if (kitName && kitName !== name) {
           report(line, `${name} starts with the kit attribute ${kitName}`);
