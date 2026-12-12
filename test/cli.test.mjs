@@ -96,17 +96,22 @@ test('skill --to a folder writes the skill there', () => {
   });
 });
 
-test('the installed skill contains the check reminder', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
-  try {
-    const result = runIn(dir, ['skill']);
-    assert.equal(result.code, 0);
-    assert.equal(readFileSync(join(dir, '.claude/skills/alloy-css/SKILL.md'), 'utf8'),
-      '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run `npx @srdjan/semantic check`.\nFix each problem that it reports.\n');
-  } finally {
-    rmSync(dir, { recursive: true });
-  }
-});
+for (const [folder, args] of [
+  ['.claude/skills/alloy-css', ['skill']],
+  ['my-skills', ['skill', '--to', 'my-skills']],
+  ['.', ['skill', '--to', '.']],
+]) {
+  test(`the installed skill in ${folder} contains the check reminder`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+    try {
+      assert.equal(runIn(dir, args).code, 0);
+      assert.equal(readFileSync(join(dir, folder, 'SKILL.md'), 'utf8'),
+        '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run `npx @srdjan/semantic check`.\nFix each problem that it reports.\n');
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+}
 
 test('installing over a custom skill leaves the skill and its reference intact', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
