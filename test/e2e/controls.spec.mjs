@@ -5,11 +5,11 @@
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test, expect } from '@playwright/test';
 import { decodePng } from '../support/png.mjs';
-import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
-const url = `file://${fixtures}2x/controls.html`;
+const url = pageUrl('controls');
 
 test.beforeEach(async ({ page }) => {
   await blockRemote(page);

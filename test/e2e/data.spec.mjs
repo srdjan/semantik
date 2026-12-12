@@ -4,11 +4,11 @@
 // test/fixtures/2x/data.html. Every evaluate is synchronous, because a promise
 // evaluate never settles in Firefox with JavaScript off.
 import { test, expect } from '@playwright/test';
-import { blockRemote, fixtures, openPage, pageOptions } from '../support/styles.mjs';
+import { blockRemote, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
-const url = `file://${fixtures}2x/data.html`;
+const url = pageUrl('data');
 
 test.beforeEach(async ({ page }) => {
   await blockRemote(page);

@@ -1,13 +1,13 @@
 // Behaviour of the layout primitives, the shell and the visibility hooks.
 // Expected values are literals from bfb1435:docs/plan.md sections 5.4, 7.9, 7.15 and 8.
 import { test, expect } from '@playwright/test';
-import { blockRemote, fixtures, injectStyle, openPage, pageOptions } from '../support/styles.mjs';
+import { blockRemote, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
 test.beforeEach(async ({ page }) => {
   await blockRemote(page);
-  await openPage(page, `file://${fixtures}2x/layout.html`);
+  await openPage(page, pageUrl('layout'));
 });
 
 // Flow "Hidden": hidden beats an unlayered page rule, for every primitive.

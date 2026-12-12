@@ -7,6 +7,7 @@ import {
   locators,
   openPage,
   pageOptions,
+  pageUrl,
   prependStyle,
   properties,
   readBoxes,
@@ -28,7 +29,7 @@ test('records the 1.x baseline', async ({ browser }, testInfo) => {
   for (const name of pages) {
     const entries = locators.filter((l) => l.page === name);
     const page = await context.newPage();
-    await openPage(page, `file://${fixtures}1x/${name}.html`);
+    await openPage(page, pageUrl(name, '1x'));
     const handles = await resolve(page, entries.map(({ key, v1 }) => ({ key, loc: v1 })));
 
     baseline[name] = {};
@@ -59,7 +60,7 @@ test('records the 1.x geometry', async ({ browser }, testInfo) => {
 
   const entries = locators.filter((l) => l.page === 'example' && !l.v1.pseudo);
   const page = await context.newPage();
-  await openPage(page, `file://${fixtures}1x/example.html`);
+  await openPage(page, pageUrl('example', '1x'));
   await prependStyle(page, iconBox);
   const handles = await resolve(page, entries.map(({ key, v1 }) => ({ key, loc: v1 })));
 

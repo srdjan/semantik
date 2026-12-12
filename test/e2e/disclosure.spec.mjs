@@ -5,11 +5,11 @@
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test, expect } from '@playwright/test';
 import { decodePng } from '../support/png.mjs';
-import { applyThemeFile, blockRemote, dist, fixtures, iconBox, injectStyle, openPage, pageOptions, prependStyle } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, iconBox, injectStyle, openPage, pageOptions, pageUrl, prependStyle } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
-const url = `file://${fixtures}2x/disclosure.html`;
+const url = pageUrl('disclosure');
 
 test.beforeEach(async ({ page }) => {
   await blockRemote(page);
@@ -374,7 +374,7 @@ test.describe('with forced colours', () => {
 
 // The header search as a popover (bfb1435:docs/ux-fix-plan.md, U8): the kit styles it, a page needs only markup.
 test.describe('search popover in the shell header', () => {
-  const popoverUrl = `file://${fixtures}2x/search-popover.html`;
+  const popoverUrl = pageUrl('search-popover');
   const opener = (page) => page.getByRole('button', { name: 'Search', exact: true });
   const closer = (page) => page.getByRole('button', { name: 'Close search', exact: true });
   const search = (page) => page.locator('header search');
@@ -490,7 +490,7 @@ test.describe('search popover in the shell header', () => {
 
 // Plan section 5.5 permits body class="shell". The page behind the open search must lock there too.
 test.describe('search with the shell on the body', () => {
-  const bodyUrl = `file://${fixtures}2x/shell-body.html`;
+  const bodyUrl = pageUrl('shell-body');
   const scrollY = (page) => page.evaluate(() => window.scrollY);
 
   test.beforeEach(async ({ page }) => {

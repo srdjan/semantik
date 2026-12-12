@@ -6,13 +6,13 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { rootPropertyNames } from '../support/tokens.mjs';
-import { applyThemeFile, blockRemote, dist, fixtures, fixtures1x, injectStyle, openPage, pageOptions, themes } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, fixtures1x, injectStyle, openPage, pageOptions, pageUrl, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
 test.beforeEach(async ({ page }) => {
   await blockRemote(page);
-  await openPage(page, `file://${fixtures}2x/foundations.html`);
+  await openPage(page, pageUrl('foundations'));
 });
 
 test('an unlayered page rule beats a kit rule', async ({ page }) => {
@@ -114,7 +114,7 @@ for (const { theme, href, names: count } of censusThemes) {
 
     const old = await page.context().newPage();
     await blockRemote(old);
-    await openPage(old, `file://${fixtures1x}components.html`);
+    await openPage(old, pageUrl('components', '1x'));
     await applyThemeFile(old, fixtures1x, href);
     const values1x = await read(old);
 

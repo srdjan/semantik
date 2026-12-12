@@ -2,7 +2,7 @@
 // Each text pair must reach 4.5:1.
 import { test, expect } from '@playwright/test';
 import { composite, contrastRatio, parseColor, round2 } from '../support/contrast.mjs';
-import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions, readToneColors, readTokenColors, themes } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, openPage, pageOptions, pageUrl, readToneColors, readTokenColors, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -85,7 +85,7 @@ for (const [theme, href] of Object.entries(themes)) {
   test.describe(theme, () => {
     test.beforeEach(async ({ page }) => {
       await blockRemote(page);
-      await openPage(page, `file://${fixtures}2x/foundations.html`);
+      await openPage(page, pageUrl('foundations'));
       await applyThemeFile(page, dist, href);
     });
 

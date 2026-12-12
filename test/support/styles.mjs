@@ -2,7 +2,7 @@
 // run conditions, the 29 properties, and the helpers that read computed styles.
 import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const fixtures = fileURLToPath(new URL('../fixtures/', import.meta.url));
 export const locators = JSON.parse(readFileSync(`${fixtures}locators.json`, 'utf8'));
@@ -83,11 +83,11 @@ export const iconBox =
   ".material-icons{font-family:'Material Icons';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;width:1em;height:1em;overflow:hidden}";
 
 // The file URL of the root example.html. Only example.spec.mjs reads it.
-export const exampleUrl = `file://${fileURLToPath(new URL('../../example.html', import.meta.url))}`;
+export const exampleUrl = new URL('../../example.html', import.meta.url).href;
 
-// The file URL of a 2.0 page in test/fixtures/2x/. The page `example` is the
-// frozen census copy of example.html at commit 46a8fca, not the root page.
-export const pageUrl = (name) => `file://${fixtures}2x/${name}.html`;
+// The file URL of a fixture page. The 2x `example` is the frozen census
+// copy of example.html at commit 46a8fca.
+export const pageUrl = (name, version = '2x') => pathToFileURL(`${fixtures}${version}/${name}.html`).href;
 
 // The box of each element in page coordinates. A synchronous evaluate.
 export const readBoxes = (page, handles) =>
