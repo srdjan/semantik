@@ -1067,6 +1067,47 @@ test('checking continues after an empty JSX style element', () => {
   assert.deepEqual(checkDist({ 'a.jsx': valid }), { code: 0, lines: NONE });
 });
 
+test('native templates have local styles and IDs in either document order', () => {
+  const template = `<template>
+<style>.inert-only{}</style>
+<p class="inert-only">Template</p>
+<div id="notice"></div>
+<button popovertarget="notice">No popover</button>
+<div id="local" popover="manual" role="alert"></div>
+<button popovertarget="local">Template alert</button>
+</template>`;
+  const live = `<button popovertarget="notice">Live alert</button>
+<div id="notice" popover="manual" role="status"></div>
+<p class="inert-only">Live</p>`;
+  assert.deepEqual(checkDist({ 'first.html': `${template}\n${live}`, 'last.html': `${live}\n${template}` }), {
+    code: 1,
+    lines: [
+      'first.html:7  <button> toggles the status popover #local: add popovertargetaction="show"',
+      'first.html:9  <button> toggles the status popover #notice: add popovertargetaction="show"',
+      'first.html:11  .inert-only',
+      'last.html:1  <button> toggles the status popover #notice: add popovertargetaction="show"',
+      'last.html:3  .inert-only',
+      'last.html:10  <button> toggles the status popover #local: add popovertargetaction="show"',
+      ...P6,
+    ],
+  });
+});
+
+test('native templates keep inert descendants out of live markup rules', () => {
+  const html = `<div aria-busy="true"><template><p data-skeleton="whole">Inert</p></template></div>
+<search><template><p data-show="focus">Inert</p></template></search>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:2  data-show="focus" is not inside search or a button directly before it', ...P1],
+  });
+});
+
+test('a Vue template and Svelte fragment can use their file styles', () => {
+  const vue = '<template><p class="framework-only">Vue</p></template>\n<style>.framework-only{}</style>';
+  const svelte = '<svelte:fragment><p class="framework-only">Svelte</p></svelte:fragment>\n<style>.framework-only{}</style>';
+  assert.deepEqual(checkDist({ 'a.vue': vue, 'a.svelte': svelte }), { code: 0, lines: NONE });
+});
+
 // A usage error goes to stderr with exit code 2, and nothing goes to stdout.
 function usageError(args) {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));

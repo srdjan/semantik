@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { BOOLEAN, FREE_TEXT, HINTS, PERMITTED_LISTS } from './vocabulary.mjs';
 
 const MARKUP = new Set(['.html', '.htm', '.erb', '.php', '.twig', '.jinja', '.j2', '.njk', '.hbs', '.liquid', '.vue', '.svelte', '.jsx', '.tsx', '.astro', '.heex', '.templ']);
+const FRAMEWORK_TEMPLATES = new Set(['.vue', '.svelte']);
 const SKIP_DIRS = new Set(['node_modules', 'vendor', 'dist', 'build']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
@@ -175,7 +176,7 @@ function impliedParent(current, tag) {
 
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
-function parse(text) {
+function parse(text, nativeTemplates) {
   const root = { parent: null, children: [] };
   const elements = [];
   let current = root;
@@ -210,7 +211,8 @@ function parse(text) {
       const elementLine = lineAt(i);
       const { attrs, end, selfClosing } = readAttributes(text, tagStart.lastIndex, lineAt);
       current = impliedParent(current, tag);
-      const element = { tag, attrs, line: elementLine, parent: current, children: [] };
+      const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
+      const element = { tag, attrs, line: elementLine, parent: current, children: [], scope };
       current.children.push(element);
       elements.push(element);
       position = end;
@@ -272,9 +274,9 @@ function readAttributes(text, from, lineAt) {
 }
 
 const attrOf = (element, name) => element.attrs.find((attr) => attr.name === name);
-const below = (element) => element.children.flatMap((child) => [child, ...below(child)]);
+const below = (element) => element.children.flatMap((child) => child.scope === element.scope ? [child, ...below(child)] : []);
 function ancestor(element, tag) {
-  for (let up = element.parent; up; up = up.parent) if (up.tag === tag) return up;
+  for (let up = element.parent; up && up.scope === element.scope; up = up.parent) if (up.tag === tag) return up;
   return undefined;
 }
 
@@ -329,20 +331,22 @@ function markupRules(element, report, byId) {
   }
 }
 
-function problemsIn(text, kit, kitNames) {
+function problemsIn(text, kit, kitNames, nativeTemplates) {
   const found = [];
   const report = (line, message) => found.push({ line, message });
-  // A page's own <style> block counts as defined, for that page.
-  const page = newVocabulary();
-  const elements = parse(text);
-  const byId = new Map();
+  // A template's contents share IDs and styles only within that template.
+  const elements = parse(text, nativeTemplates);
+  const scopes = new Map();
   for (const element of elements) {
+    if (!scopes.has(element.scope)) scopes.set(element.scope, { page: newVocabulary(), byId: new Map() });
+    const { page, byId } = scopes.get(element.scope);
     const id = attrOf(element, 'id')?.value;
     if (id && !byId.has(id)) byId.set(id, element);
+    if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }
-  for (const element of elements) if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   const seen = new Set();
   for (const element of elements) {
+    const { page, byId } = scopes.get(element.scope);
     for (const attr of element.attrs) {
       const { name, value, line } = attr;
       const plain = value !== null && !TEMPLATE.test(value);
@@ -419,7 +423,8 @@ function* files(path, named) {
 let problems = 0;
 for (const path of paths) {
   for (const file of files(path, true)) {
-    for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames)) {
+    const nativeTemplates = !FRAMEWORK_TEMPLATES.has(extname(file).toLowerCase());
+    for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, nativeTemplates)) {
       console.log(`${file}:${line}  ${message}`);
       problems++;
     }
