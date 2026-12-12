@@ -1205,6 +1205,17 @@ test('a row template inside a table cell can use its local styles', () => {
   assert.deepEqual(checkDist({ 'a.html': html }), { code: 0, lines: NONE });
 });
 
+test('a literal Svelte template isolates styles and IDs from live content', () => {
+  const html = `<template><style>.sample{color:red}</style><div id="notice" class="sample"></div></template>
+<div id="notice" popover="manual" role="status"></div>
+<button popovertarget="notice" class="sample">Show</button>`;
+  assert.deepEqual(checkDist({ 'page.svelte': html }), { code: 1, lines: [
+    'page.svelte:3  .sample',
+    'page.svelte:3  <button> toggles the status popover #notice: add popovertargetaction="show"',
+    ...P2,
+  ] });
+});
+
 test('a Vue template and Svelte fragment can use their file styles', () => {
   const vue = '<template><p class="framework-only">Vue</p></template>\n<style>.framework-only{}</style>';
   const svelte = '<svelte:fragment><p class="framework-only">Svelte</p></svelte:fragment>\n<style>.framework-only{}</style>';

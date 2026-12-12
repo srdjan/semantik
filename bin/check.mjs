@@ -18,7 +18,6 @@ import { fileURLToPath } from 'node:url';
 import { BOOLEAN, FREE_TEXT, HINTS, PERMITTED_LISTS } from './vocabulary.mjs';
 
 const MARKUP = new Set(['.html', '.htm', '.erb', '.php', '.twig', '.jinja', '.j2', '.njk', '.hbs', '.liquid', '.vue', '.svelte', '.jsx', '.tsx', '.astro', '.heex', '.templ']);
-const FRAMEWORK_TEMPLATES = new Set(['.vue', '.svelte']);
 const SKIP_DIRS = new Set(['node_modules', 'vendor', 'dist', 'build']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
@@ -186,7 +185,7 @@ function impliedParent(current, tag) {
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
 function parse(text, extension) {
-  const nativeTemplates = !FRAMEWORK_TEMPLATES.has(extension);
+  const nativeTemplates = extension !== '.vue';
   const html = extension === '.html' || extension === '.htm';
   const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
   const root = { parent: null, children: [] };
