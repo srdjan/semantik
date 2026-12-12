@@ -544,9 +544,11 @@ the user closes it.
 
 ### Table
 
-A `table` needs no class. A wide table goes in a `div` with `role="region"`,
-`aria-labelledby` and `tabindex="0"`. The region scrolls. With `data-stack`, the
-rows become cards when the region is narrower than 769px. A stacked table keeps
+A `table` needs no class. For a wide or stacked table, use a scrollable `div`
+with `role="region"`, `aria-labelledby` and `tabindex="0"`. Put the table directly
+inside this region. The kit uses this parent to measure the available width.
+With `data-stack`, rows become cards at a region width of 768px or less.
+Without the region, the table keeps its columns. A stacked table keeps
 its `role` attributes. In a stacked row, a `td` with `data-label` is a line of
 the card, with the label at the start. A `td` with `data-hide="stacked"` hides.
 A cell with a button or a link must not hide: give it `data-label` instead.
