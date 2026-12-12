@@ -56,17 +56,12 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     }
   }
 
-  // Focus: a medium grey edge, darker than hover, no colour and no glow, in
-  // place of the global outline (_base.scss). A text field matches
-  // :focus-visible on a click too, so the outline would double up with the
-  // edge; the edge (and the caret) is the indicator here. A brand that wants
-  // its colour sets --field-border-focus.
+  // The outline stays visible even when an error owns the border.
   @include on(":focus") {
-    outline: none;
     border-color: var(--field-border-focus, var(--color-border-strong));
   }
   // Forced colours give every border one colour, so the edge cannot show
-  // focus. The outline comes back.
+  // focus. Use the system text color for the outline.
   @media (forced-colors: active) {
     @include on(":focus-visible") {
       outline: 2px solid CanvasText;
@@ -186,8 +181,7 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
 
   // A field with no box of its own, for a field inside a designed container
   // (a segmented search pill, a chat composer): the container draws the edge,
-  // the background and the focus ring (with :focus-within), and the field only
-  // holds the text. After the select rule, so a bare select has no arrow.
+  // and the background. A bare select has no arrow.
   @include on('[data-variant="bare"]') {
     display: block;
     inline-size: 100%;
@@ -205,12 +199,6 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     opacity: 1; // for ios
     color: var(--color-text-muted);
   }
-  // The container shows focus instead.
-  @include on('[data-variant="bare"]:focus') {
-    outline: none;
-    box-shadow: none;
-  }
-
   // With a thumb: every size 8px taller, and 16px text, so a phone never
   // zooms into a field when it is tapped.
   @media (pointer: coarse) {

@@ -408,7 +408,7 @@ test.describe('a read-only field with focus', () => {
   test('an editable text field shows the same border with focus', async ({ page }) => {
     await page.locator('#rw-text').focus();
     await expect(page.locator('#rw-text')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
-    await expect(page.locator('#rw-text')).toHaveCSS('outline-style', 'none');
+    await expect(page.locator('#rw-text')).toHaveCSS('outline-style', 'solid');
   });
 });
 
@@ -520,4 +520,19 @@ test.describe('transitions and reduced motion', () => {
     await openRaw(page, 'no-preference');
     expect(await durations(page)).toEqual(['0.3s', '0.3s', '0.15s, 0.15s, 0.15s']);
   });
+});
+
+test('keyboard focus stays visible on an invalid field and a bare select', async ({ page }) => {
+  await page.locator('#email').evaluate(field => field.insertAdjacentHTML('afterend',
+    '<select data-variant="bare" aria-label="Terms"><option>Monthly</option></select>'));
+  await page.locator('#email-plain').press('Tab');
+  const email = page.locator('#email');
+  await expect(email).toBeFocused();
+  await expect(email).toHaveCSS('border-color', 'rgb(217, 38, 68)');
+  await expect(email).toHaveCSS('outline-width', '2px');
+  await expect(email).toHaveCSS('outline-color', 'rgb(54, 19, 134)');
+  await page.keyboard.press('Tab');
+  const select = page.getByRole('combobox', { name: 'Terms' });
+  await expect(select).toBeFocused();
+  await expect(select).toHaveCSS('outline-style', 'solid');
 });

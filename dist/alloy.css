@@ -576,7 +576,6 @@
     }
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):focus, select:focus, textarea:focus {
-    outline: none;
     border-color: var(--field-border-focus, var(--color-border-strong));
   }
   @media (forced-colors: active) {
@@ -677,10 +676,6 @@
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-variant=bare]::placeholder, select[data-variant=bare]::placeholder, textarea[data-variant=bare]::placeholder {
     opacity: 1;
     color: var(--color-text-muted);
-  }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-variant=bare]:focus, select[data-variant=bare]:focus, textarea[data-variant=bare]:focus {
-    outline: none;
-    box-shadow: none;
   }
   @media (pointer: coarse) {
     input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
