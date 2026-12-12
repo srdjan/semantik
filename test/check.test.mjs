@@ -1127,6 +1127,55 @@ test('is and where keep the subject type while has and ancestors use their own t
   assert.deepEqual(check({ 'a.html': html, 'extra.css': css }, '--css', 'extra.css'), expected);
 });
 
+test('escaped selector punctuation and quoted separators keep the element types', () => {
+  const css = String.raw`button:is(.a\,b\+c\[d[data-variant=escaped]) {}
+a[title='x]), + > ~;{.quoted'][data-tone=quoted] {}`;
+  const html = `<button class="a,b+c[d" data-variant="escaped"></button><a data-tone="quoted"></a>
+<div data-variant="escaped" data-tone="quoted" class="quoted"></div>`;
+  assert.deepEqual(check({ 'a.html': html, 'extra.css': css }, '--css', 'extra.css'), {
+    code: 1,
+    lines: [
+      'a.html:2  data-variant="escaped"  is not used on <div>',
+      'a.html:2  data-tone="quoted"  is not used on <div>',
+      'a.html:2  .quoted',
+      ...P3,
+    ],
+  });
+});
+
+test('an escaped line break keeps punctuation inside a CSS string', () => {
+  const css = String.raw`a[title='x\
+};{.quoted'][data-tone=continued] {}`;
+  const html = `<a data-tone="continued"></a>
+<div data-tone="continued" class="quoted"></div>`;
+  assert.deepEqual(check({ 'a.html': html, 'extra.css': css }, '--css', 'extra.css'), {
+    code: 1,
+    lines: ['a.html:2  data-tone="continued"  is not used on <div>', 'a.html:2  .quoted', ...P2],
+  });
+});
+
+test('comments preserve selector types and keep declaration text out of the class list', () => {
+  const css = `.wrapper { --sample: .from-value/**/; }
+button/**/[data-variant=commented] {}`;
+  const html = `<button data-variant="commented"></button>
+<div data-variant="commented" class="from-value"></div>`;
+  assert.deepEqual(check({ 'a.html': html, 'extra.css': css }, '--css', 'extra.css'), {
+    code: 1,
+    lines: ['a.html:2  data-variant="commented"  is not used on <div>', 'a.html:2  .from-value', ...P2],
+  });
+});
+
+test('selector arguments retain their type when they contain an escaped colon', () => {
+  const css = String.raw`p:is([data-variant=literal].ends\:has) {}
+p:has(data-fold[title]) {}`;
+  const html = `<p class="ends:has" data-variant="literal" data-fold></p>
+<div data-variant="literal"></div>`;
+  assert.deepEqual(check({ 'a.html': html, 'extra.css': css }, '--css', 'extra.css'), {
+    code: 1,
+    lines: ['a.html:1  data-fold  is not used on <p>', 'a.html:2  data-variant="literal"  is not used on <div>', ...P2],
+  });
+});
+
 test('typed selector alternatives must also match the outer host', () => {
   const html = `<style>
     .item:is(b[data-variant=bold], i[data-variant=italic]) {}

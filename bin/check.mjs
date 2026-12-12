@@ -36,34 +36,37 @@ const NAMED_REFERENCES = new Map([
 const WINDOWS_1252 = new TextDecoder('windows-1252');
 // A class name starts with a letter, _ or -, so .5rem isn't one.
 const CLASS = /\.(-?(?:[_a-zA-Z]|\\.)(?:\\.|[\w-])*)/g;
-const STRINGS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
-const ATTRIBUTE_SELECTORS = /\[(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\]"'])*\]/g;
+const NON_CLASS_TEXT = /\[(?:\\.|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\]"'\\])*\]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(\\.)/gs;
 const DATA_ATTRIBUTE = /^\s*(data-[\w-]+)\s*(?:([~|^$*]?)=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/i;
 const SELECTOR_ARGUMENTS = /:(?:is|where|has|not)$/;
 const LEADING_IS = /^:(?:is|where)\(([^()]*)\)/;
 const TYPE_NAME = /^[a-zA-Z][\w-]*/;
 // A type name, alone or with attribute selectors: a, a[data-variant].
 const TYPED = /^([a-zA-Z][\w-]*)(?:\[[^\]]*\])*$/;
-const CSS_TOKEN = /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\[\s\S]|[\s\S]/g;
+const CSS_TOKEN = /\/\*.*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|[\s,>+~()[\]{};]/gs;
+
+function* topLevel(text) {
+  let depth = 0;
+  let open;
+  for (const { 0: token, index } of text.matchAll(CSS_TOKEN)) {
+    if (token === '(' || token === '[') {
+      if (depth === 0) open = index;
+      depth++;
+    } else if (token === ')' || token === ']') {
+      depth--;
+      if (depth === 0) yield { token, index, open };
+    } else if (depth === 0) yield { token, index };
+  }
+}
 
 // Splits on a separator outside parentheses, brackets, strings and escapes.
 function splitTop(text, isSeparator) {
   const parts = [];
-  let depth = 0;
   let start = 0;
-  let quote = '';
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '\\') i++;
-    else if (quote) {
-      if (c === quote) quote = '';
-    } else if (c === '"' || c === "'") quote = c;
-    else if (c === '(' || c === '[') depth++;
-    else if (c === ')' || c === ']') depth--;
-    else if (depth === 0 && isSeparator(c)) {
-      parts.push(text.slice(start, i));
-      start = i + 1;
-    }
+  for (const { token, index } of topLevel(text)) {
+    if (!isSeparator(token)) continue;
+    parts.push(text.slice(start, index));
+    start = index + token.length;
   }
   parts.push(text.slice(start));
   return parts.map((part) => part.trim()).filter(Boolean);
@@ -71,26 +74,26 @@ function splitTop(text, isSeparator) {
 
 // The selectors of a stylesheet: the text before each "{". Declarations end
 // at ";" or "}", and at-rule preludes (@layer, @media) are not selectors.
-function selectorsIn(css) {
-  const found = [];
+function* selectorsIn(css) {
   let text = '';
+  let start = 0;
   let parens = 0;
-  for (const [token] of css.matchAll(CSS_TOKEN)) {
-    if (token.startsWith('/*')) continue;
-    if (token === '{') {
-      found.push(text.trim());
+  for (const { 0: token, index } of css.matchAll(CSS_TOKEN)) {
+    if (token.startsWith('/*')) {
+      text += css.slice(start, index);
+    } else if (token === '{') {
+      const selector = (text + css.slice(start, index)).trim();
+      if (selector && !selector.startsWith('@')) yield selector;
       text = '';
+    } else if (token === '}' || (token === ';' && parens <= 0)) {
+      text = '';
+    } else {
+      if (token === '(') parens++;
+      else if (token === ')') parens--;
       continue;
     }
-    if (token === '}' || (token === ';' && parens <= 0)) {
-      text = '';
-      continue;
-    }
-    if (token === '(') parens++;
-    else if (token === ')') parens--;
-    text += token;
+    start = index + token.length;
   }
-  return found.filter((selector) => selector && !selector.startsWith('@'));
 }
 
 // The element types a compound selector allows: its leading type name, or the
@@ -109,28 +112,18 @@ function scanCompound(compound, vocab, inherited) {
   const own = typesOf(compound);
   const types = !inherited || inherited.includes('*') ? own
     : own.includes('*') ? inherited : own.filter((type) => inherited.includes(type));
-  let depth = 0;
-  let open = 0;
-  let quote = '';
-  for (let i = 0; i < compound.length; i++) {
-    const c = compound[i];
-    if (c === '\\') i++;
-    else if (quote) {
-      if (c === quote) quote = '';
-    } else if (c === '"' || c === "'") quote = c;
-    else if (c === '(' || c === '[') {
-      if (depth++ === 0) open = i;
-    } else if ((c === ')' || c === ']') && --depth === 0) {
-      const inner = compound.slice(open + 1, i);
-      if (c === ']') addAttribute(inner, types, vocab);
-      else if (SELECTOR_ARGUMENTS.test(compound.slice(0, open))) scanList(inner, vocab, compound.slice(0, open).endsWith(':has') ? undefined : types);
+  for (const { token, index, open } of topLevel(compound)) {
+    if (token === ']') addAttribute(compound.slice(open + 1, index), types, vocab);
+    else if (token === ')') {
+      const prefix = compound.slice(0, open);
+      if (SELECTOR_ARGUMENTS.test(prefix)) scanList(compound.slice(open + 1, index), vocab, prefix.endsWith(':has') ? undefined : types);
     }
   }
 }
 
 function scanList(list, vocab, inherited) {
   for (const selector of splitTop(list, (c) => c === ',')) {
-    const parts = splitTop(selector, (c) => /[\s>+~]/.test(c));
+    const parts = splitTop(selector, (token) => /^[\s>+~]/.test(token));
     parts.forEach((part, i) => scanCompound(part, vocab, i === parts.length - 1 ? inherited : undefined));
   }
 }
@@ -159,7 +152,7 @@ const newVocabulary = () => ({ classes: new Set(), types: new Map(), values: new
 function readCss(css, vocab) {
   for (const selector of selectorsIn(css)) {
     scanList(selector, vocab);
-    const plain = selector.replace(ATTRIBUTE_SELECTORS, '').replace(STRINGS, '');
+    const plain = selector.replace(NON_CLASS_TEXT, '$1');
     for (const [, name] of plain.matchAll(CLASS)) vocab.classes.add(name.replace(/\\(.)/g, '$1'));
   }
   return vocab;
