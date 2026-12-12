@@ -105,9 +105,10 @@
     border-inline-end: 1px solid var(--color-border-default, var(--color-light-3));
   }
   // A faint wash of the text colour on odd rows: darker on light, lighter on
-  // dark.
+  // dark. Use stronger text on these fills to keep small text legible.
   :where(table[data-variant="striped"] tbody tr:nth-of-type(odd)) {
     background-color: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
+    small:not([data-tone]) { color: var(--color-text-secondary); }
   }
 
   // Hover is for a mouse only. A row that holds a link, a button or a form
@@ -118,6 +119,7 @@
     }
     tbody tr:has(a, button, input, select, textarea):hover {
       background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+      small:not([data-tone]) { color: var(--color-text-secondary); }
     }
   }
 

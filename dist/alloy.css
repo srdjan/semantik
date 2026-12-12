@@ -1924,12 +1924,18 @@
   :where(table[data-variant=striped] tbody tr:nth-of-type(odd)) {
     background-color: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
   }
+  :where(table[data-variant=striped] tbody tr:nth-of-type(odd)) small:not([data-tone]) {
+    color: var(--color-text-secondary);
+  }
   @media (hover: hover) and (pointer: fine) {
     td :is(button, a)[data-variant=ghost]:hover {
       color: var(--color-text-primary);
     }
     tbody tr:has(a, button, input, select, textarea):hover {
       background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+    }
+    tbody tr:has(a, button, input, select, textarea):hover small:not([data-tone]) {
+      color: var(--color-text-secondary);
     }
   }
   @container alloy-table (width <= 768px) {

@@ -1,7 +1,7 @@
 // Contrast census (bfb1435:docs/plan.md section 11.6, report in bfb1435:docs/reports/contrast.md).
 // Each text pair must reach 4.5:1.
 import { test, expect } from '@playwright/test';
-import { contrastRatio, round2 } from '../support/contrast.mjs';
+import { composite, contrastRatio, parseColor, round2 } from '../support/contrast.mjs';
 import { applyThemeFile, blockRemote, dist, fixtures, openPage, pageOptions, readToneColors, readTokenColors, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
@@ -107,6 +107,26 @@ for (const [theme, href] of Object.entries(themes)) {
       const ring = await close.evaluate(el => getComputedStyle(el).outlineColor);
       const surface = await page.locator('#toast').evaluate(el => getComputedStyle(el).backgroundColor);
       expect(contrastRatio(ring, surface)).toBeGreaterThanOrEqual(3);
+    });
+
+    test('muted text on a striped card row stays legible through hover', async ({ page }) => {
+      await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+        <article class="card" id="ledger"><table data-variant="striped"><tbody>
+          <tr><td><small>Reference</small></td><td><a href="#details">Details</a></td></tr>
+        </tbody></table></article>`));
+      const row = page.locator('#ledger tr');
+      const ratio = async () => {
+        const [text, tint, card] = await row.evaluate(el => [
+          getComputedStyle(el.querySelector('small')).color,
+          getComputedStyle(el).backgroundColor,
+          getComputedStyle(el.closest('article')).backgroundColor,
+        ]);
+        const { r, g, b } = composite(parseColor(tint), parseColor(card));
+        return contrastRatio(text, `rgb(${r}, ${g}, ${b})`);
+      };
+      expect(await ratio()).toBeGreaterThanOrEqual(4.5);
+      await row.hover();
+      expect(await ratio()).toBeGreaterThanOrEqual(4.5);
     });
 
     test('every text pair reaches 4.5:1', async ({ page }) => {
