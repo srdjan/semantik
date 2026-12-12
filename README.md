@@ -29,8 +29,9 @@ file `scss/alloy.scss`.
 
 To see the example and the test pages, run `deno task dev` and open
 http://localhost:8080. The home page lists the HTML pages it finds outside
-dependency and hidden folders. The task rebuilds `dist/` when a file in `scss/`
-changes.
+dependency and hidden folders. It omits `reports/`, `demos/approval/`,
+`demos/context-audit/blind-artifacts/` and `demos/gif/frame.html`. You can still
+open these pages by URL. The task rebuilds `dist/` when a file in `scss/` changes.
 
 ## A first page
 

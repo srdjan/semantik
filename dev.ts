@@ -1,11 +1,17 @@
-// `deno task dev` runs this server. The home page links every HTML page in the
-// repository in one list, with the pages of the gitignored demos/ folder last.
+// `deno task dev` runs this server. The home page lists HTML pages, with pages
+// from the gitignored demos/ folder last.
 // Every other path is a file of the repository.
 import { serveDir } from '@std/http/file-server';
 import { walk } from '@std/fs/walk';
 
-// node_modules and the dot folders (.git, .stryker-tmp) hold no page to test.
-const skip = [/node_modules/, /(^|\/)\.\w/];
+const skip = [
+  /node_modules/,
+  /(^|\/)\.\w/,
+  /^reports$/,
+  /^demos\/approval$/,
+  /^demos\/context-audit\/blind-artifacts$/,
+  /^demos\/gif\/frame\.html$/,
+];
 
 const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
