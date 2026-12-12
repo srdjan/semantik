@@ -236,9 +236,10 @@ function parse(text, extension) {
 function decodeAttribute(value) {
   return value.replace(REFERENCE, (reference, number, name) => {
     if (name) return NAMED_REFERENCES.get(name) ?? reference;
-    const code = /^x/i.test(number) ? parseInt(number.slice(1), 16) : Number(number);
+    // The leading zero makes x41 and X41 hexadecimal. Decimal digits stay decimal.
+    const code = Number('0' + number);
     if (!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return '\ufffd';
-    if (code >= 0x80 && code <= 0x9f) return WINDOWS_1252.decode(Uint8Array.of(code));
+    if (code <= 0x9f) return WINDOWS_1252.decode(Uint8Array.of(code));
     return String.fromCodePoint(code);
   });
 }
@@ -306,13 +307,13 @@ function checkValue(name, value, tag, kit, page) {
     return BOOLEAN.includes(name) && value ? `${name}="${value}"  takes no value` : undefined;
   }
   const known = kit.values.get(name);
-  if (!known) return undefined;
   const parts = PERMITTED_LISTS[name]?.includes(value) ? value.split(' ') : [value];
   const extra = page.values.get(name);
-  const typesByPart = parts.map((part) => [known.get(part), extra?.get(part)].filter(Boolean));
-  if (typesByPart.some((sets) => !sets.length)) return `${name}="${value}"  is not in the vocabulary`;
-  const styled = typesByPart.every((sets) => sets.some((types) => types.has('*') || types.has(tag)));
-  return styled ? undefined : `${name}="${value}"  is not used on <${tag}>`;
+  for (const part of parts) {
+    const types = [known.get(part), extra?.get(part)].filter(Boolean);
+    if (!types.length) return `${name}="${value}"  is not in the vocabulary`;
+    if (!types.some((set) => set.has('*') || set.has(tag))) return `${name}="${value}"  is not used on <${tag}>`;
+  }
 }
 
 // What the markup rules say about one element.
@@ -369,7 +370,7 @@ function problemsIn(text, kit, kitNames, extension) {
       const { name, value, line, dynamic } = attr;
       const plain = value !== null && !dynamic;
       if ((name === 'class' || name === 'classname') && plain) {
-        for (const className of value.split(/[\t\n\f\r ]+/).filter(Boolean)) {
+        for (const [className] of value.matchAll(/[^\t\n\f\r ]+/g)) {
           if (kit.classes.has(className) || page.classes.has(className) || seen.has(`${line} ${className}`)) continue;
           seen.add(`${line} ${className}`);
           const hint = HINTS.find(([pattern]) => pattern.test(className))?.[1];
@@ -381,7 +382,7 @@ function problemsIn(text, kit, kitNames, extension) {
           const property = declaration.split(':')[0].trim();
           if (!property.startsWith('--')) report(line, `style sets ${property}, not a custom property`);
         }
-      } else if (name.startsWith('data-')) {
+      } else {
         const kitName = kitNames.find((candidate) => name.startsWith(candidate));
         if (kitName && kitName !== name) {
           report(line, `${name} starts with the kit attribute ${kitName}`);
