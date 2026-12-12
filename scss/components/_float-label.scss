@@ -31,8 +31,7 @@
     transition: inset-block-start 0.15s ease, font-size 0.15s ease, line-height 0.15s ease;
   }
   .float-label > :focus + label,
-  .float-label > :not(:placeholder-shown) + label,
-  .float-label > select + label {
+  .float-label > :not(:placeholder-shown) + label {
     inset-block-start: 6px;
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);

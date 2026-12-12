@@ -544,6 +544,14 @@ test('an accessible name does not squeeze visible text into an icon square', asy
   expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
+test('listboxes have no dropdown arrow', async ({ page }) => {
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <select multiple aria-label="Regions"><option>East</option></select>
+    <select size="3" aria-label="Countries"><option>France</option></select>`));
+  const backgrounds = await page.getByRole('listbox').evaluateAll(boxes => boxes.map(box => getComputedStyle(box).backgroundImage));
+  expect(backgrounds).toEqual(['none', 'none']);
+});
+
 test('an avatar button keeps its round shape and centered icon', async ({ page }) => {
   await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
     <button class="avatar" aria-label="Profile"><i class="material-icons" aria-hidden="true">A</i></button>`));

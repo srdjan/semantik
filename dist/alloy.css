@@ -634,14 +634,14 @@
   input[type=number]:focus::-webkit-outer-spin-button {
     opacity: 1;
   }
-  select {
+  select:where(:not([multiple])):where(:not([size]), [size="1"], [size="0"]) {
     appearance: none;
     background-image: var(--field-arrow);
     background-repeat: no-repeat;
     background-position: right 8px center;
     padding-inline-end: 28px;
   }
-  select:dir(rtl) {
+  select:where(:not([multiple])):where(:not([size]), [size="1"], [size="0"]):dir(rtl) {
     background-position: left 8px center;
   }
   input:where([type=date], [type=datetime-local], [type=month], [type=week], [type=time]) {
@@ -963,8 +963,7 @@
     transition: inset-block-start 0.15s ease, font-size 0.15s ease, line-height 0.15s ease;
   }
   .float-label > :focus + label,
-  .float-label > :not(:placeholder-shown) + label,
-  .float-label > select + label {
+  .float-label > :not(:placeholder-shown) + label {
     inset-block-start: 6px;
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
