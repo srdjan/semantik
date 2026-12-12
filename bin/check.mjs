@@ -285,19 +285,23 @@ function checkValue(name, value, tag, kit, page) {
     return BOOLEAN.includes(name) && value ? `${name}="${value}"  takes no value` : undefined;
   }
   const known = kit.values.get(name);
-  if (!known || PERMITTED_LISTS[name]?.includes(value)) return undefined;
-  const kitTypes = known.get(value);
-  const pageTypes = page.values.get(name)?.get(value);
-  if (!kitTypes && !pageTypes) return `${name}="${value}"  is not in the vocabulary`;
-  const styled = [kitTypes, pageTypes].some((types) => types?.has('*') || types?.has(tag));
+  if (!known) return undefined;
+  const parts = PERMITTED_LISTS[name]?.includes(value) ? value.split(' ') : [value];
+  const extra = page.values.get(name);
+  const typesByPart = parts.map((part) => [known.get(part), extra?.get(part)].filter(Boolean));
+  if (typesByPart.some((sets) => !sets.length)) return `${name}="${value}"  is not in the vocabulary`;
+  const styled = typesByPart.every((sets) => sets.some((types) => types.has('*') || types.has(tag)));
   return styled ? undefined : `${name}="${value}"  is not used on <${tag}>`;
 }
 
 // What the markup rules say about one element.
 function markupRules(element, report, byId) {
   const { tag } = element;
-  const labelled = ['aria-label', ':aria-label', 'v-bind:aria-label'].some((name) => attrOf(element, name));
-  if (attrOf(element, 'data-tooltip') && !labelled) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
+  if (attrOf(element, 'data-tooltip') && !attrOf(element, ':aria-label') && !attrOf(element, 'v-bind:aria-label')) {
+    const label = attrOf(element, 'aria-label');
+    if (!label) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
+    else if (!label.value?.trim()) report(element.line, `<${tag}> has data-tooltip but aria-label is blank`);
+  }
   if (element.parent.tag === 'menu' && attrOf(element.parent, 'popover') && !['li', 'script', 'template'].includes(tag)) {
     report(element.line, `<${tag}> in menu[popover] is not li`);
   }

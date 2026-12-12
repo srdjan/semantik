@@ -374,6 +374,22 @@ test('data-placement takes up, end, or exactly "up end"', () => {
   ]);
 });
 
+test('combined tooltip placement uses the distribution host rules', () => {
+  const html = `<img alt="Download" data-placement="up end">
+<button aria-label="Download" data-tooltip data-placement="up end">1</button>
+<a href="#" aria-label="Download" data-tooltip data-placement="up end">2</a>
+<dialog data-placement="end">3</dialog>
+<dialog data-placement="up end">4</dialog>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  data-placement="up end"  is not used on <img>',
+      'a.html:5  data-placement="up end"  is not used on <dialog>',
+      ...P2,
+    ],
+  });
+});
+
 test('boolean attributes take no value, free-text and value-less attributes take any', () => {
   const html = `<table data-stack role="table"></table>
 <table data-stack="" role="table"></table>
@@ -430,6 +446,26 @@ test('data-tooltip needs an aria-label', () => {
 <button data-tooltip="Save" aria-label="Save">S</button>
 <a href="/x" data-tooltip aria-label="Go">G</a>`;
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  <button> has data-tooltip but no aria-label', ...P1]);
+});
+
+test('tooltip labels allow dynamic values and reject static blanks', () => {
+  const html = `<button data-tooltip aria-label="">1</button>
+<button data-tooltip aria-label="   ">2</button>
+<button data-tooltip aria-label>3</button>
+<button data-tooltip aria-label="{{ name }}">4</button>
+<button data-tooltip aria-label={name}>5</button>
+<button data-tooltip aria-label="Download">6</button>
+<button data-tooltip :aria-label="name">7</button>
+<button data-tooltip v-bind:aria-label="name">8</button>`;
+  assert.deepEqual(checkDist({ 'a.vue': html }), {
+    code: 1,
+    lines: [
+      'a.vue:1  <button> has data-tooltip but aria-label is blank',
+      'a.vue:2  <button> has data-tooltip but aria-label is blank',
+      'a.vue:3  <button> has data-tooltip but aria-label is blank',
+      ...P3,
+    ],
+  });
 });
 
 test('a button that toggles a status popover needs popovertargetaction', () => {

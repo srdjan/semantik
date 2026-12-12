@@ -3,7 +3,7 @@
 
 export const FREE_TEXT = ['data-tooltip', 'data-label'];
 export const BOOLEAN = ['data-stack', 'data-fold'];
-// A list of values on separate axes. Every other list is rejected.
+// The combined placement needs a host that supports both values.
 export const PERMITTED_LISTS = { 'data-placement': ['up end'] };
 
 // [anchored pattern, hint]. The first match wins, so exact names come before
