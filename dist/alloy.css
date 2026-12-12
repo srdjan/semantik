@@ -505,7 +505,8 @@
     padding-inline: var(--space-6);
   }
   :is(button, a[data-variant])[aria-label]:has(> .material-icons:only-child) {
-    inline-size: var(--control-h);
+    min-inline-size: var(--control-h);
+    inline-size: max-content;
     block-size: var(--control-h);
     padding: 0;
     border-radius: var(--radius-8);

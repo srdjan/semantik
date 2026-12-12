@@ -536,3 +536,10 @@ test('keyboard focus stays visible on an invalid field and a bare select', async
   await expect(select).toBeFocused();
   await expect(select).toHaveCSS('outline-style', 'solid');
 });
+
+test('an accessible name does not squeeze visible text into an icon square', async ({ page }) => {
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend',
+    '<button aria-label="Download invoice"><i class="material-icons" aria-hidden="true">download</i>Download</button><button>Next</button>'));
+  const button = page.getByRole('button', { name: 'Download invoice', exact: true });
+  expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
