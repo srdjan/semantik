@@ -169,11 +169,33 @@ test('the New invoice dialog footer has Save draft and Create invoice', async ({
   await expect(page.locator('#new-invoice footer button[type="submit"]')).toHaveText(['Save draft', 'Create invoice']);
 });
 
-test('a rate of 95.50 is valid', async ({ page }) => {
+test('Create invoice validates the form and accepts a fractional rate', async ({ page }) => {
+  await openExample(page, 375, 812);
+  await page.getByRole('button', { name: 'New invoice', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const create = dialog.getByRole('button', { name: 'Create invoice' });
+  await create.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Client', { exact: true })).toBeFocused();
+  await dialog.getByLabel('Client', { exact: true }).selectOption({ label: 'Brightline Studio' });
+  await dialog.getByLabel('Work').fill('Brand guidelines');
+  await dialog.getByLabel('Rate ($)').fill('95.50');
+  await create.click();
+  await expect(dialog).toBeHidden();
+  expect(await page.locator('#new-invoice').evaluate(el => el.returnValue)).toBe('create');
+});
+
+test('Save draft bypasses validation only when enabled', async ({ page }) => {
   await openExample(page, 1280);
   await page.getByRole('button', { name: 'New invoice', exact: true }).click();
-  await page.locator('#rate').fill('95.5');
-  expect(await page.locator('#rate').evaluate((el) => el.validity.valid)).toBe(true);
+  const draft = page.getByRole('button', { name: 'Save draft' });
+  await draft.evaluate(button => button.disabled = true);
+  await draft.click({ force: true });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await draft.evaluate(button => button.disabled = false);
+  await draft.click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await page.locator('#new-invoice').evaluate(el => el.returnValue)).toBe('draft');
 });
 
 test('the page title names Ledger as a semantic example', async ({ page }) => {
