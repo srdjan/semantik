@@ -281,3 +281,15 @@ test('a cell with data-hide="stacked" stays in a table without data-stack at 375
   await open(page, 375);
   expect(await style(page, '#plain-hide-cell', 'display')).toBe('table-cell');
 });
+
+test('a skeleton keeps nested headings and opted-out images visible', async ({ page }) => {
+  await open(page, 1280);
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', `
+    <section id="loading" aria-busy="true" inert>
+      <div><h2 data-skeleton="none">Heading</h2><p>Loading</p></div>
+      <svg data-skeleton="none" width="20" height="20"><circle r="10"/></svg>
+    </section>`));
+  await expect(page.locator('#loading h2')).toHaveCSS('color', 'rgb(58, 64, 95)');
+  await expect(page.locator('#loading svg')).toBeVisible();
+  await expect(page.locator('#loading p')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+});

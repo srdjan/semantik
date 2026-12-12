@@ -2159,6 +2159,9 @@
   }
 }
 @layer alloy.components {
+  :where([aria-busy=true][inert] :not([data-skeleton=none], [data-skeleton=none] *) > [data-skeleton=none]) {
+    color: var(--color-text-primary);
+  }
   @keyframes skeleton-pulse {
     from {
       opacity: 1;
@@ -2185,7 +2188,7 @@
   }
   [aria-busy=true][inert]:not(:has(*)),
   [aria-busy=true][inert] *:not(:has(*)):not([data-skeleton=none]):not([data-skeleton=none] *),
-  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar), [aria-busy=true][inert][data-skeleton=whole],
+  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar):not([data-skeleton=none], [data-skeleton=none] *), [aria-busy=true][inert][data-skeleton=whole],
   [aria-busy=true][inert] [data-skeleton=whole] {
     background-color: var(--skeleton-color) !important;
     background-image: none !important;
@@ -2194,20 +2197,18 @@
   [aria-busy=true][inert] :is(td, th):not(:has(*)) {
     background-clip: content-box;
   }
-  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], .avatar, [data-skeleton=whole]) *, [aria-busy=true][inert][data-skeleton=whole] * {
+  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], .avatar, [data-skeleton=whole]):not([data-skeleton=none], [data-skeleton=none] *) *, [aria-busy=true][inert][data-skeleton=whole] * {
     visibility: hidden;
   }
   [aria-busy=true][inert]:not(:has(*)):not(:is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar, .badge)),
   [aria-busy=true][inert] *:not(:has(*)):not(:is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar, .badge)) {
     border-radius: var(--radius-4);
   }
-  [aria-busy=true][inert] img {
+  [aria-busy=true][inert] img:not([data-skeleton=none], [data-skeleton=none] *) {
     object-fit: none;
     object-position: -99999px -99999px;
   }
-  [aria-busy=true][inert] video,
-  [aria-busy=true][inert] iframe,
-  [aria-busy=true][inert] svg {
+  [aria-busy=true][inert] :is(video, iframe, svg):not([data-skeleton=none], [data-skeleton=none] *) {
     visibility: hidden;
   }
   @media (prefers-reduced-motion: reduce) {

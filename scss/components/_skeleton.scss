@@ -17,6 +17,12 @@ $whole: "[data-skeleton='whole']";
 $block: "button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar";
 
 @layer alloy.components {
+  // A wrapper may pass transparent text to a kept child. A component with
+  // its own text colour still wins over this fallback.
+  :where(#{$region} :not(#{$none}, #{$none} *) > #{$none}) {
+    color: var(--color-text-primary);
+  }
+
   // The loading area breathes: it dims and comes back, every bar together.
   // One opacity animation on the outermost region, which the browser runs off
   // the main thread, however many bars it holds.
@@ -61,7 +67,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     // inside them.
     &:not(:has(*)),
     *:not(:has(*)):not(#{$none}):not(#{$none} *),
-    :is(#{$block}),
+    :is(#{$block}):not(#{$none}, #{$none} *),
     &#{$whole},
     #{$whole} {
       background-color: var(--skeleton-color) !important;
@@ -76,7 +82,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
 
     // Inside a control or a whole block, the parts stay out of sight: the bar
     // is the control or the block.
-    :is(button, :is(a, span, label)[data-variant], .avatar, #{$whole}) *,
+    :is(button, :is(a, span, label)[data-variant], .avatar, #{$whole}):not(#{$none}, #{$none} *) *,
     &#{$whole} * {
       visibility: hidden;
     }
@@ -91,13 +97,11 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
 
     // A picture is a bar too: the image is moved out of its own box, so the
     // bar behind it shows, at the same size. Video and frames just hide.
-    img {
+    img:not(#{$none}, #{$none} *) {
       object-fit: none;
       object-position: -99999px -99999px;
     }
-    video,
-    iframe,
-    svg {
+    :is(video, iframe, svg):not(#{$none}, #{$none} *) {
       visibility: hidden;
     }
   }
