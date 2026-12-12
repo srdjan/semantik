@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { check as checkFiles } from '../bin/check.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -911,6 +911,24 @@ test('menu[popover] needs the popover on the menu itself, and a header child bef
 
 // Files and options
 
+test('walks skip directory links, check linked files and continue after broken links', () => {
+  const named = run({ 'source/page.html': '<p class="made-up">', 'pages/z.html': '<p class="unknown-last">' }, () => {
+    symlinkSync('../source', 'pages/directory', 'dir');
+    symlinkSync('../source/page.html', 'pages/file.html', 'file');
+    symlinkSync('missing', 'pages/broken', 'file');
+    assert.deepEqual(resultOf(['pages']), {
+      code: 2,
+      stdout: 'pages/file.html:1  .made-up\npages/z.html:1  .unknown-last\n\n2 problems. Pass --css for your own stylesheet, or --allow for other classes.',
+      stderr: ['semantic check: cannot resolve pages/broken'],
+    });
+    mkdirSync('loop');
+    symlinkSync('self', 'loop/self', 'file');
+    assert.deepEqual(resultOf(['loop']), { code: 2, stdout: '', stderr: ['semantic check: cannot resolve loop/self'] });
+    return ['pages/directory'];
+  });
+  assert.deepEqual(named, { code: 1, lines: ['pages/directory/page.html:1  .made-up', ...P1] });
+});
+
 test('folders are walked, and only markup files outside the skipped folders count', () => {
   const bad = '<p class="made-up">x</p>';
   const files = {
@@ -1231,8 +1249,8 @@ test('class tokens split on all HTML ASCII whitespace', () => {
   assert.deepEqual(checkDist({ 'a.html': html }), { code: 1, lines: ['a.html:1  .made-up', ...P1] });
 });
 
-// A usage error goes to stderr with exit code 2, and nothing goes to stdout.
-function usageError(args) {
+// Capture both output streams, including diagnostics for incomplete scans.
+function resultOf(args) {
   const out = [];
   const err = [];
   const code = checkFiles(args, line => out.push(line), line => err.push(line));
@@ -1240,17 +1258,17 @@ function usageError(args) {
 }
 
 test('a usage error prints the reason and the usage to stderr and exits with code 2', () => {
-  assert.deepEqual(usageError(['missing.html']), { code: 2, stdout: '', stderr: ['semantic check: missing.html does not exist', USAGE] });
-  assert.deepEqual(usageError(['--css']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
-  assert.deepEqual(usageError(['--css', 'missing.css']), { code: 2, stdout: '', stderr: ['semantic check: missing.css does not exist', USAGE] });
-  assert.deepEqual(usageError(['--css', '.']), { code: 2, stdout: '', stderr: ['semantic check: . is a folder, not a stylesheet', USAGE] });
-  assert.deepEqual(usageError(['--allow']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
+  assert.deepEqual(resultOf(['missing.html']), { code: 2, stdout: '', stderr: ['semantic check: missing.html does not exist', USAGE] });
+  assert.deepEqual(resultOf(['--css']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
+  assert.deepEqual(resultOf(['--css', 'missing.css']), { code: 2, stdout: '', stderr: ['semantic check: missing.css does not exist', USAGE] });
+  assert.deepEqual(resultOf(['--css', '.']), { code: 2, stdout: '', stderr: ['semantic check: . is a folder, not a stylesheet', USAGE] });
+  assert.deepEqual(resultOf(['--allow']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
 });
 
 test('a second option cannot supply the value of the first', () => {
-  assert.deepEqual(usageError(['--allow', '--help']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
-  assert.deepEqual(usageError(['--css', '--allow', 'icon']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
-  assert.deepEqual(usageError(['--allow', '-h']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
+  assert.deepEqual(resultOf(['--allow', '--help']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
+  assert.deepEqual(resultOf(['--css', '--allow', 'icon']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
+  assert.deepEqual(resultOf(['--allow', '-h']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
 });
 
 test('native HTML tag names ignore case and raw text ends only at the matching end tag', () => {

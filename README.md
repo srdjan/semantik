@@ -218,7 +218,13 @@ node /path/to/semantic/bin/cli.mjs check templates/
 
 The checker reads HTML and template files. It prints each problem with its file
 and line, and it exits with code 1 when it finds a problem. A usage error, such
-as a path that does not exist, gives exit code 2. It reports these problems:
+as a path that does not exist, gives exit code 2.
+
+A folder scan checks linked files and skips linked folders. To scan a linked
+folder, give its path directly. If a link cannot be resolved during a scan,
+the checker reports its path, checks the remaining files and exits with code 2.
+
+The checker reports these problems:
 
 - A class that the kit does not define. For a 1.x class, the report gives the
   semantic replacement.

@@ -12,7 +12,7 @@
 // server knows what it becomes. A path that does not exist, or an option
 // without its value, exits 2. A problem exits 1.
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOLEAN, FREE_TEXT, HINTS, PERMITTED_LISTS } from './vocabulary.mjs';
@@ -403,11 +403,16 @@ function problemsIn(text, kit, kitNames, extension) {
 
 // A file that the command names is checked whatever its extension. A folder
 // walk checks the markup extensions only.
-function* files(path, named) {
-  if (statSync(path).isDirectory()) {
+function* files(path, named, unresolved) {
+  const info = named ? statSync(path) : lstatSync(path);
+  if (info.isSymbolicLink()) {
+    if (!existsSync(path)) return unresolved(path);
+    if (statSync(path).isDirectory()) return;
+  }
+  if (info.isDirectory()) {
     // Sorted, so the output order is the same on every file system.
     for (const entry of readdirSync(path).sort()) {
-      if (!SKIP_DIRS.has(entry) && !entry.startsWith('.')) yield* files(join(path, entry), false);
+      if (!SKIP_DIRS.has(entry) && !entry.startsWith('.')) yield* files(join(path, entry), false, unresolved);
     }
   } else if (named || MARKUP.has(extname(path).toLowerCase())) yield path;
 }
@@ -456,8 +461,13 @@ export function check(args, print = console.log, error = console.error) {
   for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
 
   let problems = 0;
+  let incomplete = false;
+  function unresolved(path) {
+    incomplete = true;
+    error(`semantic check: cannot resolve ${path}`);
+  }
   for (const path of paths) {
-    for (const file of files(path, true)) {
+    for (const file of files(path, true, unresolved)) {
       const extension = extname(file).toLowerCase();
       for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, extension)) {
         print(`${file}:${line}  ${message}`);
@@ -468,10 +478,8 @@ export function check(args, print = console.log, error = console.error) {
 
   if (problems) {
     print(`\n${problems} problem${problems === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
-    return 1;
-  }
-  print('No problems found.');
-  return 0;
+  } else if (!incomplete) print('No problems found.');
+  return incomplete ? 2 : problems ? 1 : 0;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = check(process.argv.slice(2));
