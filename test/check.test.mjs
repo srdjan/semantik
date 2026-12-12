@@ -1,7 +1,8 @@
-// Runs `semantic check` the way people do, on a few files in a temp folder. The
+// Run the checker on real files. The CLI suite verifies the process boundary. The
 // kit's own dist/alloy.css grows with each unit, so a rejection test uses only
 // values that the plan never defines.
 import { test } from 'node:test';
+import { check as checkFiles } from '../bin/check.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,13 +15,20 @@ const kit = fileURLToPath(new URL('./fixtures/check/kit.css', import.meta.url));
 
 function run(files, makeArgs) {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(dir, name)), { recursive: true });
-    writeFileSync(join(dir, name), text);
+  const cwd = process.cwd();
+  const output = [];
+  try {
+    process.chdir(dir);
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(dirname(name), { recursive: true });
+      writeFileSync(name, text);
+    }
+    const code = checkFiles(makeArgs(dir), (line) => output.push(line));
+    return { code, lines: output.join('\n').split('\n').map((line) => line.replace(`${dir}/`, '')) };
+  } finally {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true });
   }
-  const result = spawnSync(process.execPath, [cli, 'check', ...makeArgs(dir)], { encoding: 'utf8', cwd: dir });
-  rmSync(dir, { recursive: true });
-  return { code: result.status, lines: result.stdout.trimEnd().split('\n').map((line) => line.replace(`${dir}/`, '')) };
 }
 
 const check = (files, ...args) => run(files, (dir) => ['--css', kit, dir, ...args]);

@@ -152,3 +152,16 @@ test('a second skill run says Updated', () => {
 test('check finds no problem in example.html', () => {
   assert.deepEqual(runAtRoot('check', 'example.html'), { code: 0, stdout: ['No problems found.'], stderr: [''] });
 });
+
+test('check prints the file, line and summary on failure', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  try {
+    writeFileSync(join(dir, 'page.html'), '<p class="oops">One</p>');
+    const result = runIn(dir, ['check', 'page.html']);
+    assert.equal(result.code, 1);
+    assert.deepEqual(result.stdout, ['page.html:1  .oops', '', '1 problem. Pass --css for your own stylesheet, or --allow for other classes.']);
+    assert.deepEqual(result.stderr, ['']);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});

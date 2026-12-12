@@ -148,7 +148,7 @@ function addAttribute(text, types, vocab) {
   for (const type of types) byValue.get(value).add(type);
 }
 
-const newVocabulary = () => ({ classes: new Set(), types: new Map(), values: new Map() });
+const newVocabulary = (classes) => ({ classes: new Set(classes), types: new Map(), values: new Map() });
 
 // Reads a stylesheet into a vocabulary: its classes, its data attribute names
 // with the element types of their selectors, and each data value with the
@@ -375,7 +375,7 @@ function problemsIn(text, kit, kitNames, extension) {
       const plain = value !== null && !dynamic;
       if ((name === 'class' || name === 'classname') && plain) {
         for (const className of value.split(/[\t\n\f\r ]+/).filter(Boolean)) {
-          if (kit.classes.has(className) || page.classes.has(className) || allowed.has(className) || seen.has(`${line} ${className}`)) continue;
+          if (kit.classes.has(className) || page.classes.has(className) || seen.has(`${line} ${className}`)) continue;
           seen.add(`${line} ${className}`);
           const hint = HINTS.find(([pattern]) => pattern.test(className))?.[1];
           report(line, hint ? `.${className}  semantic: ${hint}` : `.${className}`);
@@ -401,42 +401,6 @@ function problemsIn(text, kit, kitNames, extension) {
   return found.sort((a, b) => a.line - b.line);
 }
 
-const args = process.argv.slice(2);
-const paths = [];
-const sheets = [join(dirname(fileURLToPath(import.meta.url)), '../dist/alloy.css')];
-// Google's Material icon font, which the docs and example.html load for
-// icons: its classes come from the font's own stylesheet, so they count as
-// known. Without this, the kit's own example failed its first check.
-const allowed = new Set(['material-icons', 'material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
-  'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp']);
-const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
-// A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
-function fail(reason) {
-  console.error(`semantic check: ${reason}\n${USAGE}`);
-  process.exit(2);
-}
-for (let i = 0; i < args.length; i++) {
-  const flag = args[i];
-  if (flag === '--css' || flag === '--allow') {
-    const value = args[++i];
-    if (!value || value.startsWith('--') || value === '-h') fail(flag === '--css' ? '--css needs a file' : '--allow needs a list of class names');
-    if (flag === '--css') sheets.push(value);
-    else for (const name of value.split(',')) allowed.add(name.trim());
-  } else if (flag === '--help' || flag === '-h') {
-    console.log(USAGE);
-    process.exit(0);
-  } else paths.push(flag);
-}
-if (!paths.length) paths.push('.');
-for (const path of [...sheets, ...paths]) if (!existsSync(path)) fail(`${path} does not exist`);
-for (const sheet of sheets) if (statSync(sheet).isDirectory()) fail(`${sheet} is a folder, not a stylesheet`);
-
-const kit = newVocabulary();
-const [kitSheet, ...extraSheets] = sheets;
-readCss(readFileSync(kitSheet, 'utf8'), kit);
-const kitNames = [...kit.types.keys()].sort((a, b) => b.length - a.length);
-for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
-
 // A file that the command names is checked whatever its extension. A folder
 // walk checks the markup extensions only.
 function* files(path, named) {
@@ -448,18 +412,58 @@ function* files(path, named) {
   } else if (named || MARKUP.has(extname(path).toLowerCase())) yield path;
 }
 
-let problems = 0;
-for (const path of paths) {
-  for (const file of files(path, true)) {
-    const extension = extname(file).toLowerCase();
-    for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, extension)) {
-      console.log(`${file}:${line}  ${message}`);
-      problems++;
+export function check(args, print = console.log) {
+  const paths = [];
+  const sheets = [join(dirname(fileURLToPath(import.meta.url)), '../dist/alloy.css')];
+  // Google's Material icon font, which the docs and example.html load for
+  // icons: its classes come from the font's own stylesheet, so they count as
+  // known. Without this, the kit's own example failed its first check.
+  const kit = newVocabulary(['material-icons', 'material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
+    'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp']);
+  const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
+  // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
+  function fail(reason) {
+    console.error(`semantic check: ${reason}\n${USAGE}`);
+    return 2;
+  }
+  for (let i = 0; i < args.length; i++) {
+    const flag = args[i];
+    if (flag === '--css' || flag === '--allow') {
+      const value = args[++i];
+      if (!value || value.startsWith('--') || value === '-h') return fail(flag === '--css' ? '--css needs a file' : '--allow needs a list of class names');
+      if (flag === '--css') sheets.push(value);
+      else for (const name of value.split(',')) kit.classes.add(name.trim());
+    } else if (flag === '--help' || flag === '-h') {
+      print(USAGE);
+      return 0;
+    } else paths.push(flag);
+  }
+  if (!paths.length) paths.push('.');
+  for (const path of [...sheets, ...paths]) if (!existsSync(path)) return fail(`${path} does not exist`);
+  for (const sheet of sheets) if (statSync(sheet).isDirectory()) return fail(`${sheet} is a folder, not a stylesheet`);
+
+  const [kitSheet, ...extraSheets] = sheets;
+  readCss(readFileSync(kitSheet, 'utf8'), kit);
+  const kitNames = [...kit.types.keys()].sort((a, b) => b.length - a.length);
+  for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
+
+  let problems = 0;
+  for (const path of paths) {
+    for (const file of files(path, true)) {
+      const extension = extname(file).toLowerCase();
+      for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, extension)) {
+        print(`${file}:${line}  ${message}`);
+        problems++;
+      }
     }
   }
+
+  if (problems) {
+    print(`\n${problems} problem${problems === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
+    return 1;
+  }
+  print('No problems found.');
+  return 0;
 }
 
-if (problems) {
-  console.log(`\n${problems} problem${problems === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
-  process.exitCode = 1;
-} else console.log('No problems found.');
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = check(process.argv.slice(2));

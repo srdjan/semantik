@@ -5,10 +5,8 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative } from "node:path";
 
-const here = dirname(fileURLToPath(import.meta.url));
 const [command, ...rest] = process.argv.slice(2);
 
 const usage = [
@@ -24,8 +22,8 @@ function fail(message) {
 }
 
 if (command === "check") {
-  process.argv = [process.argv[0], join(here, "check.mjs"), ...rest];
-  await import("./check.mjs");
+  const { check } = await import("./check.mjs");
+  process.exitCode = check(rest);
 } else if (command === "skill") {
   const [flag, folder, ...extra] = rest;
   if (flag !== undefined && flag !== "--to") {
