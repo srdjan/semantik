@@ -49,6 +49,7 @@ test('the toast after "Remind all 3" says that the reminders are sent, with no c
   await openExample(page, 1280);
   await page.locator('.tabs label', { hasText: 'Overdue' }).click();
   await page.getByRole('button', { name: 'Remind all 3' }).click();
+  expect(await toastOpen(page)).toBe(true);
   await expect(page.locator('#sent p')).toHaveText("Sent. You'll hear when a client opens a reminder.");
 });
 
@@ -335,7 +336,7 @@ test.describe('the header search from 769px', () => {
   });
 });
 
-test('open search stays usable in both directions across 769px', async ({ page }) => {
+test('open search stays usable in both directions across 769px', async ({ page, browserName }) => {
   await openExample(page, 768, 812);
   await opener(page).click();
   await page.setViewportSize({ width: 769, height: 812 });
@@ -347,7 +348,9 @@ test('open search stays usable in both directions across 769px', async ({ page }
   expect(await searchOpen(page)).toBe(true);
   expect(await searchBox(page)).toEqual([0, 0, 768, 812]);
   await page.setViewportSize({ width: 769, height: 812 });
-  await closer(page).press('Enter');
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab');
+  await expect(closer(page)).toBeFocused();
+  await page.keyboard.press('Enter');
   expect(await searchOpen(page)).toBe(false);
   await expect(opener(page)).toBeHidden();
   await expect(closer(page)).toBeHidden();

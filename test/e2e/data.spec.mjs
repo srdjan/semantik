@@ -192,7 +192,7 @@ test.describe('skeleton', () => {
   });
 
   test('with reduced motion the region holds still', async ({ page }) => {
-    await open(page, 1280);
+    await page.goto(url);
     expect(await style(page, '#sk-area', 'animation-name')).toBe('none');
   });
 

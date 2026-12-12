@@ -91,7 +91,7 @@ for (const [theme, href] of Object.entries(themes)) {
 
     const measure = async (page, pairs) => {
       const colors = await readTokenColors(page, [...new Set(pairs.flatMap(([a, b]) => [a, b]))]);
-      return pairs.map(([foreground, surface]) => round2(contrastRatio(colors[foreground], colors[surface])));
+      return pairs.map(([foreground, surface]) => contrastRatio(colors[foreground], colors[surface]));
     };
 
     test('the toast close ring contrasts with the inverse surface', async ({ page }) => {
@@ -146,7 +146,7 @@ for (const [theme, href] of Object.entries(themes)) {
     for (const tone of tones) {
       test(`--tone-fg on --tone-bg reaches 4.5:1 for ${tone}`, async ({ page }) => {
         const { foreground, background } = await readToneColors(page, tone);
-        expect(round2(contrastRatio(foreground, background))).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
       });
     }
 
@@ -154,20 +154,20 @@ for (const [theme, href] of Object.entries(themes)) {
     if (recorded[theme].length > 0) {
       test('the ratios that the 1.x source records are reproduced', async ({ page }) => {
         const ratios = await measure(page, recorded[theme]);
-        expect(recorded[theme].map(([foreground, surface], i) => [foreground, surface, ratios[i]])).toEqual(recorded[theme]);
+        expect(recorded[theme].map(([foreground, surface], i) => [foreground, surface, round2(ratios[i])])).toEqual(recorded[theme]);
       });
     }
 
     test('the focus ring and the checked state keep their measured ratios, each at least 3:1', async ({ page }) => {
       const ratios = await measure(page, nonText[theme]);
-      expect(nonText[theme].map(([foreground, surface], i) => [foreground, surface, ratios[i]])).toEqual(nonText[theme]);
+      expect(nonText[theme].map(([foreground, surface], i) => [foreground, surface, round2(ratios[i])])).toEqual(nonText[theme]);
       expect(ratios.filter((ratio) => ratio < 3)).toEqual([]);
     });
 
     if (notReproduced[theme].length > 0) {
       test('the ratios that the census does not reproduce keep their measured value', async ({ page }) => {
         const ratios = await measure(page, notReproduced[theme]);
-        expect(notReproduced[theme].map(([foreground, surface], i) => [foreground, surface, ratios[i]])).toEqual(
+        expect(notReproduced[theme].map(([foreground, surface], i) => [foreground, surface, round2(ratios[i])])).toEqual(
           notReproduced[theme].map(([foreground, surface, , measured]) => [foreground, surface, measured]),
         );
       });

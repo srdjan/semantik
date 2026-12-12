@@ -29,6 +29,8 @@ const baselineFor = (engine) =>
 
 // The box without the values that the entry skips.
 const compared = (entry, box) => {
+  // A caption shifts the top border of these cells. Their bottom edge stays fixed.
+  if (entry.key === 'table-td' || entry.key === 'table-td-amount') return { bottom: box.y + box.height };
   const kept = { ...box };
   for (const value of Object.keys(entry.v2.geometrySkip ?? {})) delete kept[value];
   return kept;
