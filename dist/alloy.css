@@ -1353,6 +1353,11 @@
   }
 }
 @layer alloy.utilities {
+  @media (width < 769px) {
+    .shell > header search[popover]:not(:popover-open) {
+      display: none !important;
+    }
+  }
   .shell > header button[data-show=focus]:not(:has(+ search:focus-within)) {
     display: none !important;
   }
@@ -1360,7 +1365,7 @@
     .shell > header button[data-show=focus],
     .shell > header > button:has(+ search[popover]:not(:popover-open)),
     .shell > header search[popover]:not(:popover-open) > button:first-child,
-    .shell > header search:not(:popover-open) > [data-show=focus] {
+    .shell > header search:not(:popover-open) [data-show=focus] {
       display: none !important;
     }
   }
@@ -1476,7 +1481,7 @@
   }
 }
 @layer alloy.utilities {
-  :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
+  [popover]:not(:popover-open, search, .shell > :is(nav, aside)) {
     display: none !important;
   }
 }
@@ -1782,11 +1787,6 @@
         transform: none;
       }
     }
-  }
-}
-@layer alloy.utilities {
-  [popover]:is([role=status], [role=alert]):not(:popover-open) {
-    display: none !important;
   }
 }
 @layer alloy.components {

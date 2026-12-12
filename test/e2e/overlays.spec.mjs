@@ -514,3 +514,16 @@ test('Tab skips a closed stack dialog before opening and after Escape', async ({
   await page.keyboard.press('Tab');
   await expect(page.locator('#next')).toBeFocused();
 });
+
+test('a manual popover with a layout class stays hidden until opened', async ({ page }) => {
+  await open(page, 375);
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <button popovertarget="tools">Tools</button>
+    <div id="tools" popover="manual" class="stack"><button>Print</button></div>`));
+  const tools = page.locator('#tools');
+  expect(await tools.isVisible()).toBe(false);
+  await button(page, 'Tools').click();
+  await expect(button(page, 'Print')).toBeVisible();
+  await button(page, 'Tools').click();
+  await expect(tools).toBeHidden();
+});

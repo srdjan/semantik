@@ -138,10 +138,10 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
   }
 }
 
-// The panel can carry a layout class that sets display. A closed panel is
-// hidden here, in the last layer (section 5.1), as the toast is.
+// Layout classes must not reveal closed panels, manual popovers or toasts.
+// The drawer and header search have their own inline breakpoints.
 @layer alloy.utilities {
-  #{$panel}:not(:popover-open) {
+  [popover]:not(:popover-open, search, .shell > :is(nav, aside)) {
     display: none !important;
   }
 }

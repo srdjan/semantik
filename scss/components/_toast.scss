@@ -69,11 +69,3 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
     }
   }
 }
-
-// The toast sets display, which beats the browser's own rule for a closed
-// popover. A closed toast is hidden here, in the last layer (section 5.1).
-@layer alloy.utilities {
-  #{$toast}:not(:popover-open) {
-    display: none !important;
-  }
-}

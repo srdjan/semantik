@@ -389,6 +389,24 @@ test.describe('search popover in the shell header', () => {
     await prependStyle(page, `@layer icons { ${iconBox} }`);
   });
 
+  test('a stacked mobile search stays out of the tab order while closed', async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await search(page).evaluate(el => el.classList.add('stack'));
+    expect(await search(page).isVisible()).toBe(false);
+    await opener(page).press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(page.getByRole('button', { name: 'Account' })).toBeFocused();
+    await opener(page).click();
+    await expect(closer(page)).toBeVisible();
+    await closer(page).click();
+    await expect(search(page)).toBeHidden();
+  });
+
+  test('the inline header search hides recent searches inside the form', async ({ page }) => {
+    await search(page).evaluate(el => el.querySelector('form').append(el.querySelector('[data-show]')));
+    await page.getByRole('searchbox').focus();
+    expect(await page.getByText('Recent searches').isVisible()).toBe(false);
+  });
+
   test('at 375px after a scroll a click on Search opens the search over the whole screen', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.evaluate(() => window.scrollTo(0, 2000));

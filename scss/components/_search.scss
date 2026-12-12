@@ -140,6 +140,12 @@
 }
 
 @layer alloy.utilities {
+  @media (width < 769px) {
+    .shell > header search[popover]:not(:popover-open) {
+      display: none !important;
+    }
+  }
+
   // The close button shows only below 769px, and only while the search holds
   // the focus. !important, because a page rule without a layer would show it
   // (bfb1435:docs/plan.md section 5.1).
@@ -153,7 +159,7 @@
     .shell > header button[data-show="focus"],
     .shell > header > button:has(+ search[popover]:not(:popover-open)),
     .shell > header search[popover]:not(:popover-open) > button:first-child,
-    .shell > header search:not(:popover-open) > [data-show="focus"] {
+    .shell > header search:not(:popover-open) [data-show="focus"] {
       display: none !important;
     }
   }
