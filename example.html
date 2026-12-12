@@ -235,18 +235,51 @@
         font-size: 24px;
         line-height: 28px;
       }
-    }
-    /* 134: the line under the title. */
-    [data-page-heading] p {
-      margin-block-start: var(--space-1);
-      font-size: var(--font-size-body-2);
-      line-height: var(--line-height-body-2);
-      color: var(--color-text-secondary);
+      [data-page-heading] button {
+        padding-inline: var(--space-3);
+      }
     }
 
-    /* 151: the numbers row has 16px under it, plus the 4px that the 1.x gutter adds. */
-    [data-page-numbers] {
-      margin-block-end: 20px;
+    [data-page-outstanding] {
+      margin-block-end: var(--space-5);
+    }
+    [data-page-payments] {
+      margin-block-start: var(--space-5);
+    }
+    /* On wider screens both summaries precede the invoice list. */
+    @media (width >= 577px) {
+      [data-page-invoice-list] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        column-gap: var(--space-2);
+      }
+      [data-page-payments] {
+        grid-row: 3;
+        margin-block: 0 var(--space-5);
+      }
+    }
+    @media (width >= 993px) {
+      [data-page-invoice-list],
+      [data-page-invoice-list] .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      [data-page-invoice-list] > :not(.stats) { grid-column: 1 / -1; }
+      [data-page-payments] { grid-area: 2 / 2; }
+    }
+    @media (width <= 576px) {
+      [data-page-invoice-tabs] > [role="radiogroup"] {
+        gap: var(--space-2);
+        padding-inline: var(--space-3);
+      }
+      [data-page-toolbar],
+      [data-page-bulk] {
+        --gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+      }
+      [data-page-toolbar] > search {
+        inline-size: 100%;
+      }
     }
 
     /* 301, 313, 361, 368, 375: the late note keeps 4px before it. */
@@ -257,10 +290,11 @@
     [data-page-amount] {
       text-align: end;
     }
-    /* 200, 217: the toolbar and the bulk bar have 16px by 20px of padding. */
-    [data-page-toolbar],
-    [data-page-bulk] {
-      padding: var(--space-4) var(--space-5);
+    @media (width >= 577px) {
+      [data-page-toolbar],
+      [data-page-bulk] {
+        padding: var(--space-4) var(--space-5);
+      }
     }
     /* 201: the filter field grows up to 320px. */
     [data-page-toolbar] > search {
@@ -301,6 +335,40 @@
       [data-page-bulk] > b {
         min-block-size: 40px;
       }
+    }
+    @container alloy-table (width <= 768px) {
+      [data-page-table] tbody > tr {
+        display: grid;
+        grid-template: "invoice amount" "client client" "date actions" / minmax(0, 1fr) auto;
+        row-gap: var(--space-1);
+      }
+      #invoices tbody > tr {
+        padding-inline: var(--space-3);
+        grid-template: "select invoice invoice amount" "client client client actions" "status status date date"
+          / max-content auto minmax(0, 1fr) auto;
+      }
+      [data-page-table] td:has(> label) { grid-area: select; }
+      [data-page-table] td:has(> a > b) {
+        grid-area: invoice;
+        white-space: nowrap;
+      }
+      [data-page-table] td:has(> data:only-child) { grid-area: amount; }
+      [data-page-table] td[data-label="Client"] {
+        grid-area: client;
+        overflow-wrap: anywhere;
+      }
+      [data-page-table] td:is([data-label="Due"], [data-label="Paid on"]) { grid-area: date; }
+      [data-page-table] td[data-label="Status"] { grid-area: status; }
+      [data-page-table] td[data-label="Actions"] {
+        grid-area: actions;
+        justify-self: end;
+      }
+      [data-page-table] td[data-label] {
+        display: block;
+        margin-block-start: 0;
+        text-align: start;
+      }
+      [data-page-table] td[data-label]::before { content: none; }
     }
     /* 336, 381, 425: the foot of a panel. */
     [data-page-footer] {
@@ -482,7 +550,7 @@
           <button type="button" popovertarget="search-pop" popovertargetaction="hide"
             aria-label="Close search" data-variant="ghost"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
           <form action="#">
-            <input type="search" name="q" placeholder="Search"
+            <input type="search" name="q" placeholder="Search Ledger"
               aria-label="Search invoices and clients" autocomplete="off"
               enterkeyhint="search">
           </form>
@@ -537,28 +605,25 @@
         </div>
       </header>
 
-      <main class="center">
+      <main class="center" data-page-invoice-list>
         <!-- Page heading -->
         <div class="cluster" data-page-heading style="--gap: var(--space-4)">
-          <div>
-            <h1>Invoices</h1>
-            <p>24 invoices in the last 90 days</p>
-          </div>
+          <h1>Invoices</h1>
           <div class="cluster" style="--gap: var(--space-2)">
+            <button type="button" data-variant="primary"
+              commandfor="new-invoice"
+              command="show-modal"><i class="material-icons" aria-hidden="true">add</i>New invoice</button>
             <button type="button"
               popovertarget="export"><i class="material-icons" aria-hidden="true">download</i>Export</button>
             <menu id="export" popover data-placement="end">
               <li><a href="#"><i class="material-icons" aria-hidden="true">table_view</i>Spreadsheet (CSV)</a></li>
               <li><a href="#"><i class="material-icons" aria-hidden="true">picture_as_pdf</i>Summary (PDF)</a></li>
             </menu>
-            <button type="button" data-variant="primary"
-              commandfor="new-invoice"
-              command="show-modal"><i class="material-icons" aria-hidden="true">add</i>New invoice</button>
           </div>
         </div>
 
         <!-- Numbers -->
-        <dl class="stats" data-page-numbers>
+        <dl class="stats" data-page-outstanding>
           <div>
             <dt>Outstanding</dt>
             <dd><data value="18240">$18,240</data> <small>12 invoices</small></dd>
@@ -567,18 +632,10 @@
             <dt>Overdue</dt>
             <dd><data value="4860" data-tone="danger">$4,860</data> <small>3 invoices</small></dd>
           </div>
-          <div>
-            <dt>Paid in November</dt>
-            <dd><data value="32410">$32,410</data> <small data-tone="success"><i class="material-icons" aria-hidden="true">trending_up</i>18% more than October</small></dd>
-          </div>
-          <div>
-            <dt>Time to get paid</dt>
-            <dd><data value="11">11 days</data> <small>2 days faster than October</small></dd>
-          </div>
         </dl>
 
         <!-- The invoices: tabs over four lists. -->
-        <div class="tabs">
+        <div class="tabs" data-page-invoice-tabs>
           <div role="radiogroup" aria-label="Invoices">
             <label><input type="radio" name="status" checked>All <span>24</span></label>
             <label><input type="radio" name="status" id="tab-overdue">Overdue <span>3</span></label>
@@ -592,8 +649,8 @@
               <search>
                 <form action="#">
                   <input type="search" name="q" data-size="sm"
-                    placeholder="Filter by client or number"
-                    aria-label="Filter invoices">
+                    placeholder="Filter invoices"
+                    aria-label="Filter invoices" aria-description="Filter by client or number">
                 </form>
               </search>
               <button type="button" data-size="sm"
@@ -617,19 +674,19 @@
             </div>
 
             <div role="region" aria-labelledby="inv-caption" tabindex="0">
-              <table id="invoices" role="table" data-stack>
+              <table id="invoices" role="table" data-stack data-page-table>
                 <caption id="inv-caption"
                   class="visually-hidden">All invoices</caption>
                 <thead role="rowgroup">
                   <tr role="row">
                     <th
-                      role="columnheader"><span class="visually-hidden">Select</span></th>
-                    <th role="columnheader">Invoice</th>
-                    <th role="columnheader">Client</th>
-                    <th role="columnheader">Due</th>
-                    <th role="columnheader">Status</th>
-                    <th role="columnheader" data-page-amount>Amount</th>
-                    <th role="columnheader"><span class="visually-hidden">Actions</span></th>
+                      role="columnheader" scope="col"><span class="visually-hidden">Select</span></th>
+                    <th role="columnheader" scope="col">Invoice</th>
+                    <th role="columnheader" scope="col">Client</th>
+                    <th role="columnheader" scope="col">Due</th>
+                    <th role="columnheader" scope="col">Status</th>
+                    <th role="columnheader" scope="col" data-page-amount>Amount</th>
+                    <th role="columnheader" scope="col"><span class="visually-hidden">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -779,16 +836,16 @@
           <!-- Overdue -->
           <section>
             <div role="region" aria-labelledby="overdue-caption" tabindex="0">
-              <table role="table" data-stack>
+              <table role="table" data-stack data-page-table>
                 <caption id="overdue-caption"
                   class="visually-hidden">Overdue invoices</caption>
                 <thead role="rowgroup">
                   <tr role="row">
-                    <th role="columnheader">Invoice</th>
-                    <th role="columnheader">Client</th>
-                    <th role="columnheader">Due</th>
-                    <th role="columnheader" data-page-amount>Amount</th>
-                    <th role="columnheader"><span class="visually-hidden">Actions</span></th>
+                    <th role="columnheader" scope="col">Invoice</th>
+                    <th role="columnheader" scope="col">Client</th>
+                    <th role="columnheader" scope="col">Due</th>
+                    <th role="columnheader" scope="col" data-page-amount>Amount</th>
+                    <th role="columnheader" scope="col"><span class="visually-hidden">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -799,7 +856,7 @@
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-11-11" data-tone="neutral">Nov 11</time> <small data-tone="danger" data-page-late><b>5 days late</b></small></span></td>
                     <td role="cell"><data value="1980">$1,980.00</data></td>
-                    <td role="cell"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
+                    <td role="cell" data-label="Actions"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
                   </tr>
                   <tr role="row">
                     <td
@@ -808,7 +865,7 @@
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-11-07" data-tone="neutral">Nov 7</time> <small data-tone="danger" data-page-late><b>9 days late</b></small></span></td>
                     <td role="cell"><data value="2150">$2,150.00</data></td>
-                    <td role="cell"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
+                    <td role="cell" data-label="Actions"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
                   </tr>
                   <tr role="row">
                     <td
@@ -817,7 +874,7 @@
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-10-29" data-tone="neutral">Oct 29</time> <small data-tone="danger" data-page-late><b>18 days late</b></small></span></td>
                     <td role="cell"><data value="730">$730.00</data></td>
-                    <td role="cell"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
+                    <td role="cell" data-label="Actions"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -832,15 +889,15 @@
           <!-- Paid -->
           <section>
             <div role="region" aria-labelledby="paid-caption" tabindex="0">
-              <table role="table" data-stack>
+              <table role="table" data-stack data-page-table>
                 <caption id="paid-caption"
                   class="visually-hidden">Paid invoices</caption>
                 <thead role="rowgroup">
                   <tr role="row">
-                    <th role="columnheader">Invoice</th>
-                    <th role="columnheader">Client</th>
-                    <th role="columnheader">Paid on</th>
-                    <th role="columnheader" data-page-amount>Amount</th>
+                    <th role="columnheader" scope="col">Invoice</th>
+                    <th role="columnheader" scope="col">Client</th>
+                    <th role="columnheader" scope="col">Paid on</th>
+                    <th role="columnheader" scope="col" data-page-amount>Amount</th>
                   </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -892,6 +949,17 @@
             </div>
           </section>
         </div>
+
+        <dl class="stats" data-page-payments>
+          <div>
+            <dt>Paid in November</dt>
+            <dd><data value="32410">$32,410</data> <small data-tone="success"><i class="material-icons" aria-hidden="true">trending_up</i>18% more than October</small></dd>
+          </div>
+          <div>
+            <dt>Time to get paid</dt>
+            <dd><data value="11">11 days</data> <small>2 days faster than October</small></dd>
+          </div>
+        </dl>
 
         <!-- Two side panels -->
         <div class="grid" data-page-panels>

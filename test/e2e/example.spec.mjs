@@ -26,6 +26,54 @@ async function openExample(page, width, height = 900) {
   await prependStyle(page, `@layer icons { ${iconBox} }`);
 }
 
+async function expectFirstInvoiceInView(page) {
+  await openExample(page, 375, 812);
+  const first = page.getByRole('row').filter({ has: page.getByRole('link', { name: 'INV-0149', exact: true }) });
+  await expect(first).toBeInViewport({ ratio: 1 });
+  const rowTop = (await first.boundingBox()).y;
+  const rowBottom = await first.evaluate((row) => row.getBoundingClientRect().bottom);
+  expect((await page.getByText('Outstanding', { exact: true }).boundingBox()).y < rowTop).toBe(true);
+  expect((await page.getByText('Overdue', { exact: true }).first().boundingBox()).y < rowTop).toBe(true);
+  expect((await page.getByText('Paid in November', { exact: true }).boundingBox()).y > rowBottom).toBe(true);
+  expect((await page.getByText('Time to get paid', { exact: true }).boundingBox()).y > rowBottom).toBe(true);
+}
+
+test('the compact invoice list shows one complete record at load with a mouse', async ({ page }) => {
+  await expectFirstInvoiceInView(page);
+});
+
+test('the compact invoice list fits all four tabs and counts at 320px', async ({ page }) => {
+  await openExample(page, 320, 812);
+  const tabs = page.getByRole('radiogroup', { name: 'Invoices' });
+  const drafts = tabs.getByText('Drafts 2', { exact: true });
+  await expect(drafts).toBeInViewport({ ratio: 1 });
+  await expect(drafts.getByText('2', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(tabs.getByRole('radio', { name: 'All 24', exact: true })).toBeChecked();
+  await tabs.getByRole('radio', { name: 'All 24', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('radio', { name: 'Overdue 3', exact: true })).toBeChecked();
+  await expect(page.getByRole('table', { name: 'Overdue invoices' })).toBeVisible();
+});
+
+test('the compact invoice list keeps labels for assistive technology', async ({ page }) => {
+  await openExample(page, 375, 812);
+  const table = page.getByRole('table', { name: 'All invoices' });
+  await expect(table.getByRole('columnheader')).toHaveText(['Select', 'Invoice', 'Client', 'Due', 'Status', 'Amount', 'Actions']);
+  const client = table.getByRole('cell', { name: 'Okafor Legal', exact: true }).first();
+  await expect(client).toBeVisible();
+  expect(await client.evaluate((cell) => getComputedStyle(cell, '::before').content)).toBe('none');
+});
+
+test('the invoice searches show their scope and the toolbar holds the date range', async ({ page }) => {
+  await openExample(page, 1280);
+  await expect(page.getByRole('searchbox', { name: 'Search invoices and clients' })).toHaveAttribute('placeholder', 'Search Ledger');
+  const filter = page.getByRole('searchbox', { name: 'Filter invoices' });
+  await expect(filter).toHaveAttribute('placeholder', 'Filter invoices');
+  await expect(filter).toHaveAccessibleDescription('Filter by client or number');
+  await expect(page.getByText('24 invoices in the last 90 days', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Last 90 days' })).toBeVisible();
+});
+
 const toastOpen = (page) => page.locator('#sent').evaluate((el) => el.matches(':popover-open'));
 
 test('a second click on a Remind button leaves the toast open', async ({ page }) => {
@@ -94,13 +142,33 @@ const bulkLayout = (page) =>
     row: document.querySelector('#invoices tbody tr:nth-child(7)').getBoundingClientRect().top,
   }));
 const tickRow7 = (page) => page.locator('#invoices tbody tr').nth(6).getByRole('checkbox').check();
+const scrollToRow7 = (page) => page.getByRole('row').filter({ has: page.getByRole('link', { name: 'INV-0143', exact: true }) })
+  .evaluate((row) => scrollBy(0, row.getBoundingClientRect().top - 127));
+const tabKey = { chromium: 'Tab', firefox: 'Tab', webkit: 'Alt+Tab' };
 
 test.describe('with a touch screen at 375px', () => {
   test.use({ hasTouch: true });
 
+  test('the compact invoice list shows one complete record at load with touch', async ({ page }) => {
+    await expectFirstInvoiceInView(page);
+  });
+
+  test('New invoice comes before Export on the same line at 320px with touch', async ({ page, browserName }) => {
+    await openExample(page, 320, 812);
+    const create = page.getByRole('button', { name: 'New invoice', exact: true });
+    const exportInvoices = page.getByRole('button', { name: 'Export', exact: true });
+    const newBox = await create.boundingBox();
+    const exportBox = await exportInvoices.boundingBox();
+    expect(newBox.x < exportBox.x).toBe(true);
+    expect(newBox.y === exportBox.y).toBe(true);
+    await create.focus();
+    await page.keyboard.press(tabKey[browserName]);
+    await expect(exportInvoices).toBeFocused();
+  });
+
   test('the bulk bar sticks under the header, and the ticked row stays in place', async ({ page }) => {
     await openExample(page, 375, 812);
-    await page.evaluate(() => scrollTo(0, 1886));
+    await scrollToRow7(page);
     expect(await bulkLayout(page)).toEqual({ header: 65, bar: 0, row: 127 });
     await tickRow7(page);
     expect(await bulkLayout(page)).toEqual({ header: 65, bar: 65, row: 127 });
@@ -121,7 +189,7 @@ test.describe('with a touch screen at 375px', () => {
 
 test('at 375px with a mouse the bulk bar sticks under the header, and the ticked row stays in place', async ({ page }) => {
   await openExample(page, 375, 812);
-  await page.evaluate(() => scrollTo(0, 1766));
+  await scrollToRow7(page);
   expect(await bulkLayout(page)).toEqual({ header: 65, bar: 0, row: 127 });
   await tickRow7(page);
   expect(await bulkLayout(page)).toEqual({ header: 65, bar: 65, row: 127 });
