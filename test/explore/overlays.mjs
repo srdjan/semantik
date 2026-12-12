@@ -7,7 +7,7 @@ export * from '@antithesishq/bombadil/browser/defaults';
 export { tab, noHorizontalOverflow, focusClearOfHeader } from './layout.mjs';
 
 // Each open popover and each open modal dialog lies inside the viewport, with a
-// tolerance of 1px. The check skips an element that animates, and a popover
+// tolerance of 1px. The check skips an element that animates, and an anchored popover
 // whose invoker is outside the viewport, because the panel then follows it.
 const overlays = extract(({ document }) => {
   const width = document.documentElement.clientWidth;
@@ -15,11 +15,10 @@ const overlays = extract(({ document }) => {
   const outside = (box) => box.right < 0 || box.left > width || box.bottom < 0 || box.top > height;
   return [...document.querySelectorAll(':popover-open, dialog:modal')].map((element) => {
     if (element.getAnimations().length > 0) return true;
-    const invoker =
-      element.id === ''
-        ? null
-        : document.querySelector(`[popovertarget="${CSS.escape(element.id)}"], [commandfor="${CSS.escape(element.id)}"]`);
-    if (invoker !== null && outside(invoker.getBoundingClientRect())) return true;
+    if (element.matches(':popover-open') && getComputedStyle(element).positionArea !== 'none' && element.id) {
+      const invoker = document.querySelector(`[popovertarget="${CSS.escape(element.id)}"]`);
+      if (invoker && outside(invoker.getBoundingClientRect())) return true;
+    }
     const box = element.getBoundingClientRect();
     return box.left >= -1 && box.top >= -1 && box.right <= width + 1 && box.bottom <= height + 1;
   });
