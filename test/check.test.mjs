@@ -923,7 +923,7 @@ test('menu[popover] needs the popover on the menu itself, and a header child bef
 
 test('walks skip directory links, check linked files and continue after broken links', () => {
   const named = run({ 'source/page.html': '<p class="made-up">', 'pages/z.html': '<p class="unknown-last">' }, () => {
-    symlinkSync('../source', 'pages/directory', 'dir');
+    symlinkSync('../source', 'pages/directory.html', 'dir');
     symlinkSync('../source/page.html', 'pages/file.html', 'file');
     symlinkSync('missing', 'pages/broken', 'file');
     assert.deepEqual(resultOf(['pages']), {
@@ -934,9 +934,16 @@ test('walks skip directory links, check linked files and continue after broken l
     mkdirSync('loop');
     symlinkSync('self', 'loop/self', 'file');
     assert.deepEqual(resultOf(['loop']), { code: 2, stdout: '', stderr: ['semantic check: cannot resolve loop/self'] });
-    return ['pages/directory'];
+    return ['pages/directory.html'];
   });
-  assert.deepEqual(named, { code: 1, lines: ['pages/directory/page.html:1  .made-up', ...P1] });
+  assert.deepEqual(named, { code: 1, lines: ['pages/directory.html/page.html:1  .made-up', ...P1] });
+});
+
+test('folder diagnostics use UTF-16 order even when UTF-8 sorts the names differently', () => {
+  const files = { '\uE000.html': '<p class="second-error">', '\u{10000}.html': '<p class="first-error">' };
+  assert.deepEqual(checkDist(files), { code: 1, lines: [
+    '\u{10000}.html:1  .first-error', '\uE000.html:1  .second-error', ...P2,
+  ] });
 });
 
 test('folders are walked, and only markup files outside the skipped folders count', () => {
@@ -1048,6 +1055,19 @@ test('is and where keep the subject type while has and ancestors use their own t
   ] };
   assert.deepEqual(checkDist({ 'a.html': `${html}<style>${css}</style>` }), expected);
   assert.deepEqual(check({ 'a.html': html, 'extra.css': css }, '--css', 'extra.css'), expected);
+});
+
+test('typed selector alternatives must also match the outer host', () => {
+  const html = `<style>
+    .item:is(b[data-variant=bold], i[data-variant=italic]) {}
+    button:where(button[data-variant=extra], a[data-variant=extra]) {}
+  </style>
+  <b data-variant="bold"></b><i data-variant="italic"></i>
+  <button data-variant="extra"></button>
+  <a data-variant="extra"></a>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1, lines: ['a.html:7  data-variant="extra"  is not used on <a>', ...P1],
+  });
 });
 
 test('a compound inside :not() takes the element types of the compound that holds it', () => {
