@@ -104,10 +104,12 @@ function typesOf(compound) {
   return [TYPE_NAME.exec(compound)?.[0].toLowerCase() ?? '*'];
 }
 
-// A compound inside :not() takes the element types of the compound that holds
-// the :not(), so td:not([data-label]) is about td, not about any element.
+// Only the subject of :is(), :where() or :not() shares the outer type.
+// A relative selector in :has() describes a different element.
 function scanCompound(compound, vocab, inherited) {
-  const types = inherited ?? typesOf(compound);
+  const own = typesOf(compound);
+  const types = !inherited || inherited.includes('*') ? own
+    : own.includes('*') ? inherited : own.filter((type) => inherited.includes(type));
   let depth = 0;
   let open = 0;
   let quote = '';
@@ -122,14 +124,15 @@ function scanCompound(compound, vocab, inherited) {
     } else if ((c === ')' || c === ']') && --depth === 0) {
       const inner = compound.slice(open + 1, i);
       if (c === ']') addAttribute(inner, types, vocab);
-      else if (SELECTOR_ARGUMENTS.test(compound.slice(0, open))) scanList(inner, vocab, compound.slice(0, open).endsWith(':not') ? types : undefined);
+      else if (SELECTOR_ARGUMENTS.test(compound.slice(0, open))) scanList(inner, vocab, compound.slice(0, open).endsWith(':has') ? undefined : types);
     }
   }
 }
 
 function scanList(list, vocab, inherited) {
   for (const selector of splitTop(list, (c) => c === ',')) {
-    for (const compound of splitTop(selector, (c) => /[\s>+~]/.test(c))) scanCompound(compound, vocab, inherited);
+    const parts = splitTop(selector, (c) => /[\s>+~]/.test(c));
+    parts.forEach((part, i) => scanCompound(part, vocab, i === parts.length - 1 ? inherited : undefined));
   }
 }
 

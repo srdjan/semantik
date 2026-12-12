@@ -1019,6 +1019,27 @@ test('a free-text or boolean attribute on the element that the kit styles it on 
   assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
 });
 
+test('is and where keep the subject type while has and ancestors use their own types', () => {
+  const css = `button:is([data-variant=custom], [data-variant=alt]) {}
+    a:where([data-variant=link]) {}
+    ul:has(> li[data-variant=item]) {}
+    button:is(section[data-variant=area] > .child) {}
+    :is(i[data-variant=icon], em[data-variant=emphasis]) {}`;
+  const html = `<button data-variant="custom"></button><button data-variant="alt"></button>
+<a data-variant="link"></a><li data-variant="item"></li><section data-variant="area"></section>
+<div data-variant="custom"></div><div data-variant="link"></div>
+<ul data-variant="item"></ul><em data-variant="icon"></em>`;
+  const expected = { code: 1, lines: [
+    'a.html:3  data-variant="custom"  is not used on <div>',
+    'a.html:3  data-variant="link"  is not used on <div>',
+    'a.html:4  data-variant="item"  is not used on <ul>',
+    'a.html:4  data-variant="icon"  is not used on <em>',
+    ...P4,
+  ] };
+  assert.deepEqual(checkDist({ 'a.html': `${html}<style>${css}</style>` }), expected);
+  assert.deepEqual(check({ 'a.html': html, 'extra.css': css }, '--css', 'extra.css'), expected);
+});
+
 test('a compound inside :not() takes the element types of the compound that holds it', () => {
   const css = 'p:not([data-label]) { color: red }';
   assert.deepEqual(check({ 'a.html': '<p data-label>1</p>\n<div data-label>2</div>', 'own.css': css }, '--css', 'own.css').lines, [
