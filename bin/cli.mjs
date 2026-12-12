@@ -3,7 +3,6 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -38,13 +37,7 @@ if (command === "check") {
   if (extra.length) fail(`semantic skill: unknown argument ${extra[0]}`);
   const target = folder ?? join(".claude", "skills", "alloy-css");
   const skill = join(target, "SKILL.md");
-  const reference = join(target, "reference.md");
-  const replaced = existsSync(skill);
-  // The old skill shipped a reference.md, and its SKILL.md named that file.
-  const stale = replaced && existsSync(reference) &&
-    readFileSync(skill, "utf8").includes("reference.md");
-  mkdirSync(target, { recursive: true });
-  writeFileSync(skill, [
+  const reminder = [
     "---",
     "name: alloy-css",
     "description: Check pages that use alloy.css.",
@@ -53,17 +46,20 @@ if (command === "check") {
     "After you change a page that uses alloy.css, run `npx @srdjan/semantic check`.",
     "Fix each problem that it reports.",
     "",
-  ].join("\n"));
+  ].join("\n");
+  const installed = existsSync(skill);
+  if (installed && readFileSync(skill, "utf8") !== reminder) {
+    console.error(`semantic skill: refusing to replace an unfamiliar ${relative(process.cwd(), skill)}`);
+    process.exit(1);
+  }
+  if (!installed) {
+    mkdirSync(target, { recursive: true });
+    writeFileSync(skill, reminder, { flag: "wx" });
+  }
   const shown = relative(process.cwd(), target) || ".";
   console.log(
-    `${replaced ? "Updated" : "Added"} the semantic skill in ${shown}/`,
+    `${installed ? "Updated" : "Added"} the semantic skill in ${shown}/`,
   );
-  if (stale) {
-    rmSync(reference);
-    console.log(
-      `Removed ${shown}/reference.md, which the skill no longer uses.`,
-    );
-  }
   console.log("Claude Code uses it from your next session.");
   console.log(
     `Other AI tools: point your AGENTS.md or rules file at ${shown}/SKILL.md.`,
