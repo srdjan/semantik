@@ -32,11 +32,12 @@ test('a visually-hidden span names its button and is 1px by 1px', async ({ page 
   await expect(span).toHaveCSS('height', '1px');
 });
 
-test('a bare link has the link colour, and the hover colour on hover', async ({ page }) => {
+test('a prose link stays underlined when its colour changes on hover', async ({ page }) => {
   const link = page.getByRole('link', { name: 'a link', exact: true });
   await expect(link).toHaveCSS('color', 'rgb(66, 28, 156)');
-  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
   await link.hover();
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
   await expect(link).toHaveCSS('color', 'rgb(54, 19, 134)');
 });
 

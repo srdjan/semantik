@@ -75,11 +75,13 @@
     height: 0;
   }
 
-  // Links have the link colour and no underline. Component rules that need
-  // another colour (nav links, menu items, button links) reset it.
+  // An underline distinguishes links in prose even when colours look alike.
   a {
     color: var(--color-link);
     text-decoration: none;
+  }
+  :where(p, blockquote, dd, figcaption) a[href]:not([data-variant], nav *, menu *) {
+    text-decoration: underline;
   }
   @media (hover: hover) and (pointer: fine) {
     a:hover {

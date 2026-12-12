@@ -291,6 +291,9 @@
     color: var(--color-link);
     text-decoration: none;
   }
+  :where(p, blockquote, dd, figcaption) a[href]:not([data-variant], nav *, menu *) {
+    text-decoration: underline;
+  }
   @media (hover: hover) and (pointer: fine) {
     a:hover {
       color: var(--color-link-hover);

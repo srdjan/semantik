@@ -170,8 +170,9 @@ CSS, these change:
   borders.
 - `body` takes the kit background, text colour and font. `h1` to `h6` take the
   kit sizes, so an `h1` is 40px.
-- Links take the link colour and have no underline. In Alloy CSS 1.x, links took
-  the colour of the text around them.
+- Links take the link colour. Links in paragraphs, quotes, definition descriptions
+  and figure captions have an underline. Navigation, menu and button links
+  keep their component styles.
 - A `ul` or `ol` keeps its markers and a 20px start padding, except with
   `role="list"`, inside `nav`, and as `menu`.
 - Keyboard focus shows the kit ring.
