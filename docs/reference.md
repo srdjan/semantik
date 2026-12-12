@@ -183,7 +183,9 @@ The class `.center` is a centred column. Its maximum width is 1320px. The value
 
 The class `.shell` is the frame of an app page. It holds a `header`, an optional
 drawer and a `main`. The drawer is a `nav` or an `aside` with `popover`, as a
-child of `.shell`. It docks beside `main` at 993px and wider.
+child of `.shell`. It docks beside `main` at 993px and wider. To change its width,
+set `--drawer-width` on `.shell` so the drawer and its column use the same width
+when you resize the page with the drawer open.
 
 ```html
 <div class="shell">
@@ -385,8 +387,9 @@ search is a popover that fills the screen. The `button` directly before the
 search opens it. The first `button` inside the search closes it. While the search
 is open, the kit hides the rest of the shell except the opener. The popover uses
 the browser's normal Tab order. Focus can leave the document before it returns
-to the opener or search. From 769px the search is inline, and the kit hides the
-two buttons. A part with `data-show="focus"` inside the search shows
+to the opener or search. If you widen the page while search is open, it stays
+full screen until you close it. From 769px the closed search is inline, and the
+kit hides the two buttons. A part with `data-show="focus"` inside the search shows
 only while the search has focus. In the header, from 769px, the kit hides that
 part, because Esc cannot hide it. Elsewhere the part shows in the flow, so it
 covers no content.

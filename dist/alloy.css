@@ -1303,36 +1303,34 @@
       z-index: 1001;
     }
   }
-  @media (width < 769px) {
-    .shell > header search[popover] {
-      position: fixed;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-      max-inline-size: none;
-      margin: 0;
-      border: 0;
-      padding: var(--space-2) var(--space-3);
-      padding-inline-start: 44px;
-      overflow-y: auto;
-      color: inherit;
-      background-color: var(--color-bg-base);
-    }
-    .shell > header search[popover] > button:first-child {
-      position: absolute;
-      top: var(--space-2);
-      inset-inline-start: var(--space-1);
-    }
-    html:has(.shell > header search:popover-open) {
-      overflow: hidden;
-    }
-    .shell:has(> header search:popover-open) > :not(header),
-    .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
-      visibility: hidden;
-    }
+  .shell > header search[popover]:popover-open {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    border: 0;
+    padding: var(--space-2) var(--space-3);
+    padding-inline-start: 44px;
+    overflow-y: auto;
+    color: inherit;
+    background-color: var(--color-bg-base);
+  }
+  .shell > header search[popover]:popover-open > button:first-child {
+    position: absolute;
+    top: var(--space-2);
+    inset-inline-start: var(--space-1);
+  }
+  html:has(.shell > header search:popover-open) {
+    overflow: hidden;
+  }
+  .shell:has(> header search:popover-open) > :not(header),
+  .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
+    visibility: hidden;
   }
   @media (width >= 769px) {
-    .shell > header search[popover] {
+    .shell > header search[popover]:not(:popover-open) {
       display: block;
       position: relative;
       inset: auto;
@@ -1354,9 +1352,9 @@
   }
   @media (width >= 769px) {
     .shell > header button[data-show=focus],
-    .shell > header > button:has(+ search[popover]),
-    .shell > header search[popover] > button:first-child,
-    .shell > header search > [data-show=focus] {
+    .shell > header > button:has(+ search[popover]:not(:popover-open)),
+    .shell > header search[popover]:not(:popover-open) > button:first-child,
+    .shell > header search:not(:popover-open) > [data-show=focus] {
       display: none !important;
     }
   }
@@ -1667,6 +1665,13 @@
     }
   }
   @media (width >= 993px) {
+    .shell:has(> :is(nav, aside)[popover]:popover-open) {
+      --_drawer-track: var(--drawer-width, 260px);
+      grid-template-columns: var(--_drawer-track) minmax(0, 1fr);
+    }
+    .shell > :is(nav, aside)[popover]:popover-open {
+      max-inline-size: var(--_drawer-track);
+    }
     .shell > :is(nav, aside)[popover] {
       display: block;
       position: sticky;

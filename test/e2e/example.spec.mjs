@@ -180,6 +180,75 @@ test('the page title names Ledger as a semantic example', async ({ page }) => {
   await expect(page).toHaveTitle('Invoices | Ledger, a semantic example');
 });
 
+const menuButton = (page) => page.getByRole('button', { name: 'Menu', exact: true });
+const drawerOpen = (page) => page.locator('#nav').evaluate((el) => el.matches(':popover-open'));
+const drawerEdges = (page) => page.locator('#nav').evaluate((el) => {
+  const { left, right } = el.getBoundingClientRect();
+  return [left, right];
+});
+const mainEdges = (page) => page.locator('main').evaluate((el) => {
+  const { left, right } = el.getBoundingClientRect();
+  return [left, right];
+});
+
+test('the open drawer leaves the invoice heading reachable across 993px', async ({ page }) => {
+  await openExample(page, 375, 812);
+  await menuButton(page).click();
+  await page.setViewportSize({ width: 1280, height: 812 });
+  expect(await drawerOpen(page)).toBe(true);
+  expect(await drawerEdges(page)).toEqual([0, 260]);
+  expect(await mainEdges(page)).toEqual([260, 1280]);
+  const heading = page.getByRole('heading', { name: 'Invoices', exact: true });
+  expect(await heading.evaluate((el) => {
+    const { left, top } = el.getBoundingClientRect();
+    return document.elementFromPoint(left + 4, top + 4) === el;
+  })).toBe(true);
+  const invoices = page.getByRole('link', { name: 'Invoices 24' });
+  await invoices.focus();
+  await expect(invoices).toBeFocused();
+  await page.keyboard.press('Escape');
+  expect(await drawerOpen(page)).toBe(false);
+  expect(await mainEdges(page)).toEqual([260, 1280]);
+
+  await openExample(page, 1280, 812);
+  expect(await drawerEdges(page)).toEqual([0, 260]);
+  expect(await mainEdges(page)).toEqual([260, 1280]);
+
+  await page.setViewportSize({ width: 992, height: 812 });
+  await menuButton(page).click();
+  await page.setViewportSize({ width: 993, height: 812 });
+  expect(await drawerOpen(page)).toBe(true);
+  expect(await mainEdges(page)).toEqual([260, 993]);
+  await page.setViewportSize({ width: 992, height: 812 });
+  expect(await drawerOpen(page)).toBe(true);
+  expect(await mainEdges(page)).toEqual([0, 992]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#nav')).toBeHidden();
+});
+
+test('a custom right-to-left drawer keeps its column when the page is scrolled', async ({ page }) => {
+  await openExample(page, 992, 812);
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+    document.querySelector('.shell').style.setProperty('--drawer-width', '320px');
+    scrollTo(0, 320);
+  });
+  expect(await page.evaluate(() => scrollY)).toBe(320);
+  await menuButton(page).click();
+  await page.setViewportSize({ width: 993, height: 812 });
+  expect(await drawerOpen(page)).toBe(true);
+  expect(await drawerEdges(page)).toEqual([673, 993]);
+  expect(await mainEdges(page)).toEqual([0, 673]);
+  await page.keyboard.press('Escape');
+  expect(await drawerOpen(page)).toBe(false);
+  expect(await drawerEdges(page)).toEqual([673, 993]);
+  expect(await mainEdges(page)).toEqual([0, 673]);
+
+  await page.setViewportSize({ width: 992, height: 812 });
+  await expect(page.locator('#nav')).toBeHidden();
+  expect(await mainEdges(page)).toEqual([0, 992]);
+});
+
 // The header search. Below 769px it is a popover that an opener button opens. From
 // 769px it is inline, and the kit hides the panel of recent searches, because Esc
 // cannot hide it.
@@ -264,4 +333,30 @@ test.describe('the header search from 769px', () => {
     await expect(page.getByRole('searchbox', { name: 'Search invoices and clients' })).toBeFocused();
     await expect(page.locator('[data-page-recent]')).toBeHidden();
   });
+});
+
+test('open search stays usable in both directions across 769px', async ({ page }) => {
+  await openExample(page, 768, 812);
+  await opener(page).click();
+  await page.setViewportSize({ width: 769, height: 812 });
+  expect(await searchOpen(page)).toBe(true);
+  expect(await searchBox(page)).toEqual([0, 0, 769, 812]);
+  await page.getByRole('searchbox', { name: 'Search invoices and clients' }).fill('Ledger');
+
+  await page.setViewportSize({ width: 768, height: 812 });
+  expect(await searchOpen(page)).toBe(true);
+  expect(await searchBox(page)).toEqual([0, 0, 768, 812]);
+  await page.setViewportSize({ width: 769, height: 812 });
+  await closer(page).press('Enter');
+  expect(await searchOpen(page)).toBe(false);
+  await expect(opener(page)).toBeHidden();
+  await expect(closer(page)).toBeHidden();
+  await expect(page.getByRole('searchbox', { name: 'Search invoices and clients' })).toHaveValue('Ledger');
+  expect(await searchBox(page)).toEqual([76, 44, 480, 40]);
+
+  await openExample(page, 769, 812);
+  expect(await searchBox(page)).toEqual([76, 44, 480, 40]);
+  await page.setViewportSize({ width: 768, height: 812 });
+  await expect(opener(page)).toBeVisible();
+  await expect(page.locator('header search')).toBeHidden();
 });

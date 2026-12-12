@@ -79,6 +79,15 @@
   // Docked: a column of the shell, as tall as the window, sticky while the
   // page scrolls. It has no transform, no transition and no backdrop.
   @media (width >= 993px) {
+    // An open drawer stays in the top layer. Reserve its column until it closes.
+    // Set --drawer-width on the shell to share a custom width with that column.
+    .shell:has(> :is(nav, aside)[popover]:popover-open) {
+      --_drawer-track: var(--drawer-width, 260px);
+      grid-template-columns: var(--_drawer-track) minmax(0, 1fr);
+    }
+    .shell > :is(nav, aside)[popover]:popover-open {
+      max-inline-size: var(--_drawer-track);
+    }
     .shell > :is(nav, aside)[popover] {
       display: block;
       position: sticky;

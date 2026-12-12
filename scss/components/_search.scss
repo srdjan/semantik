@@ -2,9 +2,9 @@
 // shell header, below 769px, the search fills the screen in one of two ways.
 // Popover: `search[popover]` with a button before it that opens it and a
 // button first inside it that closes it. The kit sets position: fixed, so the
-// popover stays in view after a scroll. From 769px it is inline, and the kit
-// hides both buttons and the panel of recent searches. Focus: tabindex="-1" on
-// the search keeps it open while it holds the focus, and a
+// popover stays in view after a scroll or resize. From 769px a closed popover
+// is inline, and the kit hides its buttons and recent searches.
+// Focus: tabindex="-1" keeps the search open while it holds the focus, and a
 // button[data-show="focus"] directly before the search closes it. Older pages
 // use this pattern.
 @layer alloy.components {
@@ -93,42 +93,37 @@
     }
   }
 
-  // The header search as a popover. A rule here beats the UA popover styles,
-  // which are not in a layer. The UA margin: auto must not reach a flex item.
-  // These rules come after the focus pattern, so the padding here beats the
-  // padding of search:focus-within.
-  @media (width < 769px) {
-    .shell > header search[popover] {
-      position: fixed;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-      max-inline-size: none;
-      margin: 0;
-      border: 0;
-      padding: var(--space-2) var(--space-3);
-      padding-inline-start: 44px;
-      overflow-y: auto;
-      color: inherit;
-      background-color: var(--color-bg-base);
-    }
-    .shell > header search[popover] > button:first-child {
-      position: absolute;
-      top: var(--space-2);
-      inset-inline-start: var(--space-1);
-    }
-    html:has(.shell > header search:popover-open) {
-      overflow: hidden;
-    }
-    // While the search is open, the kit hides the rest of the shell from Tab
-    // and assistive technology. The opener stays available for focus on Esc.
-    .shell:has(> header search:popover-open) > :not(header),
-    .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
-      visibility: hidden;
-    }
+  // An open popover keeps its fixed layout when the viewport changes.
+  .shell > header search[popover]:popover-open {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    border: 0;
+    padding: var(--space-2) var(--space-3);
+    padding-inline-start: 44px;
+    overflow-y: auto;
+    color: inherit;
+    background-color: var(--color-bg-base);
+  }
+  .shell > header search[popover]:popover-open > button:first-child {
+    position: absolute;
+    top: var(--space-2);
+    inset-inline-start: var(--space-1);
+  }
+  html:has(.shell > header search:popover-open) {
+    overflow: hidden;
+  }
+  // While the search is open, the kit hides the rest of the shell from Tab
+  // and assistive technology. The opener stays available for focus on Esc.
+  .shell:has(> header search:popover-open) > :not(header),
+  .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
+    visibility: hidden;
   }
   @media (width >= 769px) {
-    .shell > header search[popover] {
+    .shell > header search[popover]:not(:popover-open) {
       display: block;
       position: relative;
       inset: auto;
@@ -152,14 +147,14 @@
   .shell > header button[data-show="focus"]:not(:has(+ search:focus-within)) {
     display: none !important;
   }
-  // From 769px the search is inline, so the popover buttons go as well. The
-  // panel of recent searches goes too: focus in the field shows it over the
-  // page, and Esc cannot hide it (WCAG 1.4.13).
+  // Hide the buttons and recent searches in the inline layout. In that layout,
+  // focus in the field would show recent searches over the page without an
+  // Escape key dismissal (WCAG 1.4.13).
   @media (width >= 769px) {
     .shell > header button[data-show="focus"],
-    .shell > header > button:has(+ search[popover]),
-    .shell > header search[popover] > button:first-child,
-    .shell > header search > [data-show="focus"] {
+    .shell > header > button:has(+ search[popover]:not(:popover-open)),
+    .shell > header search[popover]:not(:popover-open) > button:first-child,
+    .shell > header search:not(:popover-open) > [data-show="focus"] {
       display: none !important;
     }
   }
