@@ -1158,3 +1158,8 @@ test('a usage error prints the reason and the usage to stderr and exits with cod
   assert.deepEqual(usageError(['--css', '.']), { code: 2, stdout: '', stderr: ['semantic check: . is a folder, not a stylesheet', USAGE] });
   assert.deepEqual(usageError(['--allow']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
 });
+
+test('a second option cannot supply the value of the first', () => {
+  assert.deepEqual(usageError(['--allow', '--help']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
+  assert.deepEqual(usageError(['--css', '--allow', 'icon']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
+});

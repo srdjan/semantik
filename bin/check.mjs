@@ -413,12 +413,16 @@ function fail(reason) {
   process.exit(2);
 }
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--css') sheets.push(args[++i] ?? fail('--css needs a file'));
-  else if (args[i] === '--allow') (args[++i] ?? fail('--allow needs a list of class names')).split(',').forEach((name) => allowed.add(name.trim()));
-  else if (args[i] === '--help' || args[i] === '-h') {
+  const flag = args[i];
+  if (flag === '--css' || flag === '--allow') {
+    const value = args[++i];
+    if (!value || value.startsWith('--') || value === '-h') fail(flag === '--css' ? '--css needs a file' : '--allow needs a list of class names');
+    if (flag === '--css') sheets.push(value);
+    else for (const name of value.split(',')) allowed.add(name.trim());
+  } else if (flag === '--help' || flag === '-h') {
     console.log(USAGE);
     process.exit(0);
-  } else paths.push(args[i]);
+  } else paths.push(flag);
 }
 if (!paths.length) paths.push('.');
 for (const path of [...sheets, ...paths]) if (!existsSync(path)) fail(`${path} does not exist`);
@@ -454,6 +458,5 @@ for (const path of paths) {
 
 if (problems) {
   console.log(`\n${problems} problem${problems === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
-  process.exit(1);
-}
-console.log('No problems found.');
+  process.exitCode = 1;
+} else console.log('No problems found.');
