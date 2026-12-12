@@ -4,13 +4,11 @@
 import { test } from 'node:test';
 import { check as checkFiles } from '../bin/check.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const cli = fileURLToPath(new URL('../bin/cli.mjs', import.meta.url));
 const kit = fileURLToPath(new URL('./fixtures/check/kit.css', import.meta.url));
 
 function run(files, makeArgs) {
@@ -1153,10 +1151,10 @@ test('static references decode before markup checks and preserve literal braces'
 
 // A usage error goes to stderr with exit code 2, and nothing goes to stdout.
 function usageError(args) {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));
-  const result = spawnSync(process.execPath, [cli, 'check', ...args], { encoding: 'utf8', cwd: dir });
-  rmSync(dir, { recursive: true });
-  return { code: result.status, stdout: result.stdout, stderr: result.stderr.trimEnd().split('\n') };
+  const out = [];
+  const err = [];
+  const code = checkFiles(args, line => out.push(line), line => err.push(line));
+  return { code, stdout: out.join('\n'), stderr: err.join('\n').split('\n') };
 }
 
 test('a usage error prints the reason and the usage to stderr and exits with code 2', () => {
@@ -1192,4 +1190,10 @@ test('comments in inline CSS do not add or conceal declarations', () => {
 
 test('a directory scan checks mixed-case HTML extensions', () => {
   assert.deepEqual(checkDist({ 'page.HTML': '<p class="oops">' }), { code: 1, lines: ['page.HTML:1  .oops', ...P1] });
+});
+
+test('allowed classes and extra styles stay local to each check', () => {
+  const files = { 'page.html': '<p class="a-ok b-ok">', 'own.css': '.b-ok {}' };
+  assert.deepEqual(check(files, '--allow', 'a-ok', '--css', 'own.css'), { code: 0, lines: NONE });
+  assert.deepEqual(checkDist(files), { code: 1, lines: ['page.html:1  .a-ok', 'page.html:1  .b-ok', ...P2] });
 });

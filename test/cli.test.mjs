@@ -165,3 +165,11 @@ test('check prints the file, line and summary on failure', () => {
     rmSync(dir, { recursive: true });
   }
 });
+
+test('a missing checker option value goes to stderr with exit code 2', () => {
+  assert.deepEqual(runAtRoot('check', '--css'), {
+    code: 2,
+    stdout: [''],
+    stderr: ['semantic check: --css needs a file', 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]'],
+  });
+});

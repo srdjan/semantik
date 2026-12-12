@@ -148,7 +148,7 @@ function addAttribute(text, types, vocab) {
   for (const type of types) byValue.get(value).add(type);
 }
 
-const newVocabulary = (classes) => ({ classes: new Set(classes), types: new Map(), values: new Map() });
+const newVocabulary = () => ({ classes: new Set(), types: new Map(), values: new Map() });
 
 // Reads a stylesheet into a vocabulary: its classes, its data attribute names
 // with the element types of their selectors, and each data value with the
@@ -412,18 +412,20 @@ function* files(path, named) {
   } else if (named || MARKUP.has(extname(path).toLowerCase())) yield path;
 }
 
-export function check(args, print = console.log) {
+// The bundled sheet is shared. Each invocation gets its own page extensions.
+let bundled;
+export function check(args, print = console.log, error = console.error) {
   const paths = [];
   const sheets = [join(dirname(fileURLToPath(import.meta.url)), '../dist/alloy.css')];
   // Google's Material icon font, which the docs and example.html load for
   // icons: its classes come from the font's own stylesheet, so they count as
   // known. Without this, the kit's own example failed its first check.
-  const kit = newVocabulary(['material-icons', 'material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
-    'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp']);
+  const allowed = ['material-icons', 'material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
+    'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp'];
   const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
   // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
   function fail(reason) {
-    console.error(`semantic check: ${reason}\n${USAGE}`);
+    error(`semantic check: ${reason}\n${USAGE}`);
     return 2;
   }
   for (let i = 0; i < args.length; i++) {
@@ -432,7 +434,7 @@ export function check(args, print = console.log) {
       const value = args[++i];
       if (!value || value.startsWith('--') || value === '-h') return fail(flag === '--css' ? '--css needs a file' : '--allow needs a list of class names');
       if (flag === '--css') sheets.push(value);
-      else for (const name of value.split(',')) kit.classes.add(name.trim());
+      else for (const name of value.split(',')) allowed.push(name.trim());
     } else if (flag === '--help' || flag === '-h') {
       print(USAGE);
       return 0;
@@ -443,7 +445,13 @@ export function check(args, print = console.log) {
   for (const sheet of sheets) if (statSync(sheet).isDirectory()) return fail(`${sheet} is a folder, not a stylesheet`);
 
   const [kitSheet, ...extraSheets] = sheets;
-  readCss(readFileSync(kitSheet, 'utf8'), kit);
+  if (!bundled) {
+    const base = newVocabulary();
+    readCss(readFileSync(kitSheet, 'utf8'), base);
+    bundled = base;
+  }
+  const kit = structuredClone(bundled);
+  for (const name of allowed) kit.classes.add(name);
   const kitNames = [...kit.types.keys()].sort((a, b) => b.length - a.length);
   for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
 
