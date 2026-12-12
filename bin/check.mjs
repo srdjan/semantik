@@ -214,19 +214,18 @@ function parse(text, extension) {
     } else if (start[2]) {
       const tag = tagName(start[2]);
       const elementLine = lineAt(start.index);
-      const { attrs, end, selfClosing } = readAttributes(text, tags.lastIndex, lineAt);
+      const { attrs, selfClosing } = readAttributes(text, tags, lineAt);
       current = impliedParent(current, tag);
       const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
       const element = { tag, attrs, line: elementLine, parent: current, children: [], scope };
       current.children?.push(element);
       elements.push(element);
-      tags.lastIndex = end;
       if (selfClosing || VOID.has(tag)) continue;
       if (RAW_TEXT.has(tag)) {
         const close = new RegExp(`</${tag}(?=[\\t\\n\\f\\r />])[^>]*>`, 'ig');
-        close.lastIndex = end;
+        close.lastIndex = tags.lastIndex;
         const closing = close.exec(text);
-        element.raw = text.slice(end, closing ? closing.index : text.length);
+        element.raw = text.slice(tags.lastIndex, closing ? closing.index : text.length);
         tags.lastIndex = closing ? close.lastIndex : text.length;
       } else current = element;
     }
@@ -247,48 +246,43 @@ function decodeAttribute(value) {
 
 // Attributes in double, single or no quotes, or a {braced} expression (JSX
 // and Svelte), up to the ">" that ends the tag.
-function readAttributes(text, from, lineAt) {
+function readAttributes(text, tags, lineAt) {
   const attrs = [];
-  const name = /[^\s"'<>\/=]+/y;
-  const equals = /\s*=\s*/y;
-  const bare = /[^\s>]*/y;
-  let i = from;
-  while (i < text.length && text[i] !== '>') {
-    name.lastIndex = i;
-    const found = name.exec(text);
-    if (!found) {
-      i++;
-      continue;
-    }
-    const attr = { name: found[0].toLowerCase(), value: null, line: lineAt(i) };
+  const tokens = />|([^\s"'<>/=]+)(\s*=\s*)?|$/g;
+  const values = /"([^"]*)"?|'([^']*)'?|(\{)|([^\s>]*)/y;
+  const braces = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[{}]/gs;
+  tokens.lastIndex = tags.lastIndex;
+  let token;
+  while ((token = tokens.exec(text))[1]) {
+    const [, name, assigned] = token;
+    const attr = { name: name.toLowerCase(), value: null, line: lineAt(token.index) };
     attrs.push(attr);
-    i = name.lastIndex;
-    equals.lastIndex = i;
-    if (!equals.exec(text)) continue;
-    i = equals.lastIndex;
-    const quote = text[i];
-    if (quote === '"' || quote === "'") {
-      const end = text.indexOf(quote, i + 1);
-      attr.value = text.slice(i + 1, end < 0 ? text.length : end);
-      i = end < 0 ? text.length : end + 1;
-    } else if (quote === '{') {
-      let depth = 0;
-      let end = i;
-      for (; end < text.length; end++) {
-        if (text[end] === '{') depth++;
-        else if (text[end] === '}' && --depth === 0) break;
+    if (!assigned) continue;
+
+    values.lastIndex = tokens.lastIndex;
+    const [, double, single, braced, bare] = values.exec(text);
+    tokens.lastIndex = values.lastIndex;
+    if (braced) {
+      braces.lastIndex = values.lastIndex;
+      tokens.lastIndex = text.length;
+      let depth = 1;
+      for (const brace of text.matchAll(braces)) {
+        if (brace[0] === '{') depth++;
+        else if (brace[0] === '}' && --depth === 0) {
+          tokens.lastIndex = brace.index + 1;
+          break;
+        }
       }
-      attr.value = text.slice(i, end + 1);
-      i = end + 1;
-    } else {
-      bare.lastIndex = i;
-      attr.value = bare.exec(text)[0];
-      i = bare.lastIndex;
     }
-    attr.dynamic = TEMPLATE.test(attr.value);
-    if (!attr.dynamic) attr.value = decodeAttribute(attr.value);
+
+    const value = double ?? single ?? braced ?? bare;
+    if (TEMPLATE.test(value)) {
+      attr.dynamic = true;
+      attr.value = value;
+    } else attr.value = decodeAttribute(value);
   }
-  return { attrs, end: i + 1, selfClosing: text[i - 1] === '/' };
+  tags.lastIndex = tokens.lastIndex;
+  return { attrs, selfClosing: text[token.index - 1] === '/' };
 }
 
 const attrOf = (element, name) => element.attrs.find((attr) => attr.name === name);

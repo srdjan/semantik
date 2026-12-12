@@ -423,6 +423,57 @@ test('boolean attributes take no value, free-text and value-less attributes take
   ]);
 });
 
+test('quoted, bare and empty attributes preserve tag and line boundaries', () => {
+  const html = `<div title="> <i class='ignored-quoted'>" data-tone = 'wrong-quoted'
+CLASS=wrong-bare></div>
+<div class= ></div>
+<div /= " class = 'wrong-recovery'></div>
+<div class/>`;
+  assert.deepEqual(check({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  data-tone="wrong-quoted"  is not in the vocabulary',
+      'a.html:2  .wrong-bare',
+      'a.html:4  .wrong-recovery',
+      ...P3,
+    ],
+  });
+});
+
+test('nested braced values consume markup until the outer brace closes', () => {
+  const jsx = `<button data-tooltip aria-label={{nested: {text: '<i class="ignored-braced">'}}}
+  className="wrong-after-braces">Save</button>
+<div title={foo('}')} className="wrong-after-tag"></div>`;
+  assert.deepEqual(check({ 'a.jsx': jsx }), {
+    code: 1,
+    lines: ['a.jsx:2  .wrong-after-braces', 'a.jsx:3  .wrong-after-tag', ...P2],
+  });
+});
+
+test('braces inside expression strings do not start or end attributes', () => {
+  const jsx = `<div title={format("{")} className="after-open"></div>
+<div title={format('} class="ignored"')} className="after-close"></div>`;
+  assert.deepEqual(checkDist({ 'file.jsx': jsx }), {
+    code: 1, lines: ['file.jsx:1  .after-open', 'file.jsx:2  .after-close', ...P2],
+  });
+});
+
+test('unfinished attribute values consume the rest of the file', () => {
+  const files = {
+    'a.html': '<div data-tone="wrong-double',
+    'b.html': "<div data-tone='wrong-single",
+    'c.jsx': '<div data-tone={nested({ active: true })\n<i class="ignored-braced">',
+  };
+  assert.deepEqual(check(files), {
+    code: 1,
+    lines: [
+      'a.html:1  data-tone="wrong-double"  is not in the vocabulary',
+      'b.html:1  data-tone="wrong-single"  is not in the vocabulary',
+      ...P2,
+    ],
+  });
+});
+
 test('bound data attributes and template values are skipped', () => {
   const html = `<div data-tone="{{ tone }}" data-stack="<%= s %>" data-variant="\${v}" data-show="{% x %}" data-hide="@{h}" data-width="{# w #}" style="color: {{ c }}">1</div>
 <div data-tone={tone} style={{ color: 'red' }} data-tones={t} data-variant={}>2</div>
