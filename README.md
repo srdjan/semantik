@@ -229,7 +229,7 @@ The checker reports these problems:
 
 - A class that the kit does not define. For a 1.x class, the report gives the
   semantic replacement.
-- A `data-*` value that is not in the vocabulary, or an attribute or value on an
+- A kit `data-*` value that is not in the vocabulary, or an attribute or value on an
   element that never uses it, for example `data-stack` on a `div`.
 - A broken markup rule. One example is `data-tooltip` without `aria-label`.
   Another is a child of `menu[popover]` that is not an `li`. Others are a
@@ -243,8 +243,11 @@ character references. With a trailing semicolon, it also decodes
 `amp`, `AMP`, `apos`, `gt`, `GT`, `lt`, `LT`, `quot`, `QUOT`, `nbsp`,
 `NonBreakingSpace`, `Tab` and `NewLine`. Other names stay literal.
 
-The option `--css your.css` adds the classes of your own stylesheet. The option
-`--allow name,name` skips the classes in a comma-separated list, such as the
+Inline stylesheets and `--css your.css` can add classes and extend the values
+and elements for kit attributes. For application attributes such as
+`data-page-mode`, styling one state does not restrict other states.
+
+The option `--allow name,name` skips the classes in a comma-separated list, such as the
 classes of an icon font.
 
 The `semantic skill` command installs a short check reminder in

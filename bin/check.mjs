@@ -393,7 +393,7 @@ function problemsIn(text, kit, kitNames, extension) {
         const kitName = kitNames.find((candidate) => name.startsWith(candidate));
         if (kitName && kitName !== name) {
           report(line, `${name} starts with the kit attribute ${kitName}`);
-        } else if (kit.types.has(name) && (value === null || plain)) {
+        } else if (kitName && (value === null || plain)) {
           const message = checkValue(name, value ?? '', element.tag, kit, page);
           if (message) report(line, message);
         }

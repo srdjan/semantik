@@ -296,11 +296,11 @@ test('data values from the CSS pass, quoted or not', () => {
 });
 
 test('a sheet from --css gives double, single and bare values', () => {
-  const css = '.x[data-pick="a"], .x[data-pick=\'b\'], .x[data-pick=c], .x[data-pick|=d], .x[data-pick^=e] { color: red }';
-  const html = '<p data-pick="a"></p>\n<p data-pick="b"></p>\n<p data-pick="c"></p>\n<p data-pick="d"></p>\n<p data-pick="e"></p>';
+  const css = '.x[data-variant="a"], .x[data-variant=\'b\'], .x[data-variant=c], .x[data-variant|=d], .x[data-variant^=e] { color: red }';
+  const html = '<p data-variant="a"></p>\n<p data-variant="b"></p>\n<p data-variant="c"></p>\n<p data-variant="d"></p>\n<p data-variant="e"></p>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
-    'a.html:4  data-pick="d"  is not in the vocabulary',
-    'a.html:5  data-pick="e"  is not in the vocabulary',
+    'a.html:4  data-variant="d"  is not in the vocabulary',
+    'a.html:5  data-variant="e"  is not in the vocabulary',
     ...P2,
   ]);
 });
@@ -342,26 +342,26 @@ test('element types come from :is(), :where(), :not() and :has()', () => {
 });
 
 test('a type name with attribute selectors in :is() or :where() limits the elements', () => {
-  const css = ':where(b[data-kind], i)[data-pick=one] {}';
-  const html = '<b data-pick="one"></b>\n<i data-pick="one"></i>\n<p data-pick="one"></p>';
+  const css = ':where(b[data-kind], i)[data-variant=one] {}';
+  const html = '<b data-variant="one"></b>\n<i data-variant="one"></i>\n<p data-variant="one"></p>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
-    'a.html:3  data-pick="one"  is not used on <p>',
+    'a.html:3  data-variant="one"  is not used on <p>',
     ...P1,
   ]);
 });
 
 test('an :is() or :where() with a class, or a selector in @media, allows any element', () => {
-  const css = ':is(.card, button)[data-pick=one] { color: red }\n@media (min-width: 40rem) { [data-pick=two] { color: red } }\n:where(.a, b)[data-pick=three] {}';
-  const html = '<p data-pick="one"></p>\n<p data-pick="two"></p>\n<p data-pick="three"></p>\n<b data-pick="three"></b>';
+  const css = ':is(.card, button)[data-variant=one] { color: red }\n@media (min-width: 40rem) { [data-variant=two] { color: red } }\n:where(.a, b)[data-variant=three] {}';
+  const html = '<p data-variant="one"></p>\n<p data-variant="two"></p>\n<p data-variant="three"></p>\n<b data-variant="three"></b>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
 });
 
 test('a type in uppercase and a combinator before the attribute are read', () => {
-  const css = 'DIV > P[data-pick=one], ul + :is(LI, Span)[data-pick=two], ul ~ article[data-pick=three] { color: red }';
-  const html = '<p data-pick="one"></p>\n<div data-pick="one"></div>\n<span data-pick="two"></span>\n<li data-pick="two"></li>\n<article data-pick="three"></article>\n<ul data-pick="three"></ul>';
+  const css = 'DIV > P[data-variant=one], ul + :is(LI, Span)[data-variant=two], ul ~ article[data-variant=three] { color: red }';
+  const html = '<p data-variant="one"></p>\n<div data-variant="one"></div>\n<span data-variant="two"></span>\n<li data-variant="two"></li>\n<article data-variant="three"></article>\n<ul data-variant="three"></ul>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
-    'a.html:2  data-pick="one"  is not used on <div>',
-    'a.html:6  data-pick="three"  is not used on <ul>',
+    'a.html:2  data-variant="one"  is not used on <div>',
+    'a.html:6  data-variant="three"  is not used on <ul>',
     ...P2,
   ]);
 });
@@ -802,50 +802,60 @@ test('a string, a bracket, an escape or a ";" in parentheses keeps its text out 
 });
 
 test('a rule that starts right after "{" keeps its element type', () => {
-  const css = '.outer {[data-nest=a] { color: red }}';
-  assert.deepEqual(check({ 'a.html': '<p data-nest="a">x</p>', 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
+  const css = '.outer {[data-variant=a] { color: red }}';
+  assert.deepEqual(check({ 'a.html': '<p data-variant="a">x</p>', 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
 });
 
 test('an attribute selector is read with spaces, without a value, with long values and with quoted brackets', () => {
-  const css = `.x[ data-lead=a], [xdata-ghost=a], [data-solo], .x[data-pick="aa"], .x[data-pick='bb'], .x[data-pick=cc] { color: red }
-.esc\\[b[data-esc=a] { color: red }
-.qq[data-qq="a]b"], .qq[data-qq='d]e'], .qq[data-qq=f] { color: red }
-p:not(.y):nth-child(2n of [data-zed=a]) { color: red }`;
-  const html = `<p data-lead="b">1</p>
-<p data-ghost="zzz">2</p>
-<p data-solos="1" data-solo="x">3</p>
-<p data-pick="aa">4</p>
-<p data-pick="bb">5</p>
-<p data-pick="cc">6</p>
-<p data-esc="q">7</p>
-<p data-qq="a]b">8</p>
-<p data-qq='d]e'>9</p>
-<p data-qq="f">10</p>
-<p data-zed="q">11</p>`;
+  const css = `.x[ data-variant=a], [xdata-variant=phantom], [data-solo], .x[data-variant="aa"], .x[data-variant='bb'], .x[data-variant=cc] { color: red }
+.esc\\[b[data-tone=a] { color: red }
+.qq[data-variant="a]b"], .qq[data-variant='d]e'], .qq[data-variant=f] { color: red }
+p:not(.y):nth-child(2n of [data-variant=nth]) { color: red }`;
+  const html = `<p data-variant="missing">1</p>
+<p data-variant="a">2</p>
+<p data-tone="a">3</p>
+<p data-variant="aa">4</p>
+<p data-variant="bb">5</p>
+<p data-variant="cc">6</p>
+<p data-tone="q">7</p>
+<p data-variant="a]b">8</p>
+<p data-variant='d]e'>9</p>
+<p data-variant="f">10</p>
+<p data-variant="nth">11</p>
+<p data-variant="phantom">12</p>`;
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
-    'a.html:1  data-lead="b"  is not in the vocabulary',
-    'a.html:7  data-esc="q"  is not in the vocabulary',
-    ...P2,
+    'a.html:1  data-variant="missing"  is not in the vocabulary',
+    'a.html:7  data-tone="q"  is not in the vocabulary',
+    'a.html:11  data-variant="nth"  is not in the vocabulary',
+    'a.html:12  data-variant="phantom"  is not in the vocabulary',
+    ...P4,
   ]);
 });
 
 test('the element type comes from the start of a compound selector, after a comma or a space', () => {
-  const css = `div:is(.y)[data-lead2=v], :is(button, a:hover)[data-lead3=v] { color: red }
-.s1,b[data-cm=v] { color: red }
-p b[data-ws=v] { color: red }`;
-  const html = `<p data-lead2="v">1</p>
-<p data-lead3="v">2</p>
-<i data-cm="v">3</i>
-<b data-ws="v">4</b>`;
+  const css = `div:is(.y)[data-variant=v], :is(button, a:hover)[data-tone=v] { color: red }
+.s1,b[data-size=v] { color: red }
+p b[data-width=v] { color: red }`;
+  const html = `<p data-variant="v">1</p>
+<p data-tone="v">2</p>
+<i data-size="v">3</i>
+<b data-width="v">4</b>`;
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
-    'a.html:1  data-lead2="v"  is not used on <p>',
-    'a.html:3  data-cm="v"  is not used on <i>',
+    'a.html:1  data-variant="v"  is not used on <p>',
+    'a.html:3  data-size="v"  is not used on <i>',
     ...P2,
   ]);
 });
 
 test('a free-text attribute takes any value, even when a stylesheet lists values for it', () => {
   assert.deepEqual(check({ 'a.html': '<p data-label="anything">x</p>', 'own.css': '[data-label=known] { color: red }' }, '--css', 'own.css'), { code: 0, lines: NONE });
+});
+
+test('styling one application state does not restrict other states', () => {
+  const css = 'button[data-page-mode=live] {}';
+  const html = '<p data-page-mode="test"></p><div data-page-mode="live"></div>';
+  assert.deepEqual(checkDist({ 'a.html': `<style>${css}</style>${html}` }), { code: 0, lines: NONE });
+  assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
 });
 
 test('only distribution attributes reserve prefixes in inline or external CSS', () => {
@@ -1049,9 +1059,9 @@ test('a compound inside :not() takes the element types of the compound that hold
 });
 
 test('the element types of a selector are all kept, and a :has() argument has its own', () => {
-  const css = 'p[data-label], b[data-label] { color: red }\nul:has(> i[data-pick=one]) { color: red }';
-  assert.deepEqual(check({ 'a.html': '<p data-label>1</p>\n<b data-label>2</b>\n<td data-label>3</td>\n<i data-pick="one">4</i>\n<ul data-pick="one">5</ul>', 'own.css': css }, '--css', 'own.css').lines, [
-    'a.html:5  data-pick="one"  is not used on <ul>',
+  const css = 'p[data-label], b[data-label] { color: red }\nul:has(> i[data-variant=one]) { color: red }';
+  assert.deepEqual(check({ 'a.html': '<p data-label>1</p>\n<b data-label>2</b>\n<td data-label>3</td>\n<i data-variant="one">4</i>\n<ul data-variant="one">5</ul>', 'own.css': css }, '--css', 'own.css').lines, [
+    'a.html:5  data-variant="one"  is not used on <ul>',
     ...P1,
   ]);
 });
