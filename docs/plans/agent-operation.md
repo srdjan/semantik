@@ -16,7 +16,10 @@ The link check covered local files and heading targets. The module map covers al
 layer files and 24 components. The review did not run the full browser matrix or publish.
 
 C1 passed all 156 tests. `node bin/cli.mjs check bin` now exits 2.
-Adding `example.html` to that scan gives exit 0. C2 and C3 remain.
+Adding `example.html` to that scan gives exit 0.
+
+C2 passed all 157 tests. A missing tooltip label now ends with `1 problem.` and
+exit 1. The checker still reports unresolved links with exit 2. C3 remains.
 
 ## Gaps by effect
 

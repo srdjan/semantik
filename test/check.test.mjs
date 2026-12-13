@@ -36,13 +36,12 @@ const checkHere = (files) => run(files, () => ['--css', kit]);
 const checkDist = (files) => run(files, (dir) => [dir]);
 
 const NONE = ['No problems found.'];
-const TAIL = 'Pass --css for your own stylesheet, or --allow for other classes.';
-const P1 = ['', `1 problem. ${TAIL}`];
-const P2 = ['', `2 problems. ${TAIL}`];
-const P3 = ['', `3 problems. ${TAIL}`];
-const P4 = ['', `4 problems. ${TAIL}`];
-const P5 = ['', `5 problems. ${TAIL}`];
-const P6 = ['', `6 problems. ${TAIL}`];
+const P1 = ['', '1 problem.'];
+const P2 = ['', '2 problems.'];
+const P3 = ['', '3 problems.'];
+const P4 = ['', '4 problems.'];
+const P5 = ['', '5 problems.'];
+const P6 = ['', '6 problems.'];
 const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
 
 const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap text-tabular a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
@@ -272,7 +271,7 @@ test('a class in a page <style> block counts for that page only', () => {
 // Hints
 
 test('a 1.x class gets its replacement', () => {
-  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', `123 problems. ${TAIL}`]);
+  assert.deepEqual(check({ 'hints.html': `<div class="${HINT_CLASSES}">x</div>` }).lines, [...HINT_LINES, '', '123 problems.']);
 });
 
 test('a 1.x class that no hint covers is reported plainly', () => {
@@ -321,7 +320,7 @@ test('a value outside the vocabulary, or on the wrong element, fails', () => {
       'a.html:4  data-variant="primary"  is not used on <div>',
       'a.html:5  data-variant="bare"  is not used on <table>',
       'a.html:6  data-tone=""  is not in the vocabulary',
-      ...['', `6 problems. ${TAIL}`],
+      ...P6,
     ],
   });
 });
@@ -522,7 +521,10 @@ test('data-tooltip needs an aria-label', () => {
   const html = `<button data-tooltip="Save">S</button>
 <button data-tooltip="Save" aria-label="Save">S</button>
 <a href="/x" data-tooltip aria-label="Go">G</a>`;
-  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  <button> has data-tooltip but no aria-label', ...P1]);
+  assert.deepEqual(check({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:1  <button> has data-tooltip but no aria-label', ...P1],
+  });
 });
 
 test('tooltip labels allow dynamic values and reject static blanks', () => {
@@ -776,7 +778,7 @@ test('an implied end tag closes an open element of the same name', () => {
     'a.html:9  <dd> in menu[popover] is not li',
     'a.html:10  <i> in menu[popover] is not li',
     '',
-    `15 problems. ${TAIL}`,
+    '15 problems.',
   ]);
 });
 
@@ -802,7 +804,7 @@ test('a void element has no children, and a self-closing tag closes itself', () 
     'a.html:3  <x-item> in menu[popover] is not li',
     'a.html:4  <i> in menu[popover] is not li',
     '',
-    `15 problems. ${TAIL}`,
+    '15 problems.',
   ]);
 });
 
@@ -1013,7 +1015,7 @@ test('walks skip directory links, check linked files and continue after broken l
     symlinkSync('missing', 'pages/broken', 'file');
     assert.deepEqual(resultOf(['pages']), {
       code: 2,
-      stdout: 'pages/file.html:1  .made-up\npages/z.html:1  .unknown-last\n\n2 problems. Pass --css for your own stylesheet, or --allow for other classes.',
+      stdout: 'pages/file.html:1  .made-up\npages/z.html:1  .unknown-last\n\n2 problems.',
       stderr: ['semantic check: cannot resolve pages/broken'],
     });
     mkdirSync('loop');
@@ -1074,7 +1076,7 @@ test('each markup extension is checked, and a text file is not', () => {
     'f.twig:1  .made-up',
     'f.vue:1  .made-up',
     '',
-    `18 problems. ${TAIL}`,
+    '18 problems.',
   ]);
 });
 
@@ -1435,7 +1437,7 @@ test('numeric references preserve Unicode boundaries and replace invalid code po
       'a.html:3  .maximum-\u{10ffff}',
       'a.html:3  .windows-Ÿ',
       '',
-      `7 problems. ${TAIL}`,
+      '7 problems.',
     ],
   });
 });
@@ -1526,7 +1528,7 @@ test('the checker script scans the current folder when run directly without path
     writeFileSync(join(dir, 'page.html'), '<p class="made-up">Text</p>');
     const result = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' });
     assert.equal(result.status, 1);
-    assert.equal(result.stdout, `page.html:1  .made-up\n\n1 problem. ${TAIL}\n`);
+    assert.equal(result.stdout, 'page.html:1  .made-up\n\n1 problem.\n');
     assert.equal(result.stderr, '');
   } finally {
     rmSync(dir, { recursive: true });

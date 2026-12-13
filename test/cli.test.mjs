@@ -167,18 +167,23 @@ test('check in an empty current folder prints only the diagnostic and exits 2', 
   });
 });
 
-test('check prints the file, line and summary on failure', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
-  try {
-    writeFileSync(join(dir, 'page.html'), '<p class="oops">One</p>');
-    const result = runIn(dir, ['check', 'page.html']);
-    assert.equal(result.code, 1);
-    assert.deepEqual(result.stdout, ['page.html:1  .oops', '', '1 problem. Pass --css for your own stylesheet, or --allow for other classes.']);
-    assert.deepEqual(result.stderr, ['']);
-  } finally {
-    rmSync(dir, { recursive: true });
-  }
-});
+for (const [name, html, finding] of [
+  ['an unknown class', '<p class="oops">One</p>', 'page.html:1  .oops'],
+  ['a missing tooltip label', '<button data-tooltip="Save">S</button>', 'page.html:1  <button> has data-tooltip but no aria-label'],
+]) {
+  test(`check prints the file, line and summary for ${name}`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+    try {
+      writeFileSync(join(dir, 'page.html'), html);
+      const result = runIn(dir, ['check', 'page.html']);
+      assert.equal(result.code, 1);
+      assert.deepEqual(result.stdout, [finding, '', '1 problem.']);
+      assert.deepEqual(result.stderr, ['']);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+}
 
 test('a missing checker option value goes to stderr with exit code 2', () => {
   assert.deepEqual(runAtRoot('check', '--css'), {

@@ -461,7 +461,7 @@ export function check(args, print = console.log, error = console.error) {
     return 2;
   }
   if (problems) {
-    print(`\n${problems} problem${problems === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
+    print(`\n${problems} problem${problems === 1 ? '' : 's'}.`);
   } else if (!incomplete) print('No problems found.');
   return incomplete ? 2 : problems ? 1 : 0;
 }
