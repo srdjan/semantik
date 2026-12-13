@@ -17,7 +17,7 @@ For a page check, run `node bin/cli.mjs check example.html`.
 | Change a control, layout or theme | [Module map](#module-map) | [Focused browser case and full comparison](#verification) |
 | Change a diagnostic or install the reminder | [Checker](#checker) | `node --test test/check.test.mjs test/cli.test.mjs` |
 | Review a release | [Release](#release) | Compare the candidate with both CI jobs. |
-| Resume design work | [Agent operation plan](docs/plans/agent-operation.md) | Use its gap evidence and acceptance checks. Code proposals are pending. |
+| Resume design work | [Agent operation plan](docs/plans/agent-operation.md) | Use its work record and acceptance checks. |
 
 This file owns system boundaries. The [reference](docs/reference.md) defines public markup.
 The [README](README.md#browsers) defines browser support and exceptions. An accepted change
@@ -75,9 +75,9 @@ Name a linked directory directly to scan it. Linked files are eligible.
 
 | Status | Evidence and next action |
 |---|---|
-| 0 | `No problems found.` can also mean zero files. Name the intended file. Check rendered output for dynamic values. Help also returns 0. |
+| 0 | `No problems found.` means the scan checked at least one file and found no problems. Check rendered output for dynamic values. Help also returns 0. |
 | 1 | Read each stdout `file:line` finding. Use the reference to correct the page markup. For page classes or kit attribute extensions, supply each external sheet with `--css path`. Inline sheets already count. Use `--allow name,name` only for known class exceptions. Neither option supplies a missing label. |
-| 2 | Read stderr. Correct arguments or repair the named path or unresolved link. Repeat the same scan. Other files can still have findings on stdout. |
+| 2 | Read stderr. If the scan found no markup files, name a file or a folder with markup. For other errors, correct the arguments or repair the path or link. Repeat the scan. Other files can still have findings on stdout. |
 
 Optional setup with `node bin/cli.mjs skill` creates `.claude/skills/alloy-css/SKILL.md`.
 An identical file stays unchanged even if the message says `Updated`. On refusal (1),

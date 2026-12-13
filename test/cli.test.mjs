@@ -158,6 +158,15 @@ test('check finds no problem in example.html', () => {
   assert.deepEqual(runAtRoot('check', 'example.html'), { code: 0, stdout: ['No problems found.'], stderr: [''] });
 });
 
+test('check in an empty current folder prints only the diagnostic and exits 2', () => {
+  assert.deepEqual(run('check'), {
+    code: 2,
+    stdout: [''],
+    stderr: ['semantic check: no markup files found. Name a file or a folder with markup.'],
+    copied: false,
+  });
+});
+
 test('check prints the file, line and summary on failure', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
   try {

@@ -440,6 +440,7 @@ export function check(args, print = console.log, error = console.error) {
 
   let problems = 0;
   let incomplete = false;
+  let scanned = false;
   function unresolved(path) {
     incomplete = true;
     error(`semantic check: cannot resolve ${path}`);
@@ -447,6 +448,7 @@ export function check(args, print = console.log, error = console.error) {
   for (const path of paths) {
     for (const file of files(path, true, unresolved)) {
       const extension = extname(file).toLowerCase();
+      scanned = true;
       for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, extension)) {
         print(`${file}:${line}  ${message}`);
         problems++;
@@ -454,6 +456,10 @@ export function check(args, print = console.log, error = console.error) {
     }
   }
 
+  if (!incomplete && !scanned) {
+    error('semantic check: no markup files found. Name a file or a folder with markup.');
+    return 2;
+  }
   if (problems) {
     print(`\n${problems} problem${problems === 1 ? '' : 's'}. Pass --css for your own stylesheet, or --allow for other classes.`);
   } else if (!incomplete) print('No problems found.');

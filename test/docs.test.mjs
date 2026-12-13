@@ -69,6 +69,7 @@ function isDefined(span) {
 }
 
 function checkSamples(samples) {
+  if (!samples.length) return;
   const files = Object.fromEntries(samples.map((sample, index) => [`${index + 1}.html`, sample]));
   assert.deepEqual(checkFiles(files), PASS);
 }

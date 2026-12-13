@@ -1453,6 +1453,19 @@ function resultOf(args) {
   return { code, stdout: out.join('\n'), stderr: err.join('\n').split('\n') };
 }
 
+test('a folder with no eligible files fails unless another input supplies a file', () => {
+  const named = run({ 'notes/readme.txt': '<p>Notes</p>', 'pages/page.html': '<p>Page</p>' }, () => {
+    assert.deepEqual(resultOf(['notes']), {
+      code: 2,
+      stdout: '',
+      stderr: ['semantic check: no markup files found. Name a file or a folder with markup.'],
+    });
+    assert.deepEqual(resultOf(['notes', 'pages']), { code: 0, stdout: 'No problems found.', stderr: [''] });
+    return ['notes/readme.txt'];
+  });
+  assert.deepEqual(named, { code: 0, lines: NONE });
+});
+
 test('a usage error prints the reason and the usage to stderr and exits with code 2', () => {
   assert.deepEqual(resultOf(['missing.html']), { code: 2, stdout: '', stderr: ['semantic check: missing.html does not exist', USAGE] });
   assert.deepEqual(resultOf(['--css']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });

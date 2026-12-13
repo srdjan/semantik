@@ -217,9 +217,13 @@ your clone of this repository.
 node /path/to/semantic/bin/cli.mjs check templates/
 ```
 
-The checker reads HTML and template files. It prints each problem with its file
-and line, and it exits with code 1 when it finds a problem. A usage error, such
-as a path that does not exist, gives exit code 2.
+The checker reads HTML and template files. A complete scan exits with code 0
+if it checks at least one file and finds no problems. If it finds problems,
+it prints each file, line and problem and exits with code 1.
+
+A usage error or a scan that finds no markup files gives exit code 2.
+If the scan finds no files, name a file directly or give a folder that contains
+markup. The checker accepts an explicitly named file with any extension.
 
 A folder scan checks linked files and skips linked folders. To scan a linked
 folder, give its path directly. If a link cannot be resolved during a scan,

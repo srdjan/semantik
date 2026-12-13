@@ -1,8 +1,8 @@
 # Agent operation plan
 
 [Start with the system design](../../DESIGN.md). This plan owns the gaps in agent operation.
-The review used local `main` at `b808343`. It covers design and plans only.
-The code proposals below have no effect on current commands.
+The original design review used local `main` at `b808343`. The gaps below describe
+that revision. The work record tracks the approved implementation of C1 through C3.
 
 ## Work record
 
@@ -14,7 +14,9 @@ now distinguish current decisions from earlier acceptance cases.
 with scripts off passed all 33 data cases, including the 769px to 768px table transition.
 The link check covered local files and heading targets. The module map covers all five
 layer files and 24 components. The review did not run the full browser matrix or publish.
-The next implementation unit is C1 if the owner accepts the exit status change.
+
+C1 passed all 156 tests. `node bin/cli.mjs check bin` now exits 2.
+Adding `example.html` to that scan gives exit 0. C2 and C3 remain.
 
 ## Gaps by effect
 
@@ -32,9 +34,9 @@ Later rows affect the time and context needed to get a correct result.
 | The [generated reminder](../../bin/cli.mjs) gives a pathless package command. It can scan unrelated files. Reinstallation can say `Updated` without a write. | Cost, Feedback | [Use the clone directly](../../DESIGN.md#checker). Keep installation optional. Preserve existing reminders because installation compares their exact content. |
 | [Document tests](../../test/docs.test.mjs) cover only three public files. A new feature can leave its routing links stale while all those tests pass. | Accretion, Discovery | [Extend the existing route](../../DESIGN.md#changing-a-contract). Check design links separately. See C3 for repeatable coverage. |
 
-## Code proposals
+## Implementation units
 
-These are separate future units. Each unit has one implementation turn and one correction turn.
+Each unit has one implementation turn and one correction turn.
 Start each with a failing public example. Finish with the focused check and `npm test`.
 
 **C1. Distinguish an empty scan.** In `bin/check.mjs`, if an otherwise complete scan reads
