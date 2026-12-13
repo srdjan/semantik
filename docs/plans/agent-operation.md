@@ -42,17 +42,26 @@ zero files, report `semantic check: no markup files found. Name a file or a fold
 on stderr. Return 2 with empty stdout. This changes the exit status for empty scans.
 Keep help, explicitly named files, mixed scans and unresolved links unchanged.
 Verify the exact streams and status in `test/check.test.mjs` and `test/cli.test.mjs`.
-Update the public check instructions with that change.
+
+The [document tests](../../test/docs.test.mjs) also scan temporary folders. All three
+guides currently yield zero inline start tags. In `checkSamples`, skip the scan only
+when the sample list is empty. Keep the exact success check for every nonempty list.
+When C1 lands, update both the [public instructions](../../README.md#check-markup)
+and the [status table](../../DESIGN.md#checker). Move empty scans from status 0 to 2.
 
 **C2. Remove misleading advice.** In `bin/check.mjs`, keep the line findings and count.
 Remove the unconditional suggestion after the count. Keep class options in help and the README.
-In the same two test files, verify that a missing tooltip label ends with `1 problem.`
-and exit 1. Retain migration hints and the exit 2 precedence for incomplete scans.
+In `test/check.test.mjs` and `test/cli.test.mjs`, verify that a missing tooltip label
+ends with `1 problem.` and exit 1. Retain migration hints and the exit 2 precedence
+for incomplete scans.
 
-**C3. Check internal links.** In `test/docs.test.mjs`, apply the relative link check to
-`DESIGN.md` and the plans. Keep the public markup checks separate. A missing local file or
-heading must identify the source and broken target. Verify this with a broken link and
-then the corrected link. Until then, check links when reviewing the diff.
+**C3. Check internal links.** In `test/docs.test.mjs`, extend the relative link check
+to `DESIGN.md` and the plans. Keep the public markup checks separate. The current
+check skips same-page links and discards headings on links to other files.
+Use separate samples for a missing file, a missing same-page heading and a missing
+heading in another file. Each failure must name the source and the full broken
+target. Correct each link and verify success.
+Until then, check links when reviewing the diff.
 
 No new command, registry or baseline is needed. The release owner can align the lockfile
 metadata during release preparation. Changing the reminder text would make existing
