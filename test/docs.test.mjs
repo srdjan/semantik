@@ -1,20 +1,19 @@
-// Checks the code in the published documents. For each document in
-// DOCUMENTS, four checks:
+// Checks the code in the published documents:
 //   1. Each fenced block with the info string `html` passes bin/check.mjs.
 //   2. Each inline span that is an HTML start tag passes bin/check.mjs.
-//   3. Each relative link names a file in the repository.
-//   4. Each inline span that is a class selector (.card) or a data attribute
+//   3. Each inline span that is a class selector (.card) or a data attribute
 //      (data-tone="danger", [data-tone="danger"]) names something that
 //      dist/alloy.css or bin/vocabulary.mjs defines.
+// The published documents, design and plans also get a local link check.
 // A 1.x sample uses the info string `html 1.x`, and a 1.x class in prose is a
 // bare word, for example text-muted. The test skips both, because neither is
 // an `html` block or an inline code span of the forms above.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOLEAN, FREE_TEXT, PERMITTED_LISTS } from '../bin/vocabulary.mjs';
 
@@ -23,6 +22,9 @@ const cli = fromRoot('bin/check.mjs');
 const kitCss = readFileSync(fromRoot('dist/alloy.css'), 'utf8');
 
 const DOCUMENTS = ['README.md', 'docs/migration.md', 'docs/reference.md'];
+const plans = readdirSync(fromRoot('docs/plans'))
+  .filter((name) => name.endsWith('.md'))
+  .map((name) => `docs/plans/${name}`);
 const PASS = { code: 0, output: 'No problems found.' };
 
 // Fenced blocks open and close with three backticks. The info string is the
@@ -43,7 +45,11 @@ function readMarkdown(text) {
   }
   const spans = prose.flatMap((line) => [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1]));
   const links = prose.flatMap((line) => [...line.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]));
-  return { blocks, spans, links };
+  const headings = prose.flatMap((line) => {
+    const heading = /^#{1,6}[ \t]+(.+?)\s*#*\s*$/.exec(line)?.[1];
+    return heading ? [heading.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-')] : [];
+  });
+  return { blocks, spans, links, headings };
 }
 
 function checkFiles(files) {
@@ -91,16 +97,39 @@ const CHECKS = [
     checkSamples(blocks.filter((block) => block.info === 'html').map((block) => block.text));
   }],
   ['each inline start tag passes the checker', checkInlineStartTags],
-  ['each relative link names a file in the repository', ({ links }, path) => {
-    const relative = links.filter((link) => !/^(?:[a-z]+:|#)/.test(link));
-    assert.deepEqual(relative.filter((link) => !existsSync(fromRoot(join(dirname(path), link.split('#')[0])))), []);
-  }],
   ['each inline class and data value is defined', ({ spans }) => {
     assert.deepEqual(spans.filter((span) => !isDefined(span)), []);
   }],
 ];
 
+const parsed = new Map();
+function documentAt(file) {
+  if (!parsed.has(file)) parsed.set(file, readMarkdown(readFileSync(file, 'utf8')));
+  return parsed.get(file);
+}
+
 for (const path of DOCUMENTS) {
-  const document = readMarkdown(readFileSync(fromRoot(path), 'utf8'));
-  for (const [check, run] of CHECKS) test(`${path}: ${check}`, () => run(document, path));
+  const document = documentAt(fromRoot(path));
+  for (const [check, run] of CHECKS) test(`${path}: ${check}`, () => run(document));
+}
+
+for (const path of [...DOCUMENTS, 'DESIGN.md', ...plans]) {
+  test(`${path}: each relative link resolves`, () => {
+    const source = new URL(`../${path}`, import.meta.url);
+    const { links } = documentAt(fileURLToPath(source));
+    const broken = links.filter((link) => {
+      if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(link)) return false;
+      const target = new URL(link, source);
+      if (!existsSync(target)) return true;
+      if (!target.hash || !target.pathname.endsWith('.md')) return false;
+      const { headings } = documentAt(fileURLToPath(target));
+      try {
+        return !headings.includes(decodeURIComponent(target.hash.slice(1)));
+      } catch (error) {
+        if (error instanceof URIError) return true;
+        throw error;
+      }
+    });
+    assert.deepEqual(broken, [], `${path} has broken links: ${broken.join(', ')}`);
+  });
 }

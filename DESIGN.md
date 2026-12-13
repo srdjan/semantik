@@ -129,7 +129,9 @@ First record the decision and a failing public case in the affected route. For a
 need, prefer page CSS. For a shared change, update the owning module and its reference
 example together. Derive names from CSS. Add only exceptions to the vocabulary file.
 Check accepted and rejected markup when rules change. Verify the interaction with scripts off.
-Update this map only when a route changes. Check local links and heading targets separately
-because [document tests](test/docs.test.mjs) cover only the README, migration and reference.
+Update this map only when a route changes. Run `node --test test/docs.test.mjs` to
+check local links and Markdown headings in the public guides, this design and
+`docs/plans/*.md`. If a link fails, correct the target in the named source.
+Only the public guides get the markup and vocabulary checks.
 In the plan, record the decision, changed paths, command, result and remaining limit.
 Link the evidence once. Mark completed work as history.
