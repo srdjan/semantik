@@ -5,15 +5,22 @@ date: 2026-12-12
 artifact_contract: ce-unified-plan/v1
 product_contract_source: ce-plan-bootstrap
 execution: code
+status: historical
 ---
 
 # Semantic composition and checker reliability - Plan
+
+**Historical plan.** The fixes for U1 through U18 landed between `b55e9a8` and
+`0ae9f78`. Keep the acceptance examples for regression checks. The instructions
+below describe that work. For current decisions and checks, start with the
+[system design](../../DESIGN.md). The [agent operation plan](agent-operation.md)
+records the remaining gaps in agent operation.
 
 ## Goal Capsule
 
 Authors can combine the documented controls without losing access to content or actions. The CLI protects user files and reports errors against the right markup.
 
-The 18 findings from the v0.5.0 review at `eafdcdd` define the scope below. This document controls implementation. Project instructions take precedence. The implementing agent verifies and commits each unit on local main. The owner controls publication. Stop if a change requires deleting user data or relaxing a historical baseline.
+The 18 findings from the v0.5.0 review at `eafdcdd` defined this scope. The owner controls publication. Stop if a change requires deleting user data or relaxing a historical baseline.
 
 ---
 

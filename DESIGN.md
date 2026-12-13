@@ -1,0 +1,135 @@
+# Semantic system design
+
+## Start here
+
+Semantic styles server-rendered HTML. Native controls own interaction. The kit works with
+scripts off. Sass produces both the CSS that browsers apply and the vocabulary that the
+checker reads. A source check alone cannot establish what users see or can operate.
+
+From the repository root, run `git status --short --branch` and `git log -1 --oneline`.
+Use [package.json](package.json) for the local package version and commands.
+For a fresh checkout, use Node 24 and run `npm ci`. Before any rebuild, run `npm test`.
+For a page check, run `node bin/cli.mjs check example.html`.
+
+| Task | Read first | Verify |
+|---|---|---|
+| Author a page or migrate 1.x | [Vocabulary](docs/reference.md) or [migration](docs/migration.md), then the [live example](example.html) | [Check the changed page](#checker), then exercise it with scripts off. |
+| Change a control, layout or theme | [Module map](#module-map) | [Focused browser case and full comparison](#verification) |
+| Change a diagnostic or install the reminder | [Checker](#checker) | `node --test test/check.test.mjs test/cli.test.mjs` |
+| Review a release | [Release](#release) | Compare the candidate with both CI jobs. |
+| Resume design work | [Agent operation plan](docs/plans/agent-operation.md) | Use its gap evidence and acceptance checks. Code proposals are pending. |
+
+This file owns system boundaries. The [reference](docs/reference.md) defines public markup.
+The [README](README.md#browsers) defines browser support and exceptions. An accepted change
+plan controls only its named change. If implementation and contract disagree, reproduce the
+difference before changing either. Keep the expected behavior until a decision changes it.
+The [composition plan](docs/plans/2026-12-12-1115-fix-semantic-composition-plan.md) and
+`bfb1435:docs/plan.md` record earlier decisions. Their task lists are historical.
+
+## Module map
+
+[alloy.scss](scss/alloy.scss) selects the kit modules. [Reset](scss/layers/_reset.scss)
+fixes normal layer priority from low to high. Reset sets box defaults, tokens set light
+values, base styles elements, layout arranges children, components style controls and
+utilities enforce visibility. Some component files also emit utility rules.
+[Page CSS](docs/reference.md#page-css) can override normal layers. Preserve important hiding rules.
+
+[Variables](scss/_variable.scss) supply palettes and theme mixins. [Text wrapping](scss/_mixin.scss)
+limits overflow. The [theme entries](scss/themes) share dark extras and override tokens after the kit.
+[build.mjs](build.mjs) compiles the kit and both themes into readable and minified files under
+`dist/`. Change the Sass inputs. Keep all affected outputs with them.
+
+For example, `button` means `scss/components/_button.scss`.
+A layer name such as `layers/base` means `scss/layers/_base.scss`.
+The last column lists related specs in [test/e2e](test/e2e). Append `.spec.mjs` to each name.
+Use the linked reference for legal combinations.
+
+| Interface | Module and effect | Related specs |
+|---|---|---|
+| [Text](docs/reference.md#text-elements), [theme tokens](docs/reference.md#tokens-and-themes) | `layers/reset` sets defaults, `layers/base` styles prose, `layers/tokens` exposes custom properties | `foundations`, `contrast`, `edges` |
+| [Layout](docs/reference.md#layout-primitives), [visibility](docs/reference.md#visibility) | `layers/layout` arranges stacks, clusters, grids, centered columns and the shell. `layers/utilities` handles hiding and screen reader text. | `layout` |
+| [Controls](docs/reference.md#controls-and-forms) | `icon` bounds the glyph. `button` sizes actions. `field` styles inputs, selects and textareas. `float-label` moves the label. `check` draws boxes, radios and switches. `choices` groups radio labels. | `controls` |
+| [Disclosure](docs/reference.md#disclosure) | `details` styles summaries. `tabs` selects a panel by radio or marks a current link. `toggle` reads checkbox state. `search` expands header search. `show` reveals parts on hover or focus. | `disclosure` |
+| [Overlays](docs/reference.md#overlays), [shell](docs/reference.md#layout-primitives) | `dialog` presents a modal. `popover` anchors menus and panels. `drawer` docks shell navigation. `toast` presents manual status or alert popovers. `tooltip` shows a hint on hover or focus. | `overlays`, `example` |
+| [Tables](docs/reference.md#table), [loading](docs/reference.md#skeleton) | `table` stacks rows by region width. `skeleton` masks busy, inert content. | `data`, `controls` |
+| [Data display](docs/reference.md#data-display) | `card` groups content. `badge` marks status. `avatar` clips identity graphics. `callout` styles a notice. `stats` lays out a definition list. `meter` draws a value against a track. | `data`, `controls`, `parity` |
+
+If a stacked table keeps columns, check the direct region wrapper first.
+The checker tests `role="table"` on `table[data-stack]`. The [CSS](scss/components/_table.scss)
+needs the parent query container. Measure its width. Expect cards at 768px or less and
+columns above it. The [data spec](test/e2e/data.spec.mjs) changes the region from 769px
+to 768px on [data.html](test/fixtures/2x/data.html). A nested table keeps its columns.
+
+## Checker
+
+[cli.mjs](bin/cli.mjs) dispatches `check` and `skill`. [check.mjs](bin/check.mjs) exports
+`check(args, print, error)` and returns a status. It caches the parsed `dist/alloy.css` in
+the process. After a rebuild, use a new process. [vocabulary.mjs](bin/vocabulary.mjs)
+adds free text, flags, permitted lists and 1.x hints. The checker owns structure rules.
+
+Run `node bin/cli.mjs check --help` for syntax. Pass the changed files in one invocation.
+Omitting paths scans the current directory, including historical fixtures in this checkout.
+An explicit file bypasses extension filtering. Folder scans use `MARKUP` in the checker.
+They skip dot entries, `node_modules`, `vendor`, `dist`, `build` and linked directories.
+Name a linked directory directly to scan it. Linked files are eligible.
+
+| Status | Evidence and next action |
+|---|---|
+| 0 | `No problems found.` can also mean zero files. Name the intended file. Check rendered output for dynamic values. Help also returns 0. |
+| 1 | Read each stdout `file:line` finding. Use the reference to correct the page markup. For page classes or kit attribute extensions, supply each external sheet with `--css path`. Inline sheets already count. Use `--allow name,name` only for known class exceptions. Neither option supplies a missing label. |
+| 2 | Read stderr. Correct arguments or repair the named path or unresolved link. Repeat the same scan. Other files can still have findings on stdout. |
+
+Optional setup with `node bin/cli.mjs skill` creates `.claude/skills/alloy-css/SKILL.md`.
+An identical file stays unchanged even if the message says `Updated`. On refusal (1),
+preserve the file. Use `skill --to folder` for a separate destination. The reminder uses
+a package command. In a clone, use the direct command above.
+
+## Verification
+
+First stop your Sass watcher. Then run `unset ALLOY_WRITE_BASELINE`.
+For a CSS comparison alone, run `node build.mjs --check`.
+Success is silent. `npm test` performs that comparison before the Node suite.
+If it names a differing path, check the Sass inputs and the local diff. For an intended
+change, run `npm run build` once. Expect `built dist/`. Inspect `git diff -- dist`.
+Repeat `npm test`. If a Node test fails, rerun its file alone. For example, use
+`node --test test/docs.test.mjs` to isolate a public guide failure.
+
+After `npx playwright install`, run a focused case such as
+`npx playwright test test/e2e/data.spec.mjs --project=chromium-nojs`.
+Then run `npx playwright test` for the [full matrix](playwright.config.mjs).
+Require the selected cases to run and pass. Chromium, Firefox and WebKit run with scripts
+on and off. The baseline spec runs with scripts on only. These tests use local files.
+`npm run test:e2e` rebuilds first. Use the direct command to check the existing output.
+
+| Failure | Inspect first |
+|---|---|
+| Live page or overflow | [Example tests](test/e2e/example.spec.mjs) use root `example.html`. [Overflow](test/e2e/overflow.spec.mjs) also visits 2x fixtures. Check the reported page, engine, width and pointer. Verify real fonts separately when remote fonts are blocked. |
+| 1.x baseline | [Recording](test/support/record.mjs) compares tracked JSON unless `ALLOY_WRITE_BASELINE=1` overwrites it. Check the engine, macOS system font and 1x inputs. Preserve historical measurements. |
+| Parity or geometry | [Locators](test/fixtures/locators.json) pair 1x and 2x elements. Compare the failing key, theme, width and property. [Geometry](test/e2e/geometry.spec.mjs) uses the frozen 2x example. Record only measured, intentional differences under the [parity policy](test/parity-policy.test.mjs). |
+| Exploration or mutation | `npm run test:explore` rebuilds and runs [Bombadil cases](test/explore) at 375 and 1280px. Reproduce the reported violation. `npm run test:mutation` runs [checker mutations](stryker.conf.mjs) against the checker tests alone. Rerun timeouts in isolation. Add a public case for a survivor or explain equivalence. |
+
+For interactive checks, run `deno task dev`. The [task](deno.json) starts a Sass watcher and [page index](dev.ts)
+at `http://localhost:8080/`. Wait for the build and listener. Open `/example.html`.
+The index includes local demos and test pages. It varies by checkout. After the check,
+close the browser session you opened. Stop your server and watcher. Verify the port is free.
+
+## Release
+
+[Check](.github/workflows/check.yml) runs Node tests on Ubuntu and Playwright on macOS
+for pull requests and pushes to main. [Publish](.github/workflows/publish.yml) starts on
+a pushed `v*` tag. It compares the tag to `v` plus the package version, runs `npm test`
+and publishes to npm. The `files` list in `package.json` selects the kit, Sass, CLI,
+public guides and example. The prepublish hook rebuilds CSS. The publish job omits browser,
+exploration and mutation tests. Report any missing evidence. Leave publication to the owner.
+A local version or tag alone cannot establish registry availability.
+
+## Changing a contract
+
+First record the decision and a failing public case in the affected route. For a one-page
+need, prefer page CSS. For a shared change, update the owning module and its reference
+example together. Derive names from CSS. Add only exceptions to the vocabulary file.
+Check accepted and rejected markup when rules change. Verify the interaction with scripts off.
+Update this map only when a route changes. Check local links and heading targets separately
+because [document tests](test/docs.test.mjs) cover only the README, migration and reference.
+In the plan, record the decision, changed paths, command, result and remaining limit.
+Link the evidence once. Mark completed work as history.
