@@ -1,7 +1,7 @@
 # semantic vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 16 classes and 12 data attributes.
+Elements carry most of the look. The kit has 17 classes and 12 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -895,6 +895,22 @@ it is one stat card. A `meter` is a share bar. Give it a name with
 <span id="client-1">Lumen Architects</span>
 <meter min="0" max="14200" value="14200"
   aria-labelledby="client-1">$14,200</meter>
+```
+
+### Steps
+
+The class `.steps` goes on an `ol` with `role="list"`. It shows how far a process
+is. Put `aria-current="step"` on the present step. The steps before it are done,
+and the steps after it are later. Without a present step, each step is done. The
+shape of the marker shows the state: a disc with a check, a ring with a dot, or an
+empty ring.
+
+```html
+<ol class="steps" role="list">
+  <li>Received <small><time datetime="2026-11-11">Nov 11</time></small></li>
+  <li aria-current="step">Packed</li>
+  <li>Sent</li>
+</ol>
 ```
 
 ### Skeleton

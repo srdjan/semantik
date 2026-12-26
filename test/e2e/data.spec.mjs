@@ -5,6 +5,7 @@
 // evaluate never settles in Firefox with JavaScript off.
 import { test } from '@playwright/test';
 import { renderedValue } from '../support/contrast.mjs';
+import { decodePng } from '../support/png.mjs';
 import { blockRemote, expect, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 test.use(pageOptions);
@@ -389,4 +390,35 @@ test('a skeleton keeps an opted-out subtree visible across whole blocks', async 
   expect(await style(page, '#mixed i', 'visibility')).toBe('hidden');
   expect(await style(page, '#mixed span', 'background-color')).toBe('rgba(0, 0, 0, 0)');
   expect(await style(page, '#mixed span', 'color')).toBe('rgb(58, 64, 95)');
+});
+
+// Flow "Steps": the shape of the marker shows the state, so it needs no colour.
+test.describe('steps', () => {
+  // The marker is 20px wide, 2px below the top of a 24px line. Between its ring and
+  // its centre, a done step has a fill. At its centre, the present step has a dot.
+  async function markers(page, name) {
+    const steps = page.getByRole('list', { name }).getByRole('listitem');
+    const shapes = [];
+    for (const step of await steps.all()) {
+      const png = decodePng(await step.screenshot());
+      const empty = png.colorAt(24, 12);
+      const drawn = (x, y) => png.colorAt(x, y) !== empty;
+      shapes.push(!drawn(10, 2) ? 'none' : drawn(10, 6) ? 'done' : drawn(10, 12) ? 'present' : 'later');
+    }
+    return shapes;
+  }
+
+  for (const forcedColors of ['none', 'active']) {
+    test(`the markers show done, present and later with forced colours ${forcedColors}`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors });
+      await open(page, 1280);
+      expect(await markers(page, 'Order HT-104820')).toEqual(['done', 'present', 'later']);
+    });
+
+    test(`without a present step each step is done with forced colours ${forcedColors}`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors });
+      await open(page, 1280);
+      expect(await markers(page, 'Order HT-104733')).toEqual(['done', 'done']);
+    });
+  }
 });
