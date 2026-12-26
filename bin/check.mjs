@@ -9,8 +9,11 @@
 // the classes and data values your own stylesheets define. --allow names
 // classes to skip, such as an icon font's. A value written with template
 // syntax (class="{{ x }}", <%= %>, <?= ?>, {expr}) is skipped, since only the
-// server knows what it becomes. A path that does not exist, or an option
-// without its value, exits 2. A problem exits 1.
+// server knows what it becomes. In a start tag, a server tag (<% %>, <? ?>,
+// {{ }}, {% %}) is one opaque part. If it stands between the attributes, it can
+// add any attribute, so no rule reports a missing one on that element. A path
+// that does not exist, or an option without its value, exits 2. A problem
+// exits 1.
 
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
@@ -27,6 +30,8 @@ const TABLE_CELLS = new Set(['td', 'th']);
 const ROW_GROUPS = new Set(['tbody', 'thead', 'tfoot']);
 
 const TEMPLATE = /\{|<[%?]/;
+// A server tag can hold quotes and ">", which do not end an attribute or a tag.
+const SERVER_TAG = String.raw`<%[^]*?%>|<\?[^]*?\?>|\{\{[^]*?\}\}|\{%[^]*?%\}`;
 const REFERENCE = /&#(x[\da-f]+|\d+);?|&([a-z][a-z\d]*);/gi;
 // Named references need a semicolon. The checker supports only these names.
 const NAMED_REFERENCES = new Map([
@@ -207,10 +212,10 @@ function parse(text, extension) {
     } else if (start[2]) {
       const tag = tagName(start[2]);
       const elementLine = lineAt(start.index);
-      const { attrs, selfClosing } = readAttributes(text, tags, lineAt);
+      const { attrs, serverAttrs, selfClosing } = readAttributes(text, tags, lineAt);
       current = impliedParent(current, tag);
       const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
-      const element = { tag, attrs, line: elementLine, parent: current, children: [], scope };
+      const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope };
       current.children?.push(element);
       elements.push(element);
       if (selfClosing || VOID.has(tag)) continue;
@@ -238,18 +243,23 @@ function decodeAttribute(value) {
 }
 
 // Attributes in double, single or no quotes, or a {braced} expression (JSX
-// and Svelte), up to the ">" that ends the tag.
+// and Svelte), up to the ">" that ends the tag. serverAttrs says that a server
+// tag stands between them.
 function readAttributes(text, tags, lineAt) {
   const attrs = [];
-  const tokens = />|([^\s"'<>/=]+)(\s*=\s*)?|$/g;
-  const values = /"([^"]*)"?|'([^']*)'?|(\{)|([^\s>]*)/y;
+  let serverAttrs = false;
+  // A name stops before a server tag. "{%" is never a braced expression.
+  const tokens = new RegExp(String.raw`>|(?:(${SERVER_TAG})|((?:(?!\{[{%])[^\s"'<>/=])+))(\s*=\s*)?|$`, 'g');
+  const values = new RegExp(String.raw`"((?:${SERVER_TAG}|[^"])*)"?|'((?:${SERVER_TAG}|[^'])*)'?|(\{(?!%))|((?:${SERVER_TAG}|[^\s>])*)`, 'y');
   const braces = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[{}]/gs;
   tokens.lastIndex = tags.lastIndex;
   let token;
-  while ((token = tokens.exec(text))[1]) {
-    const [, name, assigned] = token;
+  while ((token = tokens.exec(text))[1] || token[2]) {
+    const [, serverTag, name = '', assigned] = token;
     const attr = { name: name.toLowerCase(), value: null, line: lineAt(token.index) };
-    attrs.push(attr);
+    // A value after a server tag is read, but no attribute gets it.
+    if (serverTag) serverAttrs = true;
+    else attrs.push(attr);
     if (!assigned) continue;
 
     values.lastIndex = tokens.lastIndex;
@@ -275,7 +285,7 @@ function readAttributes(text, tags, lineAt) {
     } else attr.value = decodeAttribute(value);
   }
   tags.lastIndex = tokens.lastIndex;
-  return { attrs, selfClosing: text[token.index - 1] === '/' };
+  return { attrs, serverAttrs, selfClosing: text[token.index - 1] === '/' };
 }
 
 const attrOf = (element, name) => element.attrs.find((attr) => attr.name === name);
@@ -306,26 +316,29 @@ function checkValue(name, value, tag, kit, page) {
 
 // What the markup rules say about one element.
 function markupRules(element, report, byId) {
-  const { tag } = element;
+  const { tag, serverAttrs } = element;
   if (attrOf(element, 'data-tooltip') && !attrOf(element, ':aria-label') && !attrOf(element, 'v-bind:aria-label')) {
     const label = attrOf(element, 'aria-label');
-    if (!label) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
-    else if (!label.value?.trim()) report(element.line, `<${tag}> has data-tooltip but aria-label is blank`);
+    if (!label) {
+      if (!serverAttrs) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
+    } else if (!label.value?.trim()) report(element.line, `<${tag}> has data-tooltip but aria-label is blank`);
   }
   if (element.parent.tag === 'menu' && attrOf(element.parent, 'popover') && !['li', 'script', 'template'].includes(tag)) {
     report(element.line, `<${tag}> in menu[popover] is not li`);
   }
-  if (tag === 'table' && attrOf(element, 'data-stack') && attrOf(element, 'role')?.value !== 'table') {
+  const role = attrOf(element, 'role');
+  if (tag === 'table' && attrOf(element, 'data-stack') && (role ? !role.dynamic && role.value !== 'table' : !serverAttrs)) {
     report(element.line, 'table[data-stack] has no role="table"');
   }
-  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && someBelow(element, (inner) => attrOf(inner, 'data-skeleton'))) {
+  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !serverAttrs && someBelow(element, (inner) => attrOf(inner, 'data-skeleton'))) {
     report(element.line, 'aria-busy="true" region has data-skeleton children but no inert');
   }
   const target = attrOf(element, 'popovertarget');
   const popover = target?.value != null && !target.dynamic ? byId.get(target.value) : undefined;
   const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value);
-  const action = attrOf(element, 'popovertargetaction')?.value;
-  if (['button', 'input'].includes(tag) && popover && attrOf(popover, 'popover')?.value === 'manual' && status && !['show', 'hide'].includes(action)) {
+  const action = attrOf(element, 'popovertargetaction');
+  const toggles = action ? !action.dynamic && !['show', 'hide'].includes(action.value) : !serverAttrs;
+  if (['button', 'input'].includes(tag) && popover && attrOf(popover, 'popover')?.value === 'manual' && status && toggles) {
     let inside = false;
     for (let up = element.parent; up; up = up.parent) inside ||= up === popover;
     if (!inside) report(element.line, `<${tag}> toggles the status popover #${target.value}: add popovertargetaction="show"`);

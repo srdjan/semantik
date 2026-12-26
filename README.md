@@ -247,6 +247,10 @@ The checker reports these problems:
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
 
+A server tag inside a start tag (`<% %>`, `<? ?>`, `{{ }}` or `{% %}`) is one
+opaque part. If it stands between the attributes, the checker does not report a
+missing attribute on that element.
+
 For static attribute values, the checker decodes decimal and hexadecimal
 character references. With a trailing semicolon, it also decodes
 `amp`, `AMP`, `apos`, `gt`, `GT`, `lt`, `LT`, `quot`, `QUOT`, `nbsp`,

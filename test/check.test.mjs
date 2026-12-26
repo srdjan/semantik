@@ -42,6 +42,7 @@ const P3 = ['', '3 problems.'];
 const P4 = ['', '4 problems.'];
 const P5 = ['', '5 problems.'];
 const P6 = ['', '6 problems.'];
+const P7 = ['', '7 problems.'];
 const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
 
 const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap text-tabular a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
@@ -261,6 +262,41 @@ test('a value with template syntax is skipped', () => {
 <p class="{# a #} made-up">6</p>
 <p class="stack">7</p>`;
   assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
+});
+
+test('a server tag in a start tag is one opaque part, so the check goes on after it', () => {
+  const html = `<button <% if a.size > 0 %>disabled<% end %> data-variant="primry">1</button>
+<a class="<%= x ? "on" : "off" %> made-up" data-size="huge">2</a>
+<a href=<%= url %> class="made-up2">3</a>
+<input {{ $errors->any() ? 'a' : 'b' }} data-variant="bogus">
+<input <?= $a > 0 ? 'on' : '' ?> data-size="huge2">
+<input {% if a > 1 %}disabled{% endif %} data-size=huge3>
+<div data-{{ name }}="a > b" data-tone={% if a > 1 %}x{% endif %} class="made-up3">4</div>`;
+  assert.deepEqual(check({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  data-variant="primry"  is not in the vocabulary',
+      'a.html:2  data-size="huge"  is not in the vocabulary',
+      'a.html:3  .made-up2',
+      'a.html:4  data-variant="bogus"  is not in the vocabulary',
+      'a.html:5  data-size="huge2"  is not in the vocabulary',
+      'a.html:6  data-size="huge3"  is not in the vocabulary',
+      'a.html:7  .made-up3',
+      ...P7,
+    ],
+  });
+});
+
+test('a server tag between attributes or a dynamic value can supply what a rule requires', () => {
+  const html = `<button data-tooltip="Edit" <%= attrs %>>1</button>
+<table data-stack {{ attrs }}></table>
+<table data-stack role="{{ role }}"></table>
+<section aria-busy="true" {% if done %}inert{% endif %}><p data-skeleton="whole">x</p></section>
+<button popovertarget="note" <%= action %>>2</button>
+<button popovertarget="note" popovertargetaction="<%= a %>">3</button>
+<div id="note" popover="manual" role="status"></div>
+<table data-stack role="grid" <%= attrs %>></table>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:8  table[data-stack] has no role="table"', ...P1]);
 });
 
 test('a class in a page <style> block counts for that page only', () => {
