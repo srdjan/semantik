@@ -817,7 +817,7 @@ test('a row in a nested table stays inside the outer cell', () => {
 </td></tr></tbody></table>`;
   assert.deepEqual(checkDist({ 'a.html': html }), {
     code: 1,
-    lines: ['a.html:1  aria-busy="true" region has data-skeleton children but no inert', ...P1],
+    lines: ['a.html:1  aria-busy="true" region has data-skeleton but no inert', ...P1],
   });
 });
 
@@ -825,7 +825,7 @@ test('an inline skeleton stays inside its busy paragraph', () => {
   const html = '<p aria-busy="true"><span data-skeleton="whole">Preparing</span></p>';
   assert.deepEqual(checkDist({ 'a.html': html }), {
     code: 1,
-    lines: ['a.html:1  aria-busy="true" region has data-skeleton children but no inert', ...P1],
+    lines: ['a.html:1  aria-busy="true" region has data-skeleton but no inert', ...P1],
   });
 });
 
@@ -836,10 +836,17 @@ test('a region with data-skeleton children needs inert when aria-busy is true', 
 <section aria-busy="false"><h2 data-skeleton="none">T</h2></section>
 <section aria-busy="true"><div><p data-skeleton="whole">x</p></div></section>`;
   assert.deepEqual(check({ 'a.html': html }).lines, [
-    'a.html:2  aria-busy="true" region has data-skeleton children but no inert',
-    'a.html:5  aria-busy="true" region has data-skeleton children but no inert',
+    'a.html:2  aria-busy="true" region has data-skeleton but no inert',
+    'a.html:5  aria-busy="true" region has data-skeleton but no inert',
     ...P2,
   ]);
+});
+
+test('a busy element that has data-skeleton itself needs inert', () => {
+  const html = `<section aria-busy="true" data-skeleton="whole">x</section>
+<section aria-busy="true" inert data-skeleton="whole">x</section>
+<section data-skeleton="whole">x</section>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  aria-busy="true" region has data-skeleton but no inert', ...P1]);
 });
 
 test('data-show="focus" belongs in a search or on the button before the header search', () => {

@@ -389,8 +389,9 @@ function markupRules(element, report, byId) {
   if (tag === 'details' && attrOf(element, 'data-fold') && parent.tag === 'td' && attrOf(parent, 'data-label')) {
     report(element.line, 'details[data-fold] is in a cell with data-label, so the closed row hides it');
   }
-  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !serverAttrs && someBelow(element, (inner) => attrOf(inner, 'data-skeleton'))) {
-    report(element.line, 'aria-busy="true" region has data-skeleton children but no inert');
+  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !serverAttrs
+    && (attrOf(element, 'data-skeleton') || someBelow(element, (inner) => attrOf(inner, 'data-skeleton')))) {
+    report(element.line, 'aria-busy="true" region has data-skeleton but no inert');
   }
   const target = attrOf(element, 'popovertarget');
   const popover = target?.value != null && !target.dynamic ? byId.get(target.value) : undefined;
