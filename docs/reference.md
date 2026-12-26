@@ -492,7 +492,7 @@ the dialog. A link to a server-rendered form page is a script-free option.
 <button type="button" data-variant="primary" commandfor="new-invoice"
   command="show-modal">New invoice</button>
 <dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
-  <form method="dialog">
+  <form method="post" action="/invoices">
     <section>
       <header>
         <h2 id="new-invoice-title">New invoice</h2>
@@ -504,7 +504,7 @@ the dialog. A link to a server-rendered form page is a script-free option.
       <div class="stack">
         <div>
           <label for="client">Client</label>
-          <input id="client" name="client" placeholder="Brightline Studio">
+          <input id="client" name="client" placeholder="Brightline Studio" required>
         </div>
       </div>
       <footer>
@@ -516,6 +516,11 @@ the dialog. A link to a server-rendered form page is a script-free option.
   </form>
 </dialog>
 ```
+
+After success, the server redirects, and the next page shows the result as
+[Callout](#callout) describes. After an error, the server returns a normal page
+with the form in `main`, the values and the linked error notes. It does not
+return the dialog, because a server cannot open a modal dialog without a script.
 
 ### Menu and popover
 
@@ -565,7 +570,8 @@ text next to the control.
 
 A popover with `role="status"` or `role="alert"` is a toast. A button with
 `popovertarget` shows it. Use `popover="manual"` so that the toast stays until
-the user closes it.
+the user closes it. Show one toast at a time, because all toasts have the same
+place.
 
 ```html
 <button type="button" popovertarget="sent"
