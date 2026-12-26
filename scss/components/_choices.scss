@@ -65,8 +65,11 @@
         font-weight: var(--font-weight-semibold);
 
         // Forced colours remove the shadow and give every border one colour, so the
-        // picked option takes the system highlight.
+        // picked option takes the system highlight. Without the opt-out, Chromium paints
+        // a Canvas box behind the label, and the ring takes the colour of the label.
         @media (forced-colors: active) {
+          --color-focus-ring: CanvasText;
+          forced-color-adjust: none;
           background-color: Highlight;
           color: HighlightText;
           border-color: Highlight;

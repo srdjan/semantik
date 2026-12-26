@@ -312,20 +312,32 @@ test.describe('with forced colours', () => {
   });
 
   // By pixel: Chromium paints its own box behind a text, which no computed style shows.
-  test('the label of a primary button stands on the fill of the button', async ({ page }) => {
-    const button = page.getByRole('button', { name: 'New invoice', exact: true });
-    const { left, top, middle, width, text } = await button.evaluate((el) => {
-      const range = document.createRange();
-      range.selectNodeContents(el.lastChild);
-      const [label, box] = [range.getBoundingClientRect(), el.getBoundingClientRect()];
-      return { left: label.left - box.left, top: label.top - box.top, middle: box.height / 2, width: label.width, text: getComputedStyle(el).color };
+  const filled = {
+    'a primary button': (page) => page.getByRole('button', { name: 'New invoice', exact: true }),
+    'a picked option': (page) => page.locator('#chip-picked'),
+  };
+  for (const [name, locate] of Object.entries(filled)) {
+    test(`the label of ${name} stands on its fill`, async ({ page }) => {
+      const part = locate(page);
+      const { left, top, middle, width, text } = await part.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el.lastChild);
+        const [label, box] = [range.getBoundingClientRect(), el.getBoundingClientRect()];
+        return { left: label.left - box.left, top: label.top - box.top, middle: box.height / 2, width: label.width, text: getComputedStyle(el).color };
+      });
+      const png = decodePng(await part.screenshot());
+      const colour = (x, y) => png.colorAt(Math.round(x), Math.round(y));
+      const fill = colour(4, middle);
+      expect(colour(left + 1, top + 2)).toEqual(fill);
+      const strokes = Array.from({ length: Math.floor(width) }, (_, x) => contrastRatio(colour(left + x, middle), fill));
+      expect(Math.max(...strokes)).toBeGreaterThan(0.9 * contrastRatio(text, fill));
     });
-    const png = decodePng(await button.screenshot());
-    const colour = (x, y) => png.colorAt(Math.round(x), Math.round(y));
-    const fill = colour(4, middle);
-    expect(colour(left + 1, top + 2)).toEqual(fill);
-    const strokes = Array.from({ length: Math.floor(width) }, (_, x) => contrastRatio(colour(left + x, middle), fill));
-    expect(Math.max(...strokes)).toBeGreaterThan(0.9 * contrastRatio(text, fill));
+  }
+
+  test('a focused picked option draws its ring in the system text colour', async ({ page }) => {
+    await page.locator('#chip-picked input').focus();
+    await expect(page.locator('#chip-picked')).toHaveCSS('outline-width', '2px');
+    await expect(page.locator('#chip-picked')).toHaveColor('outline-color', 'rgb(0, 0, 0)');
   });
 
   test('a focused checkbox and a focused text field draw a solid 2px outline in CanvasText', async ({ page }) => {
