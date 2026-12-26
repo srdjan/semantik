@@ -41,7 +41,8 @@
     /* 27-31: the banner. The accent tone gives the colours. Its links keep the
        banner colour, are underlined and are semi-bold. */
     [data-page-banner] {
-      padding: var(--space-2) var(--space-4);
+      padding-block: var(--space-2);
+      padding-inline: var(--space-4);
       text-align: center;
       font-size: var(--font-size-body-3);
       line-height: var(--line-height-body-3);
@@ -55,7 +56,7 @@
 
     /* 38: the logo link. */
     [data-page-logo] {
-      display: flex;
+      display: block flex;
       align-items: center;
       gap: var(--space-3);
       margin-block-start: var(--space-4);
@@ -83,16 +84,17 @@
       padding-inline: var(--space-3);
     }
     [data-page-drawer] > nav > ul {
-      display: flex;
+      display: block flex;
       flex-direction: column;
       gap: var(--space-1);
     }
     /* 46, 48-50: a quiet item is a row that is not a link. */
     [data-page-quiet] {
-      display: flex;
+      display: block flex;
       align-items: center;
       gap: var(--space-3);
-      padding: var(--space-2) var(--space-3);
+      padding-block: var(--space-2);
+      padding-inline: var(--space-3);
       font-size: var(--font-size-body-2);
       line-height: var(--line-height-body-2);
       color: var(--color-text-muted);
@@ -109,14 +111,15 @@
 
     /* 73-80: the panel of recent searches. */
     [data-page-recent] > p {
-      padding: var(--space-1) var(--space-2);
+      padding-block: var(--space-1);
+      padding-inline: var(--space-2);
       font-size: var(--font-size-body-3);
       line-height: var(--line-height-body-3);
       font-weight: 600;
       color: var(--color-text-muted);
     }
     [data-page-recent] a {
-      display: flex;
+      display: block flex;
       align-items: center;
       gap: var(--space-3);
       padding: var(--space-2);
@@ -146,13 +149,13 @@
        the button holds the tooltip in its own ::after. */
     [data-page-unread] {
       position: relative;
-      display: inline-flex;
+      display: inline flex;
     }
     [data-page-unread]::after {
       content: "";
       position: absolute;
-      top: 9px;
-      right: 10px;
+      inset-block-start: 9px;
+      inset-inline-end: 10px;
       inline-size: 8px;
       block-size: 8px;
       border-radius: 50%;
@@ -162,11 +165,12 @@
 
     /* 91-110: the notifications panel. */
     [data-page-notices] > div {
-      display: flex;
+      display: block flex;
       align-items: center;
       justify-content: space-between;
-      padding: var(--space-3) var(--space-4);
-      border-bottom: 1px solid var(--color-border-subtle);
+      padding-block: var(--space-3);
+      padding-inline: var(--space-4);
+      border-block-end: 1px solid var(--color-border-subtle);
     }
     [data-page-notices] > div > b {
       font-size: var(--font-size-body-2);
@@ -182,7 +186,7 @@
       padding: var(--space-2);
     }
     [data-page-notices] li > a {
-      display: flex;
+      display: block flex;
       gap: var(--space-3);
       padding: var(--space-2);
       border-radius: var(--radius-8);
@@ -194,7 +198,7 @@
       line-height: var(--line-height-body-2);
     }
     [data-page-notices] li small {
-      display: block;
+      display: block flow;
       margin-block-start: 2px;
     }
     @media (hover: hover) and (pointer: fine) {
@@ -205,17 +209,18 @@
 
     /* 115-118: the name and the email at the top of the account menu. */
     [data-page-who] {
-      padding: var(--space-2) var(--space-3);
+      padding-block: var(--space-2);
+      padding-inline: var(--space-3);
       margin-block-end: var(--space-1);
-      border-bottom: 1px solid var(--color-border-subtle);
+      border-block-end: 1px solid var(--color-border-subtle);
     }
     [data-page-who] > b {
-      display: block;
+      display: block flow;
       font-size: var(--font-size-body-2);
       line-height: var(--line-height-body-2);
     }
     [data-page-who] > small {
-      display: block;
+      display: block flow;
     }
 
     /* 131-135: the page heading lines up to the bottom, with the buttons at the end. */
@@ -249,7 +254,7 @@
     /* On wider screens both summaries precede the invoice list. */
     @media (width >= 577px) {
       [data-page-invoice-list] {
-        display: grid;
+        display: block grid;
         grid-template-columns: minmax(0, 1fr);
         align-content: start;
         column-gap: var(--space-2);
@@ -275,7 +280,8 @@
       [data-page-toolbar],
       [data-page-bulk] {
         --gap: var(--space-2);
-        padding: var(--space-2) var(--space-3);
+        padding-block: var(--space-2);
+        padding-inline: var(--space-3);
       }
       [data-page-toolbar] > search {
         inline-size: 100%;
@@ -293,7 +299,8 @@
     @media (width >= 577px) {
       [data-page-toolbar],
       [data-page-bulk] {
-        padding: var(--space-4) var(--space-5);
+        padding-block: var(--space-4);
+        padding-inline: var(--space-5);
       }
     }
     /* 201: the filter field grows up to 320px. */
@@ -336,9 +343,9 @@
         min-block-size: 40px;
       }
     }
-    @container alloy-table (width <= 768px) {
+    @container alloy-table (inline-size <= 768px) {
       [data-page-table] tbody > tr {
-        display: grid;
+        display: block grid;
         grid-template: "invoice amount" "client client" "date actions" / minmax(0, 1fr) auto;
         row-gap: var(--space-1);
       }
@@ -364,7 +371,7 @@
         justify-self: end;
       }
       [data-page-table] td[data-label] {
-        display: block;
+        display: block flow;
         margin-block-start: 0;
         text-align: start;
       }
@@ -373,8 +380,9 @@
     /* 336, 381, 425: the foot of a panel. */
     [data-page-footer] {
       justify-content: space-between;
-      padding: var(--space-4) var(--space-5);
-      border-top: 1px solid var(--color-border-subtle);
+      padding-block: var(--space-4);
+      padding-inline: var(--space-5);
+      border-block-start: 1px solid var(--color-border-subtle);
     }
     [data-page-footer] > span {
       font-size: var(--font-size-body-2);
@@ -384,10 +392,11 @@
 
     /* 433-438: the empty state of Drafts is a centred column. */
     [data-page-empty] {
-      display: flex;
+      display: block flex;
       flex-direction: column;
       align-items: center;
-      padding: var(--space-8) var(--space-5);
+      padding-block: var(--space-8);
+      padding-inline: var(--space-5);
       text-align: center;
     }
     /* 434: a 48px disc with a 24px icon. */
@@ -413,7 +422,7 @@
     }
     /* 452, 456, 460, 464: a share row holds the name and the amount, then the bar. */
     [data-page-share] {
-      display: flex;
+      display: block flex;
       flex-wrap: wrap;
       justify-content: space-between;
       row-gap: var(--space-2);
@@ -440,7 +449,7 @@
       line-height: var(--line-height-body-2);
     }
     [data-page-activity] p > small {
-      display: block;
+      display: block flow;
     }
     [data-page-activity] li > small {
       flex-shrink: 0;
@@ -486,7 +495,7 @@
       flex-wrap: nowrap;
     }
     [data-page-switch] > span > span {
-      display: block;
+      display: block flow;
     }
     [data-page-switch] > span > span:first-child {
       font-size: var(--font-size-body-2);
@@ -494,7 +503,7 @@
       font-weight: 600;
     }
     [data-page-switch] > span > small {
-      display: block;
+      display: block flow;
     }
 
     /* 612: the toast icon is green and 20px. */

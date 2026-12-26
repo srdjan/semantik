@@ -13,14 +13,14 @@
     margin: 0;
     padding: 0;
     border: 0;
-    min-width: 0;
+    min-inline-size: 0;
   }
   legend {
     padding: 0;
   }
   img, video {
-    max-width: 100%;
-    height: auto;
+    max-inline-size: 100%;
+    block-size: auto;
   }
   button, input, textarea, select {
     font: inherit;
@@ -236,7 +236,7 @@
     line-height: var(--line-height-body-1);
   }
   body, h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote, dl, dd {
-    max-width: 100%;
+    max-inline-size: 100%;
     word-break: normal;
     word-wrap: break-word;
     white-space: normal;
@@ -282,10 +282,10 @@
     white-space: pre-wrap;
   }
   hr {
-    border-top: 1px solid var(--color-border-default, var(--color-light-3));
-    border-bottom-style: none;
+    border-block-start: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-end-style: none;
     box-sizing: content-box;
-    height: 0;
+    block-size: 0;
   }
   a {
     color: var(--color-link);
@@ -328,7 +328,7 @@
     --gap: var(--space-4);
   }
   .stack {
-    display: flex;
+    display: block flex;
     flex-direction: column;
     gap: var(--gap);
   }
@@ -336,7 +336,7 @@
     --gap: var(--space-3);
   }
   .cluster {
-    display: flex;
+    display: block flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--gap);
@@ -346,26 +346,25 @@
     --grid-min: 24rem;
   }
   .grid {
-    display: grid;
+    display: block grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min)), 1fr));
     gap: var(--gap);
   }
   .center {
-    width: 100%;
-    max-width: 1320px;
+    inline-size: 100%;
+    max-inline-size: 1320px;
     margin-inline: auto;
     padding-inline: var(--space-6);
   }
   .center[data-width=narrow] {
-    max-width: 960px;
+    max-inline-size: 960px;
   }
   .shell {
-    display: grid;
+    display: block grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: "drawer header" "drawer main";
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-block-size: 100dvb;
   }
   .shell > :is(nav, aside)[popover] {
     grid-area: drawer;
@@ -373,16 +372,16 @@
   .shell > header {
     grid-area: header;
     position: sticky;
-    top: 0;
+    inset-block-start: 0;
     z-index: 2;
-    display: flex;
+    display: block flex;
     align-items: center;
     gap: var(--space-3);
     padding-block: var(--space-3);
     padding-inline: var(--space-4);
     background-color: var(--color-bg-raised);
     border-color: var(--color-border-subtle);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-block-end: 1px solid var(--color-border-subtle);
   }
   .shell > main {
     grid-area: main;
@@ -399,7 +398,7 @@
 }
 @layer alloy.components {
   .material-icons {
-    display: inline-block;
+    display: inline flow-root;
     flex-shrink: 0;
     inline-size: 1em;
     block-size: 1em;
@@ -410,7 +409,7 @@
   :where(button, a[data-variant], span[data-variant], label[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
     --control-h: 40px;
     --control-lh: 24px;
-    display: inline-flex;
+    display: inline flex;
     align-items: center;
     justify-content: center;
     text-align: center;
@@ -421,14 +420,15 @@
     background-color: var(--color-bg-raised);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--button-radius, var(--control-radius, 4px));
-    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) 16px;
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-inline: 16px;
     font-size: 16px;
     line-height: var(--control-lh);
     font-weight: 600;
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])::before {
     content: "";
-    height: var(--control-lh);
+    block-size: var(--control-lh);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]):not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):not(:disabled, [aria-disabled=true]) {
     cursor: pointer;
@@ -556,10 +556,11 @@
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
     --control-h: 40px;
     --control-lh: 24px;
-    display: block;
+    display: block flow;
     inline-size: 100%;
     background-clip: padding-box;
-    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) var(--field-inline, 12px);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-inline: var(--field-inline, 12px);
     font-family: inherit;
     font-weight: 400;
     font-size: 16px;
@@ -627,7 +628,7 @@
     padding-block: var(--space-2);
     min-block-size: calc(var(--control-h) * 2.5);
     field-sizing: content;
-    resize: vertical;
+    resize: block;
     border-radius: min(var(--control-radius, 4px), 16px);
   }
   input[type=number]:focus::-webkit-inner-spin-button,
@@ -648,8 +649,8 @@
     padding-inline-end: var(--space-2);
   }
   input:where([type=date], [type=datetime-local], [type=month], [type=week], [type=time])::-webkit-calendar-picker-indicator {
-    width: 16px;
-    height: 16px;
+    inline-size: 16px;
+    block-size: 16px;
     margin: 0;
     margin-inline-start: var(--space-1);
     padding: 0;
@@ -665,7 +666,7 @@
     color: var(--field-placeholder, var(--color-text-muted));
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-variant=bare], select[data-variant=bare], textarea[data-variant=bare] {
-    display: block;
+    display: block flow;
     inline-size: 100%;
     min-inline-size: 0;
     padding: 0;
@@ -704,7 +705,7 @@
     }
   }
   label:where(:not(:has(input:is([type=checkbox], [type=radio])), [data-variant])) {
-    display: block;
+    display: block flow;
     margin-block-end: var(--space-1);
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
@@ -712,7 +713,7 @@
     color: var(--color-text-primary);
   }
   form :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea) + :is(p, small) {
-    display: block;
+    display: block flow;
     margin-block-start: var(--space-1);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
@@ -819,7 +820,7 @@
     }
   }
   label:where(:has(input:is([type=checkbox], [type=radio]))) {
-    display: flex;
+    display: block flex;
     align-items: center;
     cursor: pointer;
   }
@@ -877,7 +878,7 @@
 }
 @layer alloy.components {
   fieldset.choices {
-    display: flex;
+    display: block flex;
     flex-wrap: wrap;
     gap: var(--space-2);
   }
@@ -893,10 +894,11 @@
     --control-h: 32px;
     --control-lh: 20px;
     position: relative;
-    display: inline-flex;
+    display: inline flex;
     align-items: center;
     gap: var(--space-1);
-    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) var(--space-3);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-inline: var(--space-3);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--control-radius, 4px);
     background-color: var(--color-bg-raised);
@@ -980,7 +982,7 @@
 @layer alloy.components {
   meter {
     appearance: none;
-    display: block;
+    display: block flow;
     inline-size: 100%;
     block-size: 4px;
     margin: 0;
@@ -1014,7 +1016,7 @@
 }
 @layer alloy.components {
   summary {
-    display: flex;
+    display: block flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
@@ -1063,7 +1065,7 @@
   }
   details[name]:has(+ details[name]) {
     border-color: var(--color-border-subtle);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-block-end: 1px solid var(--color-border-subtle);
   }
   details:not([name], [data-fold]) {
     border: 1px solid var(--color-border-subtle);
@@ -1085,7 +1087,7 @@
 @layer alloy.components {
   label.toggle {
     position: relative;
-    display: inline-flex;
+    display: inline flex;
     cursor: pointer;
   }
   label.toggle > input[type=checkbox] {
@@ -1122,11 +1124,11 @@
     border-radius: 12px;
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]), .tabs > nav:first-child, .tabs > :first-child nav {
-    display: flex;
+    display: block flex;
     gap: var(--space-6);
     padding-inline: var(--space-5);
     border-color: var(--color-border-subtle);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-block-end: 1px solid var(--color-border-subtle);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1134,7 +1136,7 @@
     display: none;
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
-    display: block;
+    display: block flow;
     position: relative;
     cursor: pointer;
     padding-block: var(--space-3);
@@ -1143,7 +1145,7 @@
     font-weight: 600;
     white-space: nowrap;
     color: var(--color-text-secondary);
-    border-bottom: 2px solid transparent;
+    border-block-end: 2px solid transparent;
     text-decoration: none;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -1153,7 +1155,7 @@
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input[type=radio]:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
     color: var(--ink-primary-1, var(--color-primary-1));
-    border-bottom-color: var(--color-primary-1);
+    border-block-end-color: var(--color-primary-1);
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input:focus-visible), .tabs > nav:first-child > a:focus-visible, .tabs > :first-child nav > a:focus-visible {
     outline: 2px solid var(--color-focus-ring);
@@ -1161,10 +1163,10 @@
   }
   @media (forced-colors: active) {
     :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label, .tabs > nav:first-child > a, .tabs > :first-child nav > a {
-      border-bottom-color: Canvas;
+      border-block-end-color: Canvas;
     }
     :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input[type=radio]:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
-      border-bottom-color: Highlight;
+      border-block-end-color: Highlight;
     }
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label > span, .tabs > nav:first-child > a > span, .tabs > :first-child nav > a > span {
@@ -1285,14 +1287,15 @@
       z-index: 1000;
       overflow-y: auto;
       max-inline-size: none;
-      padding: var(--space-2) var(--space-3);
+      padding-block: var(--space-2);
+      padding-inline: var(--space-3);
       background-color: var(--color-bg-base);
     }
     .shell > header button[data-show=focus] + search:focus-within {
       padding-inline-start: 44px;
     }
     .shell > header search:focus-within > [data-show=focus] {
-      margin-top: var(--space-2);
+      margin-block-start: var(--space-2);
       padding: var(--space-2);
     }
     html:has(.shell > header search:focus-within) {
@@ -1303,7 +1306,7 @@
     }
     .shell > header button[data-show=focus]:has(+ search:focus-within) {
       position: fixed;
-      top: var(--space-2);
+      inset-block-start: var(--space-2);
       inset-inline-start: var(--space-1);
       z-index: 1001;
     }
@@ -1316,7 +1319,8 @@
     max-inline-size: none;
     margin: 0;
     border: 0;
-    padding: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
     padding-inline-start: 44px;
     overflow-y: auto;
     color: inherit;
@@ -1324,7 +1328,7 @@
   }
   .shell > header search[popover]:popover-open > button:first-child {
     position: absolute;
-    top: var(--space-2);
+    inset-block-start: var(--space-2);
     inset-inline-start: var(--space-1);
   }
   html:has(.shell > header search:popover-open) {
@@ -1336,7 +1340,7 @@
   }
   @media (width >= 769px) {
     .shell > header search[popover]:not(:popover-open) {
-      display: block;
+      display: block flow;
       position: relative;
       inset: auto;
       inline-size: auto;
@@ -1390,10 +1394,11 @@
   }
   @media (width < 769px) {
     :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
-      inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
+      inset-block: auto calc(12px + env(safe-area-inset-bottom, 0px));
+      inset-inline: 12px;
       margin: 0;
       inline-size: auto;
-      max-block-size: 70vh;
+      max-block-size: 70vb;
     }
     :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside)))::backdrop {
       background-color: rgba(0, 0, 0, 0.4);
@@ -1413,7 +1418,7 @@
     :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
       inline-size: var(--popover-width, fit-content);
       min-inline-size: 220px;
-      max-block-size: 70vh;
+      max-block-size: 70vb;
     }
     @supports (position-area: block-end) {
       :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
@@ -1443,10 +1448,11 @@
     padding: var(--space-2);
   }
   menu[popover] > li > a {
-    display: flex;
+    display: block flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
     border-radius: var(--radius-8);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
@@ -1521,25 +1527,23 @@
     dialog {
       inline-size: min(var(--dialog-width, 512px), 90%);
       block-size: fit-content;
-      max-inline-size: 100vw;
-      max-block-size: 100vh;
-      max-block-size: 100dvh;
+      max-inline-size: 100vi;
+      max-block-size: 100dvb;
       border-radius: var(--radius-12);
     }
   }
   dialog[data-placement=end] {
     inline-size: min(var(--dialog-width, 400px), 100%);
     max-inline-size: 100%;
-    block-size: 100vh;
-    block-size: 100dvh;
+    block-size: 100dvb;
     margin: 0;
     inset-block: 0;
-    inset-inline: auto calc(100% - 100vw);
+    inset-inline: auto calc(100% - 100vi);
     border-radius: 0;
   }
   @media (width < 577px) {
     dialog[data-placement=end] {
-      inline-size: 100vw;
+      inline-size: 100vi;
       max-inline-size: none;
     }
   }
@@ -1570,12 +1574,13 @@
     }
   }
   :where(dialog > section, dialog > form > section) > header {
-    display: flex;
+    display: block flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-6);
-    border-bottom: 1px solid var(--color-border-subtle);
+    padding-block: var(--space-4);
+    padding-inline: var(--space-6);
+    border-block-end: 1px solid var(--color-border-subtle);
   }
   :where(dialog > section, dialog > form > section) > header > :is(h1, h2, h3, h4, h5, h6) {
     margin: 0;
@@ -1584,12 +1589,13 @@
     font-weight: 700;
   }
   :where(dialog > section, dialog > form > section) > footer {
-    display: flex;
+    display: block flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-2);
-    padding: var(--space-4) var(--space-6);
-    border-top: 1px solid var(--color-border-subtle);
+    padding-block: var(--space-4);
+    padding-inline: var(--space-6);
+    border-block-start: 1px solid var(--color-border-subtle);
   }
   :where(dialog > section, dialog > form > section) > :not(header, footer) {
     padding: var(--space-6);
@@ -1617,24 +1623,22 @@
   @media (width < 993px) {
     .shell > :is(nav, aside)[popover] {
       position: fixed;
-      inset: var(--drawer-inset, 0 auto 0 0);
+      inset-block: 0;
+      inset-inline: 0 auto;
       margin: 0;
       inline-size: var(--drawer-width, 260px);
-      max-inline-size: 85vw;
-      block-size: 100vh;
-      block-size: 100dvh;
+      max-inline-size: 85vi;
+      block-size: 100dvb;
       max-block-size: none;
     }
     .shell > :is(nav, aside)[popover][data-placement=end] {
-      --drawer-inset: 0 0 0 auto;
+      inset-inline: auto 0;
       --drawer-from: 100%;
     }
     .shell > :is(nav, aside)[popover]:dir(rtl) {
-      --drawer-inset: 0 0 0 auto;
       --drawer-from: 100%;
     }
     .shell > :is(nav, aside)[popover][data-placement=end]:dir(rtl) {
-      --drawer-inset: 0 auto 0 0;
       --drawer-from: -100%;
     }
     .shell > :is(nav, aside)[popover]::backdrop {
@@ -1673,25 +1677,25 @@
       max-inline-size: var(--_drawer-track);
     }
     .shell > :is(nav, aside)[popover] {
-      display: block;
+      display: block flow;
       position: sticky;
       inset: auto;
       inset-block-start: 0;
       align-self: start;
       margin: 0;
       inline-size: var(--drawer-width, 260px);
-      block-size: 100vh;
-      block-size: 100dvh;
+      block-size: 100dvb;
       transform: none;
       transition: none;
     }
   }
   .shell > nav[popover] li > a,
   .shell > aside[popover] nav li > a {
-    display: flex;
+    display: block flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
     border-radius: var(--radius-8);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
@@ -1719,10 +1723,11 @@
 }
 @layer alloy.components {
   [popover]:is([role=status], [role=alert]) {
-    display: flex;
+    display: block flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
     border: 0;
     border-radius: var(--radius-12);
     box-shadow: var(--shadow-3);
@@ -1734,7 +1739,7 @@
     inset-block: auto 0;
     inset-inline: auto 0;
     margin: var(--space-6);
-    max-inline-size: calc(100vw - 48px);
+    max-inline-size: calc(100vi - 48px);
     transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
   }
   [popover]:is([role=status], [role=alert]):not(:popover-open) {
@@ -1757,7 +1762,8 @@
   }
   @media (width < 577px) {
     [popover]:is([role=status], [role=alert]) {
-      inset: auto 0 0 0;
+      inset-block: auto 0;
+      inset-inline: 0;
       inline-size: auto;
       margin: var(--space-4);
       max-inline-size: none;
@@ -1791,7 +1797,7 @@
   :where(button, a)[data-tooltip]::after {
     position: absolute;
     z-index: 10;
-    top: calc(100% + 6px);
+    inset-block-start: calc(100% + 6px);
     left: 50%;
     translate: -50% 0;
     white-space: nowrap;
@@ -1801,14 +1807,15 @@
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-4);
     box-shadow: var(--shadow-2);
-    padding: var(--space-1) var(--space-2);
+    padding-block: var(--space-1);
+    padding-inline: var(--space-2);
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
     font-weight: 500;
   }
   :where(button, a)[data-tooltip][data-placement~=up]::after {
-    top: auto;
-    bottom: calc(100% + 6px);
+    inset-block-start: auto;
+    inset-block-end: calc(100% + 6px);
   }
   :where(button, a)[data-tooltip][data-placement~=end]::after {
     left: auto;
@@ -1840,7 +1847,7 @@
     scrollbar-width: thin;
   }
   table {
-    width: 100%;
+    inline-size: 100%;
   }
   thead tr {
     font-size: var(--font-size-body-3);
@@ -1852,13 +1859,13 @@
     line-height: var(--line-height-body-2);
   }
   :where(table thead tr:last-child) {
-    border-bottom: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-end: 1px solid var(--color-border-default, var(--color-light-3));
   }
   :where(table tbody + tbody) {
-    border-top: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-start: 1px solid var(--color-border-default, var(--color-light-3));
   }
   :where(table tr:not(:first-child)) {
-    border-top: 1px solid var(--color-border-default, var(--color-light-2));
+    border-block-start: 1px solid var(--color-border-default, var(--color-light-2));
   }
   :where(th, td) {
     padding: var(--space-4);
@@ -1871,7 +1878,7 @@
     padding-inline-end: var(--space-5);
   }
   th:has(> .visually-hidden:only-child) {
-    width: 1%;
+    inline-size: 1%;
     white-space: nowrap;
   }
   td:has(> data:only-child) {
@@ -1880,7 +1887,7 @@
     white-space: nowrap;
   }
   td > small {
-    display: block;
+    display: block flow;
   }
   td > .cluster {
     --gap: var(--space-1);
@@ -1902,10 +1909,11 @@
     }
   }
   table[data-size=sm] :is(th, td) {
-    padding: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
   }
   :where(table[data-variant=plain] tr) {
-    border-top-style: none;
+    border-block-start-style: none;
   }
   table[data-variant=bordered] {
     border: 1px solid var(--color-border-default, var(--color-light-3));
@@ -1926,41 +1934,42 @@
       --color-text-muted: var(--color-text-secondary);
     }
   }
-  @container alloy-table (width <= 768px) {
+  @container alloy-table (inline-size <= 768px) {
     :where([role=region][tabindex]) > table[data-stack] {
-      display: block;
+      display: block flow;
     }
     :where([role=region][tabindex]) > table[data-stack] > thead {
       position: absolute;
-      width: 1px;
-      height: 1px;
+      inline-size: 1px;
+      block-size: 1px;
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
     }
     :where([role=region][tabindex]) > table[data-stack] > tbody {
-      display: flex;
+      display: block flex;
       flex-direction: column;
       gap: var(--space-3);
       padding: var(--space-3);
     }
     :where([role=region][tabindex]) > table[data-stack] > tbody > tr {
-      display: flex;
+      display: block flex;
       flex-wrap: wrap;
       align-items: center;
       column-gap: var(--space-3);
-      padding: var(--space-3) var(--space-4);
+      padding-block: var(--space-3);
+      padding-inline: var(--space-4);
       border: 1px solid var(--color-border-default, var(--color-light-3));
       border-radius: var(--radius-8);
     }
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td {
-      display: block;
+      display: block flow;
       padding: 0;
     }
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td[data-label] {
       order: 1;
       flex-basis: 100%;
-      display: flex;
+      display: block flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--space-4);
@@ -1982,7 +1991,7 @@
   }
 }
 @layer alloy.utilities {
-  @container alloy-table (width <= 768px) {
+  @container alloy-table (inline-size <= 768px) {
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
       display: none !important;
     }
@@ -1993,7 +2002,7 @@
   table[data-stack]:not([role=region][tabindex] > *) > tbody > tr > td:has(> details[data-fold]) {
     display: none !important;
   }
-  @container alloy-table (width > 768px) {
+  @container alloy-table (inline-size > 768px) {
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]) {
       display: none !important;
     }
@@ -2018,7 +2027,7 @@
     margin-block-end: var(--space-4);
   }
   .card > header {
-    display: flex;
+    display: block flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
@@ -2026,7 +2035,7 @@
 }
 @layer alloy.components {
   .badge {
-    display: inline-flex;
+    display: inline flex;
     align-items: center;
     white-space: nowrap;
     block-size: 24px;
@@ -2051,7 +2060,7 @@
 }
 @layer alloy.components {
   .avatar {
-    display: inline-flex;
+    display: inline flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
@@ -2086,11 +2095,12 @@
 }
 @layer alloy.components {
   .callout {
-    display: flex;
+    display: block flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-5);
+    padding-block: var(--space-3);
+    padding-inline: var(--space-5);
     border: 1px solid var(--tone-border);
     border-radius: var(--radius-12);
     background-color: var(--tone-bg);
@@ -2119,7 +2129,7 @@
 }
 @layer alloy.components {
   dl.stats {
-    display: grid;
+    display: block grid;
     gap: var(--space-2);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2145,7 +2155,7 @@
     color: var(--color-text-secondary);
   }
   dl.stats dd > data {
-    display: block;
+    display: block flow;
     margin-block-start: var(--space-1);
     font-size: var(--font-size-h5);
     line-height: 24px;
@@ -2158,7 +2168,7 @@
     }
   }
   dl.stats dd > small {
-    display: flex;
+    display: block flex;
     align-items: center;
     margin-block-start: var(--space-1);
   }
@@ -2257,8 +2267,8 @@
   }
   .visually-hidden {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inline-size: 1px;
+    block-size: 1px;
     margin: -1px;
     padding: 0;
     overflow: hidden;

@@ -133,7 +133,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   // box has 12px after it. With a thumb the label is at least 44px tall, so
   // the tap target is large enough (section 9, change 9).
   label:where(:has(input:is([type="checkbox"], [type="radio"]))) {
-    display: flex;
+    display: block flex;
     align-items: center;
     cursor: pointer;
   }

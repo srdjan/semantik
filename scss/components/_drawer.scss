@@ -24,28 +24,26 @@ $width: var(--drawer-width, 260px);
   @media (width < 993px) {
     .shell > :is(nav, aside)[popover] {
       position: fixed;
-      inset: var(--drawer-inset, 0 auto 0 0);
+      inset-block: 0;
+      inset-inline: 0 auto;
       margin: 0;
       inline-size: $width;
-      max-inline-size: 85vw;
-      // On a phone, 100vh runs on behind the browser's toolbar. 100dvh is the
-      // height you can see. The first line is for a browser without it.
-      block-size: 100vh;
-      block-size: 100dvh;
+      max-inline-size: 85vi;
+      // On a phone, 100vb runs on behind the browser's toolbar. 100dvb is the
+      // height you can see.
+      block-size: 100dvb;
       max-block-size: none;
     }
     .shell > :is(nav, aside)[popover][data-placement="end"] {
-      --drawer-inset: 0 0 0 auto;
+      inset-inline: auto 0;
       --drawer-from: 100%;
     }
-    // A right-to-left page mirrors both drawers. The tokens take the mirrored
-    // values because translateX has no logical form.
+    // A right-to-left page mirrors both drawers. The token takes the mirrored
+    // value because translateX has no logical form.
     .shell > :is(nav, aside)[popover]:dir(rtl) {
-      --drawer-inset: 0 0 0 auto;
       --drawer-from: 100%;
     }
     .shell > :is(nav, aside)[popover][data-placement="end"]:dir(rtl) {
-      --drawer-inset: 0 auto 0 0;
       --drawer-from: -100%;
     }
     .shell > :is(nav, aside)[popover]::backdrop {
@@ -90,15 +88,14 @@ $width: var(--drawer-width, 260px);
       max-inline-size: var(--_drawer-track);
     }
     .shell > :is(nav, aside)[popover] {
-      display: block;
+      display: block flow;
       position: sticky;
       inset: auto;
       inset-block-start: 0;
       align-self: start;
       margin: 0;
       inline-size: $width;
-      block-size: 100vh;
-      block-size: 100dvh;
+      block-size: 100dvb;
       transform: none;
       transition: none;
     }
@@ -107,10 +104,11 @@ $width: var(--drawer-width, 260px);
   // The links of the drawer navigation.
   .shell > nav[popover] li > a,
   .shell > aside[popover] nav li > a {
-    display: flex;
+    display: block flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
     border-radius: var(--radius-8);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);

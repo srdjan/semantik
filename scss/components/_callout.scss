@@ -3,11 +3,12 @@
 // button, so the callout can pick a tab.
 @layer alloy.components {
   .callout {
-    display: flex;
+    display: block flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-5);
+    padding-block: var(--space-3);
+    padding-inline: var(--space-5);
     border: 1px solid var(--tone-border);
     border-radius: var(--radius-12);
     background-color: var(--tone-bg);

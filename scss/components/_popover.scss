@@ -36,10 +36,11 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
   // whichever side its button is on.
   @media (width < 769px) {
     #{$panel} {
-      inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
+      inset-block: auto calc(12px + env(safe-area-inset-bottom, 0px));
+      inset-inline: 12px;
       margin: 0;
       inline-size: auto;
-      max-block-size: 70vh;
+      max-block-size: 70vb;
     }
     #{$panel}::backdrop {
       background-color: rgba(0, 0, 0, 0.4);
@@ -60,7 +61,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
     #{$panel} {
       inline-size: var(--popover-width, fit-content);
       min-inline-size: 220px;
-      max-block-size: 70vh;
+      max-block-size: 70vb;
     }
     // Under the button, lined up with its start edge (its end edge with
     // data-placement="end"), and turned to the other side when there is no
@@ -98,10 +99,11 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
     padding: var(--space-2);
   }
   menu[popover] > li > a {
-    display: flex;
+    display: block flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
     border-radius: var(--radius-8);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);

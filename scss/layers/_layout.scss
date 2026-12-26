@@ -8,7 +8,7 @@
     --gap: var(--space-4);
   }
   .stack {
-    display: flex;
+    display: block flex;
     flex-direction: column;
     gap: var(--gap);
   }
@@ -20,7 +20,7 @@
     --gap: var(--space-3);
   }
   .cluster {
-    display: flex;
+    display: block flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--gap);
@@ -43,34 +43,32 @@
     --grid-min: 24rem;
   }
   .grid {
-    display: grid;
+    display: block grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min)), 1fr));
     gap: var(--gap);
   }
 
   // A centred column. Copy of the 1.x container-1320.
   .center {
-    width: 100%;
-    max-width: 1320px;
+    inline-size: 100%;
+    max-inline-size: 1320px;
     margin-inline: auto;
     padding-inline: var(--space-6);
   }
   .center[data-width="narrow"] {
-    max-width: 960px;
+    max-inline-size: 960px;
   }
 
   // The app frame. A drawer column (zero wide while the drawer is a closed
-  // popover that is not docked), the header, and main. min-height is set
-  // twice: browsers without dvh keep the vh value.
+  // popover that is not docked), the header, and main.
   .shell {
-    display: grid;
+    display: block grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
       "drawer header"
       "drawer main";
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-block-size: 100dvb;
   }
   // _drawer.scss styles the drawer. A closed popover is display: none, so the drawer
   // column then has no width.
@@ -83,16 +81,16 @@
   .shell > header {
     grid-area: header;
     position: sticky;
-    top: 0;
+    inset-block-start: 0;
     z-index: 2;
-    display: flex;
+    display: block flex;
     align-items: center;
     gap: var(--space-3);
     padding-block: var(--space-3);
     padding-inline: var(--space-4);
     background-color: var(--color-bg-raised);
     border-color: var(--color-border-subtle);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-block-end: 1px solid var(--color-border-subtle);
   }
   .shell > main {
     grid-area: main;

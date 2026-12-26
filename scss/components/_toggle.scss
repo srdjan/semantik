@@ -13,7 +13,7 @@
   // keyboards and screen readers, unseen, and keyboard focus rings the label.
   label.toggle {
     position: relative;
-    display: inline-flex;
+    display: inline flex;
     cursor: pointer;
   }
   label.toggle > input[type="checkbox"] {

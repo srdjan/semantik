@@ -22,7 +22,7 @@
   }
   // A heading and its note on one line (Top clients and "Last 90 days").
   .card > header {
-    display: flex;
+    display: block flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);

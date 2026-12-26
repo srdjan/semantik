@@ -2,7 +2,7 @@
 // initials or an icon. A button can be an avatar (the account button).
 @layer alloy.components {
   .avatar {
-    display: inline-flex;
+    display: inline flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;

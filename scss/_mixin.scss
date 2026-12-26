@@ -1,7 +1,7 @@
 // Text Wrap
 // Ensures text wraps properly and avoids overflow issues in constrained containers
 @mixin text-wrap() {
-  max-width: 100%;
+  max-inline-size: 100%;
   word-break: normal;
   word-wrap: break-word;
   white-space: normal;

@@ -42,7 +42,7 @@ $base: "#{$els}, #{$inputs}";
     --control-h: 40px;
     --control-lh: 24px;
     // A row, centred both ways, so an icon beside the label sits on its middle.
-    display: inline-flex;
+    display: inline flex;
     align-items: center;
     justify-content: center;
     text-align: center;
@@ -55,7 +55,8 @@ $base: "#{$els}, #{$inputs}";
     background-color: var(--color-bg-raised);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--button-radius, var(--control-radius, 4px));
-    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) 16px;
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-inline: 16px;
     font-size: 16px;
     line-height: var(--control-lh);
     // Semi-bold: firm enough to read as a button, calm enough for a row of them.
@@ -67,7 +68,7 @@ $base: "#{$els}, #{$inputs}";
   // its label with a margin, not with a gap.
   #{$els}::before {
     content: "";
-    height: var(--control-lh);
+    block-size: var(--control-lh);
   }
 
   // A button that can't be used shows no hand.

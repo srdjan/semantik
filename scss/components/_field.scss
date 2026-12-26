@@ -24,10 +24,11 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   @include on {
     --control-h: 40px;
     --control-lh: 24px;
-    display: block;
+    display: block flow;
     inline-size: 100%;
     background-clip: padding-box;
-    padding: calc((var(--control-h) - var(--control-lh) - 2px) / 2) var(--field-inline, 12px);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-inline: var(--field-inline, 12px);
 
     font-family: inherit;
     font-weight: 400;
@@ -121,7 +122,7 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     padding-block: var(--space-2);
     min-block-size: calc(var(--control-h) * 2.5);
     field-sizing: content;
-    resize: vertical;
+    resize: block;
     // A pill brand (--control-radius: 999px) still gets a box, not a capsule.
     border-radius: min(var(--control-radius, 4px), 16px);
   }
@@ -153,8 +154,8 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     padding-inline-end: var(--space-2);
   }
   #{$dates}::-webkit-calendar-picker-indicator {
-    width: 16px;
-    height: 16px;
+    inline-size: 16px;
+    block-size: 16px;
     margin: 0;
     margin-inline-start: var(--space-1);
     padding: 0;
@@ -177,7 +178,7 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   // (a segmented search pill, a chat composer): the container draws the edge,
   // and the background. A bare select has no arrow.
   @include on('[data-variant="bare"]') {
-    display: block;
+    display: block flow;
     inline-size: 100%;
     min-inline-size: 0;
     padding: 0;
@@ -224,7 +225,7 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   // seven in the dialog): block, 12px on 16px, weight 600, primary text, 4px
   // under it. Zero weight, so a float label and page CSS override it.
   label:where(:not(:has(input:is([type="checkbox"], [type="radio"])), [data-variant])) {
-    display: block;
+    display: block flow;
     margin-block-end: var(--space-1);
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
@@ -236,7 +237,7 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   // the control. An error takes its colour from data-tone="danger". Link the
   // note to the field with aria-describedby, so a screen reader reads it too.
   form :is(#{$text-input}, select, textarea) + :is(p, small) {
-    display: block;
+    display: block flow;
     margin-block-start: var(--space-1);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);

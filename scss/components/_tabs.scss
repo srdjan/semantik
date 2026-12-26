@@ -31,11 +31,11 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
 
   // The row scrolls sideways when the tabs do not fit, with no scrollbar.
   #{$rows} {
-    display: flex;
+    display: block flex;
     gap: var(--space-6);
     padding-inline: var(--space-5);
     border-color: var(--color-border-subtle);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-block-end: 1px solid var(--color-border-subtle);
     overflow-x: auto;
     scrollbar-width: none;
 
@@ -47,7 +47,7 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
   // block, not flex: the text, the space and the count stay one inline flow,
   // as in 1.x.
   #{tab()} {
-    display: block;
+    display: block flow;
     position: relative;
     cursor: pointer;
     padding-block: var(--space-3);
@@ -56,7 +56,7 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
     font-weight: 600;
     white-space: nowrap;
     color: var(--color-text-secondary);
-    border-bottom: 2px solid transparent;
+    border-block-end: 2px solid transparent;
     text-decoration: none;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -66,7 +66,7 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
   }
   #{$active} {
     color: var(--ink-primary-1, var(--color-primary-1));
-    border-bottom-color: var(--color-primary-1);
+    border-block-end-color: var(--color-primary-1);
   }
   // The ring sits inside the tab: the row scrolls sideways, so it clips a ring
   // outside the tab.
@@ -78,10 +78,10 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
   // the checked tab would look like the others. System colours stay.
   @media (forced-colors: active) {
     #{tab()} {
-      border-bottom-color: Canvas;
+      border-block-end-color: Canvas;
     }
     #{$active} {
-      border-bottom-color: Highlight;
+      border-block-end-color: Highlight;
     }
   }
   // The count.

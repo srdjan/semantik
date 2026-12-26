@@ -25,7 +25,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    min-width: 0;
+    min-inline-size: 0;
   }
   legend {
     padding: 0;
@@ -33,8 +33,8 @@
 
   // Images and media
   img, video {
-    max-width: 100%;
-    height: auto;
+    max-inline-size: 100%;
+    block-size: auto;
   }
 
   // Form elements

@@ -69,10 +69,10 @@
 
   // Horizontal rules
   hr {
-    border-top: 1px solid var(--color-border-default, var(--color-light-3));
-    border-bottom-style: none;
+    border-block-start: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-end-style: none;
     box-sizing: content-box;
-    height: 0;
+    block-size: 0;
   }
 
   // An underline distinguishes links in prose even when colours look alike.

@@ -5,7 +5,7 @@
 // open one and the browser closes the other.
 @layer alloy.components {
   summary {
-    display: flex;
+    display: block flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
@@ -64,7 +64,7 @@
   }
   details[name]:has(+ details[name]) {
     border-color: var(--color-border-subtle);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-block-end: 1px solid var(--color-border-subtle);
   }
 
   // A box: a details with no name. The fold of a table row (data-fold) has

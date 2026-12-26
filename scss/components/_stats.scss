@@ -4,7 +4,7 @@
 // padding follow the viewport, as in 1.x.
 @layer alloy.components {
   dl.stats {
-    display: grid;
+    display: block grid;
     gap: var(--space-2);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -31,7 +31,7 @@
   }
   // The value: 20px on 24px up to 576px, then 24px on 28px.
   dl.stats dd > data {
-    display: block;
+    display: block flow;
     margin-block-start: var(--space-1);
     font-size: var(--font-size-h5);
     line-height: 24px;
@@ -44,7 +44,7 @@
     }
   }
   dl.stats dd > small {
-    display: flex;
+    display: block flex;
     align-items: center;
     margin-block-start: var(--space-1);
   }

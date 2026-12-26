@@ -5,7 +5,7 @@
 @layer alloy.components {
   meter {
     appearance: none;
-    display: block;
+    display: block flow;
     inline-size: 100%;
     block-size: 4px;
     margin: 0;
