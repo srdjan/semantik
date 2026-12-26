@@ -123,3 +123,37 @@ failing public case.
   ```
 
 - **Expected:** a readable label, with the fix of entry 5.
+
+### 8. A strict content policy hides the images of the kit
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, private project A, `8a27d96`, in Chromium.
+- **Observed:** with `Content-Security-Policy: img-src 'self'`, this `details` has no arrow, because the
+  stylesheet holds the arrow as a `data:` image. The arrow of a `select` and the mark of a checkbox come
+  from the same kind of image. They are not tested with this policy.
+
+  ```html
+  <details>
+    <summary>Why</summary>
+    <p>No key</p>
+  </details>
+  ```
+
+- **Expected:** a decision. The reference can say that a page needs `img-src data:`. The other option is
+  to draw these marks without an image.
+
+### 9. A list of names and values needs page CSS
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, private project A, `8a27d96`.
+- **Observed:** a `dl` in a card has no look: the value stands below its name, and both have the same
+  colour. The project wrote 12 lines of page CSS for two columns.
+
+  ```html
+  <dl>
+    <div><dt>Start</dt><dd>Saturday 26 December at 22:00</dd></div>
+    <div><dt>Time zone</dt><dd>Europe/London</dd></div>
+  </dl>
+  ```
+
+- **Expected:** two columns, with a muted name, for a `dl` with `div` groups that has no class.
