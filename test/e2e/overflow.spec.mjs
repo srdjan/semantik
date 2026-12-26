@@ -10,7 +10,7 @@ test.use(pageOptions);
 
 const pages = [
   ['root example', exampleUrl],
-  ...['controls', 'data', 'disclosure', 'example', 'foundations', 'layout', 'overlays', 'search-popover', 'shell-body'].map((name) => [
+  ...['controls', 'data', 'disclosure', 'example', 'foundations', 'layout', 'overlays', 'search-popover'].map((name) => [
     name,
     pageUrl(name),
   ]),

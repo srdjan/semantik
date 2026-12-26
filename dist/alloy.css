@@ -1281,34 +1281,9 @@
     border-radius: 20px;
   }
   @media (width < 769px) {
-    .shell > header search:focus-within {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      overflow-y: auto;
-      max-inline-size: none;
-      padding-block: var(--space-2);
-      padding-inline: var(--space-3);
-      background-color: var(--color-bg-base);
-    }
-    .shell > header button[data-show=focus] + search:focus-within {
-      padding-inline-start: 44px;
-    }
     .shell > header search:focus-within > [data-show=focus] {
       margin-block-start: var(--space-2);
       padding: var(--space-2);
-    }
-    html:has(.shell > header search:focus-within) {
-      overflow: hidden;
-    }
-    .shell > header:has(search:focus-within) {
-      z-index: 1000;
-    }
-    .shell > header button[data-show=focus]:has(+ search:focus-within) {
-      position: fixed;
-      inset-block-start: var(--space-2);
-      inset-inline-start: var(--space-1);
-      z-index: 1001;
     }
   }
   .shell > header search[popover]:popover-open {
@@ -1361,11 +1336,7 @@
       display: none !important;
     }
   }
-  .shell > header button[data-show=focus]:not(:has(+ search:focus-within)) {
-    display: none !important;
-  }
   @media (width >= 769px) {
-    .shell > header button[data-show=focus],
     .shell > header > button:has(+ search[popover]:not(:popover-open)),
     .shell > header search[popover]:not(:popover-open) > button:first-child,
     .shell > header search:not(:popover-open) [data-show=focus] {

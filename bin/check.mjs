@@ -427,9 +427,8 @@ function markupRules(element, report, byId, complete) {
   if (['td', 'th'].includes(tag) && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, isControl)) {
     report(element.line, `${tag}[data-hide="stacked"] hides a control when the table stacks`);
   }
-  const closeButton = tag === 'button' && element.parent.tag === 'header' && element.parent.children[element.parent.children.indexOf(element) + 1]?.tag === 'search';
-  if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search') && !closeButton) {
-    report(element.line, 'data-show="focus" is not inside search or a button directly before it');
+  if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search')) {
+    report(element.line, 'data-show="focus" is not inside search');
   }
 }
 

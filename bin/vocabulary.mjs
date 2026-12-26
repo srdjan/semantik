@@ -65,7 +65,7 @@ export const HINTS = [
   ['show-on-parent-hover', 'data-show="hover"'],
   ['show-on-parent-focus', 'data-show="focus"'],
   ['fullscreen-on-focus-sm', 'search in the shell header'],
-  ['close-fullscreen', 'button with data-show="focus" directly before the header search'],
+  ['close-fullscreen', 'button with popovertargetaction="hide", first in the header search'],
   ['icon-until-focus-sm', 'removed'],
   ['icon-[0-9]+', 'the component sets the icon size, or page CSS'],
   ['dialog', 'no class: the dialog element'],

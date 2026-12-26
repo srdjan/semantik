@@ -236,44 +236,7 @@ test.describe('accordion', () => {
 
 // Flow "Search".
 test.describe('search', () => {
-  const input = (page) => page.getByRole('searchbox', { name: 'Search invoices and clients' });
-  const close = (page) => page.locator('button[aria-label="Close search"]');
   const search = '.shell > header search';
-  const readSearch = (page) =>
-    page.evaluate(() => {
-      const box = document.querySelector('.shell > header search').getBoundingClientRect();
-      return { x: box.x, y: box.y, width: box.width, height: box.height };
-    });
-
-  test('at 375px focus fills the screen, shows the close button and locks the page', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 900 });
-    await expect(close(page)).toHaveCSS('display', 'none');
-    await input(page).click();
-    expect(await readSearch(page)).toEqual({ x: 0, y: 0, width: 375, height: 900 });
-    await expect(page.locator(search)).toHaveCSS('position', 'fixed');
-    await expect(close(page)).toHaveCSS('display', 'flex');
-    await expect(close(page)).toHaveCSS('position', 'fixed');
-    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
-    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('position', 'static');
-    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('padding', '8px');
-    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('margin-top', '8px');
-  });
-
-  test('at 375px a click on the close button returns the header', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 900 });
-    await input(page).click();
-    await close(page).click();
-    await expect(page.locator(search)).toHaveCSS('position', 'relative');
-    await expect(close(page)).toHaveCSS('display', 'none');
-    expect(await page.evaluate(() => document.querySelector('.shell > header search').contains(document.activeElement))).toBe(false);
-  });
-
-  test('at 1280px the close button and the panel stay hidden while the field has focus', async ({ page }) => {
-    await input(page).click();
-    await expect(input(page)).toBeFocused();
-    await expect(close(page)).toHaveCSS('display', 'none');
-    await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('display', 'none');
-  });
 
   test('the panel is hidden while the search has no focus', async ({ page }) => {
     await expect(page.locator(`${search} > [data-show="focus"]`)).toHaveCSS('display', 'none');
@@ -428,7 +391,6 @@ test.describe('search popover in the shell header', () => {
     await expect(page.locator('html')).toHaveCSS('overflow', 'visible');
   });
 
-  // The padding of search:focus-within must not move the field under the Close search button.
   test('at 375px with the focus in the field the field still starts after the Close search button', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await opener(page).click();
@@ -505,32 +467,6 @@ test.describe('search popover in the shell header', () => {
     const first = await focused(page);
     await page.keyboard.press('Tab');
     expect([first, await focused(page)]).toEqual(['BODY', tabBack[browserName]]);
-  });
-});
-
-// Plan section 5.5 permits body class="shell". The page behind the open search must lock there too.
-test.describe('search with the shell on the body', () => {
-  const bodyUrl = pageUrl('shell-body');
-  const scrollY = (page) => page.evaluate(() => window.scrollY);
-
-  test.beforeEach(async ({ page }) => {
-    await openPage(page, bodyUrl);
-    await page.setViewportSize({ width: 375, height: 900 });
-  });
-
-  test('at 375px, without focus, a wheel scrolls the page', async ({ page }) => {
-    await page.mouse.move(187, 450);
-    await page.mouse.wheel(0, 300);
-    await expect.poll(() => scrollY(page)).toBe(300);
-  });
-
-  test('at 375px focus on the search locks the html element and the page does not scroll', async ({ page }) => {
-    await page.getByRole('searchbox', { name: 'Search invoices and clients' }).click();
-    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
-    await page.mouse.move(187, 450);
-    await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(300);
-    expect(await scrollY(page)).toBe(0);
   });
 });
 

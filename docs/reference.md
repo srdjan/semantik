@@ -419,9 +419,6 @@ therefore shows no recent searches until the user taps the field.
 </header>
 ```
 
-An older page can keep a `button` with `data-show="focus"` directly before a
-`search` with `tabindex="-1"`: the search then fills the screen on focus.
-
 ### Reveal on hover
 
 A part with `data-show="hover"` shows while its parent has hover or focus. On a

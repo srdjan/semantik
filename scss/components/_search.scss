@@ -1,12 +1,9 @@
 // Search (bfb1435:docs/plan.md section 7.13). The icon is a mask on the form. In the
-// shell header, below 769px, the search fills the screen in one of two ways.
-// Popover: `search[popover]` with a button before it that opens it and a
-// button first inside it that closes it. The kit sets position: fixed, so the
-// popover stays in view after a scroll or resize. From 769px a closed popover
-// is inline, and the kit hides its buttons and recent searches.
-// Focus: tabindex="-1" keeps the search open while it holds the focus, and a
-// button[data-show="focus"] directly before the search closes it. Older pages
-// use this pattern.
+// shell header, below 769px, `search[popover]` fills the screen. A button before
+// it opens it, and a button first inside it closes it. The kit sets
+// position: fixed, so the popover stays in view after a scroll or resize. From
+// 769px a closed popover is inline, and the kit hides its buttons and recent
+// searches.
 @layer alloy.components {
   search {
     position: relative;
@@ -62,38 +59,11 @@
   }
 
   @media (width < 769px) {
-    .shell > header search:focus-within {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      overflow-y: auto;
-      max-inline-size: none;
-      padding-block: var(--space-2);
-      padding-inline: var(--space-3);
-      background-color: var(--color-bg-base);
-    }
-    .shell > header button[data-show="focus"] + search:focus-within {
-      padding-inline-start: 44px;
-    }
     // The panel of recent searches. The kit sets no position, so a panel
     // shows in the flow and covers no content.
     .shell > header search:focus-within > [data-show="focus"] {
       margin-block-start: var(--space-2);
       padding: var(--space-2);
-    }
-    html:has(.shell > header search:focus-within) {
-      overflow: hidden;
-    }
-    // The header comes up with the search, so a bar below it cannot cover the
-    // open search.
-    .shell > header:has(search:focus-within) {
-      z-index: 1000;
-    }
-    .shell > header button[data-show="focus"]:has(+ search:focus-within) {
-      position: fixed;
-      inset-block-start: var(--space-2);
-      inset-inline-start: var(--space-1);
-      z-index: 1001;
     }
   }
 
@@ -152,17 +122,10 @@
     }
   }
 
-  // The close button shows only below 769px, and only while the search holds
-  // the focus. !important, because a page rule without a layer would show it
-  // (bfb1435:docs/plan.md section 5.1).
-  .shell > header button[data-show="focus"]:not(:has(+ search:focus-within)) {
-    display: none !important;
-  }
   // Hide the buttons and recent searches in the inline layout. In that layout,
   // focus in the field would show recent searches over the page without an
   // Escape key dismissal (WCAG 1.4.13).
   @media (width >= 769px) {
-    .shell > header button[data-show="focus"],
     .shell > header > button:has(+ search[popover]:not(:popover-open)),
     .shell > header search[popover]:not(:popover-open) > button:first-child,
     .shell > header search:not(:popover-open) [data-show="focus"] {

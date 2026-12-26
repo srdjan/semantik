@@ -103,7 +103,7 @@ const HINT_LINES = [
   'hints.html:1  .show-on-parent-hover  semantic: data-show="hover"',
   'hints.html:1  .show-on-parent-focus  semantic: data-show="focus"',
   'hints.html:1  .fullscreen-on-focus-sm  semantic: search in the shell header',
-  'hints.html:1  .close-fullscreen  semantic: button with data-show="focus" directly before the header search',
+  'hints.html:1  .close-fullscreen  semantic: button with popovertargetaction="hide", first in the header search',
   'hints.html:1  .icon-until-focus-sm  semantic: removed',
   'hints.html:1  .dialog  semantic: no class: the dialog element',
   'hints.html:1  .dialog-end  semantic: data-placement="end"',
@@ -906,18 +906,16 @@ test('a busy element that has data-skeleton itself needs inert', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  aria-busy="true" region has data-skeleton but no inert', ...P1]);
 });
 
-test('data-show="focus" belongs in a search or on the button before the header search', () => {
+test('data-show="focus" belongs in a search', () => {
   const html = `<header>
   <button type="button" data-show="focus" aria-label="Close search">x</button>
   <search><div data-show="focus">r</div></search>
 </header>
 <div data-show="focus">orphan</div>
-<header><button data-show="focus" aria-label="x">x</button><span>y</span><search></search></header>
-<div><button data-show="focus" aria-label="x">x</button><search></search></div>
 <search><button data-show="focus" aria-label="x">in search</button></search>
 <div data-show="hover">fine</div>`;
-  const message = 'data-show="focus" is not inside search or a button directly before it';
-  assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:5  ${message}`, `a.html:6  ${message}`, `a.html:7  ${message}`, ...P3]);
+  const message = 'data-show="focus" is not inside search';
+  assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:2  ${message}`, `a.html:5  ${message}`, ...P2]);
 });
 
 test('a style attribute may set custom properties only', () => {
@@ -1028,7 +1026,7 @@ test('comments, doctypes and stray end tags do not change the tree', () => {
 <search><div></search><div data-show="focus">2</div>
 <span>a < b</span><p class="other-up">3</p></div`;
   assert.deepEqual(check({ 'a.html': html }).lines, [
-    'a.html:4  data-show="focus" is not inside search or a button directly before it',
+    'a.html:4  data-show="focus" is not inside search',
     'a.html:5  .other-up',
     ...P2,
   ]);
@@ -1190,14 +1188,6 @@ test('a tag is read to its end when a value holds ">", a brace expression holds 
 test('a comment that starts with "<!-->" runs to the next "-->"', () => {
   const html = '<p>x</p>\n<!--><div class="hidden-up"></div>-->\n<p class="after-up">y</p>';
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:3  .after-up', ...P1]);
-});
-
-test('menu[popover] needs the popover on the menu itself, and a header child before search must be a button', () => {
-  const html = `<div popover><p>x</p></div>
-<header><span data-show="focus">x</span><search></search></header>
-<header><button data-show="focus" aria-label="x">x</button></header>`;
-  const message = 'data-show="focus" is not inside search or a button directly before it';
-  assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:2  ${message}`, `a.html:3  ${message}`, ...P2]);
 });
 
 // Files and options
@@ -1543,7 +1533,7 @@ test('native templates keep inert descendants out of live markup rules', () => {
 <search><template><p data-show="focus">Inert</p></template></search>`;
   assert.deepEqual(checkDist({ 'a.html': html }), {
     code: 1,
-    lines: ['a.html:2  data-show="focus" is not inside search or a button directly before it', ...P1],
+    lines: ['a.html:2  data-show="focus" is not inside search', ...P1],
   });
 });
 
