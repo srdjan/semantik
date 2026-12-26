@@ -712,6 +712,22 @@ place.
 </div>
 ```
 
+A toast that arrives in a response, for example in an HTMX swap, stays closed. Only a
+button or a script opens it. To show the result of a request without a page load, use
+a [callout](#callout). Put an empty region with `role="status"` in the page from the
+start, and swap the callout into it. A screen reader then reads the result.
+
+```html
+<!-- In the page from the start -->
+<div id="result" role="status"></div>
+
+<!-- The response, which goes into #result -->
+<div class="callout" data-tone="success">
+  <i class="material-icons" aria-hidden="true">check</i>
+  <p>Reminder sent.</p>
+</div>
+```
+
 ## Data display
 
 ### Table
