@@ -117,6 +117,35 @@ for (const { width, padding } of mainCases) {
   });
 }
 
+// A skip link: hidden until it has the focus, then above the sticky header.
+// Bundled WebKit does not move the focus to a link on Tab, as Safari. Alt+Tab does.
+test('a visually-hidden link shows on focus and leads to the content below the header', async ({ page, browserName }) => {
+  await page.evaluate(() => {
+    document.querySelector('.shell > main').id = 'content';
+    document.body.insertAdjacentHTML('afterbegin', '<a class="visually-hidden" href="#content" data-variant="secondary">Skip to content</a>');
+  });
+  const link = page.getByRole('link', { name: 'Skip to content' });
+  const header = page.locator('.shell > header');
+  const start = await header.boundingBox();
+  expect(await link.boundingBox()).toMatchObject({ width: 1, height: 1 });
+
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await expect(link).toBeFocused();
+  const box = await link.boundingBox();
+  expect(box).toMatchObject({ x: 8, y: 8, height: 40 });
+  expect(box.width).toBeGreaterThan(100);
+  expect(await header.boundingBox()).toEqual(start);
+  expect(await link.evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2) === el;
+  })).toBe(true);
+
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#content$/);
+  const { y, height } = await header.boundingBox();
+  expect((await page.locator('.shell > main > *').first().boundingBox()).y).toBeGreaterThanOrEqual(y + height);
+});
+
 test('the shell is a grid with a 100vh minimum height', async ({ page }) => {
   const shell = page.locator('div.shell');
   await expect(shell).toHaveCSS('display', 'grid');

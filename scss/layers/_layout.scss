@@ -60,6 +60,12 @@
     }
   }
 
+  // The sticky header covers the top of the page. A link to a place in the page
+  // and a move of the focus stop below it, not behind it.
+  :root:has(.shell > header) {
+    scroll-padding-block-start: calc(var(--control-height) + 2 * var(--space-3) + var(--border-width));
+  }
+
   // The app frame. A drawer column (zero wide while the drawer is a closed
   // popover that is not docked), the header, and main.
   .shell {

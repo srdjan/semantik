@@ -904,6 +904,20 @@ still reads it.
   type="button"><span class="visually-hidden">Cart</span><span aria-hidden="true">+</span></button>
 ```
 
+A link with this class shows while it has the focus. Use it as the first link of a
+page, so that a keyboard user can go directly to the content. Give the link a
+`data-variant`, because a plain link has no background.
+
+```html
+<body>
+  <a class="visually-hidden" href="#content" data-variant="secondary">Skip to content</a>
+  <div class="shell">
+    <header>...</header>
+    <main id="content">...</main>
+  </div>
+</body>
+```
+
 ## Page CSS
 
 Use page CSS for a one-off that the kit does not have. Page CSS has no layer, so

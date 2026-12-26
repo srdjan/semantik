@@ -347,6 +347,9 @@
   .center[data-width=narrow] {
     max-inline-size: 960px;
   }
+  :root:has(.shell > header) {
+    scroll-padding-block-start: calc(var(--control-height) + 2 * var(--space-3) + var(--border-width));
+  }
   .shell {
     display: block grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -2186,6 +2189,8 @@
   }
   .visually-hidden {
     position: absolute;
+  }
+  .visually-hidden:where(:not(a:focus)) {
     inline-size: 1px;
     block-size: 1px;
     margin: -1px;
@@ -2194,5 +2199,9 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+  a.visually-hidden:focus {
+    z-index: 3;
+    margin: var(--space-2);
   }
 }
