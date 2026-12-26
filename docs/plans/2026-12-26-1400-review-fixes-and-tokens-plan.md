@@ -1,8 +1,8 @@
 # Review fixes and design tokens plan
 
 The owner accepted all 20 issues of the repository review of 2026-12-26 and added one part: design
-tokens in clear groups, so that a developer can adapt the kit. Status: in progress. The work record
-at the end gives the result of each unit.
+tokens in clear groups, so that a developer can adapt the kit. Status: complete on local main, not
+released. The work record at the end gives the result of each unit.
 
 ## Goal and limits
 
@@ -96,3 +96,44 @@ local main.
 ## Work record
 
 The baseline at `34e954b` is 163 Node tests and 3,330 browser cases, all passed.
+
+| Unit | Commit | Result or change from the plan |
+|---|---|---|
+| A1 | `738a9e9`, `e310873` | As planned. |
+| A2 | `e0d446b` | As planned. |
+| A3 | `9963129` | As planned. |
+| A4 | `886249a` | As planned. |
+| A5 | `1cb3e8b` | As planned. |
+| A6 | `ffd4b65` | As planned. No real Blade file was available, so the rule rests on samples. |
+| A7 | `a26e362` | As planned. |
+| Checker mutations | `1851d7f` | The first run left 34 of 1,607 changes undetected. After new cases, 9 of 1,335 stay in `bin/check.mjs`. None of the 9 changes a report that a user can expect. |
+| B1 | `5ed7815` | As planned. The parity record has change 28. |
+| B2 | `c26f10c` | Disabled controls keep their look. In forced colours the ring takes the text colour. |
+| B3 | `37f481d` | A closed fold now also hides a `th` with `data-label`. |
+| B4 | `d9ad1a4` | As planned. |
+| B5 | `0f87d17` | As planned. |
+| B6 | `98af6c3` | As planned. A test for the absent button was left out, because it states no contract. |
+| B7 | `1f9eef5` | 480 cases became 474. |
+| B8 | `906b28c`, `06d166f` | As planned. |
+| C1 | `6a65577` | The close button also left the frozen example page. No measured box changed. |
+| C2 | `9bf7448` | The 1.x token census has no length value, so its probe stays the same. A stat card is not narrower than its value. |
+| T1 | `e62a145` | The commit message names 12,411 and 11,752 bytes for the old files. The measured values are 12,416 and 11,794 bytes. |
+| T2 | `1074a96` | As planned. |
+| T3 | `9932623` | As planned. The private property is `--touch`. |
+| T4 | `3a8f1ec` | Headings and table heads now read `--font-weight-bold`. The guide test checks each custom property that a guide names. |
+
+The minified kit with gzip is 11,368 bytes, and it was 11,843 bytes at `34e954b`. A dark theme file is
+7,034 bytes, and it was 12,375 bytes.
+
+Results at `3a8f1ec`: `npm test` passed 179 tests. The full browser matrix passed 3,894 cases in
+5.5 minutes, in three engines, with and without JavaScript. `node bin/cli.mjs check example.html` exited 0.
+
+Known limits:
+
+- At a browser font size of 200% and a width of 375px, long values in a stacked table can overlap, and
+  a long stat value can go under the next card. At 150% no page has this problem.
+- The overflow test finds text outside its box and sideways scroll. It does not find text that a box
+  with hidden overflow cuts. A separate measurement found no cut text in six pages at 100% to 200%.
+- The shadow tokens are light in the dark themes too, as in 1.x, so a dark dialog has a bright glow.
+- The rule for a missing target cannot see an id that a script adds.
+- The defaults T-D1, T-D2 and T-D3 have no answer from the owner yet.
