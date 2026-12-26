@@ -26,6 +26,9 @@
     // the light palette's light-3 would be a near-white line here.
     --color-border-default: var(--color-border-subtle);
 
+    // The edge of an invalid control: the red is too dark on a dark card.
+    --color-border-invalid: var(--ink-red-1);
+
     // Form fields: a dark well below the card, instead of a white panel. The
     // edge, text and placeholder follow the theme's own tokens already.
     --field-bg: var(--color-bg-base);

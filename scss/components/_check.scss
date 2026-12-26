@@ -54,11 +54,11 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   }
 
   // Checked and indeterminate: the fill look. The box takes the brand colour,
-  // and the mark is white.
+  // and the mark takes the colour of text on a brand fill.
   #{$box}#{$picked} {
     --check-bg: var(--color-primary-1);
     --check-border: var(--color-primary-1);
-    --check-mark: var(--color-white);
+    --check-mark: var(--color-on-primary);
   }
   input[type="checkbox"]:indeterminate::before {
     mask-image: var(--dash-icon);

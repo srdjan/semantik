@@ -63,18 +63,9 @@ $fields: "#{$text-input}, select, textarea";
 
     // Invalid: set aria-invalid="true" (with a note that has data-tone="danger"),
     // or let the browser decide after the visitor edits a required or typed
-    // field.
-    &[aria-invalid="true"] {
-      border-color: var(--color-red-1);
-    }
-    &:user-invalid {
-      border-color: var(--color-red-1);
-    }
-    &[aria-invalid="true"]:focus {
-      border-color: var(--color-red-1);
-    }
-    &:user-invalid:focus {
-      border-color: var(--color-red-1);
+    // field. The rule follows the hover and focus rules, so the error edge stays.
+    &:is([aria-invalid="true"], :user-invalid) {
+      border-color: var(--color-border-invalid);
     }
 
     // Disabled: the one look that says "you can't use this": a sunken fill, no

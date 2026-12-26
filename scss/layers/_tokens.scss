@@ -7,6 +7,9 @@
     color-scheme: light;
     @include v.light-theme-tokens;
 
+    // The edge of an invalid control, 3:1 on every card. The dark extras lift it.
+    --color-border-invalid: var(--color-red-1);
+
     // Space scale: the 1.x gap list $sizes-gutter.
     --space-0: 0;
     --space-1: 4px;

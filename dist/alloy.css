@@ -156,6 +156,7 @@
     --color-link: oklch(37.46% 0.1876 286.92deg);
     --color-link-hover: oklch(32.99% 0.1704 286.05deg);
     --color-on-primary: oklch(100% 0 0deg);
+    --color-border-invalid: var(--color-red-1);
     --space-0: 0;
     --space-1: 4px;
     --space-2: 8px;
@@ -590,17 +591,8 @@
       outline: 2px solid CanvasText;
     }
   }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true] {
-    border-color: var(--color-red-1);
-  }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):user-invalid, select:user-invalid, textarea:user-invalid {
-    border-color: var(--color-red-1);
-  }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[aria-invalid=true]:focus, select[aria-invalid=true]:focus, textarea[aria-invalid=true]:focus {
-    border-color: var(--color-red-1);
-  }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):user-invalid:focus, select:user-invalid:focus, textarea:user-invalid:focus {
-    border-color: var(--color-red-1);
+  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):is([aria-invalid=true], :user-invalid), select:is([aria-invalid=true], :user-invalid), textarea:is([aria-invalid=true], :user-invalid) {
+    border-color: var(--color-border-invalid);
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):is(:disabled, [aria-disabled=true]), select:is(:disabled, [aria-disabled=true]), textarea:is(:disabled, [aria-disabled=true]) {
     opacity: 1;
@@ -759,7 +751,7 @@
   input:where([type=checkbox], [type=radio]):is(:checked, [type=checkbox]:indeterminate) {
     --check-bg: var(--color-primary-1);
     --check-border: var(--color-primary-1);
-    --check-mark: var(--color-white);
+    --check-mark: var(--color-on-primary);
   }
   input[type=checkbox]:indeterminate::before {
     mask-image: var(--dash-icon);

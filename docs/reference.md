@@ -34,7 +34,9 @@ A theme sets the colours of surfaces, text and borders. The kit is light. The
 files `dark.css` and `midnight.css` are the two themes. The kit writes its
 colours in `oklch()`, so a script that reads a token gets that notation. A theme
 of your own goes after `dark.css`, so it keeps the dark extras. The dark extras
-include `--tint-neutral`, the fill of the neutral tone.
+include `--tint-neutral`, the fill of the neutral tone. The token
+`--color-border-invalid` is the edge of an invalid control: red in light, and a
+lighter red in the dark themes.
 
 ```css
 /* my-theme.css: link it after alloy.css and themes/dark.css. */

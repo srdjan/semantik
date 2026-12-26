@@ -794,7 +794,15 @@
     "page": "components",
     "v1": { "role": "textbox", "name": "Email" },
     "owner": "U4",
-    "v2": { "page": "controls", "role": "textbox", "name": "Email" }
+    "v2": {
+      "page": "controls", "role": "textbox", "name": "Email",
+      "changes": {
+        "border-top-color": { "change": 28, "light": "rgb(217, 38, 68)", "dark": "rgb(242, 179, 190)", "midnight": "rgb(242, 179, 190)" },
+        "border-right-color": { "change": 28, "light": "rgb(217, 38, 68)", "dark": "rgb(242, 179, 190)", "midnight": "rgb(242, 179, 190)" },
+        "border-bottom-color": { "change": 28, "light": "rgb(217, 38, 68)", "dark": "rgb(242, 179, 190)", "midnight": "rgb(242, 179, 190)" },
+        "border-left-color": { "change": 28, "light": "rgb(217, 38, 68)", "dark": "rgb(242, 179, 190)", "midnight": "rgb(242, 179, 190)" }
+      }
+    }
   },
   {
     "key": "error-message",

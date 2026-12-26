@@ -16,6 +16,7 @@ const changeReasons = {
   23: 'The neutral tone uses a fill above the card in the dark themes.',
   26: 'Editable fields use a stronger edge against page and card surfaces.',
   27: 'The engines round this 1.x hsl() colour to different 8-bit values. The oklch() value renders the same in each.',
+  28: 'The error edge is lifted in the dark themes, so that it reaches 3:1 on a card.',
 };
 
 test('each parity exception names a measured property and records its reason', () => {

@@ -1,8 +1,9 @@
 // Contrast census (bfb1435:docs/plan.md section 11.6, report in bfb1435:docs/reports/contrast.md).
 // Each text pair must reach 4.5:1.
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { composite, contrastRatio, parseColor, round2 } from '../support/contrast.mjs';
-import { applyThemeFile, blockRemote, dist, openPage, pageOptions, pageUrl, readToneColors, readTokenColors, themes } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, injectStyle, openPage, pageOptions, pageUrl, readToneColors, readTokenColors, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -14,6 +15,11 @@ const textPairs = [
   ['--color-on-primary', '--color-primary-1'],
 ];
 const tones = ['accent', 'info', 'success', 'danger', 'neutral'];
+
+// The example brand file of docs/reference.md, as an adopter copies it.
+const referenceBrand = readFileSync(new URL('../../docs/reference.md', import.meta.url), 'utf8')
+  .match(/```css\n(\/\* my-brand\.css \*\/[\s\S]*?)```/)[1];
+const brands = { 'the kit brand': '', 'the brand of the reference': referenceBrand };
 
 // The focus ring and the checked state (U4): non-text pairs that must reach 3:1
 // (WCAG 1.4.11). [foreground, surface, ratio]: the focus ring on each page
@@ -27,21 +33,21 @@ const nonText = {
     ['--color-focus-ring', '--color-bg-surface', 12.58],
     ['--color-focus-ring', '--color-bg-raised', 13.17],
     ['--color-primary-1', '--color-bg-raised', 5.54],
-    ['--color-white', '--color-primary-1', 5.54],
+    ['--color-on-primary', '--color-primary-1', 5.54],
   ],
   dark: [
     ['--color-focus-ring', '--color-bg-base', 7.84],
     ['--color-focus-ring', '--color-bg-surface', 10.15],
     ['--color-focus-ring', '--color-bg-raised', 5.22],
     ['--color-primary-1', '--color-bg-raised', 3.18],
-    ['--color-white', '--color-primary-1', 3.24],
+    ['--color-on-primary', '--color-primary-1', 6.1],
   ],
   midnight: [
     ['--color-focus-ring', '--color-bg-base', 6.82],
     ['--color-focus-ring', '--color-bg-surface', 5.93],
     ['--color-focus-ring', '--color-bg-raised', 5.12],
     ['--color-primary-1', '--color-bg-raised', 3.12],
-    ['--color-white', '--color-primary-1', 3.24],
+    ['--color-on-primary', '--color-primary-1', 6.1],
   ],
 };
 
@@ -134,6 +140,32 @@ for (const [theme, href] of Object.entries(themes)) {
       await rows.last().hover();
       await checkRow(rows.last());
     });
+
+    // WCAG 1.4.11: the edge that marks an error, and the mark in a picked box,
+    // as the screen shows them.
+    for (const [brand, css] of Object.entries(brands)) {
+      test(`an error edge and a check mark reach 3:1 with ${brand}`, async ({ page }) => {
+        await injectStyle(page, css);
+        await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+          <section class="card" id="marks">
+            <input aria-invalid="true" aria-label="Email">
+            <input type="checkbox" checked aria-label="Picked box">
+            <input type="radio" checked aria-label="Picked radio">
+          </section>`));
+        const pairs = await page.evaluate(() => {
+          const card = document.querySelector('#marks');
+          const [field, ...boxes] = card.querySelectorAll('input');
+          return [
+            ['error edge', getComputedStyle(field).borderTopColor, getComputedStyle(card).backgroundColor],
+            ...boxes.map((box) => [box.ariaLabel ?? box.type, getComputedStyle(box, '::before').backgroundColor, getComputedStyle(box).backgroundColor]),
+          ];
+        });
+        const below = pairs
+          .map(([name, foreground, surface]) => ({ name, ratio: round2(contrastRatio(foreground, surface)) }))
+          .filter(({ ratio }) => ratio < 3);
+        expect(below).toEqual([]);
+      });
+    }
 
     test('every text pair reaches 4.5:1', async ({ page }) => {
       const ratios = await measure(page, textPairs);
