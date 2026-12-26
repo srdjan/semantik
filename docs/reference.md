@@ -199,6 +199,19 @@ Control size:
 | `--control-touch` | 8px | the height that a touch screen adds, except in the shell header |
 | `--icon-size-1` to `--icon-size-4` | 12, 16, 20 and 24px | the icons that the kit sizes |
 
+On a touch screen, the controls in the shell header keep the height that they have
+with a mouse: 40px, or 32px with `data-size="sm"`. To make them 44px high on touch,
+add this to your page CSS. The header becomes 4px higher. An avatar stays 40px.
+
+```css
+@media (pointer: coarse) {
+  .shell > header {
+    --control-height: 2.75rem;
+    --control-height-sm: 2.75rem;
+  }
+}
+```
+
 Motion:
 
 | Token | Default | Sets |
