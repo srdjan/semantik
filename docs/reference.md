@@ -27,6 +27,12 @@ an `i` element with the class `.material-icons` and `aria-hidden="true"`.
 The kit gives each icon a 1em square box that clips its content. Without the
 icon font, the name of the icon stays in that box.
 
+The kit keeps its small marks as `data:` images. If the page has a Content Security
+Policy, permit them, for example with `img-src 'self' data:`. Without them, the
+arrows of `details` and `select` and the check in a checkbox do not show. A done
+step loses its check, or its whole marker. In Chromium, a date field and a time
+field lose their icons.
+
 ## Tokens and themes
 
 A theme sets the colours of surfaces, text and borders. The kit is light. The
