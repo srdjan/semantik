@@ -2,7 +2,8 @@
 
 This plan applies the rules of [moderncss.ai](https://moderncss.ai/) to the Sass source.
 The rules are the `modern-css` skill and the `stylelint-config-modern` package, read on
-2026-12-26. Status: in progress. The work record at the end gives the result of each unit.
+2026-12-26. Status: U1 to U6 are complete. D1, D2 and D3 are open. The work record at the end
+gives the result of each unit.
 
 ## Goal and limits
 
@@ -75,4 +76,38 @@ unit that changes `dist/`. Compare the result with the run on the unchanged code
 
 ## Work record
 
-No unit is complete.
+The baseline on the unchanged code (`50f5fee`) was 161 Node tests and 3,324 browser tests.
+The browser run covers Chromium, Firefox and WebKit, each with and without JavaScript.
+
+| Unit | Commit | Full browser run |
+|---|---|---|
+| U1. Motion is opt-in | `587d6cf` | 3,324 passed |
+| U2. Flow-relative layout | `11eaf97` | 3,324 passed |
+| U3. Colours in `oklch()` | `edf30b8` | 3,324 passed |
+| U4. Text wrapping | `ceab4ae` | 3,330 passed. The heading test adds 6 cases. |
+| U5. Nested source | `9cbcb31` | 3,330 passed |
+| U6. Lint gate | `7758fed` | Not run. The unit changes no `dist` file. |
+
+**U1.** The kit no longer cancels a page's own animations inside a busy skeleton region.
+A page guards its own motion.
+
+**U2.** `--drawer-inset` is gone. It was not a documented token.
+
+**U3.** Three 1.x colours have a channel on a half step (25.5). WebKit rounds it to 25, and
+Chromium and Firefox round it to 26. `halfSteps` in `test/e2e/foundations.spec.mjs` names them:
+`--color-green-dark-2`, `--color-red-dark-2` and `--color-violet-dark-3`. A script that reads a
+colour token now gets `oklch()` text.
+
+**U4.** `text-wrap: pretty` made the relayout of a 1,000-row table in WebKit take 55 ms, against
+31 ms without it. Tables keep normal wrapping, and the time is 32 ms again. In
+WebKit at 375px the closing link of `example.html` starts one line lower. Locator entry `a`
+already skipped `x`, `width` and `height`. It now skips `y` too, so its geometry test compares
+nothing.
+
+**U5.** The three minified files are byte-identical before and after. In `dist/alloy.css`, only
+blank lines and the line breaks of four selector lists change.
+
+**U6.** `npm test` runs Stylelint. It failed as intended on `margin-top`, `#ff0000` and
+`display: flex`. The GitHub workflow is commented out, so no remote check runs this gate.
+
+The minified light sheet grew from 69,884 to 71,306 bytes (gzip: 11,131 to 11,760).
