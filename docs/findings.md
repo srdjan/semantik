@@ -90,7 +90,8 @@ failing public case.
 
 ### 6. A list of steps needs page CSS
 
-- **Status:** `proposed`
+- **Status:** `released` in `5258a05`. The class `.steps` reads `aria-current="step"`, so a page needs no
+  `data-step`.
 - **Seen:** 2026-12-26, a dev-team trial application, `62aba6d`.
 - **Observed:** the kit has no part for a process with done, present and later steps. The application
   wrote 58 lines of page CSS for this markup.
@@ -108,7 +109,7 @@ failing public case.
 
 ### 7. The label of a picked option is not readable in forced colours
 
-- **Status:** `proposed`
+- **Status:** `released` in `38d9f05`. The focus ring of the picked option was also not visible.
 - **Seen:** 2026-12-26, the fixture `controls.html`, `62448e6`, in Chromium with emulated forced
   colours, light. Found during the work on entry 5.
 - **Observed:** a blank box covers the label "In 30 days". The cause is the one of entry 5: the option
