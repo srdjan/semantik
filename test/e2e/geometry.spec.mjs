@@ -36,8 +36,11 @@ const compared = (entry, box) => {
   return kept;
 };
 
+// An entry that skips every box value gets no case: it would compare {} with {}.
+const comparesBox = (entry) => Object.keys(compared(entry, { x: 0, y: 0, width: 0, height: 0 })).length > 0;
+
 for (const entry of locators.filter(
-  (l) => l.page === 'example' && l.v2?.page === 'example' && !l.v1.pseudo && !l.v2.pseudo,
+  (l) => l.page === 'example' && l.v2?.page === 'example' && !l.v1.pseudo && !l.v2.pseudo && comparesBox(l),
 )) {
   test(`geometry ${entry.key}`, async ({ page }, testInfo) => {
     const baseline = baselineFor(testInfo.project.name.replace(/-nojs$/, ''));
