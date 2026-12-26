@@ -173,6 +173,9 @@ CSS, these change:
   borders.
 - `body` takes the kit background, text colour and font. `h1` to `h6` take the
   kit sizes, so an `h1` is 40px.
+- A heading that wraps gets lines of about equal length. Other text avoids a last
+  line of one word in Chrome, Edge and Safari 26. Tables and text areas keep the
+  normal line breaks.
 - Links take the link colour. Links in paragraphs, quotes, definition descriptions
   and figure captions have an underline. Navigation, menu and button links
   keep their component styles.
