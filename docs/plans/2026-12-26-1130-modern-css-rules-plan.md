@@ -2,8 +2,8 @@
 
 This plan applies the rules of [moderncss.ai](https://moderncss.ai/) to the Sass source.
 The rules are the `modern-css` skill and the `stylelint-config-modern` package, read on
-2026-12-26. Status: U1 to U6 are complete. D1, D2 and D3 are open. The work record at the end
-gives the result of each unit.
+2026-12-26. Status: complete. The owner closed D1, D2 and D3 with no change. The work
+record at the end gives the result of each unit.
 
 ## Goal and limits
 
@@ -31,27 +31,29 @@ come from the MDN compatibility data.
 | `field-sizing: content` on a textarea | Done | No change. |
 | `@scope` for each component | None | Not applied. It needs Firefox 146 and Safari 26.4. The rule itself depends on the browser floor. |
 | Relative colour syntax | None | Not applied. It needs Firefox 128 and Safari 18. The rule itself depends on the browser floor. |
-| Fluid type and fluid spacing | Fixed px scales | Open: D1 |
-| `light-dark()` | Two theme files | Open: D2 |
-| `color-mix()` in `oklab` | `in srgb` | U3 for a mix with `transparent`. Open for the dark tints: D3 |
+| Fluid type and fluid spacing | Fixed px scales | Not applied: D1 |
+| `light-dark()` | Two theme files | Not applied: D2 |
+| `color-mix()` in `oklab` | `in srgb` | U3 for a mix with `transparent`. Not applied to the dark tints: D3 |
 
 Two physical forms stay. `overflow-inline` and `overflow-block` need Chrome 135 and Safari 26,
 so `overflow-x` and `overflow-y` stay. The tooltip centres with `left: 50%` and
 `translate: -50%`. A translate has no logical form, so `left` stays with it.
 
-## Open decisions
+## Closed decisions
+
+The owner accepted "no change" for the three decisions on 2026-12-26.
 
 **D1. Fluid type and spacing.** The rule replaces fixed sizes with `clamp()` and container units.
 The kit documents fixed px scales, and the parity and geometry specs compare them with 1.x at
-375, 768 and 1280px. The change breaks that contract on purpose. Recommended: do not apply it.
+375, 768 and 1280px. The change breaks that contract on purpose. Decision: do not apply it.
 
 **D2. `light-dark()`.** The rule puts the light and the dark value in one token. The kit ships two
 dark themes as optional files, and a page can link one without a condition. One token cannot
-hold three values. Recommended: keep the theme files.
+hold three values. Decision: keep the theme files.
 
 **D3. Dark tints in `oklab`.** The dark themes mix 108 of 115 tint and ink tokens to a different
 colour in `oklab`. The largest change is 21 of 255 in one channel. The tone text keeps 5.4:1 or
-more. The 1.x token census then needs new expected values. Recommended: keep `srgb`.
+more. The 1.x token census then needs new expected values. Decision: keep `srgb`.
 
 ## Units
 
