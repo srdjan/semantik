@@ -109,7 +109,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       color: var(--color-text-primary);
 
       > .material-icons {
-        font-size: 20px;
+        font-size: var(--icon-size-3);
         color: var(--color-text-secondary);
 
         // An icon after the text goes to the end of the row.

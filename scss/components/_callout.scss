@@ -21,7 +21,7 @@
       --tone-border: var(--color-border-subtle);
     }
     > .material-icons {
-      font-size: 20px;
+      font-size: var(--icon-size-3);
     }
     // The text is 14px on 20px, and it grows and wraps. flex-grow, not
     // flex: 1, as the 1.x text div. The box keeps the body font, as in 1.x.

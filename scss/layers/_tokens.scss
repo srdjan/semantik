@@ -38,6 +38,19 @@
     // The veil behind a dialog, a drawer and a panel on a narrow screen.
     --color-overlay: oklch(0% 0 0deg / 40%);
 
+    // Control sizes: the height of a button and of a field. A coarse pointer
+    // adds --control-touch to each, except in the shell header.
+    --control-height-sm: 32px;
+    --control-height: 40px;
+    --control-height-lg: 48px;
+    --control-touch: 8px;
+
+    // Icon sizes, from the smallest.
+    --icon-size-1: 12px;
+    --icon-size-2: 16px;
+    --icon-size-3: 20px;
+    --icon-size-4: 24px;
+
     // Motion: the time of a transition, from the shortest.
     --duration-1: 0.15s;
     --duration-2: 0.2s;
@@ -91,6 +104,14 @@
     --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M10.5 10.5L14 14' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
     // Placeholder bar fill of a loading region.
     --skeleton-color: oklch(92.8% 0 0deg);
+  }
+
+  // What a control adds to its height. The shell header sets it to 0px
+  // (_layout.scss).
+  @media (pointer: coarse) {
+    :root {
+      --touch: var(--control-touch);
+    }
   }
 
   // The tone tier: three values for each meaning. A palette step reads its

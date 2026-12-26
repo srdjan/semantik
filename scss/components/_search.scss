@@ -20,13 +20,13 @@
         z-index: 1;
         inline-size: 40px;
         background-color: var(--color-text-muted);
-        mask: var(--search-icon) center / 20px no-repeat;
+        mask: var(--search-icon) center / var(--icon-size-3) no-repeat;
         pointer-events: none;
       }
     }
     form:has(input[type="search"][data-size="sm"])::before {
       inline-size: 32px;
-      mask-size: 16px;
+      mask-size: var(--icon-size-2);
     }
     input[type="search"] {
       padding-inline-start: 40px;

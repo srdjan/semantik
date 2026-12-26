@@ -31,11 +31,12 @@ $base: "#{$els}, #{$inputs}";
 
 @layer alloy.components {
   #{$base} {
-    // The same heights as the fields (_field.scss): 40px with a mouse, 48px
-    // with a thumb, and sm and lg around them. The vertical padding is worked
-    // out from --control-h, so a one-line button is exactly that tall and a
-    // button next to a field sits flush with it.
-    --control-h: 40px;
+    // The same heights as the fields (_field.scss): --control-height, and sm and
+    // lg around it. With a thumb each is --control-touch taller, except in the
+    // shell header. The vertical padding is worked out from --control-h, so a
+    // one-line button is exactly that tall and a button next to a field sits
+    // flush with it.
+    --control-h: calc(var(--control-height) + var(--touch, 0px));
     --control-lh: var(--line-height-body-1);
     // A row, centred both ways, so an icon beside the label sits on its middle.
     display: inline flex;
@@ -78,11 +79,11 @@ $base: "#{$els}, #{$inputs}";
   // .button elements: 2 icon-20 with margin-right-8 (Export, New invoice),
   // 3 icon-16 with margin-right-8 (Remind, Download, Last 90 days) and 1
   // icon-16 with margin-left-4 (the arrow after "Last 90 days"). A leading
-  // icon is 20px with 8px after it, and 16px in a small button. A trailing
-  // icon has 4px before it.
+  // icon is --icon-size-3 with 8px after it, and --icon-size-2 in a small
+  // button. A trailing icon has 4px before it.
   #{$els} {
     > .material-icons {
-      font-size: 20px;
+      font-size: var(--icon-size-3);
     }
     &:where(:not(.avatar)) > .material-icons:first-child {
       margin-inline-end: var(--space-2);
@@ -95,7 +96,7 @@ $base: "#{$els}, #{$inputs}";
   #{$base} {
     &[data-size="sm"] {
       > .material-icons {
-        font-size: 16px;
+        font-size: var(--icon-size-2);
       }
     }
 
@@ -158,19 +159,19 @@ $base: "#{$els}, #{$inputs}";
     // Sizes: compact for table rows, toolbars and chips; large for a hero call
     // to action.
     &[data-size="sm"] {
-      --control-h: 32px;
+      --control-h: calc(var(--control-height-sm) + var(--touch, 0px));
       --control-lh: var(--line-height-body-2);
       font-size: var(--font-size-body-2);
       padding-inline: var(--space-3);
     }
     &[data-size="lg"] {
-      --control-h: 48px;
+      --control-h: calc(var(--control-height-lg) + var(--touch, 0px));
       padding-inline: var(--space-6);
     }
   }
 
   // Text nodes do not count for :only-child. Let visible text widen the square.
-  // The icon keeps 24px, and 20px in a small button.
+  // The icon keeps --icon-size-4, and --icon-size-3 in a small button.
   :is(button, a[data-variant])[aria-label]:not(.avatar) {
     &:has(> .material-icons:only-child) {
       min-inline-size: var(--control-h);
@@ -184,42 +185,12 @@ $base: "#{$els}, #{$inputs}";
     // rule that styles a descendant makes Chromium restyle more elements on
     // each checkbox change (bfb1435:docs/reports/verification.md section 4.6).
     > .material-icons:only-child {
-      font-size: 24px;
+      font-size: var(--icon-size-4);
       margin: 0;
     }
     // 18 of the 25 icons in the 32px icon buttons of 1.x are 20px.
     &[data-size="sm"] > .material-icons:only-child {
-      font-size: 20px;
-    }
-  }
-
-  // With a thumb every size is 8px taller.
-  @media (pointer: coarse) {
-    #{$base} {
-      --control-h: 48px;
-
-      &[data-size="sm"] {
-        --control-h: 40px;
-      }
-      &[data-size="lg"] {
-        --control-h: 56px;
-      }
-    }
-
-    // Except in the header: the header is a bar of fixed height, so its
-    // controls keep the height they have with a mouse. 40px is still a
-    // comfortable tap.
-    .shell > header {
-      #{$base} {
-        --control-h: 40px;
-
-        &[data-size="sm"] {
-          --control-h: 32px;
-        }
-        &[data-size="lg"] {
-          --control-h: 48px;
-        }
-      }
+      font-size: var(--icon-size-3);
     }
   }
 

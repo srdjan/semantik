@@ -23,7 +23,7 @@
       --tone-border: var(--color-border-subtle);
     }
     > .material-icons {
-      font-size: 12px;
+      font-size: var(--icon-size-1);
       margin-inline-end: var(--space-1);
     }
   }

@@ -131,6 +131,14 @@
     --item-radius: var(--radius-8);
     --border-width: 1px;
     --color-overlay: oklch(0% 0 0deg / 40%);
+    --control-height-sm: 32px;
+    --control-height: 40px;
+    --control-height-lg: 48px;
+    --control-touch: 8px;
+    --icon-size-1: 12px;
+    --icon-size-2: 16px;
+    --icon-size-3: 20px;
+    --icon-size-4: 24px;
     --duration-1: 0.15s;
     --duration-2: 0.2s;
     --duration-3: 0.25s;
@@ -168,6 +176,11 @@
     --field-arrow: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cGF0aCBkPSJNNCA2TDggMTBMMTIgNiIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
     --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M10.5 10.5L14 14' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
     --skeleton-color: oklch(92.8% 0 0deg);
+  }
+  @media (pointer: coarse) {
+    :root {
+      --touch: var(--control-touch);
+    }
   }
   [data-tone=accent] {
     --tone-bg: var(--tint-primary-light-1, var(--color-primary-light-1));
@@ -344,6 +357,7 @@
     grid-area: drawer;
   }
   .shell > header {
+    --touch: 0px;
     grid-area: header;
     position: sticky;
     inset-block-start: 0;
@@ -381,7 +395,7 @@
 }
 @layer alloy.components {
   :where(button, a[data-variant], span[data-variant], label[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
-    --control-h: 40px;
+    --control-h: calc(var(--control-height) + var(--touch, 0px));
     --control-lh: var(--line-height-body-1);
     display: inline flex;
     align-items: center;
@@ -408,7 +422,7 @@
     cursor: pointer;
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons {
-    font-size: 20px;
+    font-size: var(--icon-size-3);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]):where(:not(.avatar)) > .material-icons:first-child {
     margin-inline-end: var(--space-2);
@@ -417,7 +431,7 @@
     margin-inline-start: var(--space-1);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm] > .material-icons, input:where([type=submit], [type=button], [type=reset])[data-size=sm] > .material-icons {
-    font-size: 16px;
+    font-size: var(--icon-size-2);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary], input:where([type=submit], [type=button], [type=reset])[data-variant=primary] {
     color: var(--color-on-primary, oklch(100% 0 0deg));
@@ -472,13 +486,13 @@
     }
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
-    --control-h: 32px;
+    --control-h: calc(var(--control-height-sm) + var(--touch, 0px));
     --control-lh: var(--line-height-body-2);
     font-size: var(--font-size-body-2);
     padding-inline: var(--space-3);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
-    --control-h: 48px;
+    --control-h: calc(var(--control-height-lg) + var(--touch, 0px));
     padding-inline: var(--space-6);
   }
   :is(button, a[data-variant])[aria-label]:not(.avatar):has(> .material-icons:only-child) {
@@ -489,31 +503,11 @@
     border-radius: var(--item-radius);
   }
   :is(button, a[data-variant])[aria-label]:not(.avatar) > .material-icons:only-child {
-    font-size: 24px;
+    font-size: var(--icon-size-4);
     margin: 0;
   }
   :is(button, a[data-variant])[aria-label]:not(.avatar)[data-size=sm] > .material-icons:only-child {
-    font-size: 20px;
-  }
-  @media (pointer: coarse) {
-    :where(button, a[data-variant], span[data-variant], label[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
-      --control-h: 48px;
-    }
-    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
-      --control-h: 40px;
-    }
-    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
-      --control-h: 56px;
-    }
-    .shell > header :where(button, a[data-variant], span[data-variant], label[data-variant]), .shell > header input:where([type=submit], [type=button], [type=reset]) {
-      --control-h: 40px;
-    }
-    .shell > header :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], .shell > header input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
-      --control-h: 32px;
-    }
-    .shell > header :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=lg], .shell > header input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
-      --control-h: 48px;
-    }
+    font-size: var(--icon-size-3);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]):is(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):is(:disabled, [aria-disabled=true]) {
     color: var(--color-text-muted);
@@ -525,7 +519,7 @@
 }
 @layer alloy.components {
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
-    --control-h: 40px;
+    --control-h: calc(var(--control-height) + var(--touch, 0px));
     --control-lh: var(--line-height-body-1);
     display: block flow;
     inline-size: 100%;
@@ -577,13 +571,13 @@
     border-color: transparent;
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], select[data-size=sm], textarea[data-size=sm] {
-    --control-h: 32px;
+    --control-h: calc(var(--control-height-sm) + var(--touch, 0px));
     --control-lh: var(--line-height-body-2);
     --field-inline: 10px;
     font-size: var(--font-size-body-2);
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], select[data-size=lg], textarea[data-size=lg] {
-    --control-h: 48px;
+    --control-h: calc(var(--control-height-lg) + var(--touch, 0px));
     --field-inline: 16px;
   }
   textarea {
@@ -602,7 +596,8 @@
     background-image: var(--field-arrow);
     background-repeat: no-repeat;
     background-position: right 8px center;
-    padding-inline-end: 28px;
+    background-size: var(--icon-size-2);
+    padding-inline-end: calc(12px + var(--icon-size-2));
   }
   select:where(:not([multiple])):where(:not([size]), [size="1"], [size="0"]):dir(rtl) {
     background-position: left 8px center;
@@ -611,12 +606,12 @@
     padding-inline-end: var(--space-2);
   }
   input:where([type=date], [type=datetime-local], [type=month], [type=week], [type=time])::-webkit-calendar-picker-indicator {
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: var(--icon-size-2);
+    block-size: var(--icon-size-2);
     margin: 0;
     margin-inline-start: var(--space-1);
     padding: 0;
-    background: var(--field-calendar) no-repeat center;
+    background: var(--field-calendar) no-repeat center/contain;
     color: transparent;
     opacity: 1;
     cursor: pointer;
@@ -645,25 +640,9 @@
     color: var(--color-text-muted);
   }
   @media (pointer: coarse) {
-    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
-      --control-h: 48px;
-    }
     input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], select[data-size=sm], textarea[data-size=sm] {
-      --control-h: 40px;
       --control-lh: var(--line-height-body-1);
       font-size: var(--font-size-body-1);
-    }
-    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], select[data-size=lg], textarea[data-size=lg] {
-      --control-h: 56px;
-    }
-    .shell > header input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), .shell > header select, .shell > header textarea {
-      --control-h: 40px;
-    }
-    .shell > header input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], .shell > header select[data-size=sm], .shell > header textarea[data-size=sm] {
-      --control-h: 32px;
-    }
-    .shell > header input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], .shell > header select[data-size=lg], .shell > header textarea[data-size=lg] {
-      --control-h: 48px;
     }
   }
   label:where(:not(:has(input:is([type=checkbox], [type=radio])), [data-variant])) {
@@ -859,7 +838,7 @@
     color: var(--color-text-primary);
   }
   fieldset.choices > label {
-    --control-h: 32px;
+    --control-h: calc(var(--control-height-sm) + var(--touch, 0px));
     --control-lh: var(--line-height-body-2);
     position: relative;
     display: inline flex;
@@ -905,11 +884,6 @@
   fieldset.choices > label:has(input:is(:disabled, [aria-disabled=true])) {
     opacity: 0.5;
     cursor: not-allowed;
-  }
-  @media (pointer: coarse) {
-    fieldset.choices > label {
-      --control-h: 40px;
-    }
   }
   fieldset.choices:is([role=radiogroup][aria-invalid=true], :has(input:user-invalid)) > label:not(:has(input:is(:checked, :disabled, [aria-disabled=true]))) {
     border-color: var(--color-border-invalid);
@@ -1004,10 +978,10 @@
   summary:not(:has([data-show]))::after {
     content: "";
     flex: none;
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: var(--icon-size-3);
+    block-size: var(--icon-size-3);
     background-color: var(--color-text-secondary);
-    mask: var(--field-arrow) center/20px no-repeat;
+    mask: var(--field-arrow) center/var(--icon-size-3) no-repeat;
   }
   details[open] > summary:not(:has([data-show]))::after {
     transform: rotate(180deg);
@@ -1220,12 +1194,12 @@
     z-index: 1;
     inline-size: 40px;
     background-color: var(--color-text-muted);
-    mask: var(--search-icon) center/20px no-repeat;
+    mask: var(--search-icon) center/var(--icon-size-3) no-repeat;
     pointer-events: none;
   }
   search form:has(input[type=search][data-size=sm])::before {
     inline-size: 32px;
-    mask-size: 16px;
+    mask-size: var(--icon-size-2);
   }
   search input[type=search] {
     padding-inline-start: 40px;
@@ -1400,7 +1374,7 @@
     color: var(--color-text-primary);
   }
   menu[popover] > li > a > .material-icons {
-    font-size: 20px;
+    font-size: var(--icon-size-3);
     color: var(--color-text-secondary);
   }
   menu[popover] > li > a > .material-icons:last-child:not(:first-child) {
@@ -1994,7 +1968,7 @@
     --tone-border: var(--color-border-subtle);
   }
   .badge > .material-icons {
-    font-size: 12px;
+    font-size: var(--icon-size-1);
     margin-inline-end: var(--space-1);
   }
 }
@@ -2030,7 +2004,7 @@
     border-radius: inherit;
   }
   .avatar > .material-icons {
-    font-size: 16px;
+    font-size: var(--icon-size-2);
   }
 }
 @layer alloy.components {
@@ -2052,7 +2026,7 @@
     --tone-border: var(--color-border-subtle);
   }
   .callout > .material-icons {
-    font-size: 20px;
+    font-size: var(--icon-size-3);
   }
   .callout > p {
     flex-grow: 1;
@@ -2113,7 +2087,7 @@
     margin-block-start: var(--space-1);
   }
   dl.stats dd > small > .material-icons {
-    font-size: 16px;
+    font-size: var(--icon-size-2);
     margin-inline-end: var(--space-1);
   }
   dl.stats dd > small[data-tone] {

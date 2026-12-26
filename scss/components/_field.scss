@@ -18,7 +18,7 @@ $fields: "#{$text-input}, select, textarea";
 
 @layer alloy.components {
   #{$fields} {
-    --control-h: 40px;
+    --control-h: calc(var(--control-height) + var(--touch, 0px));
     --control-lh: var(--line-height-body-1);
     display: block flow;
     inline-size: 100%;
@@ -94,13 +94,13 @@ $fields: "#{$text-input}, select, textarea";
     // Sizes. Compact for dense desktop screens (table filters, toolbars, a
     // quantity in a cart row); large for a hero search.
     &[data-size="sm"] {
-      --control-h: 32px;
+      --control-h: calc(var(--control-height-sm) + var(--touch, 0px));
       --control-lh: var(--line-height-body-2);
       --field-inline: 10px;
       font-size: var(--font-size-body-2);
     }
     &[data-size="lg"] {
-      --control-h: 48px;
+      --control-h: calc(var(--control-height-lg) + var(--touch, 0px));
       --field-inline: 16px;
     }
   }
@@ -131,7 +131,8 @@ $fields: "#{$text-input}, select, textarea";
     background-image: var(--field-arrow);
     background-repeat: no-repeat;
     background-position: right 8px center;
-    padding-inline-end: 28px; // 12px of padding and 16px of arrow
+    background-size: var(--icon-size-2);
+    padding-inline-end: calc(12px + var(--icon-size-2)); // padding and arrow
     &:dir(rtl) {
       background-position: left 8px center;
     }
@@ -144,12 +145,12 @@ $fields: "#{$text-input}, select, textarea";
     padding-inline-end: var(--space-2);
 
     &::-webkit-calendar-picker-indicator {
-      inline-size: 16px;
-      block-size: 16px;
+      inline-size: var(--icon-size-2);
+      block-size: var(--icon-size-2);
       margin: 0;
       margin-inline-start: var(--space-1);
       padding: 0;
-      background: var(--field-calendar) no-repeat center;
+      background: var(--field-calendar) no-repeat center / contain;
       color: transparent;
       opacity: 1;
       cursor: pointer;
@@ -188,32 +189,13 @@ $fields: "#{$text-input}, select, textarea";
       }
     }
   }
-  // With a thumb: every size 8px taller, and 16px text, so a phone never
-  // zooms into a field when it is tapped.
+  // With a thumb a small field has the body text, so a phone never zooms into
+  // a field when it is tapped.
   @media (pointer: coarse) {
     #{$fields} {
-      --control-h: 48px;
-
       &[data-size="sm"] {
-        --control-h: 40px;
         --control-lh: var(--line-height-body-1);
         font-size: var(--font-size-body-1);
-      }
-      &[data-size="lg"] {
-        --control-h: 56px;
-      }
-    }
-    // Except in the header (see _button.scss).
-    .shell > header {
-      #{$fields} {
-        --control-h: 40px;
-
-        &[data-size="sm"] {
-          --control-h: 32px;
-        }
-        &[data-size="lg"] {
-          --control-h: 48px;
-        }
       }
     }
   }

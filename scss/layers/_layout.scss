@@ -80,6 +80,9 @@
     // The top bar: the look of the 1.x header and the padding and gap of its
     // inner row. The base rule is the phone value.
     > header {
+      // The header is a bar of fixed height, so its controls keep the height
+      // that they have with a mouse.
+      --touch: 0px;
       grid-area: header;
       position: sticky;
       inset-block-start: 0;

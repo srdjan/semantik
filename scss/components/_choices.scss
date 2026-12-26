@@ -28,11 +28,10 @@
     }
 
     > label {
-      // The compact control size (a small button): 32px with a mouse, and the
-      // brand's corner radius. With a thumb the chip is 44px high: the
-      // coarse-pointer rule for a label with a radio (_check.scss) sets that
-      // minimum.
-      --control-h: 32px;
+      // The compact control size (a small button), and the brand's corner
+      // radius. With a thumb the chip is at least 44px high: the coarse-pointer
+      // rule for a label with a radio (_check.scss) sets that minimum.
+      --control-h: calc(var(--control-height-sm) + var(--touch, 0px));
       --control-lh: var(--line-height-body-2);
       position: relative;
       display: inline flex;
@@ -80,9 +79,6 @@
       &:has(input:is(:disabled, [aria-disabled="true"])) {
         opacity: 0.5;
         cursor: not-allowed;
-      }
-      @media (pointer: coarse) {
-        --control-h: 40px;
       }
     }
 

@@ -27,6 +27,10 @@ const groups = [
       ['--font-size-body-2', '17px', '#buttons button[data-size="sm"]', 'font-size', '17px'],
       ['--font-family-base', 'serif', 'body', 'font-family', 'serif'],
       ['--font-family-heading', 'monospace', 'h1', 'font-family', 'monospace'],
+      ['--icon-size-2', '30px', '#buttons button[data-size="sm"] > .material-icons', 'font-size', '30px'],
+      ['--icon-size-2', '30px', '#ltr-select', 'background-size', '30px auto'],
+      ['--icon-size-3', '30px', 'main > .cluster .material-icons', 'font-size', '30px'],
+      ['--icon-size-4', '30px', 'header [aria-label="Notifications, 3 new"] .material-icons', 'font-size', '30px'],
     ],
   },
   {
@@ -41,6 +45,7 @@ const groups = [
       ['--item-radius', '3px', '.badge', corner, '3px'],
       ['--border-width', '3px', 'section.card', 'border-top-width', '3px'],
       ['--space-5', '7px', 'section.card', 'padding-top', '7px'],
+      ['--icon-size-1', '30px', '.badge .material-icons', 'font-size', '30px'],
     ],
   },
   {
@@ -50,7 +55,10 @@ const groups = [
   },
   {
     page: 'disclosure',
-    rows: [['--item-radius', '3px', '#open-details', corner, '3px']],
+    rows: [
+      ['--item-radius', '3px', '#open-details', corner, '3px'],
+      ['--icon-size-3', '30px', 'details[name="faq"] > summary::after', 'width', '30px'],
+    ],
   },
   {
     page: 'overlays',
@@ -118,4 +126,34 @@ test('with a 3px border a one-line button, field and chip keep their heights', a
   await expect(page.locator('#email')).toHaveCSS('height', '40px');
   await expect(page.locator('#float-name')).toHaveCSS('height', '56px');
   await expect(page.locator('#chip-plain')).toHaveCSS('height', '32px');
+});
+
+for (const [token, size] of [
+  ['--control-height-sm', 'sm'],
+  ['--control-height', ''],
+  ['--control-height-lg', 'lg'],
+]) {
+  test(`${token} changes the height of a button and of a field`, async ({ page }) => {
+    await blockRemote(page);
+    await openPage(page, pageUrl('controls'));
+    await page.evaluate((value) => {
+      for (const el of document.querySelectorAll('input[type="submit"], #email')) el.dataset.size = value;
+    }, size);
+    await injectStyle(page, `:root { ${token}: 70px; }`);
+    await expect(page.locator('input[type="submit"]')).toHaveCSS('height', '70px');
+    await expect(page.locator('#email')).toHaveCSS('height', '70px');
+  });
+}
+
+test.describe('with a coarse pointer', () => {
+  test.use({ hasTouch: true });
+
+  test('--control-touch adds to each control outside the shell header', async ({ page }) => {
+    await blockRemote(page);
+    await openPage(page, pageUrl('controls'));
+    await injectStyle(page, ':root { --control-touch: 20px; }');
+    await expect(page.locator('input[type="submit"]')).toHaveCSS('height', '60px');
+    await expect(page.locator('#email')).toHaveCSS('height', '60px');
+    await expect(page.getByRole('button', { name: 'Notifications, 3 new' })).toHaveCSS('height', '40px');
+  });
 });
