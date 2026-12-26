@@ -16,7 +16,7 @@ For a page check, run `node bin/cli.mjs check example.html`.
 | Author a page or migrate 1.x | [Vocabulary](docs/reference.md) or [migration](docs/migration.md), then the [live example](example.html) | [Check the changed page](#checker), then exercise it with scripts off. |
 | Change a control, layout or theme | [Module map](#module-map) | [Focused browser case and full comparison](#verification) |
 | Change a diagnostic or install the reminder | [Checker](#checker) | `node --test test/check.test.mjs test/cli.test.mjs` |
-| Review a release | [Release](#release) | Compare the candidate with both CI jobs. |
+| Review a release | [Release](#release) | Run the local release commands. |
 | Resume design work | [Agent operation plan](docs/plans/agent-operation.md) | Use its work record and acceptance checks. |
 
 This file owns system boundaries. The [reference](docs/reference.md) defines public markup.
@@ -125,13 +125,27 @@ close the browser session you opened. Stop your server and watcher. Verify the p
 
 ## Release
 
-[Check](.github/workflows/check.yml) runs Node tests on Ubuntu and Playwright on macOS
-for pull requests and pushes to main. [Publish](.github/workflows/publish.yml) starts on
-a pushed `v*` tag. It compares the tag to `v` plus the package version, runs `npm test`
-and publishes to npm. The `files` list in `package.json` selects the kit, Sass, CLI,
-public guides and example. The prepublish hook rebuilds CSS. The publish job omits browser,
-exploration and mutation tests. Report any missing evidence. Leave publication to the owner.
-A local version or tag alone cannot establish registry availability.
+The owner commented out both workflows in v0.7.2: [Check](.github/workflows/check.yml)
+and [Publish](.github/workflows/publish.yml). No remote job runs for a pull request,
+a push or a tag. Do not enable them without a decision by the owner.
+
+Before a release, run these commands on macOS. The geometry baselines in
+[the fixtures](test/fixtures/baseline) use the macOS system font.
+
+```sh
+npm ci
+npm test
+npx playwright install
+npx playwright test
+test "v$(node -p "require('./package.json').version")" = "$(git describe --tags --exact-match)"
+```
+
+The first four commands replace the Check workflow. The last command replaces the tag
+check of the Publish workflow. The `files`
+list in `package.json` selects the kit, Sass, CLI, public guides and example. The
+prepublish hook rebuilds CSS. Exploration and mutation tests are not in this list, so
+report any missing evidence. Leave publication to the owner, because a local version
+or tag alone cannot establish registry availability.
 
 ## Changing a contract
 
