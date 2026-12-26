@@ -6,7 +6,7 @@
 import { test } from '@playwright/test';
 import { contrastRatio, parseColor, renderedValue } from '../support/contrast.mjs';
 import { decodePng } from '../support/png.mjs';
-import { applyThemeFile, blockRemote, dist, expect, openPage, pageOptions, pageUrl, themes } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, expect, injectStyle, openPage, pageOptions, pageUrl, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -147,6 +147,22 @@ test('an error note after a choice has the size and the gap of a note after a fi
     expect([id, ...await read(id)]).toEqual([id, '14px', '20px', 4]);
   }
 });
+
+// The browser draws these two. WebKit lightens the colour on a dark page, so
+// the test reads the hue of a green brand.
+for (const [theme, href] of Object.entries(themes)) {
+  test(`${theme}: a range input and a progress bar take the brand colour`, async ({ page }) => {
+    await applyThemeFile(page, dist, href);
+    await injectStyle(page, ':root { --brand-primary-1: rgb(0 128 0); --brand-dark-primary-1: rgb(0 128 0); }');
+    await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+      <input id="volume" type="range" value="100" aria-label="Volume">
+      <progress id="upload" value="1" aria-label="Upload"></progress>`));
+    for (const id of ['#volume', '#upload']) {
+      const { r, g, b } = parseColor(await pixelAt(page.locator(id), 40));
+      expect(g > 2 * r && g > 2 * b, `${id} is rgb(${r}, ${g}, ${b})`).toBe(true);
+    }
+  });
+}
 
 test('the icon of an icon-only button is 24px with no margin, and 20px in a small one', async ({ page }) => {
   const icon = page.getByRole('button', { name: 'Notifications, 3 new' }).locator('.material-icons');

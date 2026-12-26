@@ -191,6 +191,8 @@ CSS, these change:
   `textarea`, `label`, `table`, `details`, `summary`, `dialog`, `search`, `menu`
   and `meter`, and each element with the `popover` attribute, except a manual
   popover that is not a toast.
+- The browser draws file, range and colour inputs and `progress`. The brand
+  colours range inputs and `progress`.
 
 Your own CSS without a layer wins over every kit rule, except a declaration with
 `!important`. The rules that hide an element use `!important`, for example

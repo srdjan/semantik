@@ -187,6 +187,7 @@
   body {
     background-color: var(--color-bg-base);
     color: var(--color-text-primary);
+    accent-color: var(--color-primary-1);
     font-family: var(--font-family-base);
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
