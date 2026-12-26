@@ -154,6 +154,12 @@ $base: "#{$els}, #{$inputs}";
         --color-primary-3: Highlight;
         --color-on-primary: HighlightText;
       }
+      // Chromium paints a Canvas box behind a text that it may adjust, which hides
+      // the label. No adjustment also keeps the author colour of the focus ring.
+      &[data-variant="primary"]:not(:disabled, [aria-disabled="true"]) {
+        --color-focus-ring: CanvasText;
+        forced-color-adjust: none;
+      }
     }
 
     // Sizes: compact for table rows, toolbars and chips; large for a hero call

@@ -488,6 +488,10 @@
       --color-primary-3: Highlight;
       --color-on-primary: HighlightText;
     }
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary]:not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:not(:disabled, [aria-disabled=true]) {
+      --color-focus-ring: CanvasText;
+      forced-color-adjust: none;
+    }
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
     --control-h: calc(var(--control-height-sm) + var(--touch, 0px));

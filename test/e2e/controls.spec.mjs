@@ -311,6 +311,23 @@ test.describe('with forced colours', () => {
     await expect(exportButton(page)).toHaveCSS('outline-width', '2px');
   });
 
+  // By pixel: Chromium paints its own box behind a text, which no computed style shows.
+  test('the label of a primary button stands on the fill of the button', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'New invoice', exact: true });
+    const { left, top, middle, width, text } = await button.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el.lastChild);
+      const [label, box] = [range.getBoundingClientRect(), el.getBoundingClientRect()];
+      return { left: label.left - box.left, top: label.top - box.top, middle: box.height / 2, width: label.width, text: getComputedStyle(el).color };
+    });
+    const png = decodePng(await button.screenshot());
+    const colour = (x, y) => png.colorAt(Math.round(x), Math.round(y));
+    const fill = colour(4, middle);
+    expect(colour(left + 1, top + 2)).toEqual(fill);
+    const strokes = Array.from({ length: Math.floor(width) }, (_, x) => contrastRatio(colour(left + x, middle), fill));
+    expect(Math.max(...strokes)).toBeGreaterThan(0.9 * contrastRatio(text, fill));
+  });
+
   test('a focused checkbox and a focused text field draw a solid 2px outline in CanvasText', async ({ page }) => {
     await page.locator('#remember').focus();
     await expect(page.locator('#remember')).toHaveCSS('outline-style', 'solid');
