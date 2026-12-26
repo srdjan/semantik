@@ -10,8 +10,9 @@
 // classes to skip, such as an icon font's. A value written with template
 // syntax (class="{{ x }}", <%= %>, <?= ?>, {expr}) is skipped, since only the
 // server knows what it becomes. In a start tag, a server tag (<% %>, <? ?>,
-// {{ }}, {% %}) is one opaque part. If it stands between the attributes, it can
-// add any attribute, so no rule reports a missing one on that element. A path
+// {{ }}, {% %}) is one opaque part. In a .php file, a Blade directive or {!! !!}
+// is one too. If it stands between the attributes, it can add any attribute, so
+// no rule reports a missing one on that element. A path
 // that does not exist, or an option without its value, exits 2. A problem
 // exits 1.
 
@@ -34,6 +35,19 @@ const TRANSPARENT = new Set(['template', 'slot', 'component', 'transition', 'p']
 const TEMPLATE = /\{|<[%?]/;
 // A server tag can hold quotes and ">", which do not end an attribute or a tag.
 const SERVER_TAG = String.raw`<%[^]*?%>|<\?[^]*?\?>|\{\{[^]*?\}\}|\{%[^]*?%\}`;
+const SERVER = { tag: SERVER_TAG, value: TEMPLATE, wraps: /(?:[%?]>|[%}]\})$/ };
+
+// The parentheses of a Blade directive, to a depth of 8. A string keeps its own.
+const STRING = String.raw`"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'`;
+let PARENS = String.raw`\((?:${STRING}|[^()"'])*\)`;
+for (let depth = 1; depth < 8; depth++) PARENS = String.raw`\((?:${STRING}|[^()"']|${PARENS})*\)`;
+// A directive is not an Alpine or Vue attribute such as @click="..." or @keyup.enter.
+const DIRECTIVE = String.raw`(?<![\w@])@[a-zA-Z]+(?![\w.:-]|\s*=)(?:\s*${PARENS})?`;
+const BLADE = {
+  tag: `${SERVER_TAG}|\\{!![^]*?!!\\}|${DIRECTIVE}`,
+  value: /\{|<[%?]|@[a-zA-Z]/,
+  wraps: /(?:[%?]>|[%}!]\}|\)|@\w+)$/,
+};
 const REFERENCE = /&#(x[\da-f]+|\d+);?|&([a-z][a-z\d]*);/gi;
 // Named references need a semicolon. The checker supports only these names.
 const NAMED_REFERENCES = new Map([
@@ -204,6 +218,7 @@ function impliedParent(current, tag) {
 function parse(text, extension) {
   // A HEEx <.component> is not read as a tag, but it can wrap a table.
   const hiddenTags = /<\/[.:]/.test(text);
+  const server = extension === '.php' ? BLADE : SERVER;
   const nativeTemplates = extension !== '.vue';
   const html = extension === '.html' || extension === '.htm';
   const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
@@ -230,13 +245,13 @@ function parse(text, extension) {
     } else if (start[2]) {
       const tag = tagName(start[2]);
       const elementLine = lineAt(start.index);
-      const { attrs, serverAttrs, selfClosing } = readAttributes(text, tags, lineAt);
+      const { attrs, serverAttrs, selfClosing } = readAttributes(text, tags, lineAt, server);
       current = impliedParent(current, tag);
       const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
       const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope };
       // Server code directly before a table can open a wrapper that the file
       // does not show.
-      if (tag === 'table') element.unseenWrapper = hiddenTags || /(?:[%?]>|[%}]\})$/.test(text.slice(0, start.index).trimEnd());
+      if (tag === 'table') element.unseenWrapper = hiddenTags || server.wraps.test(text.slice(0, start.index).trimEnd());
       current.children?.push(element);
       elements.push(element);
       if (selfClosing || VOID.has(tag)) continue;
@@ -266,12 +281,12 @@ function decodeAttribute(value) {
 // Attributes in double, single or no quotes, or a {braced} expression (JSX
 // and Svelte), up to the ">" that ends the tag. serverAttrs says that a server
 // tag stands between them.
-function readAttributes(text, tags, lineAt) {
+function readAttributes(text, tags, lineAt, server) {
   const attrs = [];
   let serverAttrs = false;
   // A name stops before a server tag. "{%" is never a braced expression.
-  const tokens = new RegExp(String.raw`>|(?:(${SERVER_TAG})|((?:(?!\{[{%])[^\s"'<>/=])+))(\s*=\s*)?|$`, 'g');
-  const values = new RegExp(String.raw`"((?:${SERVER_TAG}|[^"])*)"?|'((?:${SERVER_TAG}|[^'])*)'?|(\{(?!%))|((?:${SERVER_TAG}|[^\s>])*)`, 'y');
+  const tokens = new RegExp(String.raw`>|(?:(${server.tag})|((?:(?!\{[{%])[^\s"'<>/=])+))(\s*=\s*)?|$`, 'g');
+  const values = new RegExp(String.raw`"((?:${server.tag}|[^"])*)"?|'((?:${server.tag}|[^'])*)'?|(\{(?!%))|((?:${server.tag}|[^\s>])*)`, 'y');
   const braces = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[{}]/gs;
   tokens.lastIndex = tags.lastIndex;
   let token;
@@ -300,7 +315,7 @@ function readAttributes(text, tags, lineAt) {
     }
 
     const value = double ?? single ?? braced ?? bare;
-    if (TEMPLATE.test(value)) {
+    if (server.value.test(value)) {
       attr.dynamic = true;
       attr.value = value;
     } else attr.value = decodeAttribute(value);

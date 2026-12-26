@@ -255,7 +255,7 @@ The checker reports these problems:
   attribute, for example `data-tones`.
 
 A server tag inside a start tag (`<% %>`, `<? ?>`, `{{ }}` or `{% %}`) is one
-opaque part. If it stands between the attributes, the checker does not report a
+opaque part. In a PHP file, a Blade directive or `{!! !!}` is one too. If it stands between the attributes, the checker does not report a
 missing attribute on that element.
 
 For static attribute values, the checker decodes decimal and hexadecimal

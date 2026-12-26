@@ -299,6 +299,33 @@ test('a server tag between attributes or a dynamic value can supply what a rule 
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:8  table[data-stack] has no role="table"', ...P1]);
 });
 
+test('a Blade directive in a start tag of a .php file is a server tag', () => {
+  const blade = `<p class="card @if ($x > 1) on @else off @endif">1</p>
+<span @class(['p-4', 'font-bold' => $active]) data-tone="bogus">2</span>
+<input @checked(in_array(')', old('a', [])) && $n > 0) data-size="huge">
+<a title="@if($a == "b" && $n > 1) y @endif" data-size="huge2">3</a>
+<button {!! $attributes->merge(['type' => 'submit']) !!} data-variant="primry">4</button>
+<button data-tooltip="Edit" @disabled($n > 1)>5</button>
+<div>@can('edit') <table data-stack role="table"></table> @endcan</div>`;
+  assert.deepEqual(check({ 'a.blade.php': blade }).lines, [
+    'a.blade.php:2  data-tone="bogus"  is not in the vocabulary',
+    'a.blade.php:3  data-size="huge"  is not in the vocabulary',
+    'a.blade.php:4  data-size="huge2"  is not in the vocabulary',
+    'a.blade.php:5  data-variant="primry"  is not in the vocabulary',
+    ...P4,
+  ]);
+});
+
+test('an @ event attribute stays an attribute', () => {
+  const html = `<button data-tooltip="Edit" @click="open = true">1</button>
+<button data-tooltip="Edit" @keydown.escape.window="open = false">2</button>`;
+  assert.deepEqual(check({ 'a.php': html }).lines, [
+    'a.php:1  <button> has data-tooltip but no aria-label',
+    'a.php:2  <button> has data-tooltip but no aria-label',
+    ...P2,
+  ]);
+});
+
 test('a class in a page <style> block counts for that page only', () => {
   const styled = '<style>.mine { color: red }</style>\n<p class="mine">x</p>';
   assert.deepEqual(check({ 'a.html': styled, 'b.html': '<p class="mine">x</p>' }).lines, ['b.html:1  .mine', ...P1]);
