@@ -55,8 +55,37 @@ rendering at 16px. The 1.x comparison (issue 20) stays, because it is the visual
 ## Track T: design tokens
 
 At `34e954b`, components hold 21 control heights, 22 font weights, 30 durations, 14 corner radii and
-14 font sizes as plain values. The groups are color, type, space, shape, control size, elevation and
-motion. The form of the variants and the unread palette tokens are open decisions of the owner.
+14 font sizes as plain values. A developer cannot change these without page CSS.
+
+The owner did not answer three questions in time. The main session took these defaults, and the owner
+can still change them:
+
+- **T-D1. Form.** Documented tokens, and optional preset files that a page links as a theme. No new
+  class or attribute. The alternatives are tokens only, or an attribute for a part of a page.
+- **T-D2. Depth.** Tokens name roles that components share. A component variant gets no token of its
+  own. The hooks that exist, such as `--field-bg`, stay and get documentation.
+- **T-D3. Extra hues.** Violet, amber, magenta, cyan and orange move to an optional file. Brand, neutral,
+  red, green and blue stay, because the kit reads them.
+
+| Group | Tokens that exist | New tokens |
+|---|---|---|
+| Color | `--color-bg-*`, `--color-border-*`, `--color-text-*`, `--brand-*`, tones, link, focus ring | `--color-border-invalid` (B1), `--color-overlay` |
+| Type | `--font-family-*`, `--font-size-*`, `--line-height-*` | `--font-weight-regular`, `-medium`, `-semibold`, `-bold` |
+| Space | `--space-0` to `--space-8` | None |
+| Shape | `--radius-*`, `--control-radius`, `--button-radius` | `--surface-radius` (12px), `--item-radius` (8px), `--border-width` |
+| Control size | None | `--control-height-sm`, `--control-height`, `--control-height-lg`, `--control-touch`, `--icon-size-1` to `--icon-size-4` |
+| Elevation | `--shadow-1` to `--shadow-4` | None |
+| Motion | None | `--duration-1` to `--duration-4` |
+
+| Unit | Behavior | Acceptance |
+|---|---|---|
+| T1. Palette file | `dist/themes/palette.css` holds the five extra hues. Their `--tint-*` and `--ink-*` tokens use `light-dark()`, which the browser floor has, so one file serves light and dark. Each dark theme file holds its own values, not `_variable.scss`. | With the file, the token census finds every 1.x value. Without it, no page of the kit changes. |
+| T2. Role tokens | Components read the new type, shape, elevation and motion tokens. | Parity, geometry and all specs pass unchanged. |
+| T3. Control sizes | A control reads its height token. With a coarse pointer it adds `--control-touch`, except in the shell header. This replaces the two coarse-pointer blocks of the button and the field. | The control heights of each spec pass unchanged with a mouse and with touch. |
+| C2. Font size of the browser | Type, line height, control height and icon size use `rem`. | At 16px nothing changes. At a browser font size of 32px, text and controls are twice as tall and no text is cut on `example.html`. |
+| T4. Presets and guide | `dist/themes/compact.css` and `dist/themes/round.css` set tokens only. The reference lists the tokens by group. | A browser test sets each documented token and sees a change on a named element. The overflow check of `example.html` passes with each preset. |
+
+Order after tracks A and B: C1, T1, T2, T3, C2, T4.
 
 ## Verification
 
