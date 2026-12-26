@@ -12,9 +12,8 @@
 // server knows what it becomes. In a start tag, a server tag (<% %>, <? ?>,
 // {{ }}, {% %}) is one opaque part. In a .php file, a Blade directive or {!! !!}
 // is one too. If it stands between the attributes, it can add any attribute, so
-// no rule reports a missing one on that element. A path
-// that does not exist, or an option without its value, exits 2. A problem
-// exits 1.
+// no rule reports a missing one on that element. A path that does not exist, or
+// an option without its value, exits 2. A problem exits 1.
 
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';

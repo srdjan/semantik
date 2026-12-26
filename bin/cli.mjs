@@ -36,21 +36,21 @@ if (command === "check") {
   if (extra.length) fail(`semantic skill: unknown argument ${extra[0]}`);
   const target = folder ?? join(".claude", "skills", "alloy-css");
   const skill = join(target, "SKILL.md");
-  const reminder = (command) =>
+  const reminder = (run) =>
     [
       "---",
       "name: alloy-css",
       "description: Check pages that use alloy.css.",
       "---",
       "",
-      `After you change a page that uses alloy.css, run \`${command}\`.`,
+      `After you change a page that uses alloy.css, run \`${run}\`.`,
       "Fix each problem that it reports.",
       "",
     ].join("\n");
   // An installed package has the bin name. A clone runs this file, from here.
   const cli = fileURLToPath(import.meta.url);
   const path = relative(process.cwd(), cli).split(sep).join("/");
-  const command = cli.split(sep).includes("node_modules")
+  const run = cli.split(sep).includes("node_modules")
     ? "npx @srdjan/semantic check"
     : `node ${/\s/.test(path) ? `"${path}"` : path} check`;
   const installed = existsSync(skill) ? readFileSync(skill, "utf8") : undefined;
@@ -62,10 +62,10 @@ if (command === "check") {
     console.error(`semantic skill: refusing to replace an unfamiliar ${relative(process.cwd(), skill)}`);
     process.exit(1);
   }
-  const current = installed === reminder(command);
+  const current = installed === reminder(run);
   if (!current) {
     mkdirSync(target, { recursive: true });
-    writeFileSync(skill, reminder(command));
+    writeFileSync(skill, reminder(run));
   }
   const shown = relative(process.cwd(), target) || ".";
   console.log(
