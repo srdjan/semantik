@@ -11,6 +11,8 @@
     font-family: var(--font-family-base);
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
+    // No single word on the last line of a text, where the browser can avoid it.
+    text-wrap: pretty;
   }
 
   // Text wrap, so long words never push a block wider than its container.
@@ -19,9 +21,10 @@
   }
 
   // Headings. The family comes from the typography axis. The sizes stay
-  // fixed, as in 1.x.
+  // fixed, as in 1.x. The lines of a heading are about equally long.
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-family-heading);
+    text-wrap: balance;
   }
   h1 {
     font-size: var(--font-size-h1);
@@ -60,6 +63,14 @@
   menu {
     list-style: none;
     padding-inline-start: 0;
+  }
+
+  // Normal line breaks in two places. A table holds short data, and on a table of
+  // 1,000 rows pretty wrapping made a WebKit layout 1.7 times as long. In a
+  // textarea, lines must not move while the visitor types. Not the text-wrap
+  // shorthand: it would override the wrap attribute of the textarea.
+  table, textarea {
+    text-wrap-style: auto;
   }
 
   // Preformatted text and code

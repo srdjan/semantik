@@ -36,7 +36,8 @@
       "geometrySkip": {
         "x": "The 2.0 closing paragraph credits Alloy CSS 1.3.0 by Fandy Pradana in place of See its source (decision 9). The link text differs, and at 375px the link wraps to two lines.",
         "width": "The 2.0 closing paragraph credits Alloy CSS 1.3.0 by Fandy Pradana in place of See its source (decision 9). The link text differs, and at 375px the link wraps to two lines.",
-        "height": "The 2.0 closing paragraph credits Alloy CSS 1.3.0 by Fandy Pradana in place of See its source (decision 9). The link text differs, and at 375px the link wraps to two lines."
+        "height": "The 2.0 closing paragraph credits Alloy CSS 1.3.0 by Fandy Pradana in place of See its source (decision 9). The link text differs, and at 375px the link wraps to two lines.",
+        "y": "text-wrap: pretty breaks the closing paragraph before the link in WebKit at 375px, so the link starts one line lower (2992.9px against 2976.9px)."
       }
     }
   },

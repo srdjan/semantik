@@ -42,6 +42,17 @@ test('a prose link stays underlined when its colour changes on hover', async ({ 
   await expect(link).toHaveColor('color', 'rgb(54, 19, 134)');
 });
 
+test('a heading that wraps shares its words between the lines', async ({ page }) => {
+  const widths = await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', '<h2 style="inline-size: 520px">Invoices that are late and need a reminder</h2>');
+    const range = document.createRange();
+    range.selectNodeContents(document.body.lastElementChild);
+    return [...range.getClientRects()].map((line) => line.width);
+  });
+  expect(widths.length).toBe(2);
+  expect(Math.min(...widths) / Math.max(...widths)).toBeGreaterThan(0.7);
+});
+
 const lists = [
   { selector: '#base > ul', style: 'disc', padding: '20px' },
   { selector: '#role-list', style: 'none', padding: '0px' },
