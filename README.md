@@ -238,6 +238,8 @@ The checker reports these problems:
 
 - A class that the kit does not define. For a 1.x class, the report gives the
   semantic replacement.
+- A kit class on an element that the kit does not style with it, for example
+  `choices` on a `div`. Page styles and `--css` can add elements.
 - A kit `data-*` value that is not in the vocabulary, or an attribute or value on an
   element that never uses it, for example `data-stack` on a `div`.
 - A broken markup rule. One example is `data-tooltip` without `aria-label`.

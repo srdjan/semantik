@@ -304,6 +304,39 @@ test('a class in a page <style> block counts for that page only', () => {
   assert.deepEqual(check({ 'a.html': styled, 'b.html': '<p class="mine">x</p>' }).lines, ['b.html:1  .mine', ...P1]);
 });
 
+test('a kit class on an element that the kit does not style with it fails', () => {
+  const html = `<div class="choices">1</div>
+<div class="stats">2</div><section class="stats">3</section>
+<fieldset class="choices"></fieldset>
+<dl class="stats"></dl>
+<div class="card toggle tabs avatar visually-hidden">4</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  .choices  is not used on <div>',
+      'a.html:2  .stats  is not used on <div>',
+      'a.html:2  .stats  is not used on <section>',
+      ...P3,
+    ],
+  });
+});
+
+test('a page style, --css and --allow extend the elements of a kit class', () => {
+  const div = '<div class="choices">x</div>';
+  const styled = `<style>div.choices { display: grid }</style>${div}`;
+  assert.deepEqual(checkDist({ 'a.html': styled, 'b.html': div }).lines, ['b.html:1  .choices  is not used on <div>', ...P1]);
+  assert.deepEqual(check({ 'a.html': div, 'own.css': 'main :where(div).choices {}' }, '--css', 'own.css'), { code: 0, lines: NONE });
+  assert.deepEqual(check({ 'a.html': div }, '--allow', 'choices'), { code: 0, lines: NONE });
+});
+
+test('a component can render any element, and a page class is not limited to the elements it styles', () => {
+  const files = {
+    'a.jsx': '<><Card className="choices" /><x-group class="stats" /><motion.div className="choices" /></>',
+    'b.html': '<style>div.mine { color: red }</style><p class="mine">x</p>',
+  };
+  assert.deepEqual(check(files), { code: 0, lines: NONE });
+});
+
 // Hints
 
 test('a 1.x class gets its replacement', () => {

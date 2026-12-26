@@ -119,12 +119,28 @@ function scanCompound(compound, vocab, inherited) {
   const own = typesOf(compound);
   const types = !inherited || inherited.includes('*') ? own
     : own.includes('*') ? inherited : own.filter((type) => inherited.includes(type));
+  let outside = '';
+  let end = 0;
   for (const { token, index, open } of topLevel(compound)) {
     if (token === ']') addAttribute(compound.slice(open + 1, index), types, vocab);
     else if (token === ')') {
       const prefix = compound.slice(0, open);
-      if (SELECTOR_ARGUMENTS.test(prefix)) scanList(compound.slice(open + 1, index), vocab, prefix.endsWith(':has') ? undefined : types);
+      const inner = compound.slice(open + 1, index);
+      outside += compound.slice(end, open);
+      end = index + 1;
+      if (SELECTOR_ARGUMENTS.test(prefix)) scanList(inner, vocab, prefix.endsWith(':has') ? undefined : types);
+      // A class in :not() or in another function names no element.
+      if (!/:(?:is|where|has)$/.test(prefix)) addClasses(inner, ['*'], vocab);
     }
+  }
+  addClasses(outside + compound.slice(end), types, vocab);
+}
+
+function addClasses(text, types, vocab) {
+  for (const [, escaped] of text.replace(NON_CLASS_TEXT, '$1').matchAll(CLASS)) {
+    const name = escaped.replace(/\\(.)/g, '$1');
+    if (!vocab.classes.has(name)) vocab.classes.set(name, new Set());
+    for (const type of types) vocab.classes.get(name).add(type);
   }
 }
 
@@ -150,21 +166,19 @@ function addAttribute(text, types, vocab) {
   for (const type of types) byValue.get(value).add(type);
 }
 
-const newVocabulary = () => ({ classes: new Set(), types: new Map(), values: new Map() });
+const newVocabulary = () => ({ classes: new Map(), types: new Map(), values: new Map() });
 
-// Reads a stylesheet into a vocabulary: its classes, its data attribute names
+// Reads a stylesheet into a vocabulary: its classes and data attribute names
 // with the element types of their selectors, and each data value with the
-// element types that carry it. Sass writes
-// attribute values without quotes, so both forms count.
+// element types that carry it. Sass writes attribute values without quotes,
+// so both forms count.
 function readCss(css, vocab) {
-  for (const selector of selectorsIn(css)) {
-    scanList(selector, vocab);
-    const plain = selector.replace(NON_CLASS_TEXT, '$1');
-    for (const [, name] of plain.matchAll(CLASS)) vocab.classes.add(name.replace(/\\(.)/g, '$1'));
-  }
+  for (const selector of selectorsIn(css)) scanList(selector, vocab);
   return vocab;
 }
 
+// A plain HTML element name. A component can render any element.
+const HTML_NAME = /^[a-z][a-z\d]*$/;
 // A tag name that starts with a capital and has a lowercase letter, such as
 // Link, is a component and keeps its case. HTML names are read as lowercase.
 const COMPONENT = /^[A-Z].*[a-z]/;
@@ -335,6 +349,18 @@ function checkValue(name, value, tag, kit, page) {
   }
 }
 
+// An unknown class, or a kit class on an element that no stylesheet styles
+// with it. A page's own class is not limited.
+function checkClass(name, tag, kit, page) {
+  const hosts = [kit.classes.get(name), page.classes.get(name)].filter(Boolean);
+  if (!hosts.length) {
+    const hint = HINTS.find(([pattern]) => pattern.test(name))?.[1];
+    return hint ? `.${name}  semantic: ${hint}` : `.${name}`;
+  }
+  if (bundled.classes.has(name) && HTML_NAME.test(tag) && tag !== 'component'
+    && !hosts.some((types) => types.has('*') || types.has(tag))) return `.${name}  is not used on <${tag}>`;
+}
+
 // What the markup rules say about one element.
 function markupRules(element, report, byId) {
   const { tag, serverAttrs, parent } = element;
@@ -353,7 +379,7 @@ function markupRules(element, report, byId) {
   }
   // The kit stacks a table only as a child of [role="region"][tabindex].
   if (tag === 'table' && attrOf(element, 'data-stack') && !element.unseenWrapper
-    && /^[a-z][a-z\d]*$/.test(parent.tag ?? '') && !TRANSPARENT.has(parent.tag) && showsAttributes(parent)) {
+    && HTML_NAME.test(parent.tag ?? '') && !TRANSPARENT.has(parent.tag) && showsAttributes(parent)) {
     const parentRole = attrOf(parent, 'role');
     const region = isBound(parent, 'role') || parentRole?.dynamic || parentRole?.value === 'region';
     if (!region || !(attrOf(parent, 'tabindex') || isBound(parent, 'tabindex'))) {
@@ -405,10 +431,11 @@ function problemsIn(text, kit, kitNames, extension) {
       const plain = value !== null && !dynamic;
       if ((name === 'class' || name === 'classname') && plain) {
         for (const [className] of value.matchAll(/[^\t\n\f\r ]+/g)) {
-          if (kit.classes.has(className) || page.classes.has(className) || seen.has(`${line} ${className}`)) continue;
-          seen.add(`${line} ${className}`);
-          const hint = HINTS.find(([pattern]) => pattern.test(className))?.[1];
-          report(line, hint ? `.${className}  semantic: ${hint}` : `.${className}`);
+          const message = checkClass(className, element.tag, kit, page);
+          if (message && !seen.has(`${line} ${message}`)) {
+            seen.add(`${line} ${message}`);
+            report(line, message);
+          }
         }
       } else if (name === 'style' && plain) {
         const css = value.replace(CSS_TOKEN, (token) => token.startsWith('/*') ? ' ' : token);
@@ -480,7 +507,7 @@ export function check(args, print = console.log, error = console.error) {
   const [kitSheet, ...extraSheets] = sheets;
   bundled ??= readCss(readFileSync(kitSheet, 'utf8'), newVocabulary());
   const kit = structuredClone(bundled);
-  for (const name of allowed) kit.classes.add(name);
+  for (const name of allowed) kit.classes.set(name, new Set(['*']));
   const kitNames = [...kit.types.keys()];
   for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
 
