@@ -231,7 +231,7 @@ The semantic orders table:
     </thead>
     <tbody role="rowgroup">
       <tr role="row">
-        <td role="cell" data-label="Order">HT-104820</td>
+        <td role="cell">HT-104820</td>
         <td role="cell" data-label="Total">$56.50</td>
         <td role="cell">
           <details data-fold>

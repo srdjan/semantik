@@ -549,10 +549,10 @@ A `table` needs no class. For a wide or stacked table, use a scrollable `div`
 with `role="region"`, `aria-labelledby` and `tabindex="0"`. Put the table directly
 inside this region. The kit uses this parent to measure the available width.
 With `data-stack`, rows become cards at a region width of 768px or less.
-Without the region, the table keeps its columns. A stacked table keeps
-its `role` attributes. In a stacked row, a `td` with `data-label` is a line of
-the card, with the label at the start. A `td` with `data-hide="stacked"` hides.
-A cell with a button or a link must not hide: give it `data-label` instead.
+A stacked table keeps its `role` attributes. In a stacked row, a `td` with
+`data-label` is a line of the card, with the label at the start. A `td` with
+`data-hide="stacked"` hides. A cell with a link or a form control must not
+hide: give it `data-label` instead.
 Each other `td` stays on the top line, for example the checkbox, the title and
 the amount. A top-line cell grows to fill the room, unless it holds a form
 control, a button, a `details` or only a `data` element.
@@ -600,7 +600,8 @@ makes the cells compact. The `data-label` attribute takes free text. The
 
 The `data-fold` attribute goes on a `details` in a cell of a stacked table. It
 folds the row until the `details` opens. The fold cell shows only while the
-table is stacked.
+table is stacked. Do not give the fold cell a `data-label`, because the closed
+row hides each cell that has one.
 
 ```html
 <div role="region" aria-label="Orders" tabindex="0">
@@ -608,7 +609,7 @@ table is stacked.
     aria-label="Orders">
     <tbody role="rowgroup">
       <tr role="row">
-        <td role="cell" data-label="Order">HT-104820</td>
+        <td role="cell">HT-104820</td>
         <td role="cell" data-label="Total">$56.50</td>
         <td role="cell">
           <details data-fold>
@@ -720,8 +721,8 @@ The `hidden` attribute hides an element. It wins over page CSS. The `data-hide`
 attribute hides an element in a case. Use `data-hide="xs"` to hide at 576px and
 narrower. Use `data-hide="md-up"` to hide at 993px and wider. Use
 `data-hide="print"` to hide in print. Use `data-hide="stacked"` on a `th` or a
-`td` in a stacked table. A cell with a button or a link must not hide: give it
-`data-label` instead.
+`td` in a stacked table. A cell with a link or a form control must not hide:
+give it `data-label` instead.
 
 The class `.visually-hidden` hides an element on screen. Assistive technology
 still reads it.

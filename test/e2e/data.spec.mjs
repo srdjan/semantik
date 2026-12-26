@@ -67,6 +67,15 @@ test.describe('table in a narrow region', () => {
     expect(await style(page, '#orders td[data-label="Total"]', 'display')).toBe('flex');
   });
 
+  // #orders has the form of the fold example in docs/reference.md.
+  test('a closed fold row shows its order number in a 768px region', async ({ page }) => {
+    await open(page, 1280);
+    await setAttribute(page, '#orders [role="region"]', 'style', 'width:768px');
+    await expect(page.locator('#orders tbody td:first-child')).toBeVisible();
+    await expect(page.locator('#orders tbody td:first-child')).toHaveText('HT-104820');
+    await expect(page.locator('#orders td[data-label="Total"]')).toBeHidden();
+  });
+
   test('a closed fold and its summary are 20px high, the size of the chevron, at 375px and 768px', async ({ page }) => {
     await open(page, 375);
     expect(await style(page, '#orders details[data-fold]', 'height')).toBe('20px');
@@ -311,13 +320,6 @@ test('only a directly wrapped table stacks at 768px in a wide viewport', async (
   expect(await style(page, '#inner', 'display')).toBe('table');
   expect(await style(page, '#inner tr', 'display')).toBe('table-row');
   expect(await style(page, '#inner td', 'display')).toBe('table-cell');
-});
-
-test('a fold stays hidden when a table has no scroll region', async ({ page }) => {
-  await open(page, 1280);
-  await page.locator('#orders table').evaluate(table => table.parentElement.replaceWith(table));
-  expect(await style(page, '#orders td:last-child', 'display')).toBe('none');
-  expect(await style(page, '#orders td[data-label="Total"]', 'display')).toBe('table-cell');
 });
 
 test('two actions wrap inside a stacked cell without horizontal scrolling', async ({ page }) => {

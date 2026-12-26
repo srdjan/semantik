@@ -63,7 +63,7 @@ const HINT_LINES = [
   'hints.html:1  .table-bordered  semantic: data-variant="bordered"',
   'hints.html:1  .table-compact  semantic: data-size="sm"',
   'hints.html:1  .table-hovered  semantic: removed: a row with a link, button or control highlights on hover',
-  'hints.html:1  .table-stack-sm  semantic: data-stack and role="table" on the table',
+  'hints.html:1  .table-stack-sm  semantic: data-stack and role="table" on the table, directly inside a div with role="region" and tabindex="0"',
   'hints.html:1  .table  semantic: no class: the table element',
   'hints.html:1  .th-shrink  semantic: no class: a th that holds only a visually-hidden span shrinks',
   'hints.html:1  .error-message  semantic: a text element with data-tone="danger", linked by aria-describedby',
@@ -659,8 +659,8 @@ test('a td[data-hide="stacked"] cannot hold a button or a link', () => {
 <td><a href="/y">D</a></td>
 </tr></tbody></table>`;
   assert.deepEqual(check({ 'a.html': html }).lines, [
-    'a.html:2  td[data-hide="stacked"] hides a button or link when the table stacks',
-    'a.html:3  td[data-hide="stacked"] hides a button or link when the table stacks',
+    'a.html:2  td[data-hide="stacked"] hides a control when the table stacks',
+    'a.html:3  td[data-hide="stacked"] hides a control when the table stacks',
     ...P2,
   ]);
 });
@@ -673,10 +673,71 @@ test('a th[data-hide="stacked"] cannot hold a button or a link', () => {
 <td><div data-hide="stacked"><button type="button">B</button></div></td>
 </tr></tbody></table>`;
   assert.deepEqual(check({ 'a.html': html }).lines, [
-    'a.html:2  th[data-hide="stacked"] hides a button or link when the table stacks',
+    'a.html:2  th[data-hide="stacked"] hides a control when the table stacks',
     'a.html:4  data-hide="stacked"  is not used on <div>',
     ...P2,
   ]);
+});
+
+test('a cell that hides when the table stacks holds no form control', () => {
+  const html = `<table><tbody><tr>
+<td data-hide="stacked"><select name="a"></select></td>
+<td data-hide="stacked"><textarea name="b"></textarea></td>
+<th data-hide="stacked"><label><input name="c"></label></th>
+<td data-hide="stacked"><input type="checkbox" name="d"></td>
+<td data-hide="stacked"><input type="Hidden" name="e"></td>
+<td data-hide="stacked"><input type="{{ kind }}"><input <%= hidden_field %>><input :type="kind"></td>
+<td data-hide="stacked"><input {...register('f')}></td>
+</tr></tbody></table>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  td[data-hide="stacked"] hides a control when the table stacks',
+    'a.html:3  td[data-hide="stacked"] hides a control when the table stacks',
+    'a.html:4  th[data-hide="stacked"] hides a control when the table stacks',
+    'a.html:5  td[data-hide="stacked"] hides a control when the table stacks',
+    ...P4,
+  ]);
+});
+
+test('the cell that holds details[data-fold] has no data-label', () => {
+  const html = `<table><tbody><tr>
+<td data-label="Actions"><details data-fold><summary>Show</summary></details></td>
+<td><details data-fold><summary>Show</summary></details></td>
+<td data-label="Notes"><details><summary>Show</summary></details></td>
+</tr></tbody></table>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [
+    'a.html:2  details[data-fold] is in a cell with data-label, so the closed row hides it',
+    ...P1,
+  ]);
+});
+
+const NO_REGION = 'table[data-stack] is not directly inside role="region" with tabindex, so it never stacks';
+const STACKED = '<table data-stack role="table"></table>';
+
+test('table[data-stack] is directly inside a region that takes focus', () => {
+  const html = `<main>${STACKED}</main>
+<div role="region">${STACKED}</div>
+<div tabindex="0">${STACKED}</div>
+<div role="group" tabindex="0">${STACKED}</div>
+<div role="region" tabindex="0"><div>${STACKED}</div></div>
+<div role="region" tabindex="0">${STACKED}</div>
+<div role="{{ r }}" tabindex="0">${STACKED}</div>`;
+  assert.deepEqual(check({ 'a.html': html }).lines, [1, 2, 3, 4, 5].map((line) => `a.html:${line}  ${NO_REGION}`).concat(P5));
+});
+
+test('a table[data-stack] whose wrapper the file does not show is not reported', () => {
+  const files = {
+    'partial.html': STACKED,
+    'template.html': `<div><template>${STACKED}</template></div>`,
+    'attrs.erb': `<div <%= region %>>${STACKED}</div>`,
+    'helper.erb': `<div><%= table_region do %>\n  ${STACKED}\n<% end %></div>`,
+    'block.hbs': `<div>{{#region}}${STACKED}{{/region}}</div>`,
+    'heex.heex': `<div><.region>${STACKED}</.region></div>`,
+    'component.jsx': `<div><Region>${STACKED}</Region><ui.region>${STACKED}</ui.region></div>`,
+    'spread.jsx': `<div {...regionProps}>${STACKED}</div>`,
+    'element.vue': `<div><table-region>${STACKED}</table-region><transition>${STACKED}</transition></div>`,
+    'bound.vue': `<div :role="role" :tabindex="0">${STACKED}</div><div v-bind="region">${STACKED}</div>`,
+  };
+  assert.deepEqual(check(files), { code: 0, lines: NONE });
 });
 
 test('a td without data-label in table[data-stack] is not a problem', () => {
@@ -696,7 +757,7 @@ test('optional table tags keep controls in their own cells and rows', () => {
 </table>`;
   assert.deepEqual(checkDist({ 'a.html': html }), {
     code: 1,
-    lines: ['a.html:8  th[data-hide="stacked"] hides a button or link when the table stacks', ...P1],
+    lines: ['a.html:8  th[data-hide="stacked"] hides a control when the table stacks', ...P1],
   });
 });
 

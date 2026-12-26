@@ -1999,9 +1999,6 @@
       display: none !important;
     }
   }
-  table[data-stack]:not([role=region][tabindex] > *) > tbody > tr > td:has(> details[data-fold]) {
-    display: none !important;
-  }
   @container alloy-table (inline-size > 768px) {
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]) {
       display: none !important;

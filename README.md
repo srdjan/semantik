@@ -244,6 +244,9 @@ The checker reports these problems:
   Another is a child of `menu[popover]` that is not an `li`. Others are a
   skeleton region without `inert` and a `style` attribute that sets more than a
   custom property.
+- A stacked table that fails on a phone. Its parent has no `role="region"` or no
+  `tabindex`. A `data-hide="stacked"` cell holds a link or a control. The cell of
+  `details[data-fold]` has `data-label`.
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
 

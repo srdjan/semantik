@@ -211,9 +211,6 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
     }
   }
   // The fold cell shows only in a stacked table.
-  table[data-stack]:not(#{$region} > *) > tbody > tr > td:has(> details[data-fold]) {
-    display: none !important;
-  }
   #{$row} > td:has(> details[data-fold]) {
     @container alloy-table (inline-size > 768px) {
       display: none !important;

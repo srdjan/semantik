@@ -28,6 +28,8 @@ const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
 const IMPLIED_END = new Set(['li', 'p', 'option', 'dt', 'dd']);
 const TABLE_CELLS = new Set(['td', 'th']);
 const ROW_GROUPS = new Set(['tbody', 'thead', 'tfoot']);
+// A table in one of these can have another parent in the rendered page.
+const TRANSPARENT = new Set(['template', 'slot', 'component', 'transition', 'p']);
 
 const TEMPLATE = /\{|<[%?]/;
 // A server tag can hold quotes and ">", which do not end an attribute or a tag.
@@ -186,6 +188,8 @@ function impliedParent(current, tag) {
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
 function parse(text, extension) {
+  // A HEEx <.component> is not read as a tag, but it can wrap a table.
+  const hiddenTags = /<\/[.:]/.test(text);
   const nativeTemplates = extension !== '.vue';
   const html = extension === '.html' || extension === '.htm';
   const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
@@ -216,6 +220,9 @@ function parse(text, extension) {
       current = impliedParent(current, tag);
       const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
       const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope };
+      // Server code directly before a table can open a wrapper that the file
+      // does not show.
+      if (tag === 'table') element.unseenWrapper = hiddenTags || /(?:[%?]>|[%}]\})$/.test(text.slice(0, start.index).trimEnd());
       current.children?.push(element);
       elements.push(element);
       if (selfClosing || VOID.has(tag)) continue;
@@ -298,6 +305,20 @@ function ancestor(element, tag) {
   return undefined;
 }
 
+// The start tag shows each attribute that the element can get.
+const showsAttributes = (element) => !element.serverAttrs
+  && !element.attrs.some(({ name }) => name === 'v-bind' || name === 'x-bind' || name.startsWith('{'));
+// Vue or Alpine binds the attribute, so only the script knows its value.
+const isBound = (element, name) => [`:${name}`, `v-bind:${name}`, `x-bind:${name}`].some((bound) => attrOf(element, bound));
+
+// A link or a control that the reader needs. An input of an unknown type can be hidden.
+function isControl(element) {
+  if (element.tag !== 'input') return ['a', 'button', 'select', 'textarea'].includes(element.tag);
+  const type = attrOf(element, 'type');
+  if (type) return !type.dynamic && type.value?.toLowerCase() !== 'hidden';
+  return showsAttributes(element) && !isBound(element, 'type');
+}
+
 function checkValue(name, value, tag, kit, page) {
   if (FREE_TEXT.includes(name) || BOOLEAN.includes(name)) {
     const styled = [kit, page].some((vocab) => vocab.types.get(name)?.has('*') || vocab.types.get(name)?.has(tag));
@@ -316,7 +337,7 @@ function checkValue(name, value, tag, kit, page) {
 
 // What the markup rules say about one element.
 function markupRules(element, report, byId) {
-  const { tag, serverAttrs } = element;
+  const { tag, serverAttrs, parent } = element;
   if (attrOf(element, 'data-tooltip') && !attrOf(element, ':aria-label') && !attrOf(element, 'v-bind:aria-label')) {
     const label = attrOf(element, 'aria-label');
     if (!label) {
@@ -329,6 +350,18 @@ function markupRules(element, report, byId) {
   const role = attrOf(element, 'role');
   if (tag === 'table' && attrOf(element, 'data-stack') && (role ? !role.dynamic && role.value !== 'table' : !serverAttrs)) {
     report(element.line, 'table[data-stack] has no role="table"');
+  }
+  // The kit stacks a table only as a child of [role="region"][tabindex].
+  if (tag === 'table' && attrOf(element, 'data-stack') && !element.unseenWrapper
+    && /^[a-z][a-z\d]*$/.test(parent.tag ?? '') && !TRANSPARENT.has(parent.tag) && showsAttributes(parent)) {
+    const parentRole = attrOf(parent, 'role');
+    const region = isBound(parent, 'role') || parentRole?.dynamic || parentRole?.value === 'region';
+    if (!region || !(attrOf(parent, 'tabindex') || isBound(parent, 'tabindex'))) {
+      report(element.line, 'table[data-stack] is not directly inside role="region" with tabindex, so it never stacks');
+    }
+  }
+  if (tag === 'details' && attrOf(element, 'data-fold') && parent.tag === 'td' && attrOf(parent, 'data-label')) {
+    report(element.line, 'details[data-fold] is in a cell with data-label, so the closed row hides it');
   }
   if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !serverAttrs && someBelow(element, (inner) => attrOf(inner, 'data-skeleton'))) {
     report(element.line, 'aria-busy="true" region has data-skeleton children but no inert');
@@ -343,8 +376,8 @@ function markupRules(element, report, byId) {
     for (let up = element.parent; up; up = up.parent) inside ||= up === popover;
     if (!inside) report(element.line, `<${tag}> toggles the status popover #${target.value}: add popovertargetaction="show"`);
   }
-  if (['td', 'th'].includes(tag) && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, (inner) => ['button', 'a'].includes(inner.tag))) {
-    report(element.line, `${tag}[data-hide="stacked"] hides a button or link when the table stacks`);
+  if (['td', 'th'].includes(tag) && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, isControl)) {
+    report(element.line, `${tag}[data-hide="stacked"] hides a control when the table stacks`);
   }
   const closeButton = tag === 'button' && element.parent.tag === 'header' && element.parent.children[element.parent.children.indexOf(element) + 1]?.tag === 'search';
   if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search') && !closeButton) {

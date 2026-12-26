@@ -26,7 +26,7 @@ export const HINTS = [
   ['table-bordered', 'data-variant="bordered"'],
   ['table-compact', 'data-size="sm"'],
   ['table-hovered', 'removed: a row with a link, button or control highlights on hover'],
-  ['table-stack-sm', 'data-stack and role="table" on the table'],
+  ['table-stack-sm', 'data-stack and role="table" on the table, directly inside a div with role="region" and tabindex="0"'],
   ['table', 'no class: the table element'],
   ['th-shrink', 'no class: a th that holds only a visually-hidden span shrinks'],
   ['error-message', 'a text element with data-tone="danger", linked by aria-describedby'],
