@@ -8,6 +8,8 @@
 $region: '[role="region"][tabindex]';
 $stack: ':where(#{$region}) > table[data-stack]';
 $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
+// A row that a stacked table draws as a card.
+$card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 
 @layer alloy.components {
   #{$region}:has(> table) {
@@ -19,13 +21,13 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
   table {
     inline-size: 100%;
   }
-  // The head is 12px on 16px, muted. The body is 14px on 20px.
+  // The head is 12px on 16px, muted. The body and the foot are 14px on 20px.
   thead tr {
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
     color: var(--color-text-muted);
   }
-  tbody {
+  tbody, tfoot {
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
   }
@@ -130,7 +132,7 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
   // Stacked: in a narrow region each row becomes a card. The same tr and td,
   // laid out again.
   //   - A cell with data-label is a line of the card: the label at the start,
-  //     the value at the end.
+  //     the value at the end. A th that names its row is a cell too.
   //   - A cell without one stays on the top line of the card. A cell that
   //     holds no control grows to fill the room (the 1.x equal).
   //   - The header row stays for screen readers and does not show.
@@ -146,7 +148,7 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
         clip-path: inset(50%);
         white-space: nowrap;
       }
-      > tbody {
+      > :is(tbody, tfoot) {
         display: block flex;
         flex-direction: column;
         gap: var(--space-3);
@@ -163,8 +165,12 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
           border-radius: var(--radius-8);
         }
       }
+      // The footer card follows the last body card with the gap between cards.
+      > tbody + tfoot {
+        padding-block-start: 0;
+      }
     }
-    #{$row} > td {
+    #{$card} > :is(td, th) {
       display: block flow;
       padding: 0;
 
@@ -205,7 +211,7 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
         display: none !important;
       }
       // A closed fold hides the labelled lines of its row.
-      &:has(> td > details[data-fold]:not([open])) > td[data-label] {
+      &:has(> td > details[data-fold]:not([open])) > :is(td, th)[data-label] {
         display: none !important;
       }
     }

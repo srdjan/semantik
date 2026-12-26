@@ -595,6 +595,9 @@ Each other `td` stays on the top line, for example the checkbox, the title and
 the amount. A top-line cell grows to fill the room, unless it holds a form
 control, a button, a `details` or only a `data` element.
 
+A `tfoot` stacks as the body does, so each of its rows is a card. A `th` with
+`scope="row"` and `role="rowheader"` stays on the top line of its card, in bold.
+
 ```html
 <div role="region" aria-labelledby="inv-caption" tabindex="0">
   <table role="table" data-stack>
@@ -623,6 +626,14 @@ control, a button, a `details` or only a `data` element.
         </span></td>
       </tr>
     </tbody>
+    <tfoot role="rowgroup">
+      <tr role="row">
+        <th role="rowheader" scope="row" colspan="3">Total</th>
+        <td role="cell"
+          data-label="Amount"><data value="1980">$1,980.00</data></td>
+        <td role="cell" data-hide="stacked"></td>
+      </tr>
+    </tfoot>
   </table>
 </div>
 ```

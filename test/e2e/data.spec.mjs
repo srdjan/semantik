@@ -161,6 +161,51 @@ test.describe('table variants', () => {
   });
 });
 
+// The footer of a table, and a th that names its row.
+test.describe('table with a footer and row headers', () => {
+  const rows = '#lines :is(tbody, tfoot) tr';
+  // Each row with its cells: the box and the text style of each.
+  const read = (page) =>
+    page.evaluate((selector) => {
+      const measure = (el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const { fontSize, fontWeight, textAlign } = getComputedStyle(el);
+        return { x, y, width, height, right: x + width, middle: y + height / 2, bottom: y + height, fontSize, fontWeight, textAlign };
+      };
+      return [...document.querySelectorAll(selector)].map((row) => ({ ...measure(row), cells: [...row.cells].map(measure) }));
+    }, rows);
+  const at = async (page, regionWidth) => {
+    await open(page, 1280);
+    await setAttribute(page, '#lines-region', 'style', `width:${regionWidth}px`);
+    return read(page);
+  };
+
+  test('at 768px the footer row is a card as wide as a body row, 12px below it', async ({ page }) => {
+    const [first, last, foot] = await at(page, 768);
+    expect([foot.x, foot.width]).toEqual([last.x, last.width]);
+    expect([last.y - first.bottom, foot.y - last.bottom].map(Math.round)).toEqual([12, 12]);
+    expect([last.fontSize, foot.fontSize]).toEqual(['14px', '14px']);
+  });
+
+  test('at 768px a row header stands on the top line of its card and fills the room', async ({ page }) => {
+    for (const card of await at(page, 768)) {
+      const [header, , amount] = card.cells;
+      // 1px of card border and 16px of card padding at each edge.
+      expect([header.x - card.x, card.right - amount.right].map(Math.round)).toEqual([17, 17]);
+      expect(Math.abs(header.middle - amount.middle)).toBeLessThan(1);
+      expect([header.fontWeight, header.textAlign]).toEqual(['700', 'start']);
+    }
+    expect(await style(page, '#lines thead', 'clip-path')).toBe('inset(50%)');
+    expect(await style(page, '#lines thead th', 'display')).toBe('table-cell');
+  });
+
+  test('at 769px the footer columns line up with the body columns, at the same text size', async ({ page }) => {
+    const [, last, foot] = await at(page, 769);
+    expect(foot.cells.map(({ x, width }) => [x, width])).toEqual(last.cells.map(({ x, width }) => [x, width]));
+    expect([last.cells[1].fontSize, foot.cells[1].fontSize]).toEqual(['14px', '14px']);
+  });
+});
+
 // Flow "Skeleton".
 // Bundled WebKit does not move the focus to a link on Tab, as Safari. Alt+Tab
 // does.
