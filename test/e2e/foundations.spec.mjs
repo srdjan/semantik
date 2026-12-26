@@ -108,7 +108,7 @@ test('a modal dialog from a command button stops the page from scrolling', async
 });
 
 // Token census: every custom property that 1.x defines on :root has the same
-// value on a 2.0 page as on a 1.x page, in the same engine. A colour or a shadow
+// value on a 2.0 page with the palette file as on a 1.x page, in the same engine. A colour or a shadow
 // compares as the screen shows it, because 1.x writes hsl() and the kit oklch().
 // One channel of these 1.x colours is on a half step (25.5 of 255), and the engines round
 // it to different values. The kit's oklch() value renders the same in each engine.
@@ -142,6 +142,7 @@ for (const { theme, href, names: count } of censusThemes) {
       return values.map((value) => value.replace(/\b(?:rgba?|color|okl(?:ch|ab))\([^()]*\)/g, renderedColor));
     };
     await applyThemeFile(page, dist, href);
+    await injectStyle(page, readFileSync(`${dist}themes/palette.css`, 'utf8'));
     const values2x = await read(page);
 
     const old = await page.context().newPage();

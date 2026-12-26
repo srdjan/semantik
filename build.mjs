@@ -6,6 +6,7 @@ const files = {
   alloy: 'scss/alloy.scss',
   'themes/dark': 'scss/themes/dark.scss',
   'themes/midnight': 'scss/themes/midnight.scss',
+  'themes/palette': 'scss/themes/palette.scss',
 };
 
 const check = process.argv.includes('--check');

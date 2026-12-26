@@ -1,5 +1,6 @@
 // themes/midnight.scss -> dist/themes/midnight.css
-// The Midnight theme. A soft navy dark.
+// The Midnight theme. A soft navy dark, and the kit's first dark theme. The
+// values are written by hand, because the mapping is designed and not computed.
 // Link it after the kit's stylesheet and it is on:
 //   <link rel="stylesheet" href="dist/themes/midnight.css">
 // or let the visitor's device decide:
@@ -11,7 +12,76 @@
 // The same layer as the kit's tokens, so the theme file wins by coming later.
 @layer alloy.tokens {
   :root {
-    @include v.midnight-theme-tokens;
+    // Native controls, scrollbars and dialogs draw dark too.
+    color-scheme: dark;
+
+    // Surfaces. ELEVATION IS LIGHTNESS HERE. In light mode a raised card is
+    // white *plus a shadow*; on a dark background that shadow is nearly
+    // invisible, so the lightness ladder has to carry the whole job and its
+    // steps are correspondingly wider (raised/base spreads 1.33:1 here against
+    // 1.09:1 in light).
+    --color-bg-base:    #{map-get(v.$colors, "dark-3")};   // Deepest normal layer
+    --color-bg-surface: #{map-get(v.$colors, "dark-2")};   // One step up
+    --color-bg-raised:  #{map-get(v.$colors, "dark-1")};   // Lighter than surface, not darker
+    --color-bg-sunken:  #{map-get(v.$colors, "black")};    // Below the page itself
+    // `inverse` flips: a light panel popping out of a dark page.
+    --color-bg-inverse: #{map-get(v.$colors, "light-1")};
+
+    // Borders. "subtle" is deliberately NOT dark-1: that is bg-raised, so a
+    // subtle border on a modal or dropdown -- the canonical pairing -- would
+    // have measured exactly 1.000:1 and drawn nothing. Sits above the raised
+    // step instead (1.38:1 on bg-raised, 1.60:1 on bg-surface), still a
+    // hairline and still ~2.7x fainter than border-strong.
+    // "strong" stays a mid-grey per the spec's "gray-2 stays near gray-2" rule
+    // and clears 3:1 on every dark surface.
+    --color-border-subtle: oklch(45.72% 0.048 275.6deg);
+    // gray-1 was the obvious pick and it measures 2.98:1 against bg-raised --
+    // a hair under the 3:1 the border has to clear to count as visible. Lifted
+    // to the next point on the same ramp instead.
+    --color-border-strong: oklch(69.93% 0.0268 251.7deg);
+
+    // Text. The greys do NOT mirror their light-mode counterparts: gray-3 and
+    // gray-2 sit at 2.2:1 and 2.8:1 on bg-surface here, far under AA, so the
+    // secondary and muted steps are new points on the same neutral ramp, chosen
+    // against the contrast check rather than by eye.
+    --color-text-primary:   #{map-get(v.$colors, "light-1")};  // Not pure white: less halation on dark
+    --color-text-secondary: oklch(85.65% 0.0132 251.6deg);              // 6.50:1 on bg-raised
+    --color-text-muted:     oklch(75.71% 0.0203 255.1deg);              // 4.61:1 on bg-raised, AA
+    --color-text-inverse:   #{map-get(v.$colors, "dark-3")};   // Reads on the now-light bg-inverse
+
+    // Brand iris with LESS CHROMA rather than darkened: a strong colour that
+    // reads well on white vibrates on black. The hue stays close, so the brand
+    // still looks like itself. The 1-2-3 ramp reverses direction here, getting
+    // lighter rather than darker, so a hover still brightens on a dark page.
+    // Step 1 is a fill AND a text colour, so it sits in the middle: about 3.3:1
+    // under white button text and 3.1 to 3.6:1 as text on the dark surfaces.
+    // Body-size links use --color-link below, which is lighter.
+    --color-primary-1: var(--brand-dark-primary-1, oklch(65.98% 0.1245 296.6deg));
+    --color-primary-2: var(--brand-dark-primary-2, oklch(72.58% 0.106 296.7deg));
+    --color-primary-3: var(--brand-dark-primary-3, oklch(78.4% 0.0874 296.57deg));
+    // Text on a brand fill: near black, because the lifted brand is too light
+    // to hold white text at 4.5:1 (white on primary-1 measured 3.24:1).
+    --color-on-primary: var(--brand-dark-on-primary, oklch(14.52% 0.0021 286.1deg));
+
+    // Focus ring, dark: the link colour below, which clears 3:1 on every dark
+    // surface with room to spare.
+    //
+    // Deliberately a literal rather than var(): the contrast check resolves
+    // compiled literals and would (correctly) refuse an unmeasurable var()
+    // reference. The contrast check enforces this line in dark, so a drift
+    // here fails a test rather than passing silently.
+    --color-focus-ring: oklch(79.04% 0.0804 298.3deg);
+
+    // Link colour, dark. Lighter than primary-1 so body-size link text clears
+    // 4.5:1 on every dark surface; hover goes lighter again. Literals for the
+    // same reason as the focus ring above.
+    --color-link: oklch(79.04% 0.0804 298.3deg);
+    --color-link-hover: oklch(84.93% 0.0601 297.3deg);
+
+    // Skeleton bars (default in layers/_tokens.scss). Same relationship to the
+    // surface as the light-mode bar, a little lighter than what it sits on,
+    // rebuilt from the dark end of the ramp rather than inverted.
+    --skeleton-color: oklch(42.25% 0.0446 276.6deg);
   }
 
   @include extras.dark-extras;

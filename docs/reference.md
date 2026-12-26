@@ -21,8 +21,8 @@ and overrides the kit icon sizes.
   media="(prefers-color-scheme: dark)">
 ```
 
-The files are `dist/alloy.css`, `dist/themes/dark.css` and
-`dist/themes/midnight.css`. Each file has a minified copy with the extension
+The files are `dist/alloy.css`, `dist/themes/dark.css`,
+`dist/themes/midnight.css` and `dist/themes/palette.css`. Each file has a minified copy with the extension
 `.min.css`. Omit the `media` attribute to make the page always dark. An icon is
 an `i` element with the class `.material-icons` and `aria-hidden="true"`.
 The kit gives each icon a 1em square box that clips its content. Without the
@@ -103,6 +103,19 @@ on the dark page and 1.86:1 on a dark raised surface.
 Keep white button text at 4.5:1 or more against `--brand-primary-1`. The kit
 does not load fonts. Add the `@font-face` rules of your fonts in your own
 stylesheet.
+
+The file `palette.css` is optional. It adds five hues that the kit does not use:
+violet, amber, magenta, cyan and orange. Each hue has a background in three
+steps, `--tint-violet-light-1` to `-3`, and a text colour,
+`--ink-violet-dark-2`. Both follow the theme.
+
+```css
+/* Page CSS, with alloy.css and themes/palette.css linked. */
+.badge[data-team="design"] {
+  background-color: var(--tint-violet-light-1);
+  color: var(--ink-violet-dark-2);
+}
+```
 
 The spacing scale has nine steps. Use these tokens in page CSS and in `--gap`.
 

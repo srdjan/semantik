@@ -8,7 +8,20 @@
 @mixin dark-extras {
   :root {
     // Coloured tints, borders and text, mixed for dark surfaces.
-    @include v.dark-role-colors;
+    @each $hue in ("primary", "red", "blue", "green") {
+      @each $step in (1, 2, 3) {
+        --tint-#{$hue}-light-#{$step}: #{v.tint($hue, $step)};
+        --tint-border-#{$hue}-light-#{$step}: #{v.tint-border($hue)};
+        --ink-#{$hue}-dark-#{$step}: #{v.ink($hue)};
+        @if $hue == "primary" {
+          // The brand as text keeps 60%, so every brand clears 4.5:1 on every
+          // dark surface; fills (buttons) keep the brand itself.
+          --ink-primary-#{$step}: color-mix(in srgb, var(--color-primary-#{$step}) 60%, oklch(100% 0 0deg));
+        } @else {
+          --ink-#{$hue}-#{$step}: #{v.ink($hue)};
+        }
+      }
+    }
 
     // The neutral light steps map to the dark surfaces and the subtle border.
     --tint-light-1: var(--color-bg-base);

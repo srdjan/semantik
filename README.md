@@ -21,7 +21,8 @@ The package is not published. Take the files from a clone of this repository:
 
 - `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified
   kit.
-- `dist/themes/` holds the two dark themes.
+- `dist/themes/` holds the two dark themes, and an optional palette of five more
+  hues.
 
 Run `npm ci` in the clone before you rebuild or start the dev server. To
 rebuild the files once, run `npm run build`. A Sass project can `@use` the entry

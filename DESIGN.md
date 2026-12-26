@@ -34,9 +34,10 @@ values, base styles elements, layout arranges children, components style control
 utilities enforce visibility. Some component files also emit utility rules.
 [Page CSS](docs/reference.md#page-css) can override normal layers. Preserve important hiding rules.
 
-[Variables](scss/_variable.scss) supply palettes and theme mixins. [Text wrapping](scss/_mixin.scss)
-limits overflow. The [theme entries](scss/themes) share dark extras and override tokens after the kit.
-[build.mjs](build.mjs) compiles the kit and both themes into readable and minified files under
+[Variables](scss/_variable.scss) supply the light theme and the mixes for dark surfaces. [Text wrapping](scss/_mixin.scss)
+limits overflow. Each dark [theme entry](scss/themes) holds its own values, shares the dark extras and overrides tokens
+after the kit. The palette entry adds hues that the kit does not read.
+[build.mjs](build.mjs) compiles the kit and each theme entry into readable and minified files under
 `dist/`. Change the Sass inputs. Keep all affected outputs with them.
 
 The Sass source follows the rules of [moderncss.ai](https://moderncss.ai/) that the

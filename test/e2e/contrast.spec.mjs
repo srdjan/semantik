@@ -175,6 +175,13 @@ for (const [theme, href] of Object.entries(themes)) {
       expect(below).toEqual([]);
     });
 
+    test('a label in each hue of the palette file reaches 4.5:1', async ({ page }) => {
+      await injectStyle(page, readFileSync(`${dist}themes/palette.css`, 'utf8'));
+      const pairs = ['violet', 'amber', 'magenta', 'cyan', 'orange'].map((hue) => [`--ink-${hue}-dark-2`, `--tint-${hue}-light-1`]);
+      const ratios = await measure(page, pairs);
+      expect(pairs.map(([ink], i) => [ink, ratios[i]]).filter(([, ratio]) => !(ratio >= 4.5))).toEqual([]);
+    });
+
     for (const tone of tones) {
       test(`--tone-fg on --tone-bg reaches 4.5:1 for ${tone}`, async ({ page }) => {
         const { foreground, background } = await readToneColors(page, tone);

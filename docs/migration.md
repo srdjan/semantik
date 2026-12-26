@@ -286,7 +286,7 @@ and tabular figures. A `code`, a `kbd` and a `pre` keep the 1.x rules.
 | Scroll snap classes                                      | Removed. Page CSS sets snap.                                                                                                                                                                                                     |
 | `icon-until-focus-sm`                                    | Removed. Write it in page CSS with a `:focus-within` rule.                                                                                                                                                                       |
 | Material Icons classes                                   | Stay allowed. They belong to the icon font.                                                                                                                                                                                      |
-| Decorative identity colours, for example a violet avatar | No tone. Set `background-color` and `color` on the element in page CSS. The palette tokens stay public.                                                                                                                          |
+| Decorative identity colours, for example a violet avatar | No tone. Set `background-color` and `color` on the element in page CSS. The palette tokens of violet, amber, magenta, cyan and orange are in the optional file `dist/themes/palette.css`.                                         |
 
 ## Deliberate changes
 
