@@ -71,3 +71,37 @@ failing public case.
   gotai recipes add page CSS for both.
 - **Expected:** a decision. Both occur on most application pages, so the kit can own them. The other
   option is to keep them as page CSS.
+
+### 5. The label of a primary button is not readable in forced colours
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, a dev-team trial application, `62aba6d`, in Chromium with emulated forced
+  colours, light and dark. Real Windows high contrast is not tested.
+- **Observed:** a blank box covers the label of this button. A button without the variant is readable.
+
+  ```html
+  <button type="button" data-variant="primary">Next step</button>
+  ```
+
+  The kit sets the text to `HighlightText`, and the browser paints its own background behind the text
+  in the page colour. The two colours are the same in both schemes.
+- **Expected:** a readable label. With `forced-color-adjust: none` on this button, the label is readable
+  in the light scheme.
+
+### 6. A list of steps needs page CSS
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, a dev-team trial application, `62aba6d`.
+- **Observed:** the kit has no part for a process with done, present and later steps. The application
+  wrote 58 lines of page CSS for this markup.
+
+  ```html
+  <ol role="list" data-timeline>
+    <li data-step="done">Received</li>
+    <li data-step="present" aria-current="step">Packed</li>
+    <li data-step="later">Sent</li>
+  </ol>
+  ```
+
+- **Expected:** a decision. The kit can own a list of steps, where the marker shows the state without
+  colour. The other option is to keep it as page CSS.
