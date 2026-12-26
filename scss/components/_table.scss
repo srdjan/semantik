@@ -34,13 +34,13 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 
   // The 1.x row lines.
   :where(table thead tr:last-child) {
-    border-block-end: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   :where(table tbody + tbody) {
-    border-block-start: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-start: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   :where(table tr:not(:first-child)) {
-    border-block-start: 1px solid var(--color-border-default, var(--color-light-2));
+    border-block-start: var(--border-width) solid var(--color-border-default, var(--color-light-2));
   }
 
   // 16px in a cell, 20px at the outer edge of a row, so the table lines up
@@ -63,7 +63,7 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 
   // A cell that holds only a data element is a number.
   td:has(> data:only-child) {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-align: end;
     white-space: nowrap;
   }
@@ -105,10 +105,10 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
     border-block-start-style: none;
   }
   table[data-variant="bordered"] {
-    border: 1px solid var(--color-border-default, var(--color-light-3));
+    border: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   :where(table[data-variant="bordered"] :is(th, td):not(:last-child)) {
-    border-inline-end: 1px solid var(--color-border-default, var(--color-light-3));
+    border-inline-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   // A faint wash of the text colour on odd rows: darker on light, lighter on
   // dark. Use stronger text on these fills to keep small text legible.
@@ -161,8 +161,8 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
           column-gap: var(--space-3);
           padding-block: var(--space-3);
           padding-inline: var(--space-4);
-          border: 1px solid var(--color-border-default, var(--color-light-3));
-          border-radius: var(--radius-8);
+          border: var(--border-width) solid var(--color-border-default, var(--color-light-3));
+          border-radius: var(--item-radius);
         }
       }
       // The footer card follows the last body card with the gap between cards.

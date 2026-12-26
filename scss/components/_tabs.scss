@@ -25,8 +25,8 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
 @layer alloy.components {
   .tabs {
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: 12px;
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--surface-radius);
   }
 
   // The row scrolls sideways when the tabs do not fit, with no scrollbar.
@@ -35,7 +35,7 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
     gap: var(--space-6);
     padding-inline: var(--space-5);
     border-color: var(--color-border-subtle);
-    border-block-end: 1px solid var(--color-border-subtle);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
     overflow-x: auto;
     scrollbar-width: none;
 
@@ -53,7 +53,7 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
     padding-block: var(--space-3);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     white-space: nowrap;
     color: var(--color-text-secondary);
     border-block-end: 2px solid transparent;
@@ -88,7 +88,7 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
   // The count.
   #{tab(' > span')} {
     margin-inline-start: var(--space-1);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-muted);
   }
 

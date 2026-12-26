@@ -19,23 +19,23 @@ $fields: "#{$text-input}, select, textarea";
 @layer alloy.components {
   #{$fields} {
     --control-h: 40px;
-    --control-lh: 24px;
+    --control-lh: var(--line-height-body-1);
     display: block flow;
     inline-size: 100%;
     background-clip: padding-box;
-    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2 * var(--border-width)) / 2);
     padding-inline: var(--field-inline, 12px);
 
     font-family: inherit;
-    font-weight: 400;
-    font-size: 16px;
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-1);
     line-height: var(--control-lh);
 
     color: var(--field-text, var(--color-text-primary));
     background-color: var(--field-bg, var(--color-bg-raised));
-    border: 1px solid var(--field-border, var(--color-border-strong));
+    border: var(--border-width) solid var(--field-border, var(--color-border-strong));
     border-radius: var(--control-radius, 4px);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color var(--duration-1) ease, box-shadow var(--duration-1) ease;
 
     &::placeholder {
       opacity: 1; // for ios
@@ -95,9 +95,9 @@ $fields: "#{$text-input}, select, textarea";
     // quantity in a cart row); large for a hero search.
     &[data-size="sm"] {
       --control-h: 32px;
-      --control-lh: 20px;
+      --control-lh: var(--line-height-body-2);
       --field-inline: 10px;
-      font-size: 14px;
+      font-size: var(--font-size-body-2);
     }
     &[data-size="lg"] {
       --control-h: 48px;
@@ -196,8 +196,8 @@ $fields: "#{$text-input}, select, textarea";
 
       &[data-size="sm"] {
         --control-h: 40px;
-        --control-lh: 24px;
-        font-size: 16px;
+        --control-lh: var(--line-height-body-1);
+        font-size: var(--font-size-body-1);
       }
       &[data-size="lg"] {
         --control-h: 56px;
@@ -227,7 +227,7 @@ $fields: "#{$text-input}, select, textarea";
     margin-block-end: var(--space-1);
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
   }
 

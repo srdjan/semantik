@@ -31,7 +31,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     padding: 0;
     color: inherit;
     background-color: var(--check-bg);
-    border: 1px solid var(--check-border);
+    border: var(--border-width) solid var(--check-border);
     border-radius: 4px;
     cursor: pointer;
 
@@ -75,7 +75,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   // a filled box and on a switch with no border.
   #{$box}:is([type="checkbox"][aria-invalid="true"], [role="radiogroup"][aria-invalid="true"] [type="radio"], :user-invalid):not(:disabled, [aria-disabled="true"]) {
     --check-border: var(--color-border-invalid);
-    box-shadow: 0 0 0 1px var(--color-border-invalid);
+    box-shadow: 0 0 0 var(--border-width) var(--color-border-invalid);
   }
 
   // Disabled: a sunken box that says "you can't use this". A box that is
@@ -132,10 +132,10 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     }
     // The track and the knob change at once, unless the visitor accepts motion.
     @media (prefers-reduced-motion: no-preference) {
-      transition: background-color 0.3s;
+      transition: background-color var(--duration-4);
 
       &::before {
-        transition: inset-inline-start 0.3s;
+        transition: inset-inline-start var(--duration-4);
       }
     }
   }
@@ -194,8 +194,8 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     #{$switch} {
       --check-bg: Canvas;
       --check-mark: CanvasText;
-      --switch-edge: 1px;
-      border: 1px solid var(--check-border);
+      --switch-edge: var(--border-width);
+      border: var(--border-width) solid var(--check-border);
 
       &:checked {
         --check-bg: Highlight;

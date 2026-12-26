@@ -17,7 +17,7 @@ $part: ":where(dialog > section, dialog > form > section)";
     // Opens and closes with a fade, no script, while the page dims. With motion
     // it also rises in and drops out. allow-discrete keeps the dialog on screen
     // until the close has played; @starting-style gives the opening its first frame.
-    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    transition: opacity var(--duration-2) ease, transform var(--duration-2) ease, display var(--duration-2) allow-discrete, overlay var(--duration-2) allow-discrete;
 
     &:not([open]) {
       opacity: 0;
@@ -28,8 +28,8 @@ $part: ":where(dialog > section, dialog > form > section)";
       }
     }
     &::backdrop {
-      background-color: oklch(0% 0 0deg / 40%);
-      transition: background-color 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+      background-color: var(--color-overlay);
+      transition: background-color var(--duration-2) ease, display var(--duration-2) allow-discrete, overlay var(--duration-2) allow-discrete;
     }
     &:not([open])::backdrop {
       background-color: transparent;
@@ -54,7 +54,7 @@ $part: ":where(dialog > section, dialog > form > section)";
       block-size: fit-content;
       max-inline-size: 100vi;
       max-block-size: 100dvb;
-      border-radius: var(--radius-12);
+      border-radius: var(--surface-radius);
     }
 
     // A side panel: docked to the end edge at full height, 400px wide
@@ -119,13 +119,13 @@ $part: ":where(dialog > section, dialog > form > section)";
       gap: var(--space-3);
       padding-block: var(--space-4);
       padding-inline: var(--space-6);
-      border-block-end: 1px solid var(--color-border-subtle);
+      border-block-end: var(--border-width) solid var(--color-border-subtle);
 
       > :is(h1, h2, h3, h4, h5, h6) {
         margin: 0;
         font-size: var(--font-size-h5);
-        line-height: 24px;
-        font-weight: 700;
+        line-height: var(--line-height-body-1);
+        font-weight: var(--font-weight-bold);
       }
     }
     > footer {
@@ -135,7 +135,7 @@ $part: ":where(dialog > section, dialog > form > section)";
       gap: var(--space-2);
       padding-block: var(--space-4);
       padding-inline: var(--space-6);
-      border-block-start: 1px solid var(--color-border-subtle);
+      border-block-start: var(--border-width) solid var(--color-border-subtle);
     }
     > :not(header, footer) {
       padding: var(--space-6);

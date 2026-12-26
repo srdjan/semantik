@@ -127,6 +127,14 @@
     --radius-12: 12px;
     --radius-16: 16px;
     --radius-20: 20px;
+    --surface-radius: var(--radius-12);
+    --item-radius: var(--radius-8);
+    --border-width: 1px;
+    --color-overlay: oklch(0% 0 0deg / 40%);
+    --duration-1: 0.15s;
+    --duration-2: 0.2s;
+    --duration-3: 0.25s;
+    --duration-4: 0.3s;
     --shadow-1: 1px 1px 4px oklch(79.32% 0.0307 271deg / 20%);
     --shadow-2: 3px 3px 8px oklch(79.32% 0.0307 271deg / 40%);
     --shadow-3: 5px 5px 12px oklch(79.32% 0.0307 271deg / 60%);
@@ -151,6 +159,10 @@
     --line-height-body-3: 16px;
     --font-size-body-4: 10px;
     --line-height-body-4: 16px;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
     --field-calendar: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cmVjdCB4PSIyLjY3IiB5PSIzLjMzIiB3aWR0aD0iMTAuNjciIGhlaWdodD0iMTAiIHJ4PSIxLjMzIiBzdHJva2U9IiM2NjY4NkIiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIvPjxwYXRoIGQ9Ik0yLjY3IDYuNjdIMTMuMzNNNS4zMyAyVjQuNjdNMTAuNjcgMlY0LjY3IiBzdHJva2U9IiM2NjY4NkIiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+");
     --field-clock: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNS42NyIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiLz48cGF0aCBkPSJNOCA1VjhMMTAgOS4zMyIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
     --field-arrow: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cGF0aCBkPSJNNCA2TDggMTBMMTIgNiIgc3Ryb2tlPSIjNjY2ODZCIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
@@ -244,7 +256,7 @@
     white-space: pre-wrap;
   }
   hr {
-    border-block-start: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-start: var(--border-width) solid var(--color-border-default, var(--color-light-3));
     border-block-end-style: none;
     box-sizing: content-box;
     block-size: 0;
@@ -267,7 +279,7 @@
     line-height: var(--line-height-body-3);
   }
   b, strong {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   time, data {
     white-space: nowrap;
@@ -343,7 +355,7 @@
     padding-inline: var(--space-4);
     background-color: var(--color-bg-raised);
     border-color: var(--color-border-subtle);
-    border-block-end: 1px solid var(--color-border-subtle);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
   }
   .shell > main {
     grid-area: main;
@@ -370,7 +382,7 @@
 @layer alloy.components {
   :where(button, a[data-variant], span[data-variant], label[data-variant]), input:where([type=submit], [type=button], [type=reset]) {
     --control-h: 40px;
-    --control-lh: 24px;
+    --control-lh: var(--line-height-body-1);
     display: inline flex;
     align-items: center;
     justify-content: center;
@@ -380,13 +392,13 @@
     white-space: nowrap;
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
+    border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--button-radius, var(--control-radius, 4px));
-    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2 * var(--border-width)) / 2);
     padding-inline: 16px;
-    font-size: 16px;
+    font-size: var(--font-size-body-1);
     line-height: var(--control-lh);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])::before {
     content: "";
@@ -461,8 +473,8 @@
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
     --control-h: 32px;
-    --control-lh: 20px;
-    font-size: 14px;
+    --control-lh: var(--line-height-body-2);
+    font-size: var(--font-size-body-2);
     padding-inline: var(--space-3);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=lg], input:where([type=submit], [type=button], [type=reset])[data-size=lg] {
@@ -474,7 +486,7 @@
     inline-size: max-content;
     block-size: var(--control-h);
     padding: 0;
-    border-radius: var(--radius-8);
+    border-radius: var(--item-radius);
   }
   :is(button, a[data-variant])[aria-label]:not(.avatar) > .material-icons:only-child {
     font-size: 24px;
@@ -514,21 +526,21 @@
 @layer alloy.components {
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
     --control-h: 40px;
-    --control-lh: 24px;
+    --control-lh: var(--line-height-body-1);
     display: block flow;
     inline-size: 100%;
     background-clip: padding-box;
-    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2 * var(--border-width)) / 2);
     padding-inline: var(--field-inline, 12px);
     font-family: inherit;
-    font-weight: 400;
-    font-size: 16px;
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-1);
     line-height: var(--control-lh);
     color: var(--field-text, var(--color-text-primary));
     background-color: var(--field-bg, var(--color-bg-raised));
-    border: 1px solid var(--field-border, var(--color-border-strong));
+    border: var(--border-width) solid var(--field-border, var(--color-border-strong));
     border-radius: var(--control-radius, 4px);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color var(--duration-1) ease, box-shadow var(--duration-1) ease;
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))::placeholder, select::placeholder, textarea::placeholder {
     opacity: 1;
@@ -566,9 +578,9 @@
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], select[data-size=sm], textarea[data-size=sm] {
     --control-h: 32px;
-    --control-lh: 20px;
+    --control-lh: var(--line-height-body-2);
     --field-inline: 10px;
-    font-size: 14px;
+    font-size: var(--font-size-body-2);
   }
   input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], select[data-size=lg], textarea[data-size=lg] {
     --control-h: 48px;
@@ -638,8 +650,8 @@
     }
     input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=sm], select[data-size=sm], textarea[data-size=sm] {
       --control-h: 40px;
-      --control-lh: 24px;
-      font-size: 16px;
+      --control-lh: var(--line-height-body-1);
+      font-size: var(--font-size-body-1);
     }
     input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))[data-size=lg], select[data-size=lg], textarea[data-size=lg] {
       --control-h: 56px;
@@ -659,7 +671,7 @@
     margin-block-end: var(--space-1);
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
   }
   form :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea) + :is(p, small),
@@ -686,7 +698,7 @@
     padding: 0;
     color: inherit;
     background-color: var(--check-bg);
-    border: 1px solid var(--check-border);
+    border: var(--border-width) solid var(--check-border);
     border-radius: 4px;
     cursor: pointer;
   }
@@ -719,7 +731,7 @@
   }
   input:where([type=checkbox], [type=radio]):is([type=checkbox][aria-invalid=true], [role=radiogroup][aria-invalid=true] [type=radio], :user-invalid):not(:disabled, [aria-disabled=true]) {
     --check-border: var(--color-border-invalid);
-    box-shadow: 0 0 0 1px var(--color-border-invalid);
+    box-shadow: 0 0 0 var(--border-width) var(--color-border-invalid);
   }
   input:where([type=checkbox], [type=radio]):is(:disabled, [aria-disabled=true]) {
     cursor: not-allowed;
@@ -768,10 +780,10 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     input[type=checkbox]:is([role=switch], [switch]) {
-      transition: background-color 0.3s;
+      transition: background-color var(--duration-4);
     }
     input[type=checkbox]:is([role=switch], [switch])::before {
-      transition: inset-inline-start 0.3s;
+      transition: inset-inline-start var(--duration-4);
     }
   }
   label:where(:has(input:is([type=checkbox], [type=radio]))) {
@@ -815,8 +827,8 @@
     input[type=checkbox]:is([role=switch], [switch]) {
       --check-bg: Canvas;
       --check-mark: CanvasText;
-      --switch-edge: 1px;
-      border: 1px solid var(--check-border);
+      --switch-edge: var(--border-width);
+      border: var(--border-width) solid var(--check-border);
     }
     input[type=checkbox]:is([role=switch], [switch]):checked {
       --check-bg: Highlight;
@@ -843,19 +855,19 @@
     margin-block-end: var(--space-2);
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
   }
   fieldset.choices > label {
     --control-h: 32px;
-    --control-lh: 20px;
+    --control-lh: var(--line-height-body-2);
     position: relative;
     display: inline flex;
     align-items: center;
     gap: var(--space-1);
-    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2 * var(--border-width)) / 2);
     padding-inline: var(--space-3);
-    border: 1px solid var(--color-border-subtle);
+    border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--control-radius, 4px);
     background-color: var(--color-bg-raised);
     color: var(--color-text-primary);
@@ -876,8 +888,8 @@
   }
   fieldset.choices > label:has(input:checked) {
     border-color: var(--choice-picked, var(--color-primary-1));
-    box-shadow: inset 0 0 0 1px var(--choice-picked, var(--color-primary-1));
-    font-weight: 600;
+    box-shadow: inset 0 0 0 var(--border-width) var(--choice-picked, var(--color-primary-1));
+    font-weight: var(--font-weight-semibold);
   }
   @media (forced-colors: active) {
     fieldset.choices > label:has(input:checked) {
@@ -909,17 +921,17 @@
   }
   .float-label > :is(input, select, textarea) {
     --control-h: 56px;
-    padding-block: 23px 7px;
-    line-height: 24px;
+    padding-block: calc(24px - var(--border-width)) calc(8px - var(--border-width));
+    line-height: var(--line-height-body-1);
   }
   .float-label > label {
     position: absolute;
-    inset-inline-start: 13px;
+    inset-inline-start: calc(12px + var(--border-width));
     inset-block-start: 16px;
     margin: 0;
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     color: var(--field-placeholder, var(--color-text-muted));
     pointer-events: none;
   }
@@ -934,7 +946,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .float-label > label {
-      transition: inset-block-start 0.15s ease, font-size 0.15s ease, line-height 0.15s ease;
+      transition: inset-block-start var(--duration-1) ease, font-size var(--duration-1) ease, line-height var(--duration-1) ease;
     }
   }
 }
@@ -980,7 +992,7 @@
     list-style: none;
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
   }
   summary::-webkit-details-marker {
@@ -1002,7 +1014,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     summary:not(:has([data-show]))::after {
-      transition: transform 0.2s ease;
+      transition: transform var(--duration-2) ease;
     }
   }
   @media (forced-colors: active) {
@@ -1022,11 +1034,11 @@
   }
   details[name]:has(+ details[name]) {
     border-color: var(--color-border-subtle);
-    border-block-end: 1px solid var(--color-border-subtle);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
   }
   details:not([name], [data-fold]) {
-    border: 1px solid var(--color-border-subtle);
-    border-radius: 8px;
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--item-radius);
   }
   details:not([name], [data-fold]) > summary {
     padding: var(--space-3);
@@ -1077,15 +1089,15 @@
 @layer alloy.components {
   .tabs {
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: 12px;
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--surface-radius);
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]), .tabs > nav:first-child, .tabs > :first-child nav {
     display: block flex;
     gap: var(--space-6);
     padding-inline: var(--space-5);
     border-color: var(--color-border-subtle);
-    border-block-end: 1px solid var(--color-border-subtle);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1099,7 +1111,7 @@
     padding-block: var(--space-3);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     white-space: nowrap;
     color: var(--color-text-secondary);
     border-block-end: 2px solid transparent;
@@ -1128,7 +1140,7 @@
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label > span, .tabs > nav:first-child > a > span, .tabs > :first-child nav > a > span {
     margin-inline-start: var(--space-1);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-muted);
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label > input[type=radio] {
@@ -1306,11 +1318,11 @@
     padding: 0;
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-12);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--surface-radius);
     box-shadow: var(--shadow-3);
     overflow-y: auto;
-    transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+    transition: opacity var(--duration-1) ease, transform var(--duration-1) ease, display var(--duration-1) allow-discrete, overlay var(--duration-1) allow-discrete;
   }
   :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
     opacity: 0;
@@ -1329,7 +1341,7 @@
       max-block-size: 70vb;
     }
     :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside)))::backdrop {
-      background-color: oklch(0% 0 0deg/40%);
+      background-color: var(--color-overlay);
     }
   }
   @media (width < 769px) and (prefers-reduced-motion: no-preference) {
@@ -1381,10 +1393,10 @@
     gap: var(--space-3);
     padding-block: var(--space-2);
     padding-inline: var(--space-3);
-    border-radius: var(--radius-8);
+    border-radius: var(--item-radius);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     color: var(--color-text-primary);
   }
   menu[popover] > li > a > .material-icons {
@@ -1400,7 +1412,7 @@
     }
   }
   menu[popover] > li > a[aria-current]:not([aria-current=false]) {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--ink-primary-1, var(--color-primary-1));
   }
   menu[popover] > li > a[aria-current]:not([aria-current=false]) > .material-icons {
@@ -1419,7 +1431,7 @@
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
     box-shadow: var(--shadow-4);
-    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    transition: opacity var(--duration-2) ease, transform var(--duration-2) ease, display var(--duration-2) allow-discrete, overlay var(--duration-2) allow-discrete;
   }
   dialog:not([open]) {
     opacity: 0;
@@ -1430,8 +1442,8 @@
     }
   }
   dialog::backdrop {
-    background-color: oklch(0% 0 0deg/40%);
-    transition: background-color 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    background-color: var(--color-overlay);
+    transition: background-color var(--duration-2) ease, display var(--duration-2) allow-discrete, overlay var(--duration-2) allow-discrete;
   }
   dialog:not([open])::backdrop {
     background-color: transparent;
@@ -1457,7 +1469,7 @@
       block-size: fit-content;
       max-inline-size: 100vi;
       max-block-size: 100dvb;
-      border-radius: var(--radius-12);
+      border-radius: var(--surface-radius);
     }
   }
   dialog[data-placement=end] {
@@ -1508,13 +1520,13 @@
     gap: var(--space-3);
     padding-block: var(--space-4);
     padding-inline: var(--space-6);
-    border-block-end: 1px solid var(--color-border-subtle);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
   }
   :where(dialog > section, dialog > form > section) > header > :is(h1, h2, h3, h4, h5, h6) {
     margin: 0;
     font-size: var(--font-size-h5);
-    line-height: 24px;
-    font-weight: 700;
+    line-height: var(--line-height-body-1);
+    font-weight: var(--font-weight-bold);
   }
   :where(dialog > section, dialog > form > section) > footer {
     display: block flex;
@@ -1523,7 +1535,7 @@
     gap: var(--space-2);
     padding-block: var(--space-4);
     padding-inline: var(--space-6);
-    border-block-start: 1px solid var(--color-border-subtle);
+    border-block-start: var(--border-width) solid var(--color-border-subtle);
   }
   :where(dialog > section, dialog > form > section) > :not(header, footer) {
     padding: var(--space-6);
@@ -1541,12 +1553,12 @@
     background-color: var(--color-bg-raised);
     border: 0;
     border-color: var(--color-border-subtle);
-    border-inline-end: 1px solid var(--color-border-subtle);
+    border-inline-end: var(--border-width) solid var(--color-border-subtle);
     overflow-y: auto;
   }
   .shell > :is(nav, aside)[popover][data-placement=end] {
     border-inline-end: 0;
-    border-inline-start: 1px solid var(--color-border-subtle);
+    border-inline-start: var(--border-width) solid var(--color-border-subtle);
   }
   @media (width < 993px) {
     .shell > :is(nav, aside)[popover] {
@@ -1570,8 +1582,8 @@
       --drawer-from: -100%;
     }
     .shell > :is(nav, aside)[popover]::backdrop {
-      background-color: oklch(0% 0 0deg/40%);
-      transition: background-color 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+      background-color: var(--color-overlay);
+      transition: background-color var(--duration-3) ease, display var(--duration-3) allow-discrete, overlay var(--duration-3) allow-discrete;
     }
     .shell > :is(nav, aside)[popover]:not(:popover-open)::backdrop {
       background-color: transparent;
@@ -1585,7 +1597,7 @@
   @media (width < 993px) and (prefers-reduced-motion: no-preference) {
     .shell > :is(nav, aside)[popover] {
       transform: translateX(var(--drawer-from, -100%));
-      transition: transform 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+      transition: transform var(--duration-3) ease-out, display var(--duration-3) allow-discrete, overlay var(--duration-3) allow-discrete;
     }
     .shell > :is(nav, aside)[popover]:popover-open {
       transform: translateX(0);
@@ -1624,7 +1636,7 @@
     gap: var(--space-3);
     padding-block: var(--space-2);
     padding-inline: var(--space-3);
-    border-radius: var(--radius-8);
+    border-radius: var(--item-radius);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     color: inherit;
@@ -1637,7 +1649,7 @@
   }
   .shell > nav[popover] li > a[aria-current]:not([aria-current=false]),
   .shell > aside[popover] nav li > a[aria-current]:not([aria-current=false]) {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--ink-primary-dark-1, var(--color-primary-dark-1));
     background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
   }
@@ -1657,7 +1669,7 @@
     padding-block: var(--space-3);
     padding-inline: var(--space-4);
     border: 0;
-    border-radius: var(--radius-12);
+    border-radius: var(--surface-radius);
     box-shadow: var(--shadow-3);
     color: var(--color-text-inverse);
     background-color: var(--color-bg-inverse);
@@ -1668,7 +1680,7 @@
     inset-inline: auto 0;
     margin: var(--space-6);
     max-inline-size: calc(100vi - 48px);
-    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    transition: opacity var(--duration-2) ease, transform var(--duration-2) ease, display var(--duration-2) allow-discrete, overlay var(--duration-2) allow-discrete;
   }
   [popover]:is([role=status], [role=alert]):not(:popover-open) {
     opacity: 0;
@@ -1732,14 +1744,14 @@
     pointer-events: none;
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
+    border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--radius-4);
     box-shadow: var(--shadow-2);
     padding-block: var(--space-1);
     padding-inline: var(--space-2);
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
   :where(button, a)[data-tooltip][data-placement~=up]::after {
     inset-block-start: auto;
@@ -1787,13 +1799,13 @@
     line-height: var(--line-height-body-2);
   }
   :where(table thead tr:last-child) {
-    border-block-end: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   :where(table tbody + tbody) {
-    border-block-start: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-start: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   :where(table tr:not(:first-child)) {
-    border-block-start: 1px solid var(--color-border-default, var(--color-light-2));
+    border-block-start: var(--border-width) solid var(--color-border-default, var(--color-light-2));
   }
   :where(th, td) {
     padding: var(--space-4);
@@ -1810,7 +1822,7 @@
     white-space: nowrap;
   }
   td:has(> data:only-child) {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-align: end;
     white-space: nowrap;
   }
@@ -1844,10 +1856,10 @@
     border-block-start-style: none;
   }
   table[data-variant=bordered] {
-    border: 1px solid var(--color-border-default, var(--color-light-3));
+    border: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   :where(table[data-variant=bordered] :is(th, td):not(:last-child)) {
-    border-inline-end: 1px solid var(--color-border-default, var(--color-light-3));
+    border-inline-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   :where(table[data-variant=striped] tbody tr:nth-of-type(odd)) {
     background-color: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
@@ -1887,8 +1899,8 @@
       column-gap: var(--space-3);
       padding-block: var(--space-3);
       padding-inline: var(--space-4);
-      border: 1px solid var(--color-border-default, var(--color-light-3));
-      border-radius: var(--radius-8);
+      border: var(--border-width) solid var(--color-border-default, var(--color-light-3));
+      border-radius: var(--item-radius);
     }
     :where([role=region][tabindex]) > table[data-stack] > tbody + tfoot {
       padding-block-start: 0;
@@ -1939,8 +1951,8 @@
 @layer alloy.components {
   .card {
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-12);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--surface-radius);
     padding: var(--space-5);
   }
   .card > :is(h1, h2, h3, h4, h5, h6),
@@ -1948,7 +1960,7 @@
     margin: 0;
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-primary);
   }
   .card > :is(h1, h2, h3, h4, h5, h6, header) {
@@ -1968,13 +1980,13 @@
     white-space: nowrap;
     block-size: 24px;
     padding-inline: var(--space-2);
-    border: 1px solid var(--tone-border);
-    border-radius: var(--radius-8);
+    border: var(--border-width) solid var(--tone-border);
+    border-radius: var(--item-radius);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
   .badge:not([data-tone]) {
     --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
@@ -2001,7 +2013,7 @@
     color: var(--color-on-primary, oklch(100% 0 0deg));
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
   }
   .avatar[data-size=sm] {
     inline-size: 32px;
@@ -2029,8 +2041,8 @@
     gap: var(--space-3);
     padding-block: var(--space-3);
     padding-inline: var(--space-5);
-    border: 1px solid var(--tone-border);
-    border-radius: var(--radius-12);
+    border: var(--border-width) solid var(--tone-border);
+    border-radius: var(--surface-radius);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
   }
@@ -2048,7 +2060,7 @@
     line-height: var(--line-height-body-2);
   }
   .callout :is(b, strong) {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
   }
   .callout :where(button, a, span, label)[data-variant=secondary] {
     color: var(--tone-fg);
@@ -2068,8 +2080,8 @@
   }
   dl.stats > div {
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-12);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--surface-radius);
     padding: var(--space-4);
   }
   @media (width >= 577px) {
@@ -2086,8 +2098,8 @@
     display: block flow;
     margin-block-start: var(--space-1);
     font-size: var(--font-size-h5);
-    line-height: 24px;
-    font-weight: 700;
+    line-height: var(--line-height-body-1);
+    font-weight: var(--font-weight-bold);
   }
   @media (width >= 577px) {
     dl.stats dd > data {
@@ -2105,7 +2117,7 @@
     margin-inline-end: var(--space-1);
   }
   dl.stats dd > small[data-tone] {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 }
 @layer alloy.components {

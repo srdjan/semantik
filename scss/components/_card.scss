@@ -4,8 +4,8 @@
 @layer alloy.components {
   .card {
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-12);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--surface-radius);
     padding: var(--space-5);
 
     // The title: 16px on 24px, weight 700, as the 1.x card heading.
@@ -14,7 +14,7 @@
       margin: 0;
       font-size: var(--font-size-body-1);
       line-height: var(--line-height-body-1);
-      font-weight: 700;
+      font-weight: var(--font-weight-bold);
       color: var(--color-text-primary);
     }
     > :is(h1, h2, h3, h4, h5, h6, header) {

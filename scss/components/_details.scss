@@ -12,7 +12,7 @@
     list-style: none;
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
 
     &::-webkit-details-marker {
@@ -38,7 +38,7 @@
       }
       @media (prefers-reduced-motion: no-preference) {
         &::after {
-          transition: transform 0.2s ease;
+          transition: transform var(--duration-2) ease;
         }
       }
       // Forced colours replace the author's colours, and a background-colour
@@ -66,14 +66,14 @@
   }
   details[name]:has(+ details[name]) {
     border-color: var(--color-border-subtle);
-    border-block-end: 1px solid var(--color-border-subtle);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
   }
 
   // A box: a details with no name. The fold of a table row (data-fold) has
   // no box.
   details:not([name], [data-fold]) {
-    border: 1px solid var(--color-border-subtle);
-    border-radius: 8px;
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--item-radius);
 
     > summary {
       padding: var(--space-3);

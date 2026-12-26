@@ -1,0 +1,121 @@
+// The design tokens are a contract with an adopter: a token that page CSS sets
+// on :root changes the named element. Each value here differs from the default.
+import { test } from '@playwright/test';
+import { blockRemote, expect, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+
+// Motion on: some transitions exist only with the consent of the visitor.
+test.use({ ...pageOptions, reducedMotion: 'no-preference' });
+
+const corner = 'border-top-left-radius';
+const shadow = 'rgb(1, 2, 3) 1px 2px 3px 0px';
+
+// [token, value, selector, property, expected]
+const groups = [
+  {
+    page: 'controls',
+    rows: [
+      ['--font-weight-regular', '300', '#email', 'font-weight', '300'],
+      ['--font-weight-semibold', '200', 'input[type="submit"]', 'font-weight', '200'],
+      ['--border-width', '3px', '#email', 'border-top-width', '3px'],
+      ['--control-radius', '7px', '#email', corner, '7px'],
+      ['--button-radius', '9px', 'input[type="submit"]', corner, '9px'],
+      ['--duration-1', '1s', '#email', 'transition-duration', '1s, 1s'],
+      ['--duration-4', '4s', '#notify', 'transition-duration', '4s'],
+      ['--font-size-body-1', '19px', 'input[type="submit"]', 'font-size', '19px'],
+      ['--font-size-body-1', '19px', '#email', 'font-size', '19px'],
+      ['--line-height-body-1', '31px', '#email', 'line-height', '31px'],
+      ['--font-size-body-2', '17px', '#buttons button[data-size="sm"]', 'font-size', '17px'],
+      ['--font-family-base', 'serif', 'body', 'font-family', 'serif'],
+      ['--font-family-heading', 'monospace', 'h1', 'font-family', 'monospace'],
+    ],
+  },
+  {
+    page: 'data',
+    rows: [
+      ['--font-weight-medium', '200', '.badge', 'font-weight', '200'],
+      ['--font-weight-bold', '200', '.stats data', 'font-weight', '200'],
+      ['--surface-radius', '3px', '.stats > div', corner, '3px'],
+      ['--surface-radius', '3px', '.callout', corner, '3px'],
+      ['--surface-radius', '3px', '.tabs', corner, '3px'],
+      ['--surface-radius', '3px', 'section.card', corner, '3px'],
+      ['--item-radius', '3px', '.badge', corner, '3px'],
+      ['--border-width', '3px', 'section.card', 'border-top-width', '3px'],
+      ['--space-5', '7px', 'section.card', 'padding-top', '7px'],
+    ],
+  },
+  {
+    page: 'data',
+    width: 375,
+    rows: [['--item-radius', '3px', '#invoices tbody > tr', corner, '3px']],
+  },
+  {
+    page: 'disclosure',
+    rows: [['--item-radius', '3px', '#open-details', corner, '3px']],
+  },
+  {
+    page: 'overlays',
+    rows: [
+      ['--surface-radius', '3px', '#new-invoice', corner, '3px'],
+      ['--surface-radius', '3px', '#account', corner, '3px'],
+      ['--surface-radius', '3px', '#sent', corner, '3px'],
+      ['--item-radius', '3px', '#account li > a', corner, '3px'],
+      ['--item-radius', '3px', '#nav li > a', corner, '3px'],
+      ['--item-radius', '3px', 'header button[aria-label="Account"]', corner, '3px'],
+      ['--color-overlay', 'rgb(1, 2, 3)', '#new-invoice::backdrop', 'background-color', 'rgb(1, 2, 3)'],
+      ['--duration-2', '2s', '#new-invoice', 'transition-duration', '2s, 2s, 2s, 2s'],
+      ['--shadow-2', shadow, '#tips button::after', 'box-shadow', shadow],
+      ['--shadow-3', shadow, '#account', 'box-shadow', shadow],
+      ['--shadow-4', shadow, '#new-invoice', 'box-shadow', shadow],
+    ],
+  },
+  {
+    page: 'overlays',
+    width: 375,
+    rows: [
+      ['--color-overlay', 'rgb(1, 2, 3)', '#nav::backdrop', 'background-color', 'rgb(1, 2, 3)'],
+      ['--color-overlay', 'rgb(1, 2, 3)', '#account::backdrop', 'background-color', 'rgb(1, 2, 3)'],
+      ['--duration-3', '3s', '#nav', 'transition-duration', '3s, 3s, 3s'],
+    ],
+  },
+];
+
+// The computed value of an element or of its pseudo-element. A backdrop exists
+// only while its element is open.
+const computed = (page, selector, property) =>
+  page.evaluate(
+    ({ selector, property }) => {
+      const [css, pseudo] = selector.split('::');
+      return getComputedStyle(document.querySelector(css), pseudo ? `::${pseudo}` : null).getPropertyValue(property);
+    },
+    { selector, property },
+  );
+const openHost = (page, selector) =>
+  page.evaluate((css) => {
+    const host = document.querySelector(css);
+    if (host.showModal) host.showModal();
+    else host.showPopover();
+  }, selector);
+
+for (const { page: name, width, rows } of groups) {
+  for (const [token, value, selector, property, expected] of rows) {
+    test(`${token} changes ${property} of ${selector} on ${name}`, async ({ page }) => {
+      if (width) await page.setViewportSize({ width, height: 900 });
+      await blockRemote(page);
+      // Not openPage: it turns transitions off.
+      await page.goto(pageUrl(name));
+      await injectStyle(page, `:root { ${token}: ${value}; }`);
+      if (selector.endsWith('::backdrop')) await openHost(page, selector.replace('::backdrop', ''));
+      await expect.poll(() => computed(page, selector, property)).toBe(expected);
+    });
+  }
+}
+
+test('with a 3px border a one-line button, field and chip keep their heights', async ({ page }) => {
+  await blockRemote(page);
+  await openPage(page, pageUrl('controls'));
+  await injectStyle(page, ':root { --border-width: 3px; }');
+  await expect(page.locator('input[type="submit"]')).toHaveCSS('height', '40px');
+  await expect(page.locator('#email')).toHaveCSS('height', '40px');
+  await expect(page.locator('#float-name')).toHaveCSS('height', '56px');
+  await expect(page.locator('#chip-plain')).toHaveCSS('height', '32px');
+});

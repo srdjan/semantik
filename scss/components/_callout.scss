@@ -9,8 +9,8 @@
     gap: var(--space-3);
     padding-block: var(--space-3);
     padding-inline: var(--space-5);
-    border: 1px solid var(--tone-border);
-    border-radius: var(--radius-12);
+    border: var(--border-width) solid var(--tone-border);
+    border-radius: var(--surface-radius);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
 
@@ -31,7 +31,7 @@
       line-height: var(--line-height-body-2);
     }
     :is(b, strong) {
-      font-weight: 700;
+      font-weight: var(--font-weight-bold);
     }
     :where(button, a, span, label)[data-variant="secondary"] {
       color: var(--tone-fg);

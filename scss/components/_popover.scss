@@ -15,13 +15,13 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
     padding: 0;
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-12);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--surface-radius);
     box-shadow: var(--shadow-3);
     overflow-y: auto;
     // The panel fades. With motion it also moves a few pixels, as the 1.x menu.
     // allow-discrete keeps the panel on screen until the close has played.
-    transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+    transition: opacity var(--duration-1) ease, transform var(--duration-1) ease, display var(--duration-1) allow-discrete, overlay var(--duration-1) allow-discrete;
 
     &:not(:popover-open) {
       opacity: 0;
@@ -42,7 +42,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       max-block-size: 70vb;
 
       &::backdrop {
-        background-color: oklch(0% 0 0deg / 40%);
+        background-color: var(--color-overlay);
       }
     }
     @media (width < 769px) and (prefers-reduced-motion: no-preference) {
@@ -102,10 +102,10 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       gap: var(--space-3);
       padding-block: var(--space-2);
       padding-inline: var(--space-3);
-      border-radius: var(--radius-8);
+      border-radius: var(--item-radius);
       font-size: var(--font-size-body-2);
       line-height: var(--line-height-body-2);
-      font-weight: 400;
+      font-weight: var(--font-weight-regular);
       color: var(--color-text-primary);
 
       > .material-icons {
@@ -124,7 +124,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       }
       // The current item, as the checked tab.
       &[aria-current]:not([aria-current="false"]) {
-        font-weight: 600;
+        font-weight: var(--font-weight-semibold);
         color: var(--ink-primary-1, var(--color-primary-1));
         > .material-icons {
           color: inherit;

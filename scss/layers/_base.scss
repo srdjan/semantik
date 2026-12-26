@@ -82,7 +82,7 @@
 
   // Horizontal rules
   hr {
-    border-block-start: 1px solid var(--color-border-default, var(--color-light-3));
+    border-block-start: var(--border-width) solid var(--color-border-default, var(--color-light-3));
     border-block-end-style: none;
     box-sizing: content-box;
     block-size: 0;
@@ -110,7 +110,7 @@
     line-height: var(--line-height-body-3);
   }
   b, strong {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   time, data {
     white-space: nowrap;

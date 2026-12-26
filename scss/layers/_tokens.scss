@@ -29,6 +29,21 @@
     --radius-16: 16px;
     --radius-20: 20px;
 
+    // Shape by role: the corner of a surface that holds content, the corner of
+    // an item in a surface, and the width of a border.
+    --surface-radius: var(--radius-12);
+    --item-radius: var(--radius-8);
+    --border-width: 1px;
+
+    // The veil behind a dialog, a drawer and a panel on a narrow screen.
+    --color-overlay: oklch(0% 0 0deg / 40%);
+
+    // Motion: the time of a transition, from the shortest.
+    --duration-1: 0.15s;
+    --duration-2: 0.2s;
+    --duration-3: 0.25s;
+    --duration-4: 0.3s;
+
     // Shadow: the 1.x classes shadow-N.
     --shadow-1: 1px 1px 4px oklch(79.32% 0.0307 271deg / 20%);
     --shadow-2: 3px 3px 8px oklch(79.32% 0.0307 271deg / 40%);
@@ -57,6 +72,12 @@
     --line-height-body-3: 16px;
     --font-size-body-4: 10px;
     --line-height-body-4: 16px;
+
+    // Font weight.
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
 
     // Component tokens that 1.x defines on :root. The dark themes swap them.
     // The arrow on a <select>; a calendar on a date field and a clock on a

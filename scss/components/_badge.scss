@@ -8,13 +8,13 @@
     white-space: nowrap;
     block-size: 24px;
     padding-inline: var(--space-2);
-    border: 1px solid var(--tone-border);
-    border-radius: var(--radius-8);
+    border: var(--border-width) solid var(--tone-border);
+    border-radius: var(--item-radius);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
 
     // The values of data-tone="neutral" (_tokens.scss).
     &:not([data-tone]) {

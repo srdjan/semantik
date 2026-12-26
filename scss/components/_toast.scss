@@ -12,7 +12,7 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
     padding-block: var(--space-3);
     padding-inline: var(--space-4);
     border: 0;
-    border-radius: var(--radius-12);
+    border-radius: var(--surface-radius);
     box-shadow: var(--shadow-3);
     color: var(--color-text-inverse);
     background-color: var(--color-bg-inverse);
@@ -24,7 +24,7 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
     margin: var(--space-6);
     max-inline-size: calc(100vi - 48px);
     // It fades in. With motion it also grows, which reads the same from any edge.
-    transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    transition: opacity var(--duration-2) ease, transform var(--duration-2) ease, display var(--duration-2) allow-discrete, overlay var(--duration-2) allow-discrete;
 
     &:not(:popover-open) {
       opacity: 0;

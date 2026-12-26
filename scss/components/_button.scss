@@ -36,7 +36,7 @@ $base: "#{$els}, #{$inputs}";
     // out from --control-h, so a one-line button is exactly that tall and a
     // button next to a field sits flush with it.
     --control-h: 40px;
-    --control-lh: 24px;
+    --control-lh: var(--line-height-body-1);
     // A row, centred both ways, so an icon beside the label sits on its middle.
     display: inline flex;
     align-items: center;
@@ -49,14 +49,14 @@ $base: "#{$els}, #{$inputs}";
 
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
+    border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--button-radius, var(--control-radius, 4px));
-    padding-block: calc((var(--control-h) - var(--control-lh) - 2px) / 2);
+    padding-block: calc((var(--control-h) - var(--control-lh) - 2 * var(--border-width)) / 2);
     padding-inline: 16px;
-    font-size: 16px;
+    font-size: var(--font-size-body-1);
     line-height: var(--control-lh);
     // Semi-bold: firm enough to read as a button, calm enough for a row of them.
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   // A strut one text line tall, so a button that holds only an icon is as tall
@@ -159,8 +159,8 @@ $base: "#{$els}, #{$inputs}";
     // to action.
     &[data-size="sm"] {
       --control-h: 32px;
-      --control-lh: 20px;
-      font-size: 14px;
+      --control-lh: var(--line-height-body-2);
+      font-size: var(--font-size-body-2);
       padding-inline: var(--space-3);
     }
     &[data-size="lg"] {
@@ -177,7 +177,7 @@ $base: "#{$els}, #{$inputs}";
       inline-size: max-content;
       block-size: var(--control-h);
       padding: 0;
-      border-radius: var(--radius-8);
+      border-radius: var(--item-radius);
     }
 
     // The icon rules select the icon itself, not through :has(): a :has()
