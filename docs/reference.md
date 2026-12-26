@@ -284,6 +284,32 @@ the label is 44px tall or more.
 
 The class `.choices` goes on a `fieldset`. It shows radio options as chips.
 
+An invalid checkbox or switch takes `aria-invalid="true"` itself. A set of
+radios takes `role="radiogroup"` and `aria-invalid="true"` on its `fieldset`,
+also with the class `.choices`. ARIA 1.2 does not permit `aria-invalid` on a
+radio. Link the error note with `aria-describedby`. The same look appears after
+the visitor leaves a `required` control empty and the browser rejects it.
+
+```html
+<form class="stack">
+  <div>
+    <label><input type="checkbox" name="accept" aria-invalid="true"
+      aria-describedby="accept-error"> I accept the terms</label>
+    <p id="accept-error"
+      data-tone="danger">Accept the terms to continue</p>
+  </div>
+  <div>
+    <fieldset class="choices" role="radiogroup" aria-invalid="true"
+      aria-describedby="plan-error">
+      <legend>Plan</legend>
+      <label><input type="radio" name="plan" value="monthly">Monthly</label>
+      <label><input type="radio" name="plan" value="yearly">Yearly</label>
+    </fieldset>
+    <p id="plan-error" data-tone="danger">Choose a plan</p>
+  </div>
+</form>
+```
+
 ## Disclosure
 
 ### Accordion

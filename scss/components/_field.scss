@@ -234,7 +234,9 @@ $fields: "#{$text-input}, select, textarea";
   // The note under a field, for an error or a hint: 14px on 20px, 4px under
   // the control. An error takes its colour from data-tone="danger". Link the
   // note to the field with aria-describedby, so a screen reader reads it too.
-  form :is(#{$text-input}, select, textarea) + :is(p, small) {
+  // An error note after a checkbox, a radio or a fieldset looks the same.
+  form :is(#{$text-input}, select, textarea) + :is(p, small),
+  form :is(label:has(input:is([type="checkbox"], [type="radio"])), fieldset) + :is(p, small)[data-tone="danger"] {
     display: block flow;
     margin-block-start: var(--space-1);
     font-size: var(--font-size-body-2);

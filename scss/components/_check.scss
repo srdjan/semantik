@@ -70,6 +70,14 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     --check-mark: var(--color-primary-1);
   }
 
+  // Invalid: aria-invalid="true" on a checkbox or a switch, or on the
+  // role="radiogroup" of a set of radios, or :user-invalid. The ring shows on
+  // a filled box and on a switch with no border.
+  #{$box}:is([type="checkbox"][aria-invalid="true"], [role="radiogroup"][aria-invalid="true"] [type="radio"], :user-invalid):not(:disabled, [aria-disabled="true"]) {
+    --check-border: var(--color-border-invalid);
+    box-shadow: 0 0 0 1px var(--color-border-invalid);
+  }
+
   // Disabled: a sunken box that says "you can't use this". A box that is
   // checked keeps its fill, under a veil.
   #{$box}:is(:disabled, [aria-disabled="true"]) {
@@ -163,6 +171,8 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       forced-color-adjust: none;
       --check-bg: Canvas;
       --check-border: CanvasText;
+      // The ring of an invalid box stays, in the system text colour.
+      --color-border-invalid: CanvasText;
 
       &#{$picked} {
         --check-bg: Highlight;

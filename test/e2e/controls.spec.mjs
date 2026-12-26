@@ -4,9 +4,9 @@
 // test/fixtures/2x/controls.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test } from '@playwright/test';
-import { renderedValue } from '../support/contrast.mjs';
+import { contrastRatio, parseColor, renderedValue } from '../support/contrast.mjs';
 import { decodePng } from '../support/png.mjs';
-import { applyThemeFile, blockRemote, dist, expect, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, expect, openPage, pageOptions, pageUrl, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -50,6 +50,102 @@ test('hover keeps the error border after native validation', async ({ page }) =>
   await field.fill('alex@example.com');
   await field.press('Tab');
   await expect(field).toHaveColor('border-top-color', 'rgb(95, 109, 129)');
+});
+
+// The colour of one pixel beside the left edge of an element, at half its height.
+async function pixelAt(locator, offset) {
+  await locator.scrollIntoViewIfNeeded();
+  const box = await locator.boundingBox();
+  const clip = { x: box.x + offset, y: box.y + box.height / 2, width: 1, height: 1 };
+  return decodePng(await locator.page().screenshot({ clip })).colorAt(0, 0);
+}
+
+// The expected colour if the pixel is near it, else the pixel. A round edge
+// blends a few steps of each channel.
+const near = (pixel, expected) => {
+  const [a, b] = [parseColor(pixel), parseColor(expected)];
+  return ['r', 'g', 'b'].every((channel) => Math.abs(a[channel] - b[channel]) <= 8) ? expected : pixel;
+};
+
+// A checkbox, a switch and a set of radios show an error as a field does. The
+// pixel just outside the box is the error edge, or the card without an error.
+const errorEdges = { light: 'rgb(217, 38, 68)', dark: 'rgb(242, 179, 190)', midnight: 'rgb(242, 179, 190)' };
+const invalidBoxes = ['#bad-box', '#bad-box-on', '#bad-switch', '#bad-switch-on', '#bad-radio-on', '#bad-radio'];
+const validBoxes = ['#bad-box-off', '#remember', '#subscribe', '#notify', '#alerts', '#size-small'];
+for (const [theme, href] of Object.entries(themes)) {
+  test(`${theme}: an invalid checkbox, switch or radio set has an error edge at 3:1`, async ({ page }) => {
+    await applyThemeFile(page, dist, href);
+    for (const id of invalidBoxes) {
+      const box = page.locator(id);
+      const edge = await pixelAt(box, -1);
+      expect([id, near(edge, errorEdges[theme])]).toEqual([id, errorEdges[theme]]);
+      expect(contrastRatio(edge, await pixelAt(box, -3)), id).toBeGreaterThanOrEqual(3);
+    }
+    for (const id of validBoxes) {
+      const box = page.locator(id);
+      const card = await pixelAt(box, -3);
+      expect([id, near(await pixelAt(box, -1), card)]).toEqual([id, card]);
+    }
+    const chip = page.locator('#bad-chip');
+    await expect(chip).toHaveColor('border-top-color', errorEdges[theme]);
+    expect(contrastRatio(errorEdges[theme], await pixelAt(chip, -3))).toBeGreaterThanOrEqual(3);
+    await chip.hover();
+    await expect(chip).toHaveColor('border-top-color', errorEdges[theme]);
+    // The picked option keeps its picked look.
+    const picked = page.locator('#bad-chip-picked');
+    const usual = page.locator('#chip-picked');
+    for (const property of ['border-top-color', 'box-shadow', 'font-weight']) {
+      expect(await picked.evaluate((el, name) => getComputedStyle(el).getPropertyValue(name), property))
+        .toBe(await usual.evaluate((el, name) => getComputedStyle(el).getPropertyValue(name), property));
+    }
+  });
+}
+
+test('keyboard focus draws its outline outside the error edge', async ({ page }) => {
+  for (const id of ['#bad-box', '#bad-switch', '#bad-radio-on']) {
+    const box = page.locator(id);
+    await box.focus();
+    await expect(box).toHaveCSS('outline-style', 'solid');
+    // Outline, gap, edge: three colours from the outside in.
+    const expected = ['rgb(54, 19, 134)', 'rgb(255, 255, 255)', errorEdges.light];
+    const seen = [await pixelAt(box, -3), await pixelAt(box, -2), await pixelAt(box, -1)];
+    expect([id, ...seen.map((pixel, i) => near(pixel, expected[i]))]).toEqual([id, ...expected]);
+  }
+});
+
+test('a required checkbox, switch and radio that the browser rejects take the error edge', async ({ page }) => {
+  const boxes = ['#need-box', '#need-switch', '#need-radio'];
+  const chip = page.locator('#need-chip');
+  const edges = async () => {
+    const colors = [];
+    for (const id of boxes) colors.push(await pixelAt(page.locator(id), -1));
+    return colors;
+  };
+  const all = async (expected) => (await edges()).map((pixel) => near(pixel, expected));
+  expect(await all('rgb(255, 255, 255)')).toEqual(boxes.map(() => 'rgb(255, 255, 255)'));
+  await expect(chip).toHaveColor('border-top-color', 'rgb(221, 227, 233)');
+
+  await page.getByRole('button', { name: 'Check answers' }).click();
+  await expect(chip).toHaveColor('border-top-color', errorEdges.light);
+  await page.locator('h2#invalid-title').click();
+  expect(await all(errorEdges.light)).toEqual(boxes.map(() => errorEdges.light));
+
+  await page.locator('#need-box').check();
+  await chip.click();
+  await page.locator('h2#invalid-title').click();
+  expect(await pixelAt(page.locator('#need-box'), -1)).toBe('rgb(255, 255, 255)');
+  await expect(chip).not.toHaveColor('border-top-color', errorEdges.light);
+});
+
+test('an error note after a choice has the size and the gap of a note after a field', async ({ page }) => {
+  const read = (id) => page.locator(id).evaluate((note) => {
+    const { fontSize, lineHeight } = getComputedStyle(note);
+    const gap = note.getBoundingClientRect().top - note.previousElementSibling.getBoundingClientRect().bottom;
+    return [fontSize, lineHeight, Math.round(gap)];
+  });
+  for (const id of ['#email-error', '#bad-box-error', '#bad-radios-error', '#bad-chips-error']) {
+    expect([id, ...await read(id)]).toEqual([id, '14px', '20px', 4]);
+  }
 });
 
 test('the icon of an icon-only button is 24px with no margin, and 20px in a small one', async ({ page }) => {
@@ -263,6 +359,10 @@ test.describe('with forced colours', () => {
     expect(await pseudoStyle(page, '#notify', '::before', 'background-color')).toBe(expected.switchOnKnob);
     await expect(page.locator('#alerts')).toHaveColor('background-color', expected.switchOffTrack);
     expect(await pseudoStyle(page, '#alerts', '::before', 'background-color')).toBe(expected.switchOffKnob);
+  });
+
+  test('an invalid checkbox takes a second edge in the system text colour', async ({ page }) => {
+    expect(await pixelAt(page.locator('#bad-box'), -1)).toBe(await pixelAt(page.locator('#remember'), 0));
   });
 
   test('a checked switch keeps its knob inside the 1px border of the track', async ({ page }) => {

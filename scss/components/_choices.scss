@@ -85,5 +85,11 @@
         --control-h: 40px;
       }
     }
+
+    // Invalid: each option takes the error edge, also under the mouse. The
+    // picked option keeps its picked look.
+    &:is([role="radiogroup"][aria-invalid="true"], :has(input:user-invalid)) > label:not(:has(input:is(:checked, :disabled, [aria-disabled="true"]))) {
+      border-color: var(--color-border-invalid);
+    }
   }
 }

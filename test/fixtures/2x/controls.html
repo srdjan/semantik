@@ -192,5 +192,50 @@
     </div>
   </form>
 </dialog>
+
+<!-- Invalid checkboxes, switches and radio sets, and their error notes. -->
+<section id="invalid" class="card" aria-labelledby="invalid-title">
+  <h2 id="invalid-title">Invalid choices</h2>
+  <form class="stack">
+    <div>
+      <label id="bad-box-label"><input id="bad-box" type="checkbox" aria-invalid="true" aria-describedby="bad-box-error"> Accept the terms</label>
+      <p id="bad-box-error" data-tone="danger">Accept the terms to continue</p>
+    </div>
+    <label><input id="bad-box-on" type="checkbox" checked aria-invalid="true"> Share my data</label>
+    <label><input id="bad-box-off" type="checkbox" disabled aria-invalid="true"> Closed option</label>
+    <label><input id="bad-switch" type="checkbox" role="switch" aria-invalid="true"> Weekly digest</label>
+    <label><input id="bad-switch-on" type="checkbox" role="switch" checked aria-invalid="true"> Daily digest</label>
+    <div>
+      <fieldset id="bad-radios" role="radiogroup" aria-invalid="true" aria-describedby="bad-radios-error">
+        <legend>Send by</legend>
+        <label><input id="bad-radio-on" type="radio" name="bad-send" value="post" checked> Post</label>
+        <label><input id="bad-radio" type="radio" name="bad-send" value="courier"> Courier</label>
+      </fieldset>
+      <p id="bad-radios-error" data-tone="danger">Post is closed this week</p>
+    </div>
+    <div>
+      <fieldset id="bad-chips" class="choices" role="radiogroup" aria-invalid="true" aria-describedby="bad-chips-error">
+        <legend>Billing plan</legend>
+        <label id="bad-chip-picked"><input type="radio" name="bad-plan" value="monthly" checked>Monthly</label>
+        <label id="bad-chip"><input type="radio" name="bad-plan" value="yearly">Yearly</label>
+      </fieldset>
+      <p id="bad-chips-error" data-tone="danger">The monthly plan is closed</p>
+    </div>
+  </form>
+  <form class="stack">
+    <label><input id="need-box" type="checkbox" required> Confirm the address</label>
+    <label><input id="need-switch" type="checkbox" role="switch" required> Keep me signed in</label>
+    <fieldset>
+      <legend>Reply by</legend>
+      <label><input id="need-radio" type="radio" name="need-reply" value="mail" required> Mail</label>
+    </fieldset>
+    <fieldset class="choices">
+      <legend>Delivery</legend>
+      <label id="need-chip"><input type="radio" name="need-delivery" value="slow" required>Slow</label>
+      <label><input type="radio" name="need-delivery" value="fast" required>Fast</label>
+    </fieldset>
+    <button type="submit">Check answers</button>
+  </form>
+</section>
 </body>
 </html>
