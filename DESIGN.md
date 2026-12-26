@@ -137,15 +137,15 @@ npm ci
 npm test
 npx playwright install
 npx playwright test
-test "v$(node -p "require('./package.json').version")" = "$(git describe --tags --exact-match)"
 ```
 
-The first four commands replace the Check workflow. The last command replaces the tag
-check of the Publish workflow. The `files`
-list in `package.json` selects the kit, Sass, CLI, public guides and example. The
-prepublish hook rebuilds CSS. Exploration and mutation tests are not in this list, so
-report any missing evidence. Leave publication to the owner, because a local version
-or tag alone cannot establish registry availability.
+These commands replace the Check workflow. The Publish workflow also compared the tag
+with the package version. If you tag a release, use `v` plus that version. The `files`
+list in `package.json` selects the kit, Sass, CLI, public guides and example.
+
+The prepublish hook rebuilds CSS. Exploration and mutation tests are not in this list,
+so report any missing evidence. Leave publication to the owner, because a local
+version or tag alone cannot establish registry availability.
 
 ## Changing a contract
 
