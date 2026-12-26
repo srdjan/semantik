@@ -1,0 +1,72 @@
+# Findings
+
+Findings from real work with this kit. An agent adds an entry when it uses the kit in a project and
+one of these is true:
+
+- The checker reported correct markup, or its message did not help.
+- The project needed page CSS for a part that the kit lacks.
+- A page passed the checker but failed for a user.
+
+Add the entry and commit only this file. Do not change the kit. The user approves each change by the
+number of the entry.
+
+## Entry format
+
+Each entry has a heading with the next number and a short title. These fields follow:
+
+- **Status:** `proposed`, `approved`, `declined`, or `released` with the version or commit.
+- **Seen:** the date, the project, and the kit commit. Add a line for each later project instead of a
+  new entry. Write `private project A` for a private repository, with one letter for each.
+- **Observed:** the smallest markup that shows the problem, and the result. Write a new example, and do
+  not copy project code.
+- **Expected:** what the kit should do.
+
+## Review
+
+A review happens on request. Propose a change when an entry has two projects, or when the user asks for
+it. An approved change follows "Changing a contract" in [DESIGN.md](../DESIGN.md). It starts with a
+failing public case.
+
+## Entries
+
+### 1. A control in the shell header is small on touch
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, the gotai skills, `1074a96`.
+- **Observed:** with `pointer: coarse`, a button is 48px high, and a button with `data-size="sm"` is
+  40px. In `.shell > header`, the two heights are 40px and 32px.
+- **Expected:** a decision. The gotai interface skill asks for 44px on touch. The kit can raise these
+  heights, or the reference can name the parts that are smaller.
+
+### 2. A toast stays closed after an HTMX swap
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, a test page with HTMX 4.0.2, `e310873`, in Chromium 159, Firefox 159 and
+  WebKit 27.2. The toast also stays closed at `1074a96` in Chromium 151.
+- **Observed:** a response adds this element to the page. It stays closed, because a manual popover
+  opens only from a button or a script.
+
+  ```html
+  <div id="sent" popover="manual" role="status"><p>Saved.</p></div>
+  ```
+
+- **Expected:** the reference says which part shows the result of a request without a page load. A
+  `.callout` inside a `role="status"` region of the first page works in the three browsers.
+
+### 3. The dialog trigger of the example has no popup hint
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, the gotai disclosure checker, `1074a96`.
+- **Observed:** the New invoice button of `example.html` has `command="show-modal"` and no
+  `aria-haspopup`. The accessibility tree of Chromium 159 then has no popup value for the button.
+- **Expected:** the example and the reference add `aria-haspopup="dialog"` to a button that opens a
+  dialog.
+
+### 4. Breadcrumbs and a skip link need page CSS
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, the gotai skills, `1074a96`.
+- **Observed:** the kit has no separator for a breadcrumb list and no link that shows only on focus. The
+  gotai recipes add page CSS for both.
+- **Expected:** a decision. Both occur on most application pages, so the kit can own them. The other
+  option is to keep them as page CSS.

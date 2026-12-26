@@ -17,6 +17,7 @@ For a page check, run `node bin/cli.mjs check example.html`.
 | Change a control, layout or theme | [Module map](#module-map) | [Focused browser case and full comparison](#verification) |
 | Change a diagnostic or install the reminder | [Checker](#checker) | `node --test test/check.test.mjs test/cli.test.mjs` |
 | Review a release | [Release](#release) | Run the local release commands. |
+| Record a problem from real use | [Findings](docs/findings.md) | `node --test test/docs.test.mjs` |
 | Resume design work | [Agent operation plan](docs/plans/agent-operation.md) | Use its work record and acceptance checks. |
 
 This file owns system boundaries. The [reference](docs/reference.md) defines public markup.
