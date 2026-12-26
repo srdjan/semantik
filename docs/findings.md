@@ -127,11 +127,12 @@ failing public case.
 
 ### 8. A strict content policy hides the images of the kit
 
-- **Status:** `proposed`
+- **Status:** `released` in `5abaaff`. The reference says that a page needs `img-src data:`. The styles
+  do not change.
 - **Seen:** 2026-12-26, private project A, `8a27d96`, in Chromium.
 - **Observed:** with `Content-Security-Policy: img-src 'self'`, this `details` has no arrow, because the
-  stylesheet holds the arrow as a `data:` image. The arrow of a `select` and the mark of a checkbox come
-  from the same kind of image. They are not tested with this policy.
+  stylesheet holds the arrow as a `data:` image. The arrow of a `select` and the check in a checkbox
+  disappear too, in Chromium, Firefox and WebKit.
 
   ```html
   <details>
