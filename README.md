@@ -43,8 +43,8 @@ open these pages by URL. The task rebuilds `dist/` when a file in `scss/` change
   <section class="card stack" aria-labelledby="settings-title">
     <h1 id="settings-title">Settings</h1>
     <p>Changes save when you press the button.</p>
-    <button type="button" data-variant="primary" commandfor="saved"
-      command="show-modal">Save</button>
+    <button type="button" data-variant="primary" aria-haspopup="dialog"
+      commandfor="saved" command="show-modal">Save</button>
   </section>
 </main>
 

@@ -607,17 +607,18 @@ device without hover, the part stays visible.
 ### Dialog
 
 A modal is a `dialog`. A button opens it with `commandfor` and
-`command="show-modal"`, and closes it with `command="close"`. A dialog holds a
-`header`, one body element and a `footer`, inside a `section`. The value
-`data-placement="end"` makes the dialog a side panel.
+`command="show-modal"`, and closes it with `command="close"`. Give the button that
+opens it `aria-haspopup="dialog"`, so that a screen reader can say that a
+dialog opens. A dialog holds a `header`, one body element and a `footer`, inside a
+`section`. The value `data-placement="end"` makes the dialog a side panel.
 
 Dialog command buttons need Chrome or Edge 135, Firefox 144, or Safari 26.2.
 If a project supports earlier versions, it needs another way to open and close
 the dialog. A link to a server-rendered form page is a script-free option.
 
 ```html
-<button type="button" data-variant="primary" commandfor="new-invoice"
-  command="show-modal">New invoice</button>
+<button type="button" data-variant="primary" aria-haspopup="dialog"
+  commandfor="new-invoice" command="show-modal">New invoice</button>
 <dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
   <form method="post" action="/invoices">
     <section>
