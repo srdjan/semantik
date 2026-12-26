@@ -16,7 +16,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs --check && node --test \"test/**/*.test.mjs\"",
+    "test": "node build.mjs --check && stylelint \"scss/**/*.scss\" && node --test \"test/**/*.test.mjs\"",
     "test:e2e": "node build.mjs && playwright test",
     "test:explore": "node build.mjs && fixtures=$(node -p \"require('node:url').pathToFileURL('test/fixtures/2x').href\") && for spec in test/explore/*.mjs; do for width in 375 1280; do bombadil browser test \"$fixtures/$(basename \"$spec\" .mjs).html\" \"$spec\" --headless --width \"$width\" --height 900 --time-limit 60s --exit-on-violation || exit $?; done; done",
     "test:mutation": "stryker run",
@@ -47,6 +47,9 @@
     "@antithesishq/bombadil": "0.8.0",
     "@playwright/test": "1.65.1",
     "@stryker-mutator/core": "10.1.1",
-    "sass": "1.77.6"
+    "postcss-scss": "4.0.9",
+    "sass": "1.77.6",
+    "stylelint": "18.3.0",
+    "stylelint-config-modern": "2.0.1"
   }
 }

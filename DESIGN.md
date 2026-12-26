@@ -39,6 +39,13 @@ limits overflow. The [theme entries](scss/themes) share dark extras and override
 [build.mjs](build.mjs) compiles the kit and both themes into readable and minified files under
 `dist/`. Change the Sass inputs. Keep all affected outputs with them.
 
+The Sass source follows the rules of [moderncss.ai](https://moderncss.ai/) that the
+[browser floor](README.md#browsers) permits: flow-relative properties, two-value `display`,
+`oklch()` colours, nested rules, and motion only inside `prefers-reduced-motion: no-preference`.
+The [lint config](stylelint.config.mjs) checks the first three. The
+[rules plan](docs/plans/2026-12-26-1130-modern-css-rules-plan.md) records each rule that does
+not apply and the reason.
+
 For example, `button` means `scss/components/_button.scss`.
 A layer name such as `layers/base` means `scss/layers/_base.scss`.
 The last column lists related specs in [test/e2e](test/e2e). Append `.spec.mjs` to each name.
@@ -88,7 +95,8 @@ a package command. In a clone, use the direct command above.
 
 First stop your Sass watcher. Then run `unset ALLOY_WRITE_BASELINE`.
 For a CSS comparison alone, run `node build.mjs --check`.
-Success is silent. `npm test` performs that comparison before the Node suite.
+Success is silent. `npm test` performs that comparison, then lints the Sass, then runs
+the Node suite. For a lint finding, `npx stylelint "scss/**/*.scss" --fix` corrects most forms.
 If it names a differing path, check the Sass inputs and the local diff. For an intended
 change, run `npm run build` once. Expect `built dist/`. Inspect `git diff -- dist`.
 Repeat `npm test`. If a Node test fails, rerun its file alone. For example, use
