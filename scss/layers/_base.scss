@@ -26,6 +26,7 @@
   // fixed, as in 1.x. The lines of a heading are about equally long.
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-bold);
     text-wrap: balance;
   }
   h1 {

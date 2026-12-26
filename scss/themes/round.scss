@@ -1,0 +1,12 @@
+// themes/round.scss -> dist/themes/round.css
+// The round preset: round buttons and fields, and soft corners on cards and
+// panels. It sets tokens only, so it works with each colour theme.
+//   <link rel="stylesheet" href="dist/themes/round.css">
+
+@layer alloy.tokens {
+  :root {
+    --control-radius: 999px;
+    --surface-radius: var(--radius-20);
+    --item-radius: var(--radius-12);
+  }
+}

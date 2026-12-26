@@ -7,6 +7,8 @@ const files = {
   'themes/dark': 'scss/themes/dark.scss',
   'themes/midnight': 'scss/themes/midnight.scss',
   'themes/palette': 'scss/themes/palette.scss',
+  'themes/compact': 'scss/themes/compact.scss',
+  'themes/round': 'scss/themes/round.scss',
 };
 
 const check = process.argv.includes('--check');

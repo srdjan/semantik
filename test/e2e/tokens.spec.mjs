@@ -1,17 +1,49 @@
 // The design tokens are a contract with an adopter: a token that page CSS sets
 // on :root changes the named element. Each value here differs from the default.
 import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { findOverflow } from '../support/overflow.mjs';
-import { blockRemote, exampleUrl, expect, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+import { blockRemote, dist, exampleUrl, expect, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 // Motion on: some transitions exist only with the consent of the visitor.
 test.use({ ...pageOptions, reducedMotion: 'no-preference' });
 
 const corner = 'border-top-left-radius';
 const shadow = 'rgb(1, 2, 3) 1px 2px 3px 0px';
+const ink = 'rgb(1, 2, 3)';
 
 // [token, value, selector, property, expected]
 const groups = [
+  {
+    page: 'controls',
+    rows: [
+      ['--color-bg-base', ink, 'body', 'background-color', ink],
+      ['--color-text-primary', ink, 'body', 'color', ink],
+      ['--color-border-strong', ink, '#rw-text', 'border-top-color', ink],
+      ['--color-border-invalid', ink, '#email', 'border-top-color', ink],
+      ['--font-weight-bold', '200', 'h2', 'font-weight', '200'],
+      ['--color-primary-1', ink, 'button[data-variant="primary"]', 'background-color', ink],
+      ['--color-on-primary', ink, 'button[data-variant="primary"]', 'color', ink],
+      ['--field-bg', ink, '#rw-text', 'background-color', ink],
+      ['--field-text', ink, '#rw-text', 'color', ink],
+      ['--field-border', ink, '#rw-text', 'border-top-color', ink],
+      ['--field-placeholder', ink, '#item::placeholder', 'color', ink],
+      ['--switch-off', ink, '#alerts', 'background-color', ink],
+      ['--switch-off-knob', ink, '#alerts::before', 'background-color', ink],
+      ['--choice-picked', ink, '#chip-picked', 'border-top-color', ink],
+      ['--dialog-width', '300px', '#new-invoice', 'width', 'min(300px, 90%)'],
+    ],
+  },
+  {
+    page: 'data',
+    rows: [
+      ['--color-bg-raised', ink, 'section.card', 'background-color', ink],
+      ['--color-border-subtle', ink, 'section.card', 'border-top-color', ink],
+      ['--font-weight-bold', '200', '#invoices th', 'font-weight', '200'],
+      ['--color-text-muted', ink, '#invoices thead tr', 'color', ink],
+      ['--skeleton-color', ink, '#sk-whole', 'background-color', ink],
+    ],
+  },
   {
     page: 'controls',
     rows: [
@@ -146,6 +178,15 @@ for (const [token, size] of [
   });
 }
 
+test('a token on one element changes only that element and its content', async ({ page }) => {
+  await blockRemote(page);
+  await openPage(page, pageUrl('controls'));
+  await injectStyle(page, '#new-invoice { --control-height: 70px; }');
+  await page.evaluate(() => document.querySelector('#new-invoice').showModal());
+  await expect(page.locator('#item')).toHaveCSS('height', '70px');
+  await expect(page.locator('#rw-text')).toHaveCSS('height', '40px');
+});
+
 test.describe('with a coarse pointer', () => {
   test.use({ hasTouch: true });
 
@@ -182,3 +223,40 @@ test('at a 200% font size the example page has no cut text at 1280px', async ({ 
   await openAtDoubleSize(page, exampleUrl);
   expect(await findOverflow(page)).toEqual({ overflows: [], sideways: 0 });
 });
+
+// A preset sets tokens only. The page keeps each text in its box.
+const preset = (name) => readFileSync(`${dist}themes/${name}.css`, 'utf8');
+
+for (const width of [375, 1280]) {
+  for (const name of ['compact', 'round']) {
+    test(`with the ${name} preset the example page has no cut text at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await blockRemote(page);
+      await openPage(page, exampleUrl);
+      await injectStyle(page, preset(name));
+      expect(await findOverflow(page)).toEqual({ overflows: [], sideways: 0 });
+    });
+  }
+}
+
+test('the round preset rounds a button and a card', async ({ page }) => {
+  await blockRemote(page);
+  await openPage(page, pageUrl('controls'));
+  await injectStyle(page, preset('round'));
+  await expect(page.locator('input[type="submit"]')).toHaveCSS(corner, '999px');
+  await expect(page.locator('#invalid')).toHaveCSS(corner, '20px');
+});
+
+for (const [pointer, hasTouch, height] of [['mouse', false, '32px'], ['touch screen', true, '44px']]) {
+  test.describe(`with a ${pointer}`, () => {
+    test.use({ hasTouch });
+
+    test(`the compact preset gives a control a height of ${height}`, async ({ page }) => {
+      await blockRemote(page);
+      await openPage(page, pageUrl('controls'));
+      await injectStyle(page, preset('compact'));
+      await expect(page.locator('input[type="submit"]')).toHaveCSS('height', height);
+      await expect(page.locator('#rw-text')).toHaveCSS('height', height);
+    });
+  });
+}

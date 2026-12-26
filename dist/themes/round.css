@@ -1,0 +1,7 @@
+@layer alloy.tokens {
+  :root {
+    --control-radius: 999px;
+    --surface-radius: var(--radius-20);
+    --item-radius: var(--radius-12);
+  }
+}

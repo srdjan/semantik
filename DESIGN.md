@@ -37,7 +37,8 @@ utilities enforce visibility. Some component files also emit utility rules.
 
 [Variables](scss/_variable.scss) supply the light theme and the mixes for dark surfaces. [Text wrapping](scss/_mixin.scss)
 limits overflow. Each dark [theme entry](scss/themes) holds its own values, shares the dark extras and overrides tokens
-after the kit. The palette entry adds hues that the kit does not read.
+after the kit. The palette entry adds hues that the kit does not read. The compact and round entries set role tokens only.
+Components read a role token, for example `--surface-radius`, for a value that they share.
 [build.mjs](build.mjs) compiles the kit and each theme entry into readable and minified files under
 `dist/`. Change the Sass inputs. Keep all affected outputs with them.
 

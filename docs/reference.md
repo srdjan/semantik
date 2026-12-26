@@ -21,9 +21,8 @@ and overrides the kit icon sizes.
   media="(prefers-color-scheme: dark)">
 ```
 
-The files are `dist/alloy.css`, `dist/themes/dark.css`,
-`dist/themes/midnight.css` and `dist/themes/palette.css`. Each file has a minified copy with the extension
-`.min.css`. Omit the `media` attribute to make the page always dark. An icon is
+The files are `dist/alloy.css` and the optional files in `dist/themes/`. Each file
+has a minified copy with the extension `.min.css`. Omit the `media` attribute to make the page always dark. An icon is
 an `i` element with the class `.material-icons` and `aria-hidden="true"`.
 The kit gives each icon a 1em square box that clips its content. Without the
 icon font, the name of the icon stays in that box.
@@ -123,12 +122,127 @@ The spacing scale has nine steps. Use these tokens in page CSS and in `--gap`.
 | ----- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
 | Value | 0           | 4px         | 8px         | 12px        | 16px        | 20px        | 24px        | 32px        | 40px        |
 
-The other scales are `--radius-0`, `--radius-4`, `--radius-8`, `--radius-12`,
-`--radius-16` and `--radius-20`. Shadows are `--shadow-1` to `--shadow-4`. Font
-sizes are `--font-size-h1` to `--font-size-h6` and `--font-size-body-1` to
-`--font-size-body-4`. Each size has a matching line height token, for example
-`--line-height-body-2`. A tone sets `--tone-bg`, `--tone-fg` and
-`--tone-border`.
+Three more scales are for page CSS: `--radius-0`, `--radius-4`, `--radius-8`,
+`--radius-12`, `--radius-16` and `--radius-20`, the shadow `--shadow-1`, and the
+10px text `--font-size-body-4`.
+
+### Tokens by group
+
+Set a token on `:root` to change the whole page. Set it on one element to change
+that element and its content. A rule without a layer wins over the kit, also when
+its file comes first.
+
+```css
+/* my-tokens.css */
+:root {
+  --surface-radius: 4px;
+  --font-weight-semibold: 500;
+}
+.toolbar {
+  --control-height: 2rem; /* lower buttons and fields in the toolbar only */
+}
+```
+
+Colour:
+
+| Token | Sets |
+| ----- | ---- |
+| `--color-bg-base` | the page |
+| `--color-bg-surface` | hover fills |
+| `--color-bg-raised` | cards, buttons, fields and panels |
+| `--color-bg-sunken` | wells, the header search and disabled fields |
+| `--color-bg-inverse`, `--color-text-inverse` | a toast and its text |
+| `--color-text-primary`, `--color-text-secondary`, `--color-text-muted` | text, in three strengths |
+| `--color-border-subtle` | the edges of cards and buttons, and dividers |
+| `--color-border-strong` | the edges of fields and checkboxes |
+| `--color-border-default` | table lines and `hr` |
+| `--color-border-invalid` | the edge of an invalid control |
+| `--color-primary-1`, `--color-on-primary` | a brand fill, and the text on it. Set the brand with the `--brand-*` tokens |
+| `--color-link`, `--color-link-hover` | links |
+| `--color-focus-ring` | the keyboard focus ring |
+| `--color-overlay` | the veil behind a dialog, a drawer and a panel on a phone |
+| `--skeleton-color` | the bars of a loading region |
+
+A tone has three tokens: `--tone-bg`, `--tone-fg` and `--tone-border`. To change
+a tone, set them on `[data-tone="info"]` and the other tones.
+
+Type:
+
+| Token | Default | Sets |
+| ----- | ------- | ---- |
+| `--font-family-base`, `--font-family-heading` | Plus Jakarta Sans | text and headings |
+| `--font-size-h1` to `--font-size-h6` | 40, 32, 28, 24, 20 and 18px | headings, each with a `--line-height-*` token |
+| `--font-size-body-1`, `--line-height-body-1` | 16px on 24px | body text, buttons and fields |
+| `--font-size-body-2`, `--line-height-body-2` | 14px on 20px | tables, menus, notes and small controls |
+| `--font-size-body-3`, `--line-height-body-3` | 12px on 16px | labels above a field, table heads and tooltips |
+| `--font-weight-regular` | 400 | fields and menu items |
+| `--font-weight-medium` | 500 | badges, tab counts and tooltips |
+| `--font-weight-semibold` | 600 | buttons, labels, tabs, summaries and `strong` |
+| `--font-weight-bold` | 700 | headings, table heads, avatars and figures |
+
+Shape and elevation:
+
+| Token | Default | Sets |
+| ----- | ------- | ---- |
+| `--control-radius` | not set: 4px | the corners of fields, buttons and chips |
+| `--button-radius` | not set: `--control-radius` | the corners of buttons only |
+| `--surface-radius` | 12px | cards, callouts, dialogs, panels and toasts |
+| `--item-radius` | 8px | badges, menu items, accordion rows and icon buttons |
+| `--border-width` | 1px | each border. The height of a control stays the same |
+| `--shadow-2`, `--shadow-3`, `--shadow-4` | a soft shadow | tooltips, then panels and toasts, then dialogs |
+
+Control size:
+
+| Token | Default | Sets |
+| ----- | ------- | ---- |
+| `--control-height-sm`, `--control-height`, `--control-height-lg` | 32, 40 and 48px | the height of buttons and fields in each `data-size` |
+| `--control-touch` | 8px | the height that a touch screen adds, except in the shell header |
+| `--icon-size-1` to `--icon-size-4` | 12, 16, 20 and 24px | the icons that the kit sizes |
+
+Motion:
+
+| Token | Default | Sets |
+| ----- | ------- | ---- |
+| `--duration-1` | 0.15s | fields, menus and panels |
+| `--duration-2` | 0.2s | dialogs, toasts and the chevron |
+| `--duration-3` | 0.25s | drawers |
+| `--duration-4` | 0.3s | switches |
+
+Some components read a token that the kit does not set. Without a value, the part
+follows the tokens above.
+
+| Token | Sets |
+| ----- | ---- |
+| `--field-bg`, `--field-text`, `--field-placeholder` | the fill and the text of a field |
+| `--field-border`, `--field-border-hover`, `--field-border-focus` | the edge of a field in each state |
+| `--field-disabled-bg` | the fill of a disabled field |
+| `--switch-off`, `--switch-off-knob` | a switch that is off |
+| `--choice-picked` | the edge of a picked chip in `.choices` |
+| `--dialog-width`, `--drawer-width`, `--popover-width` | the width of a dialog, a drawer and a panel |
+
+Give each length a unit, also for zero, for example `0px`. A line height is a
+length too, not a factor.
+
+Text, controls and icons use `rem`, so they follow the font size that the visitor
+sets in the browser. The pixel values here are for a font size of 16px. Spaces,
+corners and borders stay in pixels. Do not set a font size in pixels on `html`.
+At 200%, long values in a stacked table can overlap on a 375px screen.
+
+### Presets
+
+A preset is an optional file that sets tokens only. Link it after `alloy.css`. It
+works with each colour theme, and your own file can change its values.
+
+| File | Effect |
+| ---- | ------ |
+| `dist/themes/compact.css` | Lower controls (28, 32 and 40px) and a tighter spacing scale, for a page with many rows. With a touch screen a control has 12px more |
+| `dist/themes/round.css` | Round buttons and fields, and softer corners on cards, panels and menu items |
+
+```html
+<link rel="stylesheet" href="/assets/css/alloy.css">
+<link rel="stylesheet" href="/assets/css/themes/compact.css">
+<link rel="stylesheet" href="/assets/css/themes/round.css">
+```
 
 ## Text elements
 

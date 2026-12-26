@@ -21,6 +21,9 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
   table {
     inline-size: 100%;
   }
+  th {
+    font-weight: var(--font-weight-bold);
+  }
   // The head is 12px on 16px, muted. The body and the foot are 14px on 20px.
   thead tr {
     font-size: var(--font-size-body-3);

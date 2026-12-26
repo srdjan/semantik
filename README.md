@@ -21,8 +21,8 @@ The package is not published. Take the files from a clone of this repository:
 
 - `dist/alloy.css` is the readable kit. `dist/alloy.min.css` is the minified
   kit.
-- `dist/themes/` holds the two dark themes, and an optional palette of five more
-  hues.
+- `dist/themes/` holds the optional files: two dark themes, a palette of five more
+  hues, and the presets `compact.css` and `round.css`.
 
 Run `npm ci` in the clone before you rebuild or start the dev server. To
 rebuild the files once, run `npm run build`. A Sass project can `@use` the entry
@@ -105,6 +105,12 @@ set a lighter value under the same condition as the theme link, for example
 The kit does not load fonts. A full brand also sets tints and dark shades. The
 section "Tokens and themes" of the
 [vocabulary reference](docs/reference.md#tokens-and-themes) lists them.
+
+You can also change the type, the corners, the border width, the control heights,
+the icon sizes and the motion with tokens. See
+[Tokens by group](docs/reference.md#tokens-by-group). Two
+[presets](docs/reference.md#presets) set such tokens: `compact.css` for a page with
+many rows, and `round.css` for round buttons and fields.
 
 ### Dark mode
 
@@ -213,7 +219,8 @@ These names can collide with the names in your app:
   `--radius-`, `--shadow-`, `--line-`, `--tone-`, `--tint-`, `--ink-`,
   `--brand-`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,
   `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`,
-  `--dash-`, `--choice-` or `--button-`.
+  `--dash-`, `--choice-`, `--button-`, `--surface-`, `--item-`, `--border-`,
+  `--icon-`, `--duration-` or `--touch`.
 - The keyframes `skeleton-pulse`.
 
 ## Check markup

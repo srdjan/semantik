@@ -226,6 +226,7 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-bold);
     text-wrap: balance;
   }
   h1 {
@@ -1762,6 +1763,9 @@
   }
   table {
     inline-size: 100%;
+  }
+  th {
+    font-weight: var(--font-weight-bold);
   }
   thead tr {
     font-size: var(--font-size-body-3);

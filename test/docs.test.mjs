@@ -4,6 +4,8 @@
 //   3. Each inline span that is a class selector (.card) or a data attribute
 //      (data-tone="danger", [data-tone="danger"]) names something that
 //      dist/alloy.css or bin/vocabulary.mjs defines.
+//   4. Each inline span that is a custom property (--gap), or the start of one
+//      (--color-), is in a stylesheet of dist/.
 // The published documents, design and plans also get a local link check.
 // A 1.x sample uses the info string `html 1.x`, and a 1.x class in prose is a
 // bare word, for example text-muted. The test skips both, because neither is
@@ -20,7 +22,9 @@ import { BOOLEAN, FREE_TEXT, PERMITTED_LISTS } from '../bin/vocabulary.mjs';
 const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const cli = fromRoot('bin/check.mjs');
 const kitCss = readFileSync(fromRoot('dist/alloy.css'), 'utf8');
+const distCss = kitCss + readdirSync(fromRoot('dist/themes')).map((name) => readFileSync(fromRoot(`dist/themes/${name}`), 'utf8')).join('\n');
 
+const CLI_OPTIONS = ['--allow', '--css'];
 const DOCUMENTS = ['README.md', 'docs/migration.md', 'docs/reference.md'];
 const plans = readdirSync(fromRoot('docs/plans'))
   .filter((name) => name.endsWith('.md'))
@@ -68,6 +72,7 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function isDefined(span) {
   const className = /^\.([A-Za-z_-][\w-]*)$/.exec(span)?.[1];
   if (className) return new RegExp(`\\.${escape(className)}(?![\\w-])`).test(kitCss);
+  if (/^--[\w-]+$/.test(span) && !CLI_OPTIONS.includes(span)) return new RegExp(`${escape(span)}${span.endsWith('-') ? '' : '(?![\\w-])'}`).test(distCss);
   const [, name, value] = /^\[?(data-[\w-]+)="([^"]*)"\]?$/.exec(span) ?? [];
   if (!name) return true;
   return FREE_TEXT.includes(name) || BOOLEAN.includes(name) || PERMITTED_LISTS[name]?.includes(value)
@@ -97,7 +102,7 @@ const CHECKS = [
     checkSamples(blocks.filter((block) => block.info === 'html').map((block) => block.text));
   }],
   ['each inline start tag passes the checker', checkInlineStartTags],
-  ['each inline class and data value is defined', ({ spans }) => {
+  ['each inline class, data value and custom property is defined', ({ spans }) => {
     assert.deepEqual(spans.filter((span) => !isDefined(span)), []);
   }],
 ];

@@ -360,3 +360,8 @@ section 9 of the archived [conversion plan](https://github.com/srdjan/semantic/b
     `data-show="focus"` part has no position and no surface, so it shows in the
     flow. From 769px, the kit hides the part in the shell header search, because
     Esc cannot hide it. You do not need to act.
+
+Two later changes are not in that plan. In the dark themes the edge of an invalid
+field is a lighter red, so that it has a contrast of 3:1 on a card. Text, controls
+and icons use `rem`, so they follow the font size that the visitor sets in the
+browser. At 16px the sizes are the same as in 1.x.

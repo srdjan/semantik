@@ -1,0 +1,23 @@
+// themes/compact.scss -> dist/themes/compact.css
+// The compact preset: lower controls and tighter spaces, for a page with many
+// rows and tools. It sets tokens only, so it works with each colour theme.
+//   <link rel="stylesheet" href="dist/themes/compact.css">
+
+@layer alloy.tokens {
+  :root {
+    --control-height-sm: 1.75rem;
+    --control-height: 2rem;
+    --control-height-lg: 2.5rem;
+    // With a thumb a control still reaches 44px.
+    --control-touch: 0.75rem;
+
+    --space-1: 2px;
+    --space-2: 6px;
+    --space-3: 8px;
+    --space-4: 12px;
+    --space-5: 16px;
+    --space-6: 20px;
+    --space-7: 24px;
+    --space-8: 32px;
+  }
+}
