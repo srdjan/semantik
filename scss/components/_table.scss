@@ -137,56 +137,60 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
   @container alloy-table (inline-size <= 768px) {
     #{$stack} {
       display: block flow;
-    }
-    #{$stack} > thead {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    #{$stack} > tbody {
-      display: block flex;
-      flex-direction: column;
-      gap: var(--space-3);
-      padding: var(--space-3);
-    }
-    #{$stack} > tbody > tr {
-      display: block flex;
-      flex-wrap: wrap;
-      align-items: center;
-      column-gap: var(--space-3);
-      padding-block: var(--space-3);
-      padding-inline: var(--space-4);
-      border: 1px solid var(--color-border-default, var(--color-light-3));
-      border-radius: var(--radius-8);
+
+      > thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      > tbody {
+        display: block flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-3);
+
+        > tr {
+          display: block flex;
+          flex-wrap: wrap;
+          align-items: center;
+          column-gap: var(--space-3);
+          padding-block: var(--space-3);
+          padding-inline: var(--space-4);
+          border: 1px solid var(--color-border-default, var(--color-light-3));
+          border-radius: var(--radius-8);
+        }
+      }
     }
     #{$row} > td {
       display: block flow;
       padding: 0;
-    }
-    #{$row} > td[data-label] {
-      order: 1;
-      flex-basis: 100%;
-      display: block flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      margin-block-start: var(--space-2);
-      text-align: end;
-    }
-    #{$row} > td[data-label] > .cluster {
-      flex-wrap: wrap;
-      justify-content: end;
-    }
-    #{$row} > td[data-label]::before {
-      content: attr(data-label);
-      color: var(--color-text-muted);
-      text-align: start;
-    }
-    #{$row} > td:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
-      flex: 1 0 0%;
+
+      &[data-label] {
+        order: 1;
+        flex-basis: 100%;
+        display: block flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-block-start: var(--space-2);
+        text-align: end;
+
+        > .cluster {
+          flex-wrap: wrap;
+          justify-content: end;
+        }
+        &::before {
+          content: attr(data-label);
+          color: var(--color-text-muted);
+          text-align: start;
+        }
+      }
+      &:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
+        flex: 1 0 0%;
+      }
     }
   }
 }
@@ -195,21 +199,23 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
 // without a layer cannot show the element (bfb1435:docs/plan.md section 5.1).
 @layer alloy.utilities {
   // A cell or header for a wide table only.
-  @container alloy-table (inline-size <= 768px) {
-    #{$row} > :where(td, th)[data-hide="stacked"] {
-      display: none !important;
-    }
-    // A closed fold hides the labelled lines of its row.
-    #{$row}:has(> td > details[data-fold]:not([open])) > td[data-label] {
-      display: none !important;
+  #{$row} {
+    @container alloy-table (inline-size <= 768px) {
+      > :where(td, th)[data-hide="stacked"] {
+        display: none !important;
+      }
+      // A closed fold hides the labelled lines of its row.
+      &:has(> td > details[data-fold]:not([open])) > td[data-label] {
+        display: none !important;
+      }
     }
   }
   // The fold cell shows only in a stacked table.
   table[data-stack]:not(#{$region} > *) > tbody > tr > td:has(> details[data-fold]) {
     display: none !important;
   }
-  @container alloy-table (inline-size > 768px) {
-    #{$row} > td:has(> details[data-fold]) {
+  #{$row} > td:has(> details[data-fold]) {
+    @container alloy-table (inline-size > 768px) {
       display: none !important;
     }
   }

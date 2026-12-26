@@ -7,8 +7,8 @@
   // Only inside the hover media query: with a touch screen there is no hover,
   // so the part stays shown (change 2). !important, because a page rule
   // without a layer would show the part (section 5.1).
-  @media (hover: hover) {
-    :not(:hover, :focus-within) > [data-show="hover"] {
+  :not(:hover, :focus-within) > [data-show="hover"] {
+    @media (hover: hover) {
       display: none !important;
     }
   }

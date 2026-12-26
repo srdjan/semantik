@@ -22,42 +22,44 @@
     content: attr(aria-label);
     content: attr(aria-label) / "";
   }
-  :where(button, a)[data-tooltip]::after {
-    position: absolute;
-    z-index: 10;
-    inset-block-start: calc(100% + 6px);
-    // translate has no logical form, so the edge that it centres from stays physical.
-    // stylelint-disable-next-line property-layout-mappings
-    left: 50%;
-    translate: -50% 0;
-    white-space: nowrap;
-    pointer-events: none;
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-4);
-    box-shadow: var(--shadow-2);
-    padding-block: var(--space-1);
-    padding-inline: var(--space-2);
-    font-size: var(--font-size-body-3);
-    line-height: var(--line-height-body-3);
-    font-weight: 500;
-  }
-  :where(button, a)[data-tooltip][data-placement~="up"]::after {
-    inset-block-start: auto;
-    inset-block-end: calc(100% + 6px);
-  }
-  :where(button, a)[data-tooltip][data-placement~="end"]::after {
-    // stylelint-disable-next-line property-layout-mappings
-    left: auto;
-    inset-inline-end: 0;
-    translate: none;
+  :where(button, a)[data-tooltip] {
+    &::after {
+      position: absolute;
+      z-index: 10;
+      inset-block-start: calc(100% + 6px);
+      // translate has no logical form, so the edge that it centres from stays physical.
+      // stylelint-disable-next-line property-layout-mappings
+      left: 50%;
+      translate: -50% 0;
+      white-space: nowrap;
+      pointer-events: none;
+      color: var(--color-text-primary);
+      background-color: var(--color-bg-raised);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-4);
+      box-shadow: var(--shadow-2);
+      padding-block: var(--space-1);
+      padding-inline: var(--space-2);
+      font-size: var(--font-size-body-3);
+      line-height: var(--line-height-body-3);
+      font-weight: 500;
+    }
+    &[data-placement~="up"]::after {
+      inset-block-start: auto;
+      inset-block-end: calc(100% + 6px);
+    }
+    &[data-placement~="end"]::after {
+      // stylelint-disable-next-line property-layout-mappings
+      left: auto;
+      inset-inline-end: 0;
+      translate: none;
+    }
   }
   // A link has no presentational children. Without the alt-text form, a screen
   // reader could read the tip of a link in addition to its name, so such a
   // browser shows no tip on a link.
-  @supports not (content: "" / "") {
-    a[data-tooltip]::after {
+  a[data-tooltip]::after {
+    @supports not (content: "" / "") {
       content: none;
     }
   }
@@ -67,14 +69,16 @@
 // a page rule must not show it at rest, so the rules are in the last layer
 // (section 5.1). A touch screen has no hover, so there it shows on focus only.
 @layer alloy.utilities {
-  @media (hover: hover) {
-    :where(button, a)[data-tooltip]:not(:hover, :focus-visible)::after {
-      display: none !important;
+  :where(button, a)[data-tooltip] {
+    @media (hover: hover) {
+      &:not(:hover, :focus-visible)::after {
+        display: none !important;
+      }
     }
-  }
-  @media not (hover: hover) {
-    :where(button, a)[data-tooltip]:not(:focus-visible)::after {
-      display: none !important;
+    @media not (hover: hover) {
+      &:not(:focus-visible)::after {
+        display: none !important;
+      }
     }
   }
 }

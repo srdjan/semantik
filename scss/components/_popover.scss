@@ -22,74 +22,72 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
     // The panel fades. With motion it also moves a few pixels, as the 1.x menu.
     // allow-discrete keeps the panel on screen until the close has played.
     transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
-  }
-  #{$panel}:not(:popover-open) {
-    opacity: 0;
-  }
-  @starting-style {
-    #{$panel}:popover-open {
+
+    &:not(:popover-open) {
       opacity: 0;
     }
-  }
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+      }
+    }
 
-  // Below 769px the panel is a sheet that rises from the bottom, so it fits
-  // whichever side its button is on.
-  @media (width < 769px) {
-    #{$panel} {
+    // Below 769px the panel is a sheet that rises from the bottom, so it fits
+    // whichever side its button is on.
+    @media (width < 769px) {
       inset-block: auto calc(12px + env(safe-area-inset-bottom, 0px));
       inset-inline: 12px;
       margin: 0;
       inline-size: auto;
       max-block-size: 70vb;
-    }
-    #{$panel}::backdrop {
-      background-color: oklch(0% 0 0deg / 40%);
-    }
-  }
-  @media (width < 769px) and (prefers-reduced-motion: no-preference) {
-    #{$panel}:not(:popover-open) {
-      transform: translateY(12px);
-    }
-    @starting-style {
-      #{$panel}:popover-open {
-        transform: translateY(12px);
+
+      &::backdrop {
+        background-color: oklch(0% 0 0deg / 40%);
       }
     }
-  }
+    @media (width < 769px) and (prefers-reduced-motion: no-preference) {
+      &:not(:popover-open) {
+        transform: translateY(12px);
+      }
+      @starting-style {
+        &:popover-open {
+          transform: translateY(12px);
+        }
+      }
+    }
 
-  @media (width >= 769px) {
-    #{$panel} {
+    @media (width >= 769px) {
       inline-size: var(--popover-width, fit-content);
       min-inline-size: 220px;
       max-block-size: 70vb;
-    }
-    // Under the button, lined up with its start edge (its end edge with
-    // data-placement="end"), and turned to the other side when there is no
-    // room. Without anchor positioning no rule applies: the browser centres
-    // the panel (D12). The resets of inset and margin stay in this block, so
-    // that a browser without it keeps the centred placement.
-    @supports (position-area: block-end) {
-      #{$panel} {
+
+      // Under the button, lined up with its start edge (its end edge with
+      // data-placement="end"), and turned to the other side when there is no
+      // room. Without anchor positioning no rule applies: the browser centres
+      // the panel (D12). The resets of inset and margin stay in this block, so
+      // that a browser without it keeps the centred placement.
+      @supports (position-area: block-end) {
         inset: auto;
         margin: 0;
         margin-block-start: var(--space-1);
         position-area: block-end span-inline-end;
         position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
         min-inline-size: max(220px, anchor-size(width));
-      }
-      #{$panel}[data-placement="end"] {
-        position-area: block-end span-inline-start;
-      }
-    }
-  }
 
-  @media (width >= 769px) and (prefers-reduced-motion: no-preference) {
-    #{$panel}:not(:popover-open) {
-      transform: translateY(-4px);
+        &[data-placement="end"] {
+          position-area: block-end span-inline-start;
+        }
+      }
     }
-    @starting-style {
-      #{$panel}:popover-open {
+
+    @media (width >= 769px) and (prefers-reduced-motion: no-preference) {
+      &:not(:popover-open) {
         transform: translateY(-4px);
+      }
+      @starting-style {
+        &:popover-open {
+          transform: translateY(-4px);
+        }
       }
     }
   }
@@ -97,38 +95,41 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
   // A menu of links.
   menu[popover] {
     padding: var(--space-2);
-  }
-  menu[popover] > li > a {
-    display: block flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    padding-inline: var(--space-3);
-    border-radius: var(--radius-8);
-    font-size: var(--font-size-body-2);
-    line-height: var(--line-height-body-2);
-    font-weight: 400;
-    color: var(--color-text-primary);
-  }
-  menu[popover] > li > a > .material-icons {
-    font-size: 20px;
-    color: var(--color-text-secondary);
-  }
-  // An icon after the text goes to the end of the row.
-  menu[popover] > li > a > .material-icons:last-child:not(:first-child) {
-    margin-inline-start: auto;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    menu[popover] > li > a:hover {
-      background-color: var(--color-bg-surface);
-    }
-  }
-  // The current item, as the checked tab.
-  menu[popover] > li > a[aria-current]:not([aria-current="false"]) {
-    font-weight: 600;
-    color: var(--ink-primary-1, var(--color-primary-1));
-    > .material-icons {
-      color: inherit;
+
+    > li > a {
+      display: block flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding-block: var(--space-2);
+      padding-inline: var(--space-3);
+      border-radius: var(--radius-8);
+      font-size: var(--font-size-body-2);
+      line-height: var(--line-height-body-2);
+      font-weight: 400;
+      color: var(--color-text-primary);
+
+      > .material-icons {
+        font-size: 20px;
+        color: var(--color-text-secondary);
+
+        // An icon after the text goes to the end of the row.
+        &:last-child:not(:first-child) {
+          margin-inline-start: auto;
+        }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: var(--color-bg-surface);
+        }
+      }
+      // The current item, as the checked tab.
+      &[aria-current]:not([aria-current="false"]) {
+        font-weight: 600;
+        color: var(--ink-primary-1, var(--color-primary-1));
+        > .material-icons {
+          color: inherit;
+        }
+      }
     }
   }
 }

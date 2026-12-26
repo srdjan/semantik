@@ -14,39 +14,41 @@
     line-height: var(--line-height-body-2);
     font-weight: 600;
     color: var(--color-text-primary);
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
 
-  // The chevron sits 12px after the text, in a 20px box: the 1.x icon-20
-  // (example.html:505). A summary with data-show parts has no chevron and no
-  // gap: space-between spaces its parts, as in 1.x.
-  summary:not(:has([data-show])) {
-    gap: var(--space-3);
-  }
-  summary:not(:has([data-show]))::after {
-    content: "";
-    flex: none;
-    inline-size: 20px;
-    block-size: 20px;
-    background-color: var(--color-text-secondary);
-    mask: var(--field-arrow) center / 20px no-repeat;
-  }
-  details[open] > summary:not(:has([data-show]))::after {
-    transform: rotate(180deg);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    summary:not(:has([data-show]))::after {
-      transition: transform 0.2s ease;
+    &::-webkit-details-marker {
+      display: none;
     }
-  }
-  // Forced colours replace the author's colours, and a background-colour
-  // mark would vanish. The user's text colour draws the chevron.
-  @media (forced-colors: active) {
-    summary:not(:has([data-show]))::after {
-      forced-color-adjust: none;
-      background-color: CanvasText;
+
+    // The chevron sits 12px after the text, in a 20px box: the 1.x icon-20
+    // (example.html:505). A summary with data-show parts has no chevron and no
+    // gap: space-between spaces its parts, as in 1.x.
+    &:not(:has([data-show])) {
+      gap: var(--space-3);
+
+      &::after {
+        content: "";
+        flex: none;
+        inline-size: 20px;
+        block-size: 20px;
+        background-color: var(--color-text-secondary);
+        mask: var(--field-arrow) center / 20px no-repeat;
+      }
+      details[open] > &::after {
+        transform: rotate(180deg);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        &::after {
+          transition: transform 0.2s ease;
+        }
+      }
+      // Forced colours replace the author's colours, and a background-colour
+      // mark would vanish. The user's text colour draws the chevron.
+      @media (forced-colors: active) {
+        &::after {
+          forced-color-adjust: none;
+          background-color: CanvasText;
+        }
+      }
     }
   }
 
@@ -72,12 +74,13 @@
   details:not([name], [data-fold]) {
     border: 1px solid var(--color-border-subtle);
     border-radius: 8px;
-  }
-  details:not([name], [data-fold]) > summary {
-    padding: var(--space-3);
-  }
-  details:not([name], [data-fold]) > :not(summary) {
-    padding-inline: var(--space-3);
+
+    > summary {
+      padding: var(--space-3);
+    }
+    > :not(summary) {
+      padding-inline: var(--space-3);
+    }
   }
 }
 

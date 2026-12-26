@@ -34,21 +34,23 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     border: 1px solid var(--check-border);
     border-radius: 4px;
     cursor: pointer;
-  }
-  #{$box}::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: var(--check-mark);
-    mask: var(--check-icon) center / 14px no-repeat;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--check-mark);
+      mask: var(--check-icon) center / 14px no-repeat;
+    }
   }
   input[type="radio"] {
     border-radius: 50%;
-  }
-  input[type="radio"]::before {
-    inset: 4px;
-    border-radius: 50%;
-    mask: none;
+
+    &::before {
+      inset: 4px;
+      border-radius: 50%;
+      mask: none;
+    }
   }
 
   // Checked and indeterminate: the fill look. The box takes the brand colour,
@@ -72,13 +74,14 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   // checked keeps its fill, under a veil.
   #{$box}:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
-  }
-  #{$box}:is(:disabled, [aria-disabled="true"]):not(#{$picked}) {
-    --check-bg: var(--field-disabled-bg, var(--color-bg-sunken));
-    --check-border: var(--color-border-subtle);
-  }
-  #{$box}:is(:disabled, [aria-disabled="true"])#{$picked} {
-    opacity: 0.5;
+
+    &:not(#{$picked}) {
+      --check-bg: var(--field-disabled-bg, var(--color-bg-sunken));
+      --check-border: var(--color-border-subtle);
+    }
+    &#{$picked} {
+      opacity: 0.5;
+    }
   }
 
   // A switch: the input is the track, 48px by 24px, and ::before is the knob.
@@ -91,40 +94,41 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     block-size: 24px;
     border: 0;
     border-radius: 1000px;
-  }
-  #{$switch}:where(:not(:checked, :indeterminate, :disabled, [aria-disabled="true"])) {
-    --check-mark: var(--switch-off-knob, var(--color-white));
-  }
-  #{$switch}::before {
-    inset: auto;
-    inset-block-start: calc(2px - var(--switch-edge));
-    inset-inline-start: calc(2px - var(--switch-edge));
-    inline-size: 20px;
-    block-size: 20px;
-    border-radius: 50%;
-    mask: none;
-    box-shadow: 0 1px 2px oklch(0% 0 0deg / 30%);
-  }
-  #{$switch}:is(:checked, :indeterminate) {
-    --check-bg: var(--color-primary-1);
-  }
-  #{$switch}:checked::before {
-    inset-inline-start: calc(26px - var(--switch-edge));
-  }
-  #{$switch}:is(:disabled, [aria-disabled="true"]) {
-    --check-bg: var(--switch-off, var(--color-border-subtle));
-    opacity: 0.5;
-  }
-  #{$switch}:is(:disabled, [aria-disabled="true"]):checked {
-    --check-bg: var(--color-primary-1);
-  }
-  // The track and the knob change at once, unless the visitor accepts motion.
-  @media (prefers-reduced-motion: no-preference) {
-    #{$switch} {
-      transition: background-color 0.3s;
+
+    &:where(:not(:checked, :indeterminate, :disabled, [aria-disabled="true"])) {
+      --check-mark: var(--switch-off-knob, var(--color-white));
     }
-    #{$switch}::before {
-      transition: inset-inline-start 0.3s;
+    &::before {
+      inset: auto;
+      inset-block-start: calc(2px - var(--switch-edge));
+      inset-inline-start: calc(2px - var(--switch-edge));
+      inline-size: 20px;
+      block-size: 20px;
+      border-radius: 50%;
+      mask: none;
+      box-shadow: 0 1px 2px oklch(0% 0 0deg / 30%);
+    }
+    &:is(:checked, :indeterminate) {
+      --check-bg: var(--color-primary-1);
+    }
+    &:checked::before {
+      inset-inline-start: calc(26px - var(--switch-edge));
+    }
+    &:is(:disabled, [aria-disabled="true"]) {
+      --check-bg: var(--switch-off, var(--color-border-subtle));
+      opacity: 0.5;
+
+      &:checked {
+        --check-bg: var(--color-primary-1);
+      }
+    }
+    // The track and the knob change at once, unless the visitor accepts motion.
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color 0.3s;
+
+      &::before {
+        transition: inset-inline-start 0.3s;
+      }
     }
   }
 
@@ -159,40 +163,43 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       forced-color-adjust: none;
       --check-bg: Canvas;
       --check-border: CanvasText;
-    }
-    #{$box}#{$picked} {
-      --check-bg: Highlight;
-      --check-border: Highlight;
-      --check-mark: HighlightText;
-    }
-    #{$box}[data-variant="stroke"]#{$picked} {
-      --check-bg: Canvas;
-      --check-mark: Highlight;
-    }
-    #{$box}:is(:disabled, [aria-disabled="true"]):not(#{$picked}) {
-      --check-border: GrayText;
-    }
-    // forced-color-adjust: none keeps the author colour of the focus ring too.
-    #{$box}:focus-visible {
-      outline-color: CanvasText;
+
+      &#{$picked} {
+        --check-bg: Highlight;
+        --check-border: Highlight;
+        --check-mark: HighlightText;
+      }
+      &[data-variant="stroke"]#{$picked} {
+        --check-bg: Canvas;
+        --check-mark: Highlight;
+      }
+      &:is(:disabled, [aria-disabled="true"]):not(#{$picked}) {
+        --check-border: GrayText;
+      }
+      // forced-color-adjust: none keeps the author colour of the focus ring too.
+      &:focus-visible {
+        outline-color: CanvasText;
+      }
     }
     #{$switch} {
       --check-bg: Canvas;
       --check-mark: CanvasText;
       --switch-edge: 1px;
       border: 1px solid var(--check-border);
-    }
-    #{$switch}:checked {
-      --check-bg: Highlight;
-      --check-mark: HighlightText;
-    }
-    #{$switch}:is(:disabled, [aria-disabled="true"]) {
-      --check-border: GrayText;
-      --check-mark: GrayText;
-    }
-    #{$switch}:is(:disabled, [aria-disabled="true"]):checked {
-      --check-bg: Highlight;
-      --check-mark: HighlightText;
+
+      &:checked {
+        --check-bg: Highlight;
+        --check-mark: HighlightText;
+      }
+      &:is(:disabled, [aria-disabled="true"]) {
+        --check-border: GrayText;
+        --check-mark: GrayText;
+
+        &:checked {
+          --check-bg: Highlight;
+          --check-mark: HighlightText;
+        }
+      }
     }
   }
 }

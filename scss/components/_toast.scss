@@ -25,46 +25,46 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
     max-inline-size: calc(100vi - 48px);
     // It fades in. With motion it also grows, which reads the same from any edge.
     transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
-  }
-  #{$toast}:not(:popover-open) {
-    opacity: 0;
-  }
-  @starting-style {
-    #{$toast}:popover-open {
+
+    &:not(:popover-open) {
       opacity: 0;
     }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    #{$toast}:not(:popover-open) {
-      transform: scale(0.96);
-    }
     @starting-style {
-      #{$toast}:popover-open {
-        transform: scale(0.96);
+      &:popover-open {
+        opacity: 0;
       }
     }
-  }
-  // Below 577px it fills the width of the bottom edge.
-  @media (width < 577px) {
-    #{$toast} {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:popover-open) {
+        transform: scale(0.96);
+      }
+      @starting-style {
+        &:popover-open {
+          transform: scale(0.96);
+        }
+      }
+    }
+    // Below 577px it fills the width of the bottom edge.
+    @media (width < 577px) {
       inset-block: auto 0;
       inset-inline: 0;
       inline-size: auto;
       margin: var(--space-4);
       max-inline-size: none;
     }
-  }
-  #{$toast} > p {
-    flex-grow: 1;
-  }
-  // A ghost button takes the colour of the toast and has no hover background.
-  #{$toast} button[data-variant="ghost"] {
-    outline-color: currentColor;
-    color: inherit;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    #{$toast} button[data-variant="ghost"]:hover:not(:active, :disabled, [aria-disabled="true"]) {
-      background-color: transparent;
+    > p {
+      flex-grow: 1;
+    }
+    // A ghost button takes the colour of the toast and has no hover background.
+    button[data-variant="ghost"] {
+      outline-color: currentColor;
+      color: inherit;
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active, :disabled, [aria-disabled="true"]) {
+          background-color: transparent;
+        }
+      }
     }
   }
 }

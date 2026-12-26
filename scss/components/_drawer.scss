@@ -15,62 +15,61 @@ $width: var(--drawer-width, 260px);
     border-color: var(--color-border-subtle);
     border-inline-end: 1px solid var(--color-border-subtle);
     overflow-y: auto;
-  }
-  .shell > :is(nav, aside)[popover][data-placement="end"] {
-    border-inline-end: 0;
-    border-inline-start: 1px solid var(--color-border-subtle);
-  }
 
-  @media (width < 993px) {
-    .shell > :is(nav, aside)[popover] {
+    &[data-placement="end"] {
+      border-inline-end: 0;
+      border-inline-start: 1px solid var(--color-border-subtle);
+    }
+
+    @media (width < 993px) {
       position: fixed;
       inset-block: 0;
       inset-inline: 0 auto;
       margin: 0;
       inline-size: $width;
       max-inline-size: 85vi;
-      // On a phone, 100vb runs on behind the browser's toolbar. 100dvb is the
-      // height you can see.
+      // On a phone, 100vb runs on behind the browser's toolbar. 100dvb is the height you
+      // can see.
       block-size: 100dvb;
       max-block-size: none;
-    }
-    .shell > :is(nav, aside)[popover][data-placement="end"] {
-      inset-inline: auto 0;
-      --drawer-from: 100%;
-    }
-    // A right-to-left page mirrors both drawers. The token takes the mirrored
-    // value because translateX has no logical form.
-    .shell > :is(nav, aside)[popover]:dir(rtl) {
-      --drawer-from: 100%;
-    }
-    .shell > :is(nav, aside)[popover][data-placement="end"]:dir(rtl) {
-      --drawer-from: -100%;
-    }
-    .shell > :is(nav, aside)[popover]::backdrop {
-      background-color: oklch(0% 0 0deg / 40%);
-      transition: background-color 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
-    }
-    .shell > :is(nav, aside)[popover]:not(:popover-open)::backdrop {
-      background-color: transparent;
-    }
-    @starting-style {
-      .shell > :is(nav, aside)[popover]:popover-open::backdrop {
+
+      &[data-placement="end"] {
+        inset-inline: auto 0;
+        --drawer-from: 100%;
+      }
+      // A right-to-left page mirrors both drawers. The token takes the mirrored value
+      // because translateX has no logical form.
+      &:dir(rtl) {
+        --drawer-from: 100%;
+      }
+      &[data-placement="end"]:dir(rtl) {
+        --drawer-from: -100%;
+      }
+      &::backdrop {
+        background-color: oklch(0% 0 0deg / 40%);
+        transition: background-color 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+      }
+      &:not(:popover-open)::backdrop {
         background-color: transparent;
       }
+      @starting-style {
+        &:popover-open::backdrop {
+          background-color: transparent;
+        }
+      }
     }
-  }
-  // The drawer appears in place. With motion it slides in from its edge.
-  @media (width < 993px) and (prefers-reduced-motion: no-preference) {
-    .shell > :is(nav, aside)[popover] {
+    // The drawer appears in place. With motion it slides in from its edge.
+    @media (width < 993px) and (prefers-reduced-motion: no-preference) {
       transform: translateX(var(--drawer-from, -100%));
       transition: transform 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
-    }
-    .shell > :is(nav, aside)[popover]:popover-open {
-      transform: translateX(0);
-    }
-    @starting-style {
-      .shell > :is(nav, aside)[popover]:popover-open {
-        transform: translateX(var(--drawer-from, -100%));
+
+      &:popover-open {
+        transform: translateX(0);
+      }
+      @starting-style {
+        &:popover-open {
+          transform: translateX(var(--drawer-from, -100%));
+        }
       }
     }
   }
@@ -113,20 +112,20 @@ $width: var(--drawer-width, 260px);
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     color: inherit;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .shell > nav[popover] li > a:hover,
-    .shell > aside[popover] nav li > a:hover {
-      background-color: var(--color-bg-surface);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--color-bg-surface);
+      }
     }
-  }
-  // The current page: the light primary background and the dark primary text.
-  // The dark themes define --tint-* and --ink-*, and these tokens replace the palette steps there.
-  .shell > nav[popover] li > a[aria-current]:not([aria-current="false"]),
-  .shell > aside[popover] nav li > a[aria-current]:not([aria-current="false"]) {
-    font-weight: 600;
-    color: var(--ink-primary-dark-1, var(--color-primary-dark-1));
-    background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
+    // The current page: the light primary background and the dark primary text. The dark
+    // themes define --tint-* and --ink-*, and these tokens replace the palette steps
+    // there.
+    &[aria-current]:not([aria-current="false"]) {
+      font-weight: 600;
+      color: var(--ink-primary-dark-1, var(--color-primary-dark-1));
+      background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
+    }
   }
 }
 
@@ -135,8 +134,8 @@ $width: var(--drawer-width, 260px);
 // rule is important in the last layer (section 5.1). It stays inside the media
 // query: a docked drawer is a closed popover that remains visible.
 @layer alloy.utilities {
-  @media (width < 993px) {
-    .shell > :is(nav, aside)[popover]:not(:popover-open) {
+  .shell > :is(nav, aside)[popover]:not(:popover-open) {
+    @media (width < 993px) {
       display: none !important;
     }
   }

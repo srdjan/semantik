@@ -8,12 +8,6 @@ $els: ":where(button, a[data-variant], span[data-variant], label[data-variant])"
 $inputs: "input:where([type='submit'], [type='button'], [type='reset'])";
 $base: "#{$els}, #{$inputs}";
 
-// The selector list for one attribute or state on any kind of button.
-@mixin on($suffix) {
-  #{$els}#{$suffix}, #{$inputs}#{$suffix} {
-    @content;
-  }
-}
 // A button that is secondary: no data-variant, or the explicit value.
 @mixin secondary($suffix: "") {
   button:where(:not([data-variant], .avatar))#{$suffix},
@@ -28,8 +22,10 @@ $base: "#{$els}, #{$inputs}";
   @include secondary($state) {
     background-color: var(--color-bg-surface);
   }
-  @include on(':is([data-variant="ghost"], [data-variant="danger"])#{$state}') {
-    background-color: var(--color-bg-surface);
+  #{$base} {
+    &:is([data-variant="ghost"], [data-variant="danger"])#{$state} {
+      background-color: var(--color-bg-surface);
+    }
   }
 }
 
@@ -72,8 +68,10 @@ $base: "#{$els}, #{$inputs}";
   }
 
   // A button that can't be used shows no hand.
-  @include on(':not(:disabled, [aria-disabled="true"])') {
-    cursor: pointer;
+  #{$base} {
+    &:not(:disabled, [aria-disabled="true"]) {
+      cursor: pointer;
+    }
   }
 
   // Icons (.material-icons) in a button. example.html has 6 icons in its
@@ -82,51 +80,61 @@ $base: "#{$els}, #{$inputs}";
   // icon-16 with margin-left-4 (the arrow after "Last 90 days"). A leading
   // icon is 20px with 8px after it, and 16px in a small button. A trailing
   // icon has 4px before it.
-  #{$els} > .material-icons {
-    font-size: 20px;
-  }
-  #{$els}:where(:not(.avatar)) > .material-icons:first-child {
-    margin-inline-end: var(--space-2);
-  }
-  #{$els} > .material-icons:last-child:not(:first-child) {
-    margin-inline-start: var(--space-1);
-  }
-  @include on('[data-size="sm"]') {
+  #{$els} {
     > .material-icons {
-      font-size: 16px;
+      font-size: 20px;
+    }
+    &:where(:not(.avatar)) > .material-icons:first-child {
+      margin-inline-end: var(--space-2);
+    }
+    > .material-icons:last-child:not(:first-child) {
+      margin-inline-start: var(--space-1);
     }
   }
 
-  // Variants. Each set of buttons is exclusive, so the order only matters for
-  // the sizes and the disabled look, which come last.
-  @include on('[data-variant="primary"]') {
-    // White in light, dark in the dark themes, where the brand is lifted.
-    color: var(--color-on-primary, oklch(100% 0 0deg));
-    background-color: var(--color-primary-1);
-    border-color: var(--color-primary-1);
-  }
-  @include on('[data-variant="ghost"]') {
-    background-color: transparent;
-    border-color: transparent;
-    padding-inline: var(--space-3);
-  }
-  // Raised, with the text and the border of the danger tone.
-  @include on('[data-variant="danger"]') {
-    color: var(--tone-fg);
-    border-color: var(--tone-border);
+  #{$base} {
+    &[data-size="sm"] {
+      > .material-icons {
+        font-size: 16px;
+      }
+    }
+
+    // Variants. Each set of buttons is exclusive, so the order only matters for
+    // the sizes and the disabled look, which come last.
+    &[data-variant="primary"] {
+      // White in light, dark in the dark themes, where the brand is lifted.
+      color: var(--color-on-primary, oklch(100% 0 0deg));
+      background-color: var(--color-primary-1);
+      border-color: var(--color-primary-1);
+    }
+    &[data-variant="ghost"] {
+      background-color: transparent;
+      border-color: transparent;
+      padding-inline: var(--space-3);
+    }
+    // Raised, with the text and the border of the danger tone.
+    &[data-variant="danger"] {
+      color: var(--tone-fg);
+      border-color: var(--tone-border);
+    }
   }
 
   // Hover is for a mouse only. The press state follows it.
   @media (hover: hover) and (pointer: fine) {
     @include surface-fill(":hover:not(:active, :disabled, [aria-disabled='true'])");
-    @include on('[data-variant="primary"]:hover:not(:active, :disabled, [aria-disabled="true"])') {
-      background-color: var(--color-primary-2);
-      border-color: var(--color-primary-2);
+
+    #{$base} {
+      &[data-variant="primary"]:hover:not(:active, :disabled, [aria-disabled="true"]) {
+        background-color: var(--color-primary-2);
+        border-color: var(--color-primary-2);
+      }
     }
   }
-  @include on('[data-variant="primary"]:active:not(:disabled, [aria-disabled="true"])') {
-    background-color: var(--color-primary-3);
-    border-color: var(--color-primary-3);
+  #{$base} {
+    &[data-variant="primary"]:active:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--color-primary-3);
+      border-color: var(--color-primary-3);
+    }
   }
 
   // A touch screen has no hover, so a pressed secondary, ghost or danger
@@ -135,28 +143,30 @@ $base: "#{$els}, #{$inputs}";
     @include surface-fill(":active:not(:disabled, [aria-disabled='true'])");
   }
 
-  // Forced colours give every button the same colours. System colours stay, so
-  // the primary button takes Highlight at rest, on hover and on press.
-  @media (forced-colors: active) {
-    @include on('[data-variant="primary"]') {
-      --color-primary-1: Highlight;
-      --color-primary-2: Highlight;
-      --color-primary-3: Highlight;
-      --color-on-primary: HighlightText;
+  #{$base} {
+    // Forced colours give every button the same colours. System colours stay, so
+    // the primary button takes Highlight at rest, on hover and on press.
+    @media (forced-colors: active) {
+      &[data-variant="primary"] {
+        --color-primary-1: Highlight;
+        --color-primary-2: Highlight;
+        --color-primary-3: Highlight;
+        --color-on-primary: HighlightText;
+      }
     }
-  }
 
-  // Sizes: compact for table rows, toolbars and chips; large for a hero call
-  // to action.
-  @include on('[data-size="sm"]') {
-    --control-h: 32px;
-    --control-lh: 20px;
-    font-size: 14px;
-    padding-inline: var(--space-3);
-  }
-  @include on('[data-size="lg"]') {
-    --control-h: 48px;
-    padding-inline: var(--space-6);
+    // Sizes: compact for table rows, toolbars and chips; large for a hero call
+    // to action.
+    &[data-size="sm"] {
+      --control-h: 32px;
+      --control-lh: 20px;
+      font-size: 14px;
+      padding-inline: var(--space-3);
+    }
+    &[data-size="lg"] {
+      --control-h: 48px;
+      padding-inline: var(--space-6);
+    }
   }
 
   // Text nodes do not count for :only-child. Let visible text widen the square.
@@ -187,43 +197,46 @@ $base: "#{$els}, #{$inputs}";
   @media (pointer: coarse) {
     #{$base} {
       --control-h: 48px;
-    }
-    @include on('[data-size="sm"]') {
-      --control-h: 40px;
-    }
-    @include on('[data-size="lg"]') {
-      --control-h: 56px;
+
+      &[data-size="sm"] {
+        --control-h: 40px;
+      }
+      &[data-size="lg"] {
+        --control-h: 56px;
+      }
     }
 
     // Except in the header: the header is a bar of fixed height, so its
     // controls keep the height they have with a mouse. 40px is still a
     // comfortable tap.
-    .shell > header #{$els},
-    .shell > header #{$inputs} {
-      --control-h: 40px;
-    }
-    .shell > header #{$els}[data-size="sm"],
-    .shell > header #{$inputs}[data-size="sm"] {
-      --control-h: 32px;
-    }
-    .shell > header #{$els}[data-size="lg"],
-    .shell > header #{$inputs}[data-size="lg"] {
-      --control-h: 48px;
+    .shell > header {
+      #{$base} {
+        --control-h: 40px;
+
+        &[data-size="sm"] {
+          --control-h: 32px;
+        }
+        &[data-size="lg"] {
+          --control-h: 48px;
+        }
+      }
     }
   }
 
-  // One disabled look for every variant (section 9, change 14): no fill, the
-  // subtle border and the muted text. A fill made it look like a pressed
-  // button, and in the dark themes it was darker than an enabled one.
-  @include on(':is(:disabled, [aria-disabled="true"])') {
-    color: var(--color-text-muted);
-    background-color: transparent;
-    border-color: var(--color-border-subtle);
-    cursor: not-allowed;
-    // iOS dims a disabled button (the UA stylesheet lowers its opacity), and
-    // the wash already fades it. Important so that no page rule can bring the
-    // dimming back. Needed in WebKit on iOS only; the bundled WebKit cannot
-    // show it (bfb1435:docs/plan.md section 5.1).
-    opacity: 1 !important;
+  #{$base} {
+    // One disabled look for every variant (section 9, change 14): no fill, the
+    // subtle border and the muted text. A fill made it look like a pressed
+    // button, and in the dark themes it was darker than an enabled one.
+    &:is(:disabled, [aria-disabled="true"]) {
+      color: var(--color-text-muted);
+      background-color: transparent;
+      border-color: var(--color-border-subtle);
+      cursor: not-allowed;
+      // iOS dims a disabled button (the UA stylesheet lowers its opacity), and
+      // the wash already fades it. Important so that no page rule can bring the
+      // dimming back. Needed in WebKit on iOS only; the bundled WebKit cannot
+      // show it (bfb1435:docs/plan.md section 5.1).
+      opacity: 1 !important;
+    }
   }
 }

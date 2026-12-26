@@ -15,21 +15,22 @@
     position: relative;
     display: inline flex;
     cursor: pointer;
-  }
-  label.toggle > input[type="checkbox"] {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    opacity: 0;
-    z-index: 1;
-    cursor: inherit;
-  }
-  label.toggle:has(> input:focus-visible) {
-    outline: 2px solid var(--color-focus-ring);
-    outline-offset: 2px;
-    border-radius: 4px;
+
+    > input[type="checkbox"] {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      opacity: 0;
+      z-index: 1;
+      cursor: inherit;
+    }
+    &:has(> input:focus-visible) {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
   }
 }
 

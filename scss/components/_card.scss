@@ -7,24 +7,25 @@
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-12);
     padding: var(--space-5);
-  }
-  // The title: 16px on 24px, weight 700, as the 1.x card heading.
-  .card > :is(h1, h2, h3, h4, h5, h6),
-  .card > header > :is(h1, h2, h3, h4, h5, h6) {
-    margin: 0;
-    font-size: var(--font-size-body-1);
-    line-height: var(--line-height-body-1);
-    font-weight: 700;
-    color: var(--color-text-primary);
-  }
-  .card > :is(h1, h2, h3, h4, h5, h6, header) {
-    margin-block-end: var(--space-4);
-  }
-  // A heading and its note on one line (Top clients and "Last 90 days").
-  .card > header {
-    display: block flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
+
+    // The title: 16px on 24px, weight 700, as the 1.x card heading.
+    > :is(h1, h2, h3, h4, h5, h6),
+    > header > :is(h1, h2, h3, h4, h5, h6) {
+      margin: 0;
+      font-size: var(--font-size-body-1);
+      line-height: var(--line-height-body-1);
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    > :is(h1, h2, h3, h4, h5, h6, header) {
+      margin-block-end: var(--space-4);
+    }
+    // A heading and its note on one line (Top clients and "Last 90 days").
+    > header {
+      display: block flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
   }
 }

@@ -10,39 +10,41 @@
 @layer alloy.components {
   search {
     position: relative;
-  }
 
-  search form:has(input[type="search"]) {
-    position: relative;
-  }
-  // The icon. A positioned pseudo-element paints above the field background.
-  search form:has(input[type="search"])::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    z-index: 1;
-    inline-size: 40px;
-    background-color: var(--color-text-muted);
-    mask: var(--search-icon) center / 20px no-repeat;
-    pointer-events: none;
-  }
-  search form:has(input[type="search"][data-size="sm"])::before {
-    inline-size: 32px;
-    mask-size: 16px;
-  }
-  search input[type="search"] {
-    padding-inline-start: 40px;
-  }
-  search input[type="search"][data-size="sm"] {
-    padding-inline-start: 32px;
-  }
-  // Forced colours replace the author's colours, and a background-colour
-  // mark would vanish. The user's text colour draws the icon.
-  @media (forced-colors: active) {
-    search form:has(input[type="search"])::before {
-      forced-color-adjust: none;
-      background-color: CanvasText;
+    form:has(input[type="search"]) {
+      position: relative;
+
+      // The icon. A positioned pseudo-element paints above the field background.
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 1;
+        inline-size: 40px;
+        background-color: var(--color-text-muted);
+        mask: var(--search-icon) center / 20px no-repeat;
+        pointer-events: none;
+      }
+    }
+    form:has(input[type="search"][data-size="sm"])::before {
+      inline-size: 32px;
+      mask-size: 16px;
+    }
+    input[type="search"] {
+      padding-inline-start: 40px;
+
+      &[data-size="sm"] {
+        padding-inline-start: 32px;
+      }
+    }
+    // Forced colours replace the author's colours, and a background-colour
+    // mark would vanish. The user's text colour draws the icon.
+    @media (forced-colors: active) {
+      form:has(input[type="search"])::before {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
     }
   }
 
@@ -51,11 +53,12 @@
     flex: 1 1 auto;
     min-inline-size: 0;
     max-inline-size: 480px;
-  }
-  .shell > header search input[type="search"] {
-    --field-bg: var(--color-bg-sunken);
-    --field-border: transparent;
-    border-radius: 20px;
+
+    input[type="search"] {
+      --field-bg: var(--color-bg-sunken);
+      --field-border: transparent;
+      border-radius: 20px;
+    }
   }
 
   @media (width < 769px) {
@@ -108,11 +111,12 @@
     overflow-y: auto;
     color: inherit;
     background-color: var(--color-bg-base);
-  }
-  .shell > header search[popover]:popover-open > button:first-child {
-    position: absolute;
-    inset-block-start: var(--space-2);
-    inset-inline-start: var(--space-1);
+
+    > button:first-child {
+      position: absolute;
+      inset-block-start: var(--space-2);
+      inset-inline-start: var(--space-1);
+    }
   }
   html:has(.shell > header search:popover-open) {
     overflow: hidden;
@@ -123,8 +127,8 @@
   .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
     visibility: hidden;
   }
-  @media (width >= 769px) {
-    .shell > header search[popover]:not(:popover-open) {
+  .shell > header search[popover]:not(:popover-open) {
+    @media (width >= 769px) {
       display: block flow;
       position: relative;
       inset: auto;
@@ -142,8 +146,8 @@
 }
 
 @layer alloy.utilities {
-  @media (width < 769px) {
-    .shell > header search[popover]:not(:popover-open) {
+  .shell > header search[popover]:not(:popover-open) {
+    @media (width < 769px) {
       display: none !important;
     }
   }

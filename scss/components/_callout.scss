@@ -13,28 +13,29 @@
     border-radius: var(--radius-12);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
-  }
-  // The values of data-tone="neutral" (_tokens.scss).
-  .callout:not([data-tone]) {
-    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-    --tone-fg: var(--color-text-secondary);
-    --tone-border: var(--color-border-subtle);
-  }
-  .callout > .material-icons {
-    font-size: 20px;
-  }
-  // The text is 14px on 20px, and it grows and wraps. flex-grow, not
-  // flex: 1, as the 1.x text div. The box keeps the body font, as in 1.x.
-  .callout > p {
-    flex-grow: 1;
-    font-size: var(--font-size-body-2);
-    line-height: var(--line-height-body-2);
-  }
-  .callout :is(b, strong) {
-    font-weight: 700;
-  }
-  .callout :where(button, a, span, label)[data-variant="secondary"] {
-    color: var(--tone-fg);
-    border-color: var(--tone-border);
+
+    // The values of data-tone="neutral" (_tokens.scss).
+    &:not([data-tone]) {
+      --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
+      --tone-fg: var(--color-text-secondary);
+      --tone-border: var(--color-border-subtle);
+    }
+    > .material-icons {
+      font-size: 20px;
+    }
+    // The text is 14px on 20px, and it grows and wraps. flex-grow, not
+    // flex: 1, as the 1.x text div. The box keeps the body font, as in 1.x.
+    > p {
+      flex-grow: 1;
+      font-size: var(--font-size-body-2);
+      line-height: var(--line-height-body-2);
+    }
+    :is(b, strong) {
+      font-weight: 700;
+    }
+    :where(button, a, span, label)[data-variant="secondary"] {
+      color: var(--tone-fg);
+      border-color: var(--tone-border);
+    }
   }
 }

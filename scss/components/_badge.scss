@@ -15,15 +15,16 @@
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     font-weight: 500;
-  }
-  // The values of data-tone="neutral" (_tokens.scss).
-  .badge:not([data-tone]) {
-    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-    --tone-fg: var(--color-text-secondary);
-    --tone-border: var(--color-border-subtle);
-  }
-  .badge > .material-icons {
-    font-size: 12px;
-    margin-inline-end: var(--space-1);
+
+    // The values of data-tone="neutral" (_tokens.scss).
+    &:not([data-tone]) {
+      --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
+      --tone-fg: var(--color-text-secondary);
+      --tone-border: var(--color-border-subtle);
+    }
+    > .material-icons {
+      font-size: 12px;
+      margin-inline-end: var(--space-1);
+    }
   }
 }

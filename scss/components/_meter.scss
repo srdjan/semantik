@@ -13,31 +13,32 @@
     border: 0;
     border-radius: var(--radius-4);
     background: var(--color-bg-sunken);
-  }
-  meter::-webkit-meter-bar {
-    block-size: 4px;
-    border: 0;
-    border-radius: var(--radius-4);
-    background: var(--color-bg-sunken);
-  }
-  meter::-webkit-meter-optimum-value,
-  meter::-webkit-meter-suboptimum-value,
-  meter::-webkit-meter-even-less-good-value {
-    border-radius: var(--radius-4);
-    background: var(--color-primary-1);
-  }
-  meter::-moz-meter-bar {
-    border-radius: var(--radius-4);
-    background: var(--color-primary-1);
-  }
 
-  // Forced colours: Firefox draws the fill transparent, so the value would not
-  // show. The fill keeps its own colour choice: the system highlight. The other
-  // engines already show the fill.
-  @media (forced-colors: active) {
-    meter::-moz-meter-bar {
-      forced-color-adjust: none;
-      background: Highlight;
+    &::-webkit-meter-bar {
+      block-size: 4px;
+      border: 0;
+      border-radius: var(--radius-4);
+      background: var(--color-bg-sunken);
+    }
+    &::-webkit-meter-optimum-value,
+    &::-webkit-meter-suboptimum-value,
+    &::-webkit-meter-even-less-good-value {
+      border-radius: var(--radius-4);
+      background: var(--color-primary-1);
+    }
+    &::-moz-meter-bar {
+      border-radius: var(--radius-4);
+      background: var(--color-primary-1);
+    }
+
+    // Forced colours: Firefox draws the fill transparent, so the value would not
+    // show. The fill keeps its own colour choice: the system highlight. The other
+    // engines already show the fill.
+    @media (forced-colors: active) {
+      &::-moz-meter-bar {
+        forced-color-adjust: none;
+        background: Highlight;
+      }
     }
   }
 }

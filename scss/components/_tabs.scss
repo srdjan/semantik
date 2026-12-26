@@ -58,10 +58,11 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
     color: var(--color-text-secondary);
     border-block-end: 2px solid transparent;
     text-decoration: none;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    #{tab(':hover')} {
-      color: var(--color-text-primary);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--color-text-primary);
+      }
     }
   }
   #{$active} {

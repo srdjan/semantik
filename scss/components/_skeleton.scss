@@ -33,8 +33,8 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
   }
 
   // Without the visitor's consent to motion, the placeholder holds still.
-  @media (prefers-reduced-motion: no-preference) {
-    #{$region}:not(#{$region} #{$region}) {
+  #{$region}:not(#{$region} #{$region}) {
+    @media (prefers-reduced-motion: no-preference) {
       animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
     }
   }

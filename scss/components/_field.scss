@@ -14,14 +14,10 @@ $text-input: "input:where(:not([type='checkbox'], [type='radio'], [type='range']
 $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [type='week'], [type='time'])";
 
 // One rule for the three kinds of field.
-@mixin on($suffix: "") {
-  #{$text-input}#{$suffix}, select#{$suffix}, textarea#{$suffix} {
-    @content;
-  }
-}
+$fields: "#{$text-input}, select, textarea";
 
 @layer alloy.components {
-  @include on {
+  #{$fields} {
     --control-h: 40px;
     --control-lh: 24px;
     display: block flow;
@@ -40,55 +36,56 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     border: 1px solid var(--field-border, var(--color-border-strong));
     border-radius: var(--control-radius, 4px);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  @include on("::placeholder") {
-    opacity: 1; // for ios
-    color: var(--field-placeholder, var(--color-text-muted));
-  }
 
-  // The later invalid rules take precedence over hover.
-  @media (hover: hover) and (pointer: fine) {
-    @include on(":where(:hover):not(:disabled, [aria-disabled='true'], [readonly], :focus)") {
-      border-color: var(--field-border-hover, var(--color-text-muted));
+    &::placeholder {
+      opacity: 1; // for ios
+      color: var(--field-placeholder, var(--color-text-muted));
     }
-  }
 
-  // The outline stays visible even when an error owns the border.
-  @include on(":focus") {
-    border-color: var(--field-border-focus, var(--color-border-strong));
-  }
-  // Forced colours give every border one colour, so the edge cannot show
-  // focus. Use the system text color for the outline.
-  @media (forced-colors: active) {
-    @include on(":focus-visible") {
-      outline: 2px solid CanvasText;
+    // The later invalid rules take precedence over hover.
+    @media (hover: hover) and (pointer: fine) {
+      &:where(:hover):not(:disabled, [aria-disabled='true'], [readonly], :focus) {
+        border-color: var(--field-border-hover, var(--color-text-muted));
+      }
     }
-  }
 
-  // Invalid: set aria-invalid="true" (with a note that has data-tone="danger"),
-  // or let the browser decide after the visitor edits a required or typed
-  // field.
-  @include on('[aria-invalid="true"]') {
-    border-color: var(--color-red-1);
-  }
-  @include on(":user-invalid") {
-    border-color: var(--color-red-1);
-  }
-  @include on('[aria-invalid="true"]:focus') {
-    border-color: var(--color-red-1);
-  }
-  @include on(":user-invalid:focus") {
-    border-color: var(--color-red-1);
-  }
+    // The outline stays visible even when an error owns the border.
+    &:focus {
+      border-color: var(--field-border-focus, var(--color-border-strong));
+    }
+    // Forced colours give every border one colour, so the edge cannot show
+    // focus. Use the system text color for the outline.
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: 2px solid CanvasText;
+      }
+    }
 
-  // Disabled: the one look that says "you can't use this": a sunken fill, no
-  // edge, muted text.
-  @include on(":is(:disabled, [aria-disabled='true'])") {
-    opacity: 1; // for ios
-    color: var(--color-text-muted);
-    background-color: var(--field-disabled-bg, var(--color-bg-sunken));
-    border-color: transparent;
-    cursor: not-allowed;
+    // Invalid: set aria-invalid="true" (with a note that has data-tone="danger"),
+    // or let the browser decide after the visitor edits a required or typed
+    // field.
+    &[aria-invalid="true"] {
+      border-color: var(--color-red-1);
+    }
+    &:user-invalid {
+      border-color: var(--color-red-1);
+    }
+    &[aria-invalid="true"]:focus {
+      border-color: var(--color-red-1);
+    }
+    &:user-invalid:focus {
+      border-color: var(--color-red-1);
+    }
+
+    // Disabled: the one look that says "you can't use this": a sunken fill, no
+    // edge, muted text.
+    &:is(:disabled, [aria-disabled='true']) {
+      opacity: 1; // for ios
+      color: var(--color-text-muted);
+      background-color: var(--field-disabled-bg, var(--color-bg-sunken));
+      border-color: transparent;
+      cursor: not-allowed;
+    }
   }
   // Read-only: a value to read (and select, and copy), not a locked box: no
   // fill, no edge, lined up with its label. With focus the edge comes back,
@@ -102,17 +99,19 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     border-color: transparent;
   }
 
-  // Sizes. Compact for dense desktop screens (table filters, toolbars, a
-  // quantity in a cart row); large for a hero search.
-  @include on('[data-size="sm"]') {
-    --control-h: 32px;
-    --control-lh: 20px;
-    --field-inline: 10px;
-    font-size: 14px;
-  }
-  @include on('[data-size="lg"]') {
-    --control-h: 48px;
-    --field-inline: 16px;
+  #{$fields} {
+    // Sizes. Compact for dense desktop screens (table filters, toolbars, a
+    // quantity in a cart row); large for a hero search.
+    &[data-size="sm"] {
+      --control-h: 32px;
+      --control-lh: 20px;
+      --field-inline: 10px;
+      font-size: 14px;
+    }
+    &[data-size="lg"] {
+      --control-h: 48px;
+      --field-inline: 16px;
+    }
   }
 
   // A textarea grows with what is typed, from two and a half lines up; a
@@ -152,17 +151,18 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
   // working; only its picture changes.
   #{$dates} {
     padding-inline-end: var(--space-2);
-  }
-  #{$dates}::-webkit-calendar-picker-indicator {
-    inline-size: 16px;
-    block-size: 16px;
-    margin: 0;
-    margin-inline-start: var(--space-1);
-    padding: 0;
-    background: var(--field-calendar) no-repeat center;
-    color: transparent;
-    opacity: 1;
-    cursor: pointer;
+
+    &::-webkit-calendar-picker-indicator {
+      inline-size: 16px;
+      block-size: 16px;
+      margin: 0;
+      margin-inline-start: var(--space-1);
+      padding: 0;
+      background: var(--field-calendar) no-repeat center;
+      color: transparent;
+      opacity: 1;
+      cursor: pointer;
+    }
   }
   input[type="time"]::-webkit-calendar-picker-indicator {
     background-image: var(--field-clock);
@@ -174,49 +174,56 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
     color: var(--field-placeholder, var(--color-text-muted));
   }
 
-  // A field with no box of its own, for a field inside a designed container
-  // (a segmented search pill, a chat composer): the container draws the edge,
-  // and the background. A bare select has no arrow.
-  @include on('[data-variant="bare"]') {
-    display: block flow;
-    inline-size: 100%;
-    min-inline-size: 0;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    appearance: none;
-  }
-  @include on('[data-variant="bare"]::placeholder') {
-    opacity: 1; // for ios
-    color: var(--color-text-muted);
+  #{$fields} {
+    // A field with no box of its own, for a field inside a designed container
+    // (a segmented search pill, a chat composer): the container draws the edge,
+    // and the background. A bare select has no arrow.
+    &[data-variant="bare"] {
+      display: block flow;
+      inline-size: 100%;
+      min-inline-size: 0;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      appearance: none;
+
+      &::placeholder {
+        opacity: 1; // for ios
+        color: var(--color-text-muted);
+      }
+    }
   }
   // With a thumb: every size 8px taller, and 16px text, so a phone never
   // zooms into a field when it is tapped.
   @media (pointer: coarse) {
-    @include on {
+    #{$fields} {
       --control-h: 48px;
-    }
-    @include on('[data-size="sm"]') {
-      --control-h: 40px;
-      --control-lh: 24px;
-      font-size: 16px;
-    }
-    @include on('[data-size="lg"]') {
-      --control-h: 56px;
+
+      &[data-size="sm"] {
+        --control-h: 40px;
+        --control-lh: 24px;
+        font-size: 16px;
+      }
+      &[data-size="lg"] {
+        --control-h: 56px;
+      }
     }
     // Except in the header (see _button.scss).
-    .shell > header #{$text-input}, .shell > header select, .shell > header textarea {
-      --control-h: 40px;
-    }
-    .shell > header #{$text-input}[data-size="sm"], .shell > header select[data-size="sm"], .shell > header textarea[data-size="sm"] {
-      --control-h: 32px;
-    }
-    .shell > header #{$text-input}[data-size="lg"], .shell > header select[data-size="lg"], .shell > header textarea[data-size="lg"] {
-      --control-h: 48px;
+    .shell > header {
+      #{$fields} {
+        --control-h: 40px;
+
+        &[data-size="sm"] {
+          --control-h: 32px;
+        }
+        &[data-size="lg"] {
+          --control-h: 48px;
+        }
+      }
     }
   }
 

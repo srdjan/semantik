@@ -7,52 +7,50 @@
     display: block grid;
     gap: var(--space-2);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (width >= 993px) {
-    dl.stats {
+
+    @media (width >= 993px) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-  }
-  dl.stats > div {
-    background-color: var(--color-bg-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-12);
-    padding: var(--space-4);
-  }
-  @media (width >= 577px) {
-    dl.stats > div {
-      padding: var(--space-5);
+    > div {
+      background-color: var(--color-bg-raised);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-12);
+      padding: var(--space-4);
+
+      @media (width >= 577px) {
+        padding: var(--space-5);
+      }
     }
-  }
-  dl.stats dt {
-    font-size: var(--font-size-body-2);
-    line-height: var(--line-height-body-2);
-    color: var(--color-text-secondary);
-  }
-  // The value: 20px on 24px up to 576px, then 24px on 28px.
-  dl.stats dd > data {
-    display: block flow;
-    margin-block-start: var(--space-1);
-    font-size: var(--font-size-h5);
-    line-height: 24px;
-    font-weight: 700;
-  }
-  @media (width >= 577px) {
-    dl.stats dd > data {
-      font-size: var(--font-size-h4);
-      line-height: 28px;
+    dt {
+      font-size: var(--font-size-body-2);
+      line-height: var(--line-height-body-2);
+      color: var(--color-text-secondary);
     }
-  }
-  dl.stats dd > small {
-    display: block flex;
-    align-items: center;
-    margin-block-start: var(--space-1);
-  }
-  dl.stats dd > small > .material-icons {
-    font-size: 16px;
-    margin-inline-end: var(--space-1);
-  }
-  dl.stats dd > small[data-tone] {
-    font-weight: 600;
+    // The value: 20px on 24px up to 576px, then 24px on 28px.
+    dd > data {
+      display: block flow;
+      margin-block-start: var(--space-1);
+      font-size: var(--font-size-h5);
+      line-height: 24px;
+      font-weight: 700;
+
+      @media (width >= 577px) {
+        font-size: var(--font-size-h4);
+        line-height: 28px;
+      }
+    }
+    dd > small {
+      display: block flex;
+      align-items: center;
+      margin-block-start: var(--space-1);
+
+      > .material-icons {
+        font-size: 16px;
+        margin-inline-end: var(--space-1);
+      }
+      &[data-tone] {
+        font-weight: 600;
+      }
+    }
   }
 }
