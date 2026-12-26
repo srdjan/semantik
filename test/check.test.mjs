@@ -314,6 +314,7 @@ test('a Blade directive in a start tag of a .php file is a server tag', () => {
     'a.blade.php:5  data-variant="primry"  is not in the vocabulary',
     ...P4,
   ]);
+  assert.deepEqual(check({ 'a.html': '<p class="made@up">x</p>' }).lines, ['a.html:1  .made@up', ...P1]);
 });
 
 test('an @ event attribute stays an attribute', () => {
@@ -329,6 +330,8 @@ test('an @ event attribute stays an attribute', () => {
 test('a class in a page <style> block counts for that page only', () => {
   const styled = '<style>.mine { color: red }</style>\n<p class="mine">x</p>';
   assert.deepEqual(check({ 'a.html': styled, 'b.html': '<p class="mine">x</p>' }).lines, ['b.html:1  .mine', ...P1]);
+  const nth = '<style>li:nth-child(1 of .chosen) { color: red }</style><ul><li class="chosen">x</li></ul>';
+  assert.deepEqual(check({ 'a.html': nth }), { code: 0, lines: NONE });
 });
 
 test('a kit class on an element that the kit does not style with it fails', () => {
@@ -354,12 +357,17 @@ test('a page style, --css and --allow extend the elements of a kit class', () =>
   assert.deepEqual(checkDist({ 'a.html': styled, 'b.html': div }).lines, ['b.html:1  .choices  is not used on <div>', ...P1]);
   assert.deepEqual(check({ 'a.html': div, 'own.css': 'main :where(div).choices {}' }, '--css', 'own.css'), { code: 0, lines: NONE });
   assert.deepEqual(check({ 'a.html': div }, '--allow', 'choices'), { code: 0, lines: NONE });
+  const two = '<style>nav.stats {} section.stats {}</style><nav class="stats"></nav><section class="stats"></section>';
+  assert.deepEqual(checkDist({ 'a.html': two }), { code: 0, lines: NONE });
+  const inside = '<style>section:has(dl.stats) {}</style><section class="stats"></section>';
+  assert.deepEqual(checkDist({ 'a.html': inside }).lines, ['a.html:1  .stats  is not used on <section>', ...P1]);
 });
 
 test('a component can render any element, and a page class is not limited to the elements it styles', () => {
   const files = {
     'a.jsx': '<><Card className="choices" /><x-group class="stats" /><motion.div className="choices" /></>',
     'b.html': '<style>div.mine { color: red }</style><p class="mine">x</p>',
+    'c.vue': '<component :is="list" class="stats"></component>',
   };
   assert.deepEqual(check(files), { code: 0, lines: NONE });
 });
@@ -711,6 +719,7 @@ test('a missing id is not reported when the file cannot show each id of the page
     'layout.erb': `<html>${button}</html>`,
     'server.html': `<html>${button}{% include "dialogs.html" %}</html>`,
     'dynamic.html': `<html>${button}<div :id="name" popover></div></html>`,
+    'braces.html': `<html>${button}<div id="{name}" popover></div></html>`,
     'spread.html': `<html>${button}<div x-bind="panel" popover></div></html>`,
   };
   assert.deepEqual(check(files), { code: 0, lines: NONE });
@@ -778,13 +787,15 @@ test('a cell that hides when the table stacks holds no form control', () => {
 <td data-hide="stacked"><input type="Hidden" name="e"></td>
 <td data-hide="stacked"><input type="{{ kind }}"><input <%= hidden_field %>><input :type="kind"></td>
 <td data-hide="stacked"><input {...register('f')}></td>
+<td data-hide="stacked"><input type></td>
 </tr></tbody></table>`;
   assert.deepEqual(check({ 'a.html': html }).lines, [
     'a.html:2  td[data-hide="stacked"] hides a control when the table stacks',
     'a.html:3  td[data-hide="stacked"] hides a control when the table stacks',
     'a.html:4  th[data-hide="stacked"] hides a control when the table stacks',
     'a.html:5  td[data-hide="stacked"] hides a control when the table stacks',
-    ...P4,
+    'a.html:9  td[data-hide="stacked"] hides a control when the table stacks',
+    ...P5,
   ]);
 });
 
@@ -812,6 +823,9 @@ test('table[data-stack] is directly inside a region that takes focus', () => {
 <div role="region" tabindex="0">${STACKED}</div>
 <div role="{{ r }}" tabindex="0">${STACKED}</div>`;
   assert.deepEqual(check({ 'a.html': html }).lines, [1, 2, 3, 4, 5].map((line) => `a.html:${line}  ${NO_REGION}`).concat(P5));
+  // Server code that does not stand directly before the table does not hide its parent.
+  const files = { 'a.erb': `<%= title %><main>${STACKED}</main>`, 'b.php': `{{ $title }}@include('nav')<main>${STACKED}</main>` };
+  assert.deepEqual(check(files).lines, [`a.erb:1  ${NO_REGION}`, `b.php:1  ${NO_REGION}`, ...P2]);
 });
 
 test('a table[data-stack] whose wrapper the file does not show is not reported', () => {
@@ -821,11 +835,15 @@ test('a table[data-stack] whose wrapper the file does not show is not reported',
     'attrs.erb': `<div <%= region %>>${STACKED}</div>`,
     'helper.erb': `<div><%= table_region do %>\n  ${STACKED}\n<% end %></div>`,
     'block.hbs': `<div>{{#region}}${STACKED}{{/region}}</div>`,
+    'blade.php': `<div>@region ${STACKED} {{ $open }}${STACKED} {!! $open !!}${STACKED}</div>`,
     'heex.heex': `<div><.region>${STACKED}</.region></div>`,
     'component.jsx': `<div><Region>${STACKED}</Region><ui.region>${STACKED}</ui.region></div>`,
     'spread.jsx': `<div {...regionProps}>${STACKED}</div>`,
     'element.vue': `<div><table-region>${STACKED}</table-region><transition>${STACKED}</transition></div>`,
-    'bound.vue': `<div :role="role" :tabindex="0">${STACKED}</div><div v-bind="region">${STACKED}</div>`,
+    'slots.vue': `<slot>${STACKED}</slot><component :is="region">${STACKED}</component>`,
+    'paragraph.html': `<p>${STACKED}`,
+    'bound.vue': `<div :role="role" :tabindex="0">${STACKED}</div><div v-bind="region">${STACKED}</div>
+<div v-bind:role="role" v-bind:tabindex="0">${STACKED}</div><div x-bind:role="role" x-bind:tabindex="0">${STACKED}</div>`,
   };
   assert.deepEqual(check(files), { code: 0, lines: NONE });
 });
@@ -1282,8 +1300,8 @@ test('--help and -h print the usage and exit 0', () => {
 // Fixes after the verification report (U11c)
 
 test('a free-text or boolean attribute on an element that the kit does not style with it fails', () => {
-  const html = `<div data-stack>a</div>
-<div data-fold>b</div>
+  const html = `<section><div data-stack>a</div></section>
+<table><tr><td data-label="Notes"><div data-fold>b</div></td></tr></table>
 <span data-label>c</span>
 <div data-tooltip aria-label="x">d</div>`;
   assert.deepEqual(check({ 'a.html': html }), {

@@ -142,8 +142,8 @@ function scanCompound(compound, vocab, inherited) {
       outside += compound.slice(end, open);
       end = index + 1;
       if (SELECTOR_ARGUMENTS.test(prefix)) scanList(inner, vocab, prefix.endsWith(':has') ? undefined : types);
-      // A class in :not() or in another function names no element.
-      if (!/:(?:is|where|has)$/.test(prefix)) addClasses(inner, ['*'], vocab);
+      // A class in another function, such as :nth-child(), names no element.
+      else addClasses(inner, ['*'], vocab);
     }
   }
   addClasses(outside + compound.slice(end), types, vocab);
