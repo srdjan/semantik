@@ -101,7 +101,7 @@ $base: "#{$els}, #{$inputs}";
   // the sizes and the disabled look, which come last.
   @include on('[data-variant="primary"]') {
     // White in light, dark in the dark themes, where the brand is lifted.
-    color: var(--color-on-primary, #fff);
+    color: var(--color-on-primary, oklch(100% 0 0deg));
     background-color: var(--color-primary-1);
     border-color: var(--color-primary-1);
   }

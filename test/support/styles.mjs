@@ -1,8 +1,24 @@
 // Shared by the baseline, parity, foundations and contrast specs: the fixed
 // run conditions, the 29 properties, and the helpers that read computed styles.
-import { expect } from '@playwright/test';
+import { expect as baseExpect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { renderedColor } from './contrast.mjs';
+
+export const expect = baseExpect.extend({
+  // The colour that the screen shows. The kit writes oklch(), and a computed value keeps
+  // that notation, so toHaveCSS cannot compare it with rgb().
+  async toHaveColor(locator, property, expected) {
+    const wanted = renderedColor(expected);
+    let actual;
+    const read = async () => {
+      actual = renderedColor(await locator.evaluate((el, name) => getComputedStyle(el).getPropertyValue(name), property));
+      return actual;
+    };
+    const pass = await baseExpect.poll(read, { timeout: this.timeout }).toBe(wanted).then(() => true, () => false);
+    return { pass, message: () => `${property} of ${locator}: expected ${wanted}, received ${actual}` };
+  },
+});
 
 export const fixtures = fileURLToPath(new URL('../fixtures/', import.meta.url));
 export const locators = JSON.parse(readFileSync(`${fixtures}locators.json`, 'utf8'));

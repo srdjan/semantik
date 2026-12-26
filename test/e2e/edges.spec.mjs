@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { test } from '@playwright/test';
 import { contrastRatio, round2 } from '../support/contrast.mjs';
-import { applyThemeFile, blockRemote, dist, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, expect, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -87,10 +87,10 @@ test('field borders and an off track still use application colors', async ({ pag
     document.querySelector('#alerts').style.setProperty('--switch-off', '#456789');
   });
   const field = page.getByRole('textbox', { name: 'Email address' });
-  await expect(field).toHaveCSS('border-top-color', 'rgb(18, 52, 86)');
+  await expect(field).toHaveColor('border-top-color', 'rgb(18, 52, 86)');
   await field.hover();
-  await expect(field).toHaveCSS('border-top-color', 'rgb(35, 69, 103)');
+  await expect(field).toHaveColor('border-top-color', 'rgb(35, 69, 103)');
   await field.focus();
-  await expect(field).toHaveCSS('border-top-color', 'rgb(52, 86, 120)');
-  await expect(page.getByText('Push alerts').locator('input')).toHaveCSS('background-color', 'rgb(69, 103, 137)');
+  await expect(field).toHaveColor('border-top-color', 'rgb(52, 86, 120)');
+  await expect(page.getByText('Push alerts').locator('input')).toHaveColor('background-color', 'rgb(69, 103, 137)');
 });

@@ -31,21 +31,22 @@ icon font, the name of the icon stays in that box.
 ## Tokens and themes
 
 A theme sets the colours of surfaces, text and borders. The kit is light. The
-files `dark.css` and `midnight.css` are the two themes. A theme of your own goes
-after `dark.css`, so it keeps the dark extras. The dark extras include
-`--tint-neutral`, the fill of the neutral tone.
+files `dark.css` and `midnight.css` are the two themes. The kit writes its
+colours in `oklch()`, so a script that reads a token gets that notation. A theme
+of your own goes after `dark.css`, so it keeps the dark extras. The dark extras
+include `--tint-neutral`, the fill of the neutral tone.
 
 ```css
 /* my-theme.css: link it after alloy.css and themes/dark.css. */
 :root {
-  --color-bg-base: #242427; /* the page and form fields */
-  --color-bg-surface: #080808; /* hover fills */
-  --color-bg-raised: #404045; /* cards, buttons, panels */
-  --color-border-subtle: #4e4e54; /* dividers */
-  --color-border-strong: #8a8a8f; /* field edges, checkboxes and off switches need 3:1 */
-  --color-text-primary: #f4f4f5;
-  --color-text-secondary: #cdcdd4;
-  --color-text-muted: #ababb1; /* keep 4.5:1 on cards */
+  --color-bg-base: oklch(26.15% 0.0055 286deg); /* the page and form fields */
+  --color-bg-surface: oklch(13.44% 0 0deg); /* hover fills */
+  --color-bg-raised: oklch(37.33% 0.0085 286deg); /* cards, buttons, panels */
+  --color-border-subtle: oklch(42.6% 0.0098 285.9deg); /* dividers */
+  --color-border-strong: oklch(63.5% 0.0074 286.2deg); /* field edges, checkboxes and off switches need 3:1 */
+  --color-text-primary: oklch(96.74% 0.0013 286.4deg);
+  --color-text-secondary: oklch(85.04% 0.0096 286.2deg);
+  --color-text-muted: oklch(74.3% 0.0085 286.1deg); /* keep 4.5:1 on cards */
 }
 ```
 
@@ -55,25 +56,25 @@ buttons. Link the brand file after alloy.css.
 ```css
 /* my-brand.css */
 :root {
-  --brand-primary-1: hsl(158, 80%, 29%); /* fills, brand text */
-  --brand-primary-2: hsl(158, 82%, 25%); /* hover */
-  --brand-primary-3: hsl(158, 85%, 21%); /* pressed */
-  --brand-primary-light-1: hsl(150, 70%, 97%); /* tints behind badges */
-  --brand-primary-light-2: hsl(150, 70%, 94%);
-  --brand-primary-light-3: hsl(150, 70%, 90%);
-  --brand-primary-dark-1: hsl(158, 85%, 22%); /* brand text on a tint */
-  --brand-primary-dark-2: hsl(158, 90%, 16%);
-  --brand-primary-dark-3: hsl(158, 95%, 12%);
+  --brand-primary-1: oklch(54.66% 0.1178 161.12deg); /* fills, brand text */
+  --brand-primary-2: oklch(49.52% 0.1067 161.13deg); /* hover */
+  --brand-primary-3: oklch(44.28% 0.0955 161.12deg); /* pressed */
+  --brand-primary-light-1: oklch(98.37% 0.0133 164.8deg); /* tints behind badges */
+  --brand-primary-light-2: oklch(96.77% 0.0265 164.4deg);
+  --brand-primary-light-3: oklch(94.68% 0.044 163.9deg);
+  --brand-primary-dark-1: oklch(45.75% 0.099 161deg); /* brand text on a tint */
+  --brand-primary-dark-2: oklch(37.38% 0.0808 161.28deg);
+  --brand-primary-dark-3: oklch(31.42% 0.068 161.8deg);
 
   /* The dark themes: lighter, so brand text reads on dark cards. */
-  --brand-dark-primary-1: hsl(158, 55%, 50%);
-  --brand-dark-primary-2: hsl(158, 60%, 58%);
-  --brand-dark-primary-3: hsl(158, 65%, 66%);
-  --brand-dark-on-primary: hsl(160, 30%, 10%); /* text on a brand fill */
+  --brand-dark-primary-1: oklch(73.86% 0.1405 163.94deg);
+  --brand-dark-primary-2: oklch(78.64% 0.133 165.61deg);
+  --brand-dark-primary-3: oklch(83.1% 0.1202 167.1deg);
+  --brand-dark-on-primary: oklch(23.26% 0.0232 171.2deg); /* text on a brand fill */
 
   /* Links and the focus ring do not follow the brand on their own. */
-  --color-link: hsl(158, 80%, 26%);
-  --color-focus-ring: hsl(158, 80%, 26%);
+  --color-link: oklch(50.56% 0.1083 161.3deg);
+  --color-focus-ring: oklch(50.56% 0.1083 161.3deg);
 
   --font-family-heading: 'Merriweather', Georgia, serif;
   --font-family-base: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -87,8 +88,8 @@ buttons. Link the brand file after alloy.css.
    and ring, under the same condition as the theme link. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-link: hsl(158, 55%, 60%);
-    --color-focus-ring: hsl(158, 55%, 60%);
+    --color-link: oklch(78.41% 0.1198 166.65deg);
+    --color-focus-ring: oklch(78.41% 0.1198 166.65deg);
   }
 }
 ```

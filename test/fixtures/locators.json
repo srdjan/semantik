@@ -1947,6 +1947,14 @@
     "v2": {
       "page": "example",
       "css": "#invoices tbody tr:nth-child(5) td:nth-child(5) > .badge",
+      "changes": {
+        "color": {
+          "change": 27,
+          "light": "rgb(26, 121, 6)",
+          "dark": "rgb(190, 242, 179)",
+          "midnight": "rgb(190, 242, 179)"
+        }
+      },
       "geometrySkip": {
         "x": "Tabular figures in time and data change the invoice column widths by up to 1.8px (section 9, change 21)."
       }
@@ -2130,6 +2138,36 @@
       "page": "example",
       "css": "section[aria-labelledby='activity'] li:first-child > .avatar",
       "changes": {
+        "color": {
+          "change": 27,
+          "light": "rgb(26, 121, 6)",
+          "dark": "rgb(190, 242, 179)",
+          "midnight": "rgb(190, 242, 179)"
+        },
+        "border-top-color": {
+          "change": 27,
+          "light": "rgb(26, 121, 6)",
+          "dark": "rgb(190, 242, 179)",
+          "midnight": "rgb(190, 242, 179)"
+        },
+        "border-right-color": {
+          "change": 27,
+          "light": "rgb(26, 121, 6)",
+          "dark": "rgb(190, 242, 179)",
+          "midnight": "rgb(190, 242, 179)"
+        },
+        "border-bottom-color": {
+          "change": 27,
+          "light": "rgb(26, 121, 6)",
+          "dark": "rgb(190, 242, 179)",
+          "midnight": "rgb(190, 242, 179)"
+        },
+        "border-left-color": {
+          "change": 27,
+          "light": "rgb(26, 121, 6)",
+          "dark": "rgb(190, 242, 179)",
+          "midnight": "rgb(190, 242, 179)"
+        },
         "font-size": {
           "change": 20,
           "light": "14px",

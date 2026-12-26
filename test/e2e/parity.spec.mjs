@@ -1,9 +1,11 @@
 // Census over the locator map: each entry that has a `v2` locator must read the
 // same 29 computed properties on its 2.0 fixture page as in the 1.x baseline,
 // at every width and in every theme, except for the differences that the entry
-// lists in `changes` (section 9 of bfb1435:docs/plan.md) and `skip`.
+// lists in `changes` (section 9 of bfb1435:docs/plan.md) and `skip`. Colours compare
+// as the screen shows them: 1.x writes hsl() and hex, and the kit writes oklch().
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { renderedValue } from '../support/contrast.mjs';
 import {
   applyThemeFile,
   blockRemote,
@@ -26,6 +28,9 @@ const baselines = {};
 const baselineFor = (engine) =>
   (baselines[engine] ??= JSON.parse(readFileSync(`${fixtures}baseline/${engine}.json`, 'utf8')));
 
+const rendered = (styles) =>
+  Object.fromEntries(Object.entries(styles).map(([property, value]) => [property, renderedValue(property, value)]));
+
 const expectedStyles = (entry, base, theme) => {
   const expected = { ...base };
   for (const [property, change] of Object.entries(entry.v2.changes ?? {})) expected[property] = change[theme];
@@ -47,8 +52,8 @@ for (const entry of locators.filter((l) => l.v2)) {
         const [row] = await readStyles(page, [handle], [entry.v2]);
         const actual = Object.fromEntries(properties.map((p, i) => [p, row[i]]));
         for (const property of Object.keys(entry.v2.skip ?? {})) delete actual[property];
-        expect(actual, `${entry.key} ${theme} ${width}`).toEqual(
-          expectedStyles(entry, baseline[entry.page][width][theme][entry.key], theme),
+        expect(rendered(actual), `${entry.key} ${theme} ${width}`).toEqual(
+          rendered(expectedStyles(entry, baseline[entry.page][width][theme][entry.key], theme)),
         );
       }
     }

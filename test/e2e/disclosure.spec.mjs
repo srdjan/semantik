@@ -3,9 +3,10 @@
 // Expected values are literals, measured in the three bundled engines. The page
 // is test/fixtures/2x/disclosure.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import { renderedValue } from '../support/contrast.mjs';
 import { decodePng } from '../support/png.mjs';
-import { applyThemeFile, blockRemote, dist, iconBox, injectStyle, openPage, pageOptions, pageUrl, prependStyle } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, expect, iconBox, injectStyle, openPage, pageOptions, pageUrl, prependStyle } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -22,7 +23,7 @@ const pseudo = (page, selector, pseudoElement, property) =>
     ({ selector, pseudoElement, property }) =>
       getComputedStyle(document.querySelector(selector), pseudoElement).getPropertyValue(property),
     { selector, pseudoElement, property },
-  );
+  ).then((value) => renderedValue(property, value));
 const focusRing = 'rgb(54, 19, 134)'; // --color-focus-ring, hsl(258, 75%, 30%), in the light theme
 
 // Flow "Tabs".
@@ -63,7 +64,7 @@ test.describe('tabs', () => {
     await page.keyboard.press('Shift');
     await page.locator('#tab-overdue').focus();
     const tab = page.locator('.tabs label:has(#tab-overdue)');
-    await expect(tab).toHaveCSS('outline-color', focusRing);
+    await expect(tab).toHaveColor('outline-color', focusRing);
     await expect(tab).toHaveCSS('outline-style', 'solid');
     await expect(tab).toHaveCSS('outline-width', '2px');
     await expect(tab).toHaveCSS('outline-offset', '-2px');
@@ -72,13 +73,14 @@ test.describe('tabs', () => {
 
   // D2 B in bfb1435:docs/ux-fix-plan.md: a server-rendered page uses links in a nav row, and the URL holds the chosen tab.
   test.describe('link tabs', () => {
-    const tabLook = (page, selector) =>
-      page.evaluate((sel) => {
-        const style = getComputedStyle(document.querySelector(sel));
-        return ['color', 'border-bottom-color', 'border-bottom-width', 'font-weight', 'padding-top', 'padding-bottom', 'text-decoration-line', 'white-space'].map(
-          (property) => style.getPropertyValue(property),
-        );
-      }, selector);
+    const look = ['color', 'border-bottom-color', 'border-bottom-width', 'font-weight', 'padding-top', 'padding-bottom', 'text-decoration-line', 'white-space'];
+    const tabLook = async (page, selector) => {
+      const values = await page.evaluate(({ selector, look }) => {
+        const style = getComputedStyle(document.querySelector(selector));
+        return look.map((property) => style.getPropertyValue(property));
+      }, { selector, look });
+      return values.map((value, i) => renderedValue(look[i], value));
+    };
 
     test.beforeEach(async ({ page }) => {
       await page.evaluate(() => {
@@ -111,7 +113,7 @@ test.describe('tabs', () => {
     test('a keyboard focus on a link draws a 2px outline in the focus ring colour, also on the top edge of the link', async ({ page }) => {
       await page.keyboard.press('Shift');
       await page.locator('#link-overdue').focus();
-      await expect(page.locator('#link-overdue')).toHaveCSS('outline-color', focusRing);
+      await expect(page.locator('#link-overdue')).toHaveColor('outline-color', focusRing);
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-style', 'solid');
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-width', '2px');
       await expect(page.locator('#link-overdue')).toHaveCSS('outline-offset', '-2px');
@@ -174,7 +176,7 @@ test.describe('label toggle', () => {
     await page.keyboard.press('Shift');
     await page.getByRole('checkbox', { name: 'Save' }).focus();
     const label = page.locator('label.toggle');
-    await expect(label).toHaveCSS('outline-color', focusRing);
+    await expect(label).toHaveColor('outline-color', focusRing);
     await expect(label).toHaveCSS('outline-style', 'solid');
     await expect(label).toHaveCSS('outline-width', '2px');
     await expect(label).toHaveCSS('border-top-left-radius', '4px');
@@ -340,19 +342,19 @@ test.describe('with forced colours', () => {
     await page.locator('#tab-overdue').focus();
     await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('outline-width', '2px');
-    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('outline-color', forcedFocus[browserName]);
+    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveColor('outline-color', forcedFocus[browserName]);
   });
 
   test('a focused toggle draws a solid 2px outline on its label', async ({ page, browserName }) => {
     await page.locator('label.toggle input').focus();
     await expect(page.locator('label.toggle')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('label.toggle')).toHaveCSS('outline-width', '2px');
-    await expect(page.locator('label.toggle')).toHaveCSS('outline-color', forcedFocus[browserName]);
+    await expect(page.locator('label.toggle')).toHaveColor('outline-color', forcedFocus[browserName]);
   });
 
   test('the checked tab and an unchecked tab draw their bottom borders in other colours', async ({ page, browserName }) => {
-    await expect(page.locator('.tabs label:has(> input[checked])')).toHaveCSS('border-bottom-color', forcedTabs[browserName].checked);
-    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveCSS('border-bottom-color', forcedTabs[browserName].unchecked);
+    await expect(page.locator('.tabs label:has(> input[checked])')).toHaveColor('border-bottom-color', forcedTabs[browserName].checked);
+    await expect(page.locator('.tabs label:has(#tab-overdue)')).toHaveColor('border-bottom-color', forcedTabs[browserName].unchecked);
   });
 
   test('a link tab draws its bottom border in Canvas, and the current link in Highlight', async ({ page, browserName }) => {
@@ -362,8 +364,8 @@ test.describe('with forced colours', () => {
         '<div class="tabs" id="links"><nav aria-label="Invoices"><a href="#all" id="link-all" aria-current="page">All</a><a href="#overdue" id="link-overdue">Overdue</a></nav><section><p>The list</p></section></div>',
       );
     });
-    await expect(page.locator('#link-all')).toHaveCSS('border-bottom-color', forcedTabs[browserName].checked);
-    await expect(page.locator('#link-overdue')).toHaveCSS('border-bottom-color', forcedTabs[browserName].unchecked);
+    await expect(page.locator('#link-all')).toHaveColor('border-bottom-color', forcedTabs[browserName].checked);
+    await expect(page.locator('#link-overdue')).toHaveColor('border-bottom-color', forcedTabs[browserName].unchecked);
   });
 
   test('the chevron and the search icon draw in CanvasText', async ({ page }) => {
@@ -471,8 +473,8 @@ test.describe('search popover in the shell header', () => {
     await applyThemeFile(page, dist, 'themes/dark.css');
     await page.setViewportSize({ width: 375, height: 812 });
     await opener(page).click();
-    await expect(search(page)).toHaveCSS('background-color', 'rgb(36, 36, 39)');
-    await expect(search(page)).toHaveCSS('color', 'rgb(244, 244, 245)');
+    await expect(search(page)).toHaveColor('background-color', 'rgb(36, 36, 39)');
+    await expect(search(page)).toHaveColor('color', 'rgb(244, 244, 245)');
   });
 
   const focused = (page) =>

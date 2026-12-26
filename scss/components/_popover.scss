@@ -43,7 +43,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       max-block-size: 70vb;
     }
     #{$panel}::backdrop {
-      background-color: rgba(0, 0, 0, 0.4);
+      background-color: oklch(0% 0 0deg / 40%);
     }
   }
   @media (width < 769px) and (prefers-reduced-motion: no-preference) {

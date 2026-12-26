@@ -3,8 +3,9 @@
 // literals, measured in the three bundled engines. The page is
 // test/fixtures/2x/overlays.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
-import { test, expect } from '@playwright/test';
-import { applyThemeFile, blockRemote, dist, openPage, pageOptions, pageUrl, prependStyle } from '../support/styles.mjs';
+import { test } from '@playwright/test';
+import { renderedValue } from '../support/contrast.mjs';
+import { applyThemeFile, blockRemote, dist, expect, openPage, pageOptions, pageUrl, prependStyle } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -30,7 +31,7 @@ const style = (page, selector, property, pseudoElement = null) =>
   page.evaluate(
     ({ selector, property, pseudoElement }) => getComputedStyle(document.querySelector(selector), pseudoElement).getPropertyValue(property),
     { selector, property, pseudoElement },
-  );
+  ).then((value) => renderedValue(property, value));
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const focusInside = (page, selector) =>
   page.evaluate((sel) => document.querySelector(sel).contains(document.activeElement), selector);
@@ -206,8 +207,8 @@ test.describe('drawer', () => {
 
   test('the current link has the light primary background and the dark primary text', async ({ page }) => {
     await open(page, 1280);
-    await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('background-color', 'rgb(248, 245, 255)');
-    await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('color', 'rgb(79, 37, 177)');
+    await expect(page.locator('#nav a[aria-current="page"]')).toHaveColor('background-color', 'rgb(248, 245, 255)');
+    await expect(page.locator('#nav a[aria-current="page"]')).toHaveColor('color', 'rgb(79, 37, 177)');
     await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('font-weight', '600');
   });
 
@@ -219,8 +220,8 @@ test.describe('drawer', () => {
     test(`in the ${theme} theme the current link has the tinted background and the lifted text`, async ({ page }) => {
       await open(page, 1280);
       await applyThemeFile(page, dist, `themes/${theme}.css`);
-      await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('background-color', background);
-      await expect(page.locator('#nav a[aria-current="page"]')).toHaveCSS('color', color);
+      await expect(page.locator('#nav a[aria-current="page"]')).toHaveColor('background-color', background);
+      await expect(page.locator('#nav a[aria-current="page"]')).toHaveColor('color', color);
     });
   }
 });

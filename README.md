@@ -73,25 +73,27 @@ these custom properties. Each value below is the default in `dist/alloy.css`.
 
 | Custom property         | Default                                          | Sets                          |
 | ----------------------- | ------------------------------------------------ | ----------------------------- |
-| `--brand-primary-1`     | `hsl(258, 70%, 58%)`                             | fills and brand text          |
-| `--brand-primary-2`     | `hsl(257, 72%, 52%)`                             | hover                         |
-| `--brand-primary-3`     | `hsl(256, 75%, 46%)`                             | pressed                       |
+| `--brand-primary-1`     | `oklch(54.14% 0.215 291.3deg)`                   | fills and brand text          |
+| `--brand-primary-2`     | `oklch(48.39% 0.242 286.03deg)`                  | hover                         |
+| `--brand-primary-3`     | `oklch(43.82% 0.2384 282.56deg)`                 | pressed                       |
 | `--font-family-base`    | `"Plus Jakarta Sans", system-ui, sans-serif`     | body text                     |
 | `--font-family-heading` | the value of `--font-family-base`                | headings                      |
 | `--control-radius`      | no declared value; each rule falls back to `4px` | corners of fields and buttons |
-| `--color-link`          | `hsl(258, 70%, 36%)`                             | links                         |
-| `--color-focus-ring`    | `hsl(258, 75%, 30%)`                             | the keyboard focus ring       |
+| `--color-link`          | `oklch(37.46% 0.1876 286.92deg)`                 | links                         |
+| `--color-focus-ring`    | `oklch(32.99% 0.1704 286.05deg)`                 | the keyboard focus ring       |
 
 ```css
 /* my-brand.css */
 :root {
-  --brand-primary-1: hsl(158, 80%, 29%);
-  --brand-primary-2: hsl(158, 82%, 25%);
-  --brand-primary-3: hsl(158, 85%, 21%);
+  --brand-primary-1: oklch(54.66% 0.1178 161.12deg);
+  --brand-primary-2: oklch(49.52% 0.1067 161.13deg);
+  --brand-primary-3: oklch(44.28% 0.0955 161.12deg);
   --font-family-base: 'Inter', system-ui, sans-serif;
   --control-radius: 8px;
 }
 ```
+
+You can write a colour in any CSS notation.
 
 The dark themes set their own `--color-link` and `--color-focus-ring`, and a
 `:root` rule in your CSS wins over a theme. When you set these two tokens, also

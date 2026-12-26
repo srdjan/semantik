@@ -2,8 +2,8 @@
 // cover (bfb1435:docs/plan.md section 7.12). Expected values are literals, measured in
 // the three bundled engines. Every evaluate is synchronous, because a promise
 // evaluate never settles in Firefox with JavaScript off.
-import { test, expect } from '@playwright/test';
-import { blockRemote, exampleUrl, iconBox, openPage, pageOptions, prependStyle } from '../support/styles.mjs';
+import { test } from '@playwright/test';
+import { blockRemote, exampleUrl, expect, iconBox, openPage, pageOptions, prependStyle } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -208,10 +208,10 @@ test('the Finish link looks like the secondary button that it replaces', async (
   await openExample(page, 1280);
   await page.locator('.tabs label', { hasText: 'Drafts' }).click();
   const finish = page.getByRole('link', { name: 'Finish INV-0149' });
-  await expect(finish).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(finish).toHaveCSS('color', 'rgb(58, 64, 95)');
+  await expect(finish).toHaveColor('background-color', 'rgb(255, 255, 255)');
+  await expect(finish).toHaveColor('color', 'rgb(58, 64, 95)');
   await expect(finish).toHaveCSS('border-top-width', '1px');
-  await expect(finish).toHaveCSS('border-top-color', 'rgb(221, 227, 233)');
+  await expect(finish).toHaveColor('border-top-color', 'rgb(221, 227, 233)');
   await expect(finish).toHaveCSS('border-top-left-radius', '4px');
   await expect(finish).toHaveCSS('padding', '7px 16px');
   await expect(finish).toHaveCSS('height', '40px');

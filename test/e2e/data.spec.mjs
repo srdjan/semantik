@@ -3,8 +3,9 @@
 // values are literals, measured in the three bundled engines. The page is
 // test/fixtures/2x/data.html. Every evaluate is synchronous, because a promise
 // evaluate never settles in Firefox with JavaScript off.
-import { test, expect } from '@playwright/test';
-import { blockRemote, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+import { test } from '@playwright/test';
+import { renderedValue } from '../support/contrast.mjs';
+import { blockRemote, expect, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -24,9 +25,10 @@ const style = (page, selector, property) =>
   page.evaluate(({ selector, property }) => getComputedStyle(document.querySelector(selector)).getPropertyValue(property), {
     selector,
     property,
-  });
+  }).then((value) => renderedValue(property, value));
 const placeholderColor = (page, selector) =>
-  page.evaluate((sel) => getComputedStyle(document.querySelector(sel), '::placeholder').getPropertyValue('color'), selector);
+  page.evaluate((sel) => getComputedStyle(document.querySelector(sel), '::placeholder').getPropertyValue('color'), selector)
+    .then((value) => renderedValue('color', value));
 const width = (page, selector) => page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().width, selector);
 const setAttribute = (page, selector, name, value) =>
   page.evaluate(({ selector, name, value }) => document.querySelector(selector).setAttribute(name, value), { selector, name, value });
@@ -102,7 +104,7 @@ test.describe('table variants', () => {
   test('striped washes the odd rows', async ({ page }) => {
     await open(page, 1280);
     await setAttribute(page, '#invoices', 'data-variant', 'striped');
-    expect(await style(page, '#invoices tbody tr:nth-child(1)', 'background-color')).toBe('color(srgb 0.228 0.2496 0.372 / 0.03)');
+    expect(await style(page, '#invoices tbody tr:nth-child(1)', 'background-color')).toBe('rgba(58, 64, 95, 0.03)');
     expect(await style(page, '#invoices tbody tr:nth-child(2)', 'background-color')).toBe('rgba(0, 0, 0, 0)');
   });
 
@@ -146,7 +148,7 @@ test.describe('table variants', () => {
   test('a row that holds a link lights up under a mouse', async ({ page }) => {
     await open(page, 1280);
     await page.locator('#invoices tbody tr:nth-child(2) td:nth-child(3)').hover();
-    expect(await style(page, '#invoices tbody tr:nth-child(2)', 'background-color')).toBe('color(srgb 0.228 0.2496 0.372 / 0.05)');
+    expect(await style(page, '#invoices tbody tr:nth-child(2)', 'background-color')).toBe('rgba(58, 64, 95, 0.05)');
   });
 });
 
@@ -289,10 +291,10 @@ test('a skeleton keeps nested headings and opted-out images visible', async ({ p
       <div><h2 data-skeleton="none">Heading</h2><p>Loading</p></div>
       <svg data-skeleton="none" width="20" height="20"><circle r="10"/></svg>
     </section>`));
-  await expect(page.locator('#loading h2')).toHaveCSS('color', 'rgb(58, 64, 95)');
+  await expect(page.locator('#loading h2')).toHaveColor('color', 'rgb(58, 64, 95)');
   await expect(page.locator('#loading svg')).toBeVisible();
   await expect(page.locator('#loading svg')).toHaveCSS('opacity', '1');
-  await expect(page.locator('#loading p')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('#loading p')).toHaveColor('color', 'rgba(0, 0, 0, 0)');
 });
 
 test('only a directly wrapped table stacks at 768px in a wide viewport', async ({ page }) => {

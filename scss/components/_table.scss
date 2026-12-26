@@ -111,7 +111,7 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
   // A faint wash of the text colour on odd rows: darker on light, lighter on
   // dark. Use stronger text on these fills to keep small text legible.
   :where(table[data-variant="striped"] tbody tr:nth-of-type(odd)) {
-    background-color: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
+    background-color: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
     --color-text-muted: var(--color-text-secondary);
   }
 
@@ -122,7 +122,7 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
       color: var(--color-text-primary);
     }
     tbody tr:has(a, button, input, select, textarea):hover {
-      background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+      background-color: color-mix(in oklab, var(--color-text-primary) 5%, transparent);
       --color-text-muted: var(--color-text-secondary);
     }
   }

@@ -12,131 +12,129 @@ $stateful-prefixes: ("primary", "light", "gray", "dark", "white", "black", "tran
 
 $colors: (
   // Brand colors
-  "primary-1": hsl(258, 70%, 58%),
-  "primary-2": hsl(257, 72%, 52%),
-  "primary-3": hsl(256, 75%, 46%),
-  "primary-light-1": hsl(260, 100%, 98%),
-  "primary-light-2": hsl(262, 100%, 96%),
-  "primary-light-3": hsl(264, 100%, 93%),
-  "primary-dark-1": hsl(258, 65%, 42%),
-  "primary-dark-2": hsl(258, 70%, 36%),
-  "primary-dark-3": hsl(258, 75%, 30%),
+  "primary-1": oklch(54.14% 0.215 291.3deg),
+  "primary-2": oklch(48.39% 0.242 286.03deg),
+  "primary-3": oklch(43.82% 0.2384 282.56deg),
+  "primary-light-1": oklch(97.5% 0.014 301.2deg),
+  "primary-light-2": oklch(95.07% 0.0283 302.5deg),
+  "primary-light-3": oklch(91.47% 0.0504 303.6deg),
+  "primary-dark-1": oklch(41.9% 0.2011 287.96deg),
+  "primary-dark-2": oklch(37.46% 0.1876 286.92deg),
+  "primary-dark-3": oklch(32.99% 0.1704 286.05deg),
 
-  // Alternate brand ramps -- same hue/saturation/lightness recipe as
-  // primary-* above (hue drifts -1/-5 per step for the base-light-dark
-  // runs), just centered on a different hue. The kit does not read them;
-  // they stay public tokens, for example --color-violet-1, for page CSS.
-  "violet-1": hsl(255, 70%, 50%),
-  "violet-2": hsl(254, 75%, 45%),
-  "violet-3": hsl(253, 80%, 40%),
-  "violet-light-1": hsl(258, 100%, 98%),
-  "violet-light-2": hsl(261, 100%, 95%),
-  "violet-light-3": hsl(264, 100%, 92%),
-  "violet-dark-1": hsl(255, 80%, 30%),
-  "violet-dark-2": hsl(255, 90%, 25%),
-  "violet-dark-3": hsl(255, 100%, 20%),
+  // Alternate brand ramps: the steps of primary-* above on a different hue. The
+  // kit does not read them; they stay public tokens, for example
+  // --color-violet-1, for page CSS. Every value in this map is the oklch() form
+  // of a 1.x hsl() or hex value, precise enough to render the same 8-bit colour.
+  "violet-1": oklch(46.37% 0.2437 282.82deg),
+  "violet-2": oklch(42.66% 0.2353 280.38deg),
+  "violet-3": oklch(39% 0.2241 278.02deg),
+  "violet-light-1": oklch(97.48% 0.0139 299.8deg),
+  "violet-light-2": oklch(93.81% 0.0353 301.62deg),
+  "violet-light-3": oklch(90.26% 0.0577 303.4deg),
+  "violet-dark-1": oklch(32.35% 0.1784 281.2deg),
+  "violet-dark-2": oklch(28.65% 0.1669 279.06deg),
+  "violet-dark-3": oklch(24.66% 0.1518 277.7deg),
 
-  "amber-1": hsl(35, 70%, 50%),
-  "amber-2": hsl(34, 75%, 45%),
-  "amber-3": hsl(33, 80%, 40%),
-  "amber-light-1": hsl(38, 100%, 98%),
-  "amber-light-2": hsl(41, 100%, 95%),
-  "amber-light-3": hsl(44, 100%, 92%),
-  "amber-dark-1": hsl(35, 80%, 30%),
-  "amber-dark-2": hsl(35, 90%, 25%),
-  "amber-dark-3": hsl(35, 100%, 20%),
+  "amber-1": oklch(70.76% 0.142 69.36deg),
+  "amber-2": oklch(65.8% 0.13724 66.51deg),
+  "amber-3": oklch(60.65% 0.13124 63.68deg),
+  "amber-light-1": oklch(99% 0.0094 81.5deg),
+  "amber-light-2": oklch(97.76% 0.0245 86.1deg),
+  "amber-light-3": oklch(96.83% 0.0407 90.3deg),
+  "amber-dark-1": oklch(50.14% 0.1038 68.3deg),
+  "amber-dark-2": oklch(45.21% 0.09706 66.81deg),
+  "amber-dark-3": oklch(39.69% 0.08817 66.3deg),
 
   // Neutral colors
-  "light-1": hsl(210, 30%, 98%),
-  "light-2": hsl(210, 27%, 96%),
-  "light-3": hsl(210, 24%, 94%),
-  "gray-1": hsl(208, 17%, 55%),
-  "gray-2": hsl(216, 15%, 50%),
-  "gray-3": hsl(224, 13%, 45%),
-  "dark-1": hsl(231, 24%, 30%),
-  "dark-2": hsl(233, 18%, 25%),
-  "dark-3": hsl(235, 12%, 20%),
+  "light-1": oklch(98.41% 0.0026 247.8deg),
+  "light-2": oklch(96.82% 0.0047 247.9deg),
+  "light-3": oklch(95.25% 0.0063 247.9deg),
+  "gray-1": oklch(63.52% 0.0364 244.8deg),
+  "gray-2": oklch(58.1% 0.0398 258.4deg),
+  "gray-3": oklch(53.18% 0.0358 269.5deg),
+  "dark-1": oklch(37.92% 0.0539 275.9deg),
+  "dark-2": oklch(34.29% 0.0357 278.5deg),
+  "dark-3": oklch(30.45% 0.0202 281deg),
 
   // Hue colors: red, magenta, blue, cyan, green and orange, each in numbered
   // steps (-1/2/3, -light-1/2/3, -dark-1/2/3). The tone tier in
   // layers/_tokens.scss reads the blue, green and red steps; the others stay
-  // public tokens. Same hue/saturation/lightness recipe as the
-  // primary-*/violet-*/amber-* ramps: hue drifts -1/-2 across the base steps,
-  // +3/+6/+9 across the light steps, saturation/lightness fixed per step.
-  "red-1": hsl(350, 70%, 50%),
-  "red-2": hsl(349, 75%, 45%),
-  "red-3": hsl(348, 80%, 40%),
-  "red-light-1": hsl(353, 100%, 98%),
-  "red-light-2": hsl(356, 100%, 95%),
-  "red-light-3": hsl(359, 100%, 92%),
-  "red-dark-1": hsl(350, 80%, 30%),
-  "red-dark-2": hsl(350, 90%, 25%),
-  "red-dark-3": hsl(350, 100%, 20%),
+  // public tokens.
+  "red-1": oklch(57.51% 0.2098 19.07deg),
+  "red-2": oklch(53.94% 0.2018 19.06deg),
+  "red-3": oklch(50.19% 0.1913 18.99deg),
+  "red-light-1": oklch(97.78% 0.0111 9.2deg),
+  "red-light-2": oklch(94.46% 0.02805 13.05deg),
+  "red-light-3": oklch(91.14% 0.0457 16.9deg),
+  "red-dark-1": oklch(40.74% 0.15336 20.23deg),
+  "red-dark-2": oklch(36.78% 0.1431 21.68deg),
+  "red-dark-3": oklch(32.22% 0.12985 22.21deg),
 
-  "magenta-1": hsl(290, 70%, 50%),
-  "magenta-2": hsl(289, 75%, 45%),
-  "magenta-3": hsl(288, 80%, 40%),
-  "magenta-light-1": hsl(293, 100%, 98%),
-  "magenta-light-2": hsl(296, 100%, 95%),
-  "magenta-light-3": hsl(299, 100%, 92%),
-  "magenta-dark-1": hsl(290, 80%, 30%),
-  "magenta-dark-2": hsl(290, 90%, 25%),
-  "magenta-dark-3": hsl(290, 100%, 20%),
+  "magenta-1": oklch(58.82% 0.2592 319.93deg),
+  "magenta-2": oklch(54.66% 0.2475 318.85deg),
+  "magenta-3": oklch(50.37% 0.2332 317.7deg),
+  "magenta-light-1": oklch(97.94% 0.0165 322.2deg),
+  "magenta-light-2": oklch(95.01% 0.0422 323.9deg),
+  "magenta-light-3": oklch(92.28% 0.0693 325.6deg),
+  "magenta-dark-1": oklch(41.64% 0.1886 319.73deg),
+  "magenta-dark-2": oklch(37.53% 0.1751 319.43deg),
+  "magenta-dark-3": oklch(32.85% 0.1582 319.3deg),
 
-  "blue-1": hsl(230, 70%, 50%),
-  "blue-2": hsl(229, 75%, 45%),
-  "blue-3": hsl(228, 80%, 40%),
-  "blue-light-1": hsl(233, 100%, 98%),
-  "blue-light-2": hsl(236, 100%, 95%),
-  "blue-light-3": hsl(239, 100%, 92%),
-  "blue-dark-1": hsl(230, 80%, 30%),
-  "blue-dark-2": hsl(230, 90%, 25%),
-  "blue-dark-3": hsl(230, 100%, 20%),
+  "blue-1": oklch(47.46% 0.2271 267.15deg),
+  "blue-2": oklch(44.27% 0.21803 266.26deg),
+  "blue-3": oklch(41.07% 0.20625 265.54deg),
+  "blue-light-1": oklch(97.48% 0.012 280.1deg),
+  "blue-light-2": oklch(93.44% 0.0322 282.6deg),
+  "blue-light-3": oklch(89.11% 0.0549 284.4deg),
+  "blue-dark-1": oklch(33.03% 0.1683 266.43deg),
+  "blue-dark-2": oklch(29.15% 0.1597 265.5deg),
+  "blue-dark-3": oklch(25.16% 0.1457 264deg),
 
-  "cyan-1": hsl(170, 70%, 50%),
-  "cyan-2": hsl(169, 75%, 45%),
-  "cyan-3": hsl(168, 80%, 40%),
-  "cyan-light-1": hsl(173, 100%, 98%),
-  "cyan-light-2": hsl(176, 100%, 95%),
-  "cyan-light-3": hsl(179, 100%, 92%),
-  "cyan-dark-1": hsl(170, 80%, 30%),
-  "cyan-dark-2": hsl(170, 90%, 25%),
-  "cyan-dark-3": hsl(170, 100%, 20%),
+  "cyan-1": oklch(79.41% 0.1406 177.52deg),
+  "cyan-2": oklch(74.81% 0.13616 175.51deg),
+  "cyan-3": oklch(69.83% 0.1304 173.56deg),
+  "cyan-light-1": oklch(99.21% 0.0108 188.6deg),
+  "cyan-light-2": oklch(98.11% 0.02657 191.86deg),
+  "cyan-light-3": oklch(97.12% 0.0417 195.3deg),
+  "cyan-dark-1": oklch(56.69% 0.10213 177.02deg),
+  "cyan-dark-2": oklch(51.59% 0.09474 176.36deg),
+  "cyan-dark-3": oklch(45.59% 0.08525 175.97deg),
 
-  "green-1": hsl(110, 70%, 50%),
-  "green-2": hsl(109, 75%, 45%),
-  "green-3": hsl(108, 80%, 40%),
-  "green-light-1": hsl(113, 100%, 98%),
-  "green-light-2": hsl(116, 100%, 95%),
-  "green-light-3": hsl(119, 100%, 92%),
-  "green-dark-1": hsl(110, 80%, 30%),
-  "green-dark-2": hsl(110, 90%, 25%),
-  "green-dark-3": hsl(110, 100%, 20%),
+  "green-1": oklch(77.58% 0.241 140.99deg),
+  "green-2": oklch(73.191% 0.23036 140.89deg),
+  "green-3": oklch(68.41% 0.2173 140.79deg),
+  "green-light-1": oklch(99.05% 0.0164 142.1deg),
+  "green-light-2": oklch(97.59% 0.0418 143.4deg),
+  "green-light-3": oklch(96.1% 0.0681 144.6deg),
+  "green-dark-1": oklch(55.35% 0.1756 141.13deg),
+  "green-dark-2": oklch(50.322% 0.16326 141.297deg),
+  "green-dark-3": oklch(44.46% 0.14705 141.24deg),
 
 
-  "orange-1": hsl(20, 70%, 50%),
-  "orange-2": hsl(19, 75%, 45%),
-  "orange-3": hsl(18, 80%, 40%),
-  "orange-light-1": hsl(23, 100%, 98%),
-  "orange-light-2": hsl(26, 100%, 95%),
-  "orange-light-3": hsl(29, 100%, 92%),
-  "orange-dark-1": hsl(20, 80%, 30%),
-  "orange-dark-2": hsl(20, 90%, 25%),
-  "orange-dark-3": hsl(20, 100%, 20%),
+  "orange-1": oklch(63.39% 0.1649 43.8deg),
+  "orange-2": oklch(58.85% 0.1629 41.89deg),
+  "orange-3": oklch(54.2% 0.1585 40.15deg),
+  "orange-light-1": oklch(98.5% 0.0085 54.4deg),
+  "orange-light-2": oklch(96.52% 0.0215 59.9deg),
+  "orange-light-3": oklch(94.86% 0.03484 65.5deg),
+  "orange-dark-1": oklch(44.77% 0.1222 43.02deg),
+  "orange-dark-2": oklch(40.2% 0.11605 42.01deg),
+  "orange-dark-3": oklch(35.21% 0.1061 42.09deg),
 
   // Grayscale
-  "white": #FFFFFF,
-  "white-5": rgba(255, 255, 255, 0.05),
-  "white-20": rgba(255, 255, 255, 0.2),
-  "white-40": rgba(255, 255, 255, 0.4),
-  "white-60": rgba(255, 255, 255, 0.6),
-  "white-80": rgba(255, 255, 255, 0.8),
-  "black": #06070A,
-  "black-5": rgba(0, 0, 0, 0.05),
-  "black-20": rgba(0, 0, 0, 0.2),
-  "black-40": rgba(0, 0, 0, 0.4),
-  "black-60": rgba(0, 0, 0, 0.6),
-  "black-80": rgba(0, 0, 0, 0.8),
+  "white": oklch(100% 0 0deg),
+  "white-5": oklch(100% 0 0deg / 5%),
+  "white-20": oklch(100% 0 0deg / 20%),
+  "white-40": oklch(100% 0 0deg / 40%),
+  "white-60": oklch(100% 0 0deg / 60%),
+  "white-80": oklch(100% 0 0deg / 80%),
+  "black": oklch(12.87% 0.0078 268.5deg),
+  "black-5": oklch(0% 0 0deg / 5%),
+  "black-20": oklch(0% 0 0deg / 20%),
+  "black-40": oklch(0% 0 0deg / 40%),
+  "black-60": oklch(0% 0 0deg / 60%),
+  "black-80": oklch(0% 0 0deg / 80%),
 
   // Transparent
   "transparent": transparent,
@@ -164,7 +162,7 @@ $colors: (
 // collapse them.
 //
 // Values are palette steps wherever a palette step exists. Where one does not,
-// the value is a new hsl() step in the same neutral ramp, and it is there
+// the value is a new step in the same neutral ramp, and it is there
 // because the contrast check rejected everything closer.
 
 $semantic-backgrounds: (
@@ -180,12 +178,12 @@ $semantic-borders: (
   // well measured exactly 1.000:1 and did not show. This is one step darker,
   // which keeps it a hairline (1.13:1 on bg-sunken, 1.29:1 on bg-raised)
   // while making it exist.
-  "border-subtle": hsl(210, 22%, 89%),
+  "border-subtle": oklch(91.28% 0.0107 247.9deg),
   // Field edges and other borders that must be seen. As light as the 3:1
   // rule for a control's edge allows on every light surface: 3.56:1 on
   // bg-raised, 3.10:1 on bg-sunken, the darkest a field sits on. (Was gray-2,
   // 4.26:1 on white: darker than it had to be, and fields looked heavy.)
-  "border-strong": hsl(216, 15%, 55%),
+  "border-strong": oklch(62.55% 0.0351 258.4deg),
 );
 
 $semantic-text: (
@@ -193,8 +191,8 @@ $semantic-text: (
   // brand accent -- that is `text-primary-1` / `primary-2` / `primary-3`, a
   // different family with a different meaning. Do not merge them.
   "text-primary":   map-get($colors, "dark-1"),  // 9.23:1 on bg-base
-  "text-secondary": hsl(224, 13%, 38%),         // 5.90:1 on bg-sunken, the lowest surface
-  "text-muted":     hsl(216, 15%, 44%),         // 4.61:1 on bg-sunken: still WCAG AA
+  "text-secondary": oklch(47.23% 0.0311 269.5deg),         // 5.90:1 on bg-sunken, the lowest surface
+  "text-muted":     oklch(53.04% 0.0358 258.4deg),         // 4.61:1 on bg-sunken: still WCAG AA
   "text-inverse":   map-get($colors, "white"),   // 13.45:1 on bg-inverse
 );
 
@@ -290,34 +288,34 @@ $semantic-colors: map-merge(
   // hairline and still ~2.7x fainter than border-strong.
   // "strong" stays a mid-grey per the spec's "gray-2 stays near gray-2" rule
   // and clears 3:1 on every dark surface.
-  --color-border-subtle: hsl(230, 18%, 38%);
+  --color-border-subtle: oklch(45.72% 0.048 275.6deg);
   // gray-1 was the obvious pick and it measures 2.98:1 against bg-raised --
   // a hair under the 3:1 the border has to clear to count as visible. Lifted
   // to the next point on the same ramp instead.
-  --color-border-strong: hsl(212, 15%, 63%);
+  --color-border-strong: oklch(69.93% 0.0268 251.7deg);
 
   // Text. The greys do NOT mirror their light-mode counterparts: gray-3 and
   // gray-2 sit at 2.2:1 and 2.8:1 on bg-surface here, far under AA, so the
   // secondary and muted steps are new points on the same neutral ramp, chosen
   // against the contrast check rather than by eye.
   --color-text-primary:   #{map-get($colors, "light-1")};  // Not pure white: less halation on dark
-  --color-text-secondary: hsl(212, 16%, 82%);              // 6.50:1 on bg-raised
-  --color-text-muted:     hsl(214, 14%, 70%);              // 4.61:1 on bg-raised, AA
+  --color-text-secondary: oklch(85.65% 0.0132 251.6deg);              // 6.50:1 on bg-raised
+  --color-text-muted:     oklch(75.71% 0.0203 255.1deg);              // 4.61:1 on bg-raised, AA
   --color-text-inverse:   #{map-get($colors, "dark-3")};   // Reads on the now-light bg-inverse
 
-  // Brand iris, DESATURATED rather than darkened: a 70%-saturation hue that
-  // reads well on white vibrates on black. Hue is held at 258 so the brand
+  // Brand iris with LESS CHROMA rather than darkened: a strong colour that
+  // reads well on white vibrates on black. The hue stays close, so the brand
   // still looks like itself. The 1-2-3 ramp reverses direction here, getting
   // lighter rather than darker, so a hover still brightens on a dark page.
   // Step 1 is a fill AND a text colour, so it sits in the middle: about 3.3:1
   // under white button text and 3.1 to 3.6:1 as text on the dark surfaces.
   // Body-size links use --color-link below, which is lighter.
-  --color-primary-1: var(--brand-dark-primary-1, hsl(258, 50%, 67%));
-  --color-primary-2: var(--brand-dark-primary-2, hsl(257, 55%, 74%));
-  --color-primary-3: var(--brand-dark-primary-3, hsl(256, 60%, 80%));
+  --color-primary-1: var(--brand-dark-primary-1, oklch(65.98% 0.1245 296.6deg));
+  --color-primary-2: var(--brand-dark-primary-2, oklch(72.58% 0.106 296.7deg));
+  --color-primary-3: var(--brand-dark-primary-3, oklch(78.4% 0.0874 296.57deg));
   // Text on a brand fill: near black, because the lifted brand is too light
   // to hold white text at 4.5:1 (white on primary-1 measured 3.24:1).
-  --color-on-primary: var(--brand-dark-on-primary, #0a0a0b);
+  --color-on-primary: var(--brand-dark-on-primary, oklch(14.52% 0.0021 286.1deg));
 
   // Focus ring, dark: the link colour below, which clears 3:1 on every dark
   // surface with room to spare.
@@ -326,18 +324,18 @@ $semantic-colors: map-merge(
   // compiled literals and would (correctly) refuse an unmeasurable var()
   // reference. The contrast check enforces this line in dark, so a drift
   // here fails a test rather than passing silently.
-  --color-focus-ring: hsl(258, 55%, 80%);
+  --color-focus-ring: oklch(79.04% 0.0804 298.3deg);
 
   // Link colour, dark. Lighter than primary-1 so body-size link text clears
   // 4.5:1 on every dark surface; hover goes lighter again. Literals for the
   // same reason as the focus ring above.
-  --color-link: hsl(258, 55%, 80%);
-  --color-link-hover: hsl(256, 60%, 86%);
+  --color-link: oklch(79.04% 0.0804 298.3deg);
+  --color-link-hover: oklch(84.93% 0.0601 297.3deg);
 
   // Skeleton bars (default in layers/_tokens.scss). Same relationship to the
   // surface as the light-mode bar, a little lighter than what it sits on,
   // rebuilt from the dark end of the ramp rather than inverted.
-  --skeleton-color: hsl(231, 18%, 34%);
+  --skeleton-color: oklch(42.25% 0.0446 276.6deg);
 }
 
 // ---------------------------------------------------------------------------
@@ -352,31 +350,31 @@ $semantic-colors: map-merge(
 @mixin dark-theme-tokens {
   color-scheme: dark;
 
-  --color-bg-base:    #242427;
-  --color-bg-surface: #080808;
-  --color-bg-raised:  #404045;
-  --color-bg-sunken:  #18181a;
-  --color-bg-inverse: #f4f4f5;
+  --color-bg-base:    oklch(26.15% 0.0055 286deg);
+  --color-bg-surface: oklch(13.44% 0 0deg);
+  --color-bg-raised:  oklch(37.33% 0.0085 286deg);
+  --color-bg-sunken:  oklch(21% 0.0039 286.1deg);
+  --color-bg-inverse: oklch(96.74% 0.0013 286.4deg);
 
-  --color-border-subtle: #4e4e54;
-  --color-border-strong: #8a8a8f;   // 3:1 on base, surface and raised
+  --color-border-subtle: oklch(42.6% 0.0098 285.9deg);
+  --color-border-strong: oklch(63.5% 0.0074 286.2deg);   // 3:1 on base, surface and raised
 
-  --color-text-primary:   #f4f4f5;
-  --color-text-secondary: #cdcdd4;  // 6.5:1 on raised
-  --color-text-muted:     #ababb1;  // 4.5:1 on raised, AA
-  --color-text-inverse:   #18181a;
+  --color-text-primary:   oklch(96.74% 0.0013 286.4deg);
+  --color-text-secondary: oklch(85.04% 0.0096 286.2deg);  // 6.5:1 on raised
+  --color-text-muted:     oklch(74.3% 0.0085 286.1deg);  // 4.5:1 on raised, AA
+  --color-text-inverse:   oklch(21% 0.0039 286.1deg);
 
-  --color-primary-1: var(--brand-dark-primary-1, hsl(258, 50%, 67%));
-  --color-primary-2: var(--brand-dark-primary-2, hsl(257, 55%, 74%));
-  --color-primary-3: var(--brand-dark-primary-3, hsl(256, 60%, 80%));
+  --color-primary-1: var(--brand-dark-primary-1, oklch(65.98% 0.1245 296.6deg));
+  --color-primary-2: var(--brand-dark-primary-2, oklch(72.58% 0.106 296.7deg));
+  --color-primary-3: var(--brand-dark-primary-3, oklch(78.4% 0.0874 296.57deg));
   // Text on a brand fill: dark, for the same reason as in the Midnight theme.
-  --color-on-primary: var(--brand-dark-on-primary, #0a0a0b);
+  --color-on-primary: var(--brand-dark-on-primary, oklch(14.52% 0.0021 286.1deg));
 
-  --color-focus-ring: hsl(258, 55%, 80%);
-  --color-link: hsl(258, 55%, 80%);
-  --color-link-hover: hsl(256, 60%, 86%);
+  --color-focus-ring: oklch(79.04% 0.0804 298.3deg);
+  --color-link: oklch(79.04% 0.0804 298.3deg);
+  --color-link-hover: oklch(84.93% 0.0601 297.3deg);
 
-  --skeleton-color: #4a4a50;
+  --skeleton-color: oklch(41.13% 0.0099 286deg);
 }
 
 // Dark colour roles. In the dark themes a palette colour needs a different
@@ -408,13 +406,13 @@ $semantic-colors: map-merge(
       --tint-border-#{$color}: color-mix(in srgb, var(--color-#{$base}) 40%, var(--color-bg-raised));
     } @else if not is-stateful($color) {
       $family: str-slice($color, 1, str-index($color, "-") - 1);
-      --ink-#{$color}: color-mix(in srgb, var(--color-#{$family}-1) #{$hue}, white);
+      --ink-#{$color}: color-mix(in srgb, var(--color-#{$family}-1) #{$hue}, oklch(100% 0 0deg));
     }
   }
   @each $step in (1, 2, 3) {
-    --ink-primary-dark-#{$step}: color-mix(in srgb, var(--color-primary-1) #{$hue}, white);
+    --ink-primary-dark-#{$step}: color-mix(in srgb, var(--color-primary-1) #{$hue}, oklch(100% 0 0deg));
     // The brand as text: lifted a little, so every brand clears 4.5:1 on
     // every dark surface; fills (buttons) keep the brand itself.
-    --ink-primary-#{$step}: color-mix(in srgb, var(--color-primary-#{$step}) #{$brand}, white);
+    --ink-primary-#{$step}: color-mix(in srgb, var(--color-primary-#{$step}) #{$brand}, oklch(100% 0 0deg));
   }
 }

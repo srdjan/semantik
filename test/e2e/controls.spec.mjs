@@ -3,9 +3,10 @@
 // are literals, measured in the three bundled engines. The page is
 // test/fixtures/2x/controls.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import { renderedValue } from '../support/contrast.mjs';
 import { decodePng } from '../support/png.mjs';
-import { applyThemeFile, blockRemote, dist, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, expect, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -21,7 +22,7 @@ const pseudoStyle = (page, selector, pseudo, property) =>
   page.evaluate(
     ({ selector, pseudo, property }) => getComputedStyle(document.querySelector(selector), pseudo).getPropertyValue(property),
     { selector, pseudo, property },
-  );
+  ).then((value) => renderedValue(property, value));
 
 // Flow "Controls": 40px with a fine pointer.
 test('a default button, a small button, a field and a submit input have the 1.x fine-pointer heights', async ({ page }) => {
@@ -36,19 +37,19 @@ test('a default button, a small button, a field and a submit input have the 1.x 
 test('hover keeps the error border on a field marked invalid by the server', async ({ page }) => {
   const field = page.getByRole('textbox', { name: 'Email', exact: true });
   await field.hover();
-  await expect(field).toHaveCSS('border-top-color', 'rgb(217, 38, 68)');
+  await expect(field).toHaveColor('border-top-color', 'rgb(217, 38, 68)');
 });
 
 test('hover keeps the error border after native validation', async ({ page }) => {
   const field = page.getByRole('textbox', { name: 'Email address' });
   await field.fill('alex@');
   await field.press('Tab');
-  await expect(field).toHaveCSS('border-top-color', 'rgb(217, 38, 68)');
+  await expect(field).toHaveColor('border-top-color', 'rgb(217, 38, 68)');
   await field.hover();
-  await expect(field).toHaveCSS('border-top-color', 'rgb(217, 38, 68)');
+  await expect(field).toHaveColor('border-top-color', 'rgb(217, 38, 68)');
   await field.fill('alex@example.com');
   await field.press('Tab');
-  await expect(field).toHaveCSS('border-top-color', 'rgb(95, 109, 129)');
+  await expect(field).toHaveColor('border-top-color', 'rgb(95, 109, 129)');
 });
 
 test('the icon of an icon-only button is 24px with no margin, and 20px in a small one', async ({ page }) => {
@@ -88,15 +89,15 @@ test.describe('with a coarse pointer', () => {
     const danger = page.getByRole('button', { name: 'Review them', exact: true });
     await exportButton(page).hover();
     await page.mouse.down();
-    await expect(exportButton(page)).toHaveCSS('background-color', 'rgb(248, 250, 251)');
+    await expect(exportButton(page)).toHaveColor('background-color', 'rgb(248, 250, 251)');
     await page.mouse.up();
     await dismiss.hover();
     await page.mouse.down();
-    await expect(dismiss).toHaveCSS('background-color', 'rgb(248, 250, 251)');
+    await expect(dismiss).toHaveColor('background-color', 'rgb(248, 250, 251)');
     await page.mouse.up();
     await danger.hover();
     await page.mouse.down();
-    await expect(danger).toHaveCSS('background-color', 'rgb(248, 250, 251)');
+    await expect(danger).toHaveColor('background-color', 'rgb(248, 250, 251)');
     await page.mouse.up();
   });
 });
@@ -105,7 +106,7 @@ test.describe('with a coarse pointer', () => {
 test('with a mouse a pressed Export button shows the raised fill', async ({ page }) => {
   await exportButton(page).hover();
   await page.mouse.down();
-  await expect(exportButton(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(exportButton(page)).toHaveColor('background-color', 'rgb(255, 255, 255)');
 });
 
 // The approved skip of the parity entries button-default, button-primary and button-sm.
@@ -125,7 +126,7 @@ test('a link with a data-size and no data-variant keeps the text look', async ({
 // A radio in a group with no checked radio matches :indeterminate in all three
 // engines (measured), so only a checkbox may take the fill look from it.
 test('a fill radio and a stroke radio in a group with no checked radio have the unchecked look', async ({ page }) => {
-  await expect(page.locator('#size-small')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('#size-small')).toHaveColor('background-color', 'rgb(255, 255, 255)');
   expect(await pseudoStyle(page, '#size-small', '::before', 'background-color')).toBe('rgba(0, 0, 0, 0)');
   expect(await pseudoStyle(page, '#size-large', '::before', 'background-color')).toBe('rgba(0, 0, 0, 0)');
 });
@@ -202,65 +203,65 @@ test.describe('with forced colours', () => {
     await page.locator('#remember').focus();
     await expect(page.locator('#remember')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('#remember')).toHaveCSS('outline-width', '2px');
-    await expect(page.locator('#remember')).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
+    await expect(page.locator('#remember')).toHaveColor('outline-color', 'rgb(0, 0, 0)');
     await page.locator('#email-plain').focus();
     await expect(page.locator('#email-plain')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('#email-plain')).toHaveCSS('outline-width', '2px');
-    await expect(page.locator('#email-plain')).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
+    await expect(page.locator('#email-plain')).toHaveColor('outline-color', 'rgb(0, 0, 0)');
   });
 
   test('a focused choice chip draws a solid 2px outline on its label', async ({ page, browserName }) => {
     await page.locator('#chip-plain input').focus();
     await expect(page.locator('#chip-plain')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('#chip-plain')).toHaveCSS('outline-width', '2px');
-    await expect(page.locator('#chip-plain')).toHaveCSS('outline-color', focusColours[browserName].chip);
+    await expect(page.locator('#chip-plain')).toHaveColor('outline-color', focusColours[browserName].chip);
   });
 
   test('a focused link draws a solid 2px outline', async ({ page, browserName }) => {
     await page.locator('#plain-link').focus();
     await expect(page.locator('#plain-link')).toHaveCSS('outline-style', 'solid');
     await expect(page.locator('#plain-link')).toHaveCSS('outline-width', '2px');
-    await expect(page.locator('#plain-link')).toHaveCSS('outline-color', focusColours[browserName].link);
+    await expect(page.locator('#plain-link')).toHaveColor('outline-color', focusColours[browserName].link);
   });
 
   test('the primary button is filled with Highlight and keeps it on hover and on press', async ({ page, browserName }) => {
     const expected = primaryColours[browserName];
     const button = page.getByRole('button', { name: 'New invoice', exact: true });
-    await expect(button).toHaveCSS('background-color', expected.fill);
-    await expect(button).toHaveCSS('color', expected.text);
-    await expect(button).toHaveCSS('border-top-color', expected.fill);
+    await expect(button).toHaveColor('background-color', expected.fill);
+    await expect(button).toHaveColor('color', expected.text);
+    await expect(button).toHaveColor('border-top-color', expected.fill);
     await expect(button).toHaveCSS('border-top-width', '1px');
     await button.hover();
-    await expect(button).toHaveCSS('background-color', expected.fill);
+    await expect(button).toHaveColor('background-color', expected.fill);
     await page.mouse.down();
-    await expect(button).toHaveCSS('background-color', expected.fill);
+    await expect(button).toHaveColor('background-color', expected.fill);
   });
 
   test('a disabled primary button is not filled with Highlight', async ({ page, browserName }) => {
-    await expect(page.getByRole('button', { name: 'Disabled primary', exact: true })).toHaveCSS('background-color', primaryColours[browserName].disabledFill);
+    await expect(page.getByRole('button', { name: 'Disabled primary', exact: true })).toHaveColor('background-color', primaryColours[browserName].disabledFill);
   });
 
   test('the checked choice is filled with Highlight and an unchecked choice keeps a white fill', async ({ page, browserName }) => {
     const expected = forcedColours[browserName];
     const choice = (value) => page.locator(`fieldset.choices > label:has(input[value="${value}"])`);
-    await expect(choice('30')).toHaveCSS('background-color', expected.checkedChip);
-    await expect(choice('30')).toHaveCSS('color', expected.checkedChipText);
-    await expect(choice('0')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(choice('30')).toHaveColor('background-color', expected.checkedChip);
+    await expect(choice('30')).toHaveColor('color', expected.checkedChipText);
+    await expect(choice('0')).toHaveColor('background-color', 'rgb(255, 255, 255)');
   });
 
   test('a checked checkbox draws its box and its mark in other colours than an unchecked one', async ({ page, browserName }) => {
     const expected = forcedColours[browserName];
-    await expect(page.locator('#subscribe')).toHaveCSS('background-color', expected.checkedBox);
+    await expect(page.locator('#subscribe')).toHaveColor('background-color', expected.checkedBox);
     expect(await pseudoStyle(page, '#subscribe', '::before', 'background-color')).toBe(expected.checkedMark);
-    await expect(page.locator('#remember')).toHaveCSS('background-color', expected.uncheckedBox);
+    await expect(page.locator('#remember')).toHaveColor('background-color', expected.uncheckedBox);
     expect(await pseudoStyle(page, '#remember', '::before', 'background-color')).toBe(expected.uncheckedMark);
   });
 
   test('a checked switch draws its track and its knob in other colours than an unchecked one', async ({ page, browserName }) => {
     const expected = forcedColours[browserName];
-    await expect(page.locator('#notify')).toHaveCSS('background-color', expected.switchOnTrack);
+    await expect(page.locator('#notify')).toHaveColor('background-color', expected.switchOnTrack);
     expect(await pseudoStyle(page, '#notify', '::before', 'background-color')).toBe(expected.switchOnKnob);
-    await expect(page.locator('#alerts')).toHaveCSS('background-color', expected.switchOffTrack);
+    await expect(page.locator('#alerts')).toHaveColor('background-color', expected.switchOffTrack);
     expect(await pseudoStyle(page, '#alerts', '::before', 'background-color')).toBe(expected.switchOffKnob);
   });
 
@@ -285,11 +286,11 @@ test.describe('switch', () => {
 
   test('a click on the switch attribute switches it on and moves the knob from 2px to 26px', async ({ page }) => {
     expect(await pseudoStyle(page, '#alerts', '::before', 'inset-inline-start')).toBe('2px');
-    await expect(page.locator('#alerts')).toHaveCSS('background-color', 'rgb(123, 137, 157)');
+    await expect(page.locator('#alerts')).toHaveColor('background-color', 'rgb(123, 137, 157)');
     await page.locator('#alerts').click();
     await expect(page.locator('#alerts')).toBeChecked();
     expect(await pseudoStyle(page, '#alerts', '::before', 'inset-inline-start')).toBe('26px');
-    await expect(page.locator('#alerts')).toHaveCSS('background-color', 'rgb(118, 73, 223)');
+    await expect(page.locator('#alerts')).toHaveColor('background-color', 'rgb(118, 73, 223)');
   });
 
   test('a click on role="switch" switches it off and moves the knob from 26px to 2px', async ({ page }) => {
@@ -297,7 +298,7 @@ test.describe('switch', () => {
     await page.getByRole('switch', { name: 'Email alerts' }).click();
     await expect(page.locator('#notify')).not.toBeChecked();
     expect(await pseudoStyle(page, '#notify', '::before', 'inset-inline-start')).toBe('2px');
-    await expect(page.locator('#notify')).toHaveCSS('background-color', 'rgb(123, 137, 157)');
+    await expect(page.locator('#notify')).toHaveColor('background-color', 'rgb(123, 137, 157)');
   });
 
   test('a click on the label text switches it too', async ({ page }) => {
@@ -320,7 +321,7 @@ test.describe('meter', () => {
       const meter = page.locator('#share-half');
       await expect(meter).toHaveCSS('height', '4px');
       await expect(meter).toHaveCSS('border-top-left-radius', '4px');
-      await expect(meter).toHaveCSS('background-color', track);
+      await expect(meter).toHaveColor('background-color', track);
       const png = decodePng(await meter.screenshot());
       expect(png.width).toBe(200);
       expect([png.colorAt(50, 2), png.colorAt(98, 2)]).toEqual([fill, fill]);
@@ -356,9 +357,9 @@ test.describe('danger and disabled', () => {
     test(`the danger variant has a raised fill, the danger text and the danger border in ${theme}`, async ({ page }) => {
       await applyThemeFile(page, dist, href);
       const danger = page.getByRole('button', { name: 'Review them', exact: true });
-      await expect(danger).toHaveCSS('color', color);
-      await expect(danger).toHaveCSS('border-top-color', border);
-      await expect(danger).toHaveCSS('background-color', background);
+      await expect(danger).toHaveColor('color', color);
+      await expect(danger).toHaveColor('border-top-color', border);
+      await expect(danger).toHaveColor('background-color', background);
     });
   }
 
@@ -368,10 +369,10 @@ test.describe('danger and disabled', () => {
       test(`${selector} has one disabled look, opacity 1 and a not-allowed cursor in ${theme}`, async ({ page }) => {
         await applyThemeFile(page, dist, href);
         const control = page.locator(selector);
-        await expect(control).toHaveCSS('color', color);
-        await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(control).toHaveColor('color', color);
+        await expect(control).toHaveColor('background-color', 'rgba(0, 0, 0, 0)');
         await expect(control).toHaveCSS('background-image', 'none');
-        await expect(control).toHaveCSS('border-top-color', border);
+        await expect(control).toHaveColor('border-top-color', border);
         await expect(control).toHaveCSS('opacity', '1');
         await expect(control).toHaveCSS('cursor', 'not-allowed');
       });
@@ -385,29 +386,29 @@ test.describe('a label with the danger variant', () => {
     test(`has the danger text, the danger border and a raised fill in ${theme}`, async ({ page }) => {
       await applyThemeFile(page, dist, href);
       const label = page.locator('#danger-label');
-      await expect(label).toHaveCSS('color', color);
-      await expect(label).toHaveCSS('border-top-color', border);
-      await expect(label).toHaveCSS('background-color', background);
+      await expect(label).toHaveColor('color', color);
+      await expect(label).toHaveColor('border-top-color', border);
+      await expect(label).toHaveColor('background-color', background);
     });
   }
 });
 
 test.describe('a read-only field with focus', () => {
   test('a read-only text field shows the border of a focused editable field', async ({ page }) => {
-    await expect(page.locator('#ro-text')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('#ro-text')).toHaveColor('border-top-color', 'rgba(0, 0, 0, 0)');
     await page.locator('#ro-text').focus();
-    await expect(page.locator('#ro-text')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
+    await expect(page.locator('#ro-text')).toHaveColor('border-top-color', 'rgb(123, 137, 157)');
   });
 
   test('a read-only textarea shows the border of a focused editable field', async ({ page }) => {
-    await expect(page.locator('#ro-area')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('#ro-area')).toHaveColor('border-top-color', 'rgba(0, 0, 0, 0)');
     await page.locator('#ro-area').focus();
-    await expect(page.locator('#ro-area')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
+    await expect(page.locator('#ro-area')).toHaveColor('border-top-color', 'rgb(123, 137, 157)');
   });
 
   test('an editable text field shows the same border with focus', async ({ page }) => {
     await page.locator('#rw-text').focus();
-    await expect(page.locator('#rw-text')).toHaveCSS('border-top-color', 'rgb(123, 137, 157)');
+    await expect(page.locator('#rw-text')).toHaveColor('border-top-color', 'rgb(123, 137, 157)');
     await expect(page.locator('#rw-text')).toHaveCSS('outline-style', 'solid');
   });
 });
@@ -429,8 +430,8 @@ test.describe('a disabled box, radio, switch and chip', () => {
       const box = page.locator(`#${id}`);
       await expect(box).toHaveCSS('opacity', opacity);
       await expect(box).toHaveCSS('cursor', cursor);
-      await expect(box).toHaveCSS('background-color', background);
-      await expect(box).toHaveCSS('border-top-color', border);
+      await expect(box).toHaveColor('background-color', background);
+      await expect(box).toHaveColor('border-top-color', border);
       await expect(page.locator(`label:has(#${id})`)).toHaveCSS('cursor', 'not-allowed');
     });
   }
@@ -444,7 +445,7 @@ test.describe('a disabled box, radio, switch and chip', () => {
     test(`#${id} has opacity ${opacity} and the ${cursor} cursor`, async ({ page }) => {
       await expect(page.locator(`#${id}`)).toHaveCSS('opacity', opacity);
       await expect(page.locator(`#${id}`)).toHaveCSS('cursor', cursor);
-      await expect(page.locator(`#${id}`)).toHaveCSS('border-top-color', border);
+      await expect(page.locator(`#${id}`)).toHaveColor('border-top-color', border);
     });
   }
 });
@@ -460,7 +461,7 @@ test.describe('a chip under the mouse', () => {
   for (const { id, border } of hovered) {
     test(`#${id} has the border ${border} with the mouse over it`, async ({ page }) => {
       await page.locator(`#${id}`).hover();
-      await expect(page.locator(`#${id}`)).toHaveCSS('border-top-color', border);
+      await expect(page.locator(`#${id}`)).toHaveColor('border-top-color', border);
     });
   }
 });
@@ -528,9 +529,9 @@ test('keyboard focus stays visible on an invalid field and a bare select', async
   await page.locator('#email-plain').press('Tab');
   const email = page.locator('#email');
   await expect(email).toBeFocused();
-  await expect(email).toHaveCSS('border-color', 'rgb(217, 38, 68)');
+  await expect(email).toHaveColor('border-color', 'rgb(217, 38, 68)');
   await expect(email).toHaveCSS('outline-width', '2px');
-  await expect(email).toHaveCSS('outline-color', 'rgb(54, 19, 134)');
+  await expect(email).toHaveColor('outline-color', 'rgb(54, 19, 134)');
   await page.keyboard.press('Tab');
   const select = page.getByRole('combobox', { name: 'Terms' });
   await expect(select).toBeFocused();
