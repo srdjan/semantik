@@ -87,9 +87,10 @@ Name a linked directory directly to scan it. Linked files are eligible.
 | 2 | Read stderr. If the scan found no markup files, name a file or a folder with markup. For other errors, correct the arguments or repair the path or link. Repeat the scan. Other files can still have findings on stdout. |
 
 Optional setup with `node bin/cli.mjs skill` creates `.claude/skills/alloy-css/SKILL.md`.
-An identical file stays unchanged even if the message says `Updated`. On refusal (1),
-preserve the file. Use `skill --to folder` for a separate destination. The reminder uses
-a package command. In a clone, use the direct command above.
+The reminder names `npx @srdjan/semantic check` for a CLI in `node_modules`. For a clone,
+it names `node` with the path of `cli.mjs` from the current folder. A new run replaces an
+earlier reminder. On refusal (1), preserve the file. Use `skill --to folder` for a separate
+destination.
 
 ## Verification
 

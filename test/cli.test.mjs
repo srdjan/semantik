@@ -2,9 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../bin/cli.mjs', import.meta.url));
@@ -39,6 +39,22 @@ function runAtRoot(...args) {
   const lines = (text) => text.trimEnd().split('\n');
   return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr) };
 }
+
+// The SKILL.md text around the command that it tells the agent to run.
+const reminder = (command) =>
+  `---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run \`${command}\`.\nFix each problem that it reports.\n`;
+
+// Runs the command of a SKILL.md as an agent does: in the project folder.
+function runReminder(dir, folder) {
+  const text = readFileSync(join(dir, folder, 'SKILL.md'), 'utf8');
+  const command = /run `([^`]+)`/.exec(text)[1];
+  assert.equal(text, reminder(command));
+  writeFileSync(join(dir, 'page.html'), '<p class="oops">One</p>');
+  const result = spawnSync(command, { shell: true, encoding: 'utf8', cwd: dir });
+  return { code: result.status, finding: result.stdout.split('\n')[0] };
+}
+
+const FOUND = { code: 1, finding: 'page.html:1  .oops' };
 
 const USAGE = [
   'usage:',
@@ -101,17 +117,41 @@ for (const [folder, args] of [
   ['my-skills', ['skill', '--to', 'my-skills']],
   ['.', ['skill', '--to', '.']],
 ]) {
-  test(`the installed skill in ${folder} contains the check reminder`, () => {
+  test(`the command of the skill in ${folder} checks the project`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
     try {
       assert.equal(runIn(dir, args).code, 0);
-      assert.equal(readFileSync(join(dir, folder, 'SKILL.md'), 'utf8'),
-        '---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run `npx @srdjan/semantic check`.\nFix each problem that it reports.\n');
+      assert.deepEqual(runReminder(dir, folder), FOUND);
     } finally {
       rmSync(dir, { recursive: true });
     }
   });
 }
+
+test('a package in node_modules writes the package command', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  try {
+    const installed = join(dir, 'node_modules', '@srdjan', 'semantic', 'bin');
+    cpSync(dirname(cli), installed, { recursive: true });
+    assert.equal(spawnSync(process.execPath, [join(installed, 'cli.mjs'), 'skill'], { cwd: dir }).status, 0);
+    assert.equal(readFileSync(join(dir, '.claude', 'skills', 'alloy-css', 'SKILL.md'), 'utf8'), reminder('npx @srdjan/semantic check'));
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('skill replaces the reminder that an earlier run wrote', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  try {
+    for (const command of ['npx @srdjan/semantic check', 'node ../old-clone/bin/cli.mjs check']) {
+      writeFileSync(join(dir, 'SKILL.md'), reminder(command));
+      assert.equal(runIn(dir, ['skill', '--to', '.']).stdout[0], 'Updated the semantic skill in ./');
+      assert.deepEqual(runReminder(dir, '.'), FOUND);
+    }
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
 
 test('installing over a custom skill leaves the skill and its reference intact', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
@@ -141,11 +181,11 @@ test('skill --to the current folder says ./ and Added, because the skill was not
   });
 });
 
-test('a second skill run says Updated', () => {
+test('a second skill run says that the skill is up to date', () => {
   assert.deepEqual(runTwice('skill'), {
     code: 0,
     stdout: [
-      'Updated the semantic skill in .claude/skills/alloy-css/',
+      'The semantic skill in .claude/skills/alloy-css/ is up to date.',
       'Claude Code uses it from your next session.',
       'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
     ],

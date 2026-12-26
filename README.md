@@ -272,7 +272,9 @@ classes of an icon font.
 
 The `semantic skill` command installs a short check reminder in
 `.claude/skills/alloy-css/SKILL.md`. The option `--to folder` sets its folder.
-If a different `SKILL.md` exists there, the command stops without changing it.
+The reminder names the check command that works from your project folder. A new
+run replaces an earlier reminder. If a different `SKILL.md` exists there, the
+command stops without changing it.
 The kit's working markup is in [example.html](example.html).
 
 ## Migrating from Alloy CSS 1.x
