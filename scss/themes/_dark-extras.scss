@@ -42,6 +42,12 @@
     // The edge of an invalid control: the red is too dark on a dark card.
     --color-border-invalid: var(--ink-red-1);
 
+    // Shadows: the light shadow colour would look like a glow on a dark page.
+    --shadow-1: 1px 1px 4px oklch(0% 0 0deg / 20%);
+    --shadow-2: 3px 3px 8px oklch(0% 0 0deg / 40%);
+    --shadow-3: 5px 5px 12px oklch(0% 0 0deg / 60%);
+    --shadow-4: 7px 7px 16px oklch(0% 0 0deg / 80%);
+
     // Form fields: a dark well below the card, instead of a white panel. The
     // edge, text and placeholder follow the theme's own tokens already.
     --field-bg: var(--color-bg-base);

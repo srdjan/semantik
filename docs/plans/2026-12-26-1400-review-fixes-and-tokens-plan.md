@@ -57,8 +57,7 @@ rendering at 16px. The 1.x comparison (issue 20) stays, because it is the visual
 At `34e954b`, components hold 21 control heights, 22 font weights, 30 durations, 14 corner radii and
 14 font sizes as plain values. A developer cannot change these without page CSS.
 
-The owner did not answer three questions in time. The main session took these defaults, and the owner
-can still change them:
+The main session took these defaults, and the owner approved them on 2026-12-26:
 
 - **T-D1. Form.** Documented tokens, and optional preset files that a page links as a theme. No new
   class or attribute. The alternatives are tokens only, or an attribute for a part of a page.
@@ -134,6 +133,10 @@ Known limits:
   a long stat value can go under the next card. At 150% no page has this problem.
 - The overflow test finds text outside its box and sideways scroll. It does not find text that a box
   with hidden overflow cuts. A separate measurement found no cut text in six pages at 100% to 200%.
-- The shadow tokens are light in the dark themes too, as in 1.x, so a dark dialog has a bright glow.
+- In the light theme the shadow of a dialog is a little lighter than the veil behind it, as in 1.x.
 - The rule for a missing target cannot see an id that a script adds.
-- The defaults T-D1, T-D2 and T-D3 have no answer from the owner yet.
+
+After the matrix run the owner approved one more change: the dark themes have black shadow tokens. The
+overlay spec reads the pixels beside a dialog, a menu and a toast in both dark themes. A dark theme file
+is then 7,224 bytes. `npm test` passed, and the overlays, tokens, contrast, foundations and parity specs
+passed 1,848 cases.

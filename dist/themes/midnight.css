@@ -79,6 +79,10 @@
     --tint-neutral: var(--color-border-subtle);
     --color-border-default: var(--color-border-subtle);
     --color-border-invalid: var(--ink-red-1);
+    --shadow-1: 1px 1px 4px oklch(0% 0 0deg / 20%);
+    --shadow-2: 3px 3px 8px oklch(0% 0 0deg / 40%);
+    --shadow-3: 5px 5px 12px oklch(0% 0 0deg / 60%);
+    --shadow-4: 7px 7px 16px oklch(0% 0 0deg / 80%);
     --field-bg: var(--color-bg-base);
     --switch-off-knob: var(--color-bg-base);
     --field-arrow: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2IiBmaWxsPSJub25lIj48cGF0aCBkPSJNNCA2TDggMTBMMTIgNiIgc3Ryb2tlPSIjQTFBMUFBIiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");

@@ -189,7 +189,7 @@ Shape and elevation:
 | `--surface-radius` | 12px | cards, callouts, dialogs, panels and toasts |
 | `--item-radius` | 8px | badges, menu items, accordion rows and icon buttons |
 | `--border-width` | 1px | each border. The height of a control stays the same |
-| `--shadow-2`, `--shadow-3`, `--shadow-4` | a soft shadow | tooltips, then panels and toasts, then dialogs |
+| `--shadow-2`, `--shadow-3`, `--shadow-4` | a light shadow, and a black one in the dark themes | tooltips, then panels and toasts, then dialogs |
 
 Control size:
 

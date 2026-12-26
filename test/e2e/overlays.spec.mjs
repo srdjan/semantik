@@ -4,8 +4,9 @@
 // test/fixtures/2x/overlays.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test } from '@playwright/test';
-import { renderedValue } from '../support/contrast.mjs';
-import { applyThemeFile, blockRemote, dist, expect, openPage, pageOptions, pageUrl, prependStyle } from '../support/styles.mjs';
+import { parseColor, renderedValue } from '../support/contrast.mjs';
+import { decodePng } from '../support/png.mjs';
+import { applyThemeFile, blockRemote, dist, expect, injectStyle, openPage, pageOptions, pageUrl, prependStyle, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -361,6 +362,36 @@ async function noPreference(page, width) {
   await page.goto(url);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.reload();
+}
+
+// A light shadow on a dark page looks like a glow.
+for (const theme of ['dark', 'midnight']) {
+  test(`${theme}: the shadow of a dialog, a menu and a toast is darker than the page`, async ({ page }) => {
+    await open(page, 1280);
+    await applyThemeFile(page, dist, themes[theme]);
+    await injectStyle(page, `.shell > * { visibility: hidden; } #account { visibility: visible; }
+      ::backdrop { transition: none !important; }`);
+    for (const id of ['#new-invoice', '#account', '#sent']) {
+      await page.evaluate((css) => {
+        const surface = document.querySelector(css);
+        if (surface.showModal) surface.showModal();
+        else surface.showPopover();
+      }, id);
+      const { x, y, width, height } = await page.locator(id).boundingBox();
+      const right = x + width;
+      const colorAt = decodePng(await page.screenshot()).colorAt;
+      const light = (left) => {
+        const { r, g, b } = parseColor(colorAt(Math.round(left), Math.round(y + height / 2)));
+        return r + g + b;
+      };
+      expect(light(right + 2), id).toBeLessThan(light(right + 40));
+      await page.evaluate((css) => {
+        const surface = document.querySelector(css);
+        if (surface.close) surface.close();
+        else surface.hidePopover();
+      }, id);
+    }
+  });
 }
 
 test.describe('reduced motion', () => {
