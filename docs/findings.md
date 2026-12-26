@@ -74,7 +74,7 @@ failing public case.
 
 ### 5. The label of a primary button is not readable in forced colours
 
-- **Status:** `proposed`
+- **Status:** `released` in `62448e6`
 - **Seen:** 2026-12-26, a dev-team trial application, `62aba6d`, in Chromium with emulated forced
   colours, light and dark. Real Windows high contrast is not tested.
 - **Observed:** a blank box covers the label of this button. A button without the variant is readable.
@@ -105,3 +105,21 @@ failing public case.
 
 - **Expected:** a decision. The kit can own a list of steps, where the marker shows the state without
   colour. The other option is to keep it as page CSS.
+
+### 7. The label of a picked option is not readable in forced colours
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-26, the fixture `controls.html`, `62448e6`, in Chromium with emulated forced
+  colours, light. Found during the work on entry 5.
+- **Observed:** a blank box covers the label "In 30 days". The cause is the one of entry 5: the option
+  sets `HighlightText` on `Highlight`, and the browser paints its own box behind the text.
+
+  ```html
+  <fieldset class="choices">
+    <legend>Payment due</legend>
+    <label><input type="radio" name="terms" value="0">On receipt</label>
+    <label><input type="radio" name="terms" value="30" checked>In 30 days</label>
+  </fieldset>
+  ```
+
+- **Expected:** a readable label, with the fix of entry 5.
