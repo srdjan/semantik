@@ -31,7 +31,7 @@ failing public case.
 
 ### 1. A control in the shell header is small on touch
 
-- **Status:** `proposed`
+- **Status:** `released` in `cb730e6`. The kit keeps its heights. The reference has the page CSS for 44px.
 - **Seen:** 2026-12-26, the gotai skills, `1074a96`.
 - **Observed:** with `pointer: coarse`, a button is 48px high, and a button with `data-size="sm"` is
   40px. In `.shell > header`, the two heights are 40px and 32px.
@@ -40,7 +40,7 @@ failing public case.
 
 ### 2. A toast stays closed after an HTMX swap
 
-- **Status:** `proposed`
+- **Status:** `released` in `e5cfd42`. The reference recommends the callout in a status region.
 - **Seen:** 2026-12-26, a test page with HTMX 4.0.2, `e310873`, in Chromium 159, Firefox 159 and
   WebKit 27.2. The toast also stays closed at `1074a96` in Chromium 151.
 - **Observed:** a response adds this element to the page. It stays closed, because a manual popover
@@ -55,7 +55,7 @@ failing public case.
 
 ### 3. The dialog trigger of the example has no popup hint
 
-- **Status:** `proposed`
+- **Status:** `released` in `85cae52`. The checker has no rule for it.
 - **Seen:** 2026-12-26, the gotai disclosure checker, `1074a96`.
 - **Observed:** the New invoice button of `example.html` has `command="show-modal"` and no
   `aria-haspopup`. The accessibility tree of Chromium 159 then has no popup value for the button.
@@ -64,7 +64,8 @@ failing public case.
 
 ### 4. Breadcrumbs and a skip link need page CSS
 
-- **Status:** `proposed`
+- **Status:** `released` in `1e9d802` for the skip link: a link with `.visually-hidden` shows on
+  focus. `declined` for breadcrumbs, which stay page CSS.
 - **Seen:** 2026-12-26, the gotai skills, `1074a96`.
 - **Observed:** the kit has no separator for a breadcrumb list and no link that shows only on focus. The
   gotai recipes add page CSS for both.
