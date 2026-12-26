@@ -783,7 +783,6 @@
     block-size: 24px;
     border: 0;
     border-radius: 1000px;
-    transition: background-color 0.3s;
   }
   input[type=checkbox]:is([role=switch], [switch]):where(:not(:checked, :indeterminate, :disabled, [aria-disabled=true])) {
     --check-mark: var(--switch-off-knob, var(--color-white));
@@ -797,7 +796,6 @@
     border-radius: 50%;
     mask: none;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    transition: inset-inline-start 0.3s;
   }
   input[type=checkbox]:is([role=switch], [switch]):is(:checked, :indeterminate) {
     --check-bg: var(--color-primary-1);
@@ -812,9 +810,12 @@
   input[type=checkbox]:is([role=switch], [switch]):is(:disabled, [aria-disabled=true]):checked {
     --check-bg: var(--color-primary-1);
   }
-  @media (prefers-reduced-motion: reduce) {
-    input[type=checkbox]:is([role=switch], [switch]), input[type=checkbox]:is([role=switch], [switch])::before {
-      transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    input[type=checkbox]:is([role=switch], [switch]) {
+      transition: background-color 0.3s;
+    }
+    input[type=checkbox]:is([role=switch], [switch])::before {
+      transition: inset-inline-start 0.3s;
     }
   }
   label:where(:has(input:is([type=checkbox], [type=radio]))) {
@@ -960,7 +961,6 @@
     font-weight: 400;
     color: var(--field-placeholder, var(--color-text-muted));
     pointer-events: none;
-    transition: inset-block-start 0.15s ease, font-size 0.15s ease, line-height 0.15s ease;
   }
   .float-label > :focus + label,
   .float-label > :not(:placeholder-shown) + label {
@@ -971,9 +971,9 @@
   .float-label > :focus + label {
     color: var(--ink-primary-1, var(--color-primary-1));
   }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: no-preference) {
     .float-label > label {
-      transition: none;
+      transition: inset-block-start 0.15s ease, font-size 0.15s ease, line-height 0.15s ease;
     }
   }
 }
@@ -1395,6 +1395,11 @@
       inline-size: auto;
       max-block-size: 70vh;
     }
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside)))::backdrop {
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+  }
+  @media (width < 769px) and (prefers-reduced-motion: no-preference) {
     :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
       transform: translateY(12px);
     }
@@ -1403,23 +1408,12 @@
         transform: translateY(12px);
       }
     }
-    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside)))::backdrop {
-      background-color: rgba(0, 0, 0, 0.4);
-    }
   }
   @media (width >= 769px) {
     :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
       inline-size: var(--popover-width, fit-content);
       min-inline-size: 220px;
       max-block-size: 70vh;
-    }
-    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
-      transform: translateY(-4px);
-    }
-    @starting-style {
-      :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):popover-open {
-        transform: translateY(-4px);
-      }
     }
     @supports (position-area: block-end) {
       :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
@@ -1435,13 +1429,13 @@
       }
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))), :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
-      transform: none;
+  @media (width >= 769px) and (prefers-reduced-motion: no-preference) {
+    :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):not(:popover-open) {
+      transform: translateY(-4px);
     }
     @starting-style {
       :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))):popover-open {
-        transform: none;
+        transform: translateY(-4px);
       }
     }
   }
@@ -1495,12 +1489,10 @@
   }
   dialog:not([open]) {
     opacity: 0;
-    transform: translateY(12px);
   }
   @starting-style {
     dialog[open] {
       opacity: 0;
-      transform: translateY(12px);
     }
   }
   dialog::backdrop {
@@ -1545,36 +1537,35 @@
     inset-inline: auto calc(100% - 100vw);
     border-radius: 0;
   }
-  dialog[data-placement=end]:not([open]) {
-    transform: translateX(24px);
-  }
-  @starting-style {
-    dialog[data-placement=end][open] {
-      transform: translateX(24px);
-    }
-  }
-  dialog[data-placement=end]:not([open]):where(:dir(rtl)) {
-    transform: translateX(-24px);
-  }
-  @starting-style {
-    dialog[data-placement=end][open]:where(:dir(rtl)) {
-      transform: translateX(-24px);
-    }
-  }
   @media (width < 577px) {
     dialog[data-placement=end] {
       inline-size: 100vw;
       max-inline-size: none;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    dialog, dialog:not([open]),
-    dialog[data-placement=end], dialog[data-placement=end]:not([open]) {
-      transform: none;
+  @media (prefers-reduced-motion: no-preference) {
+    dialog:not([open]) {
+      transform: translateY(12px);
     }
     @starting-style {
-      dialog[open], dialog[data-placement=end][open] {
-        transform: none;
+      dialog[open] {
+        transform: translateY(12px);
+      }
+    }
+    dialog[data-placement=end]:not([open]) {
+      transform: translateX(24px);
+    }
+    @starting-style {
+      dialog[data-placement=end][open] {
+        transform: translateX(24px);
+      }
+    }
+    dialog[data-placement=end]:not([open]):where(:dir(rtl)) {
+      transform: translateX(-24px);
+    }
+    @starting-style {
+      dialog[data-placement=end][open]:where(:dir(rtl)) {
+        transform: translateX(-24px);
       }
     }
   }
@@ -1633,8 +1624,6 @@
       block-size: 100vh;
       block-size: 100dvh;
       max-block-size: none;
-      transform: translateX(var(--drawer-from, -100%));
-      transition: transform 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
     }
     .shell > :is(nav, aside)[popover][data-placement=end] {
       --drawer-inset: 0 0 0 auto;
@@ -1647,14 +1636,6 @@
     .shell > :is(nav, aside)[popover][data-placement=end]:dir(rtl) {
       --drawer-inset: 0 auto 0 0;
       --drawer-from: -100%;
-    }
-    .shell > :is(nav, aside)[popover]:popover-open {
-      transform: translateX(0);
-    }
-    @starting-style {
-      .shell > :is(nav, aside)[popover]:popover-open {
-        transform: translateX(var(--drawer-from, -100%));
-      }
     }
     .shell > :is(nav, aside)[popover]::backdrop {
       background-color: rgba(0, 0, 0, 0.4);
@@ -1669,9 +1650,18 @@
       }
     }
   }
-  @media (width < 993px) and (prefers-reduced-motion: reduce) {
+  @media (width < 993px) and (prefers-reduced-motion: no-preference) {
     .shell > :is(nav, aside)[popover] {
-      transition: none;
+      transform: translateX(var(--drawer-from, -100%));
+      transition: transform 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+    }
+    .shell > :is(nav, aside)[popover]:popover-open {
+      transform: translateX(0);
+    }
+    @starting-style {
+      .shell > :is(nav, aside)[popover]:popover-open {
+        transform: translateX(var(--drawer-from, -100%));
+      }
     }
   }
   @media (width >= 993px) {
@@ -1749,12 +1739,20 @@
   }
   [popover]:is([role=status], [role=alert]):not(:popover-open) {
     opacity: 0;
-    transform: scale(0.96);
   }
   @starting-style {
     [popover]:is([role=status], [role=alert]):popover-open {
       opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [popover]:is([role=status], [role=alert]):not(:popover-open) {
       transform: scale(0.96);
+    }
+    @starting-style {
+      [popover]:is([role=status], [role=alert]):popover-open {
+        transform: scale(0.96);
+      }
     }
   }
   @media (width < 577px) {
@@ -1775,16 +1773,6 @@
   @media (hover: hover) and (pointer: fine) {
     [popover]:is([role=status], [role=alert]) button[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]) {
       background-color: transparent;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    [popover]:is([role=status], [role=alert]), [popover]:is([role=status], [role=alert]):not(:popover-open) {
-      transform: none;
-    }
-    @starting-style {
-      [popover]:is([role=status], [role=alert]):popover-open {
-        transform: none;
-      }
     }
   }
 }
@@ -2194,8 +2182,10 @@
       opacity: 0.5;
     }
   }
-  [aria-busy=true][inert]:not([aria-busy=true][inert] [aria-busy=true][inert]) {
-    animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: no-preference) {
+    [aria-busy=true][inert]:not([aria-busy=true][inert] [aria-busy=true][inert]) {
+      animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
+    }
   }
   [aria-busy=true][inert] {
     cursor: default;
@@ -2244,12 +2234,6 @@
   }
   [aria-busy=true][inert] :is(video, iframe, svg):not([data-skeleton=none], [data-skeleton=none] *) {
     visibility: hidden;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    [aria-busy=true][inert] *,
-    [aria-busy=true][inert] {
-      animation: none !important;
-    }
   }
 }
 @layer alloy.utilities {

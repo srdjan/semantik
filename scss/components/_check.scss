@@ -91,7 +91,6 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     block-size: 24px;
     border: 0;
     border-radius: 1000px;
-    transition: background-color 0.3s;
   }
   #{$switch}:where(:not(:checked, :indeterminate, :disabled, [aria-disabled="true"])) {
     --check-mark: var(--switch-off-knob, var(--color-white));
@@ -105,7 +104,6 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     border-radius: 50%;
     mask: none;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    transition: inset-inline-start 0.3s;
   }
   #{$switch}:is(:checked, :indeterminate) {
     --check-bg: var(--color-primary-1);
@@ -120,10 +118,13 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   #{$switch}:is(:disabled, [aria-disabled="true"]):checked {
     --check-bg: var(--color-primary-1);
   }
-  // Less motion asked for: the track and the knob change at once.
-  @media (prefers-reduced-motion: reduce) {
-    #{$switch}, #{$switch}::before {
-      transition: none;
+  // The track and the knob change at once, unless the visitor accepts motion.
+  @media (prefers-reduced-motion: no-preference) {
+    #{$switch} {
+      transition: background-color 0.3s;
+    }
+    #{$switch}::before {
+      transition: inset-inline-start 0.3s;
     }
   }
 

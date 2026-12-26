@@ -22,17 +22,25 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
     inset-inline: auto 0;
     margin: var(--space-6);
     max-inline-size: calc(100vw - 48px);
-    // It comes in with a small fade and grow, which reads the same from any edge.
+    // It fades in. With motion it also grows, which reads the same from any edge.
     transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
   }
   #{$toast}:not(:popover-open) {
     opacity: 0;
-    transform: scale(0.96);
   }
   @starting-style {
     #{$toast}:popover-open {
       opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #{$toast}:not(:popover-open) {
       transform: scale(0.96);
+    }
+    @starting-style {
+      #{$toast}:popover-open {
+        transform: scale(0.96);
+      }
     }
   }
   // Below 577px it fills the width of the bottom edge.
@@ -55,17 +63,6 @@ $toast: '[popover]:is([role="status"], [role="alert"])';
   @media (hover: hover) and (pointer: fine) {
     #{$toast} button[data-variant="ghost"]:hover:not(:active, :disabled, [aria-disabled="true"]) {
       background-color: transparent;
-    }
-  }
-  // Less motion asked for: it fades, without growing.
-  @media (prefers-reduced-motion: reduce) {
-    #{$toast}, #{$toast}:not(:popover-open) {
-      transform: none;
-    }
-    @starting-style {
-      #{$toast}:popover-open {
-        transform: none;
-      }
     }
   }
 }

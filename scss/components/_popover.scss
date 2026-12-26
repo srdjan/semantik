@@ -19,8 +19,8 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
     border-radius: var(--radius-12);
     box-shadow: var(--shadow-3);
     overflow-y: auto;
-    // Motion of the 1.x menu: it fades, and it moves a few pixels. allow-discrete
-    // keeps the panel on screen until the close has played.
+    // The panel fades. With motion it also moves a few pixels, as the 1.x menu.
+    // allow-discrete keeps the panel on screen until the close has played.
     transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
   }
   #{$panel}:not(:popover-open) {
@@ -41,6 +41,11 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       inline-size: auto;
       max-block-size: 70vh;
     }
+    #{$panel}::backdrop {
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+  }
+  @media (width < 769px) and (prefers-reduced-motion: no-preference) {
     #{$panel}:not(:popover-open) {
       transform: translateY(12px);
     }
@@ -49,9 +54,6 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
         transform: translateY(12px);
       }
     }
-    #{$panel}::backdrop {
-      background-color: rgba(0, 0, 0, 0.4);
-    }
   }
 
   @media (width >= 769px) {
@@ -59,14 +61,6 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       inline-size: var(--popover-width, fit-content);
       min-inline-size: 220px;
       max-block-size: 70vh;
-    }
-    #{$panel}:not(:popover-open) {
-      transform: translateY(-4px);
-    }
-    @starting-style {
-      #{$panel}:popover-open {
-        transform: translateY(-4px);
-      }
     }
     // Under the button, lined up with its start edge (its end edge with
     // data-placement="end"), and turned to the other side when there is no
@@ -88,14 +82,13 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
     }
   }
 
-  // Less motion asked for: the panel fades, without moving.
-  @media (prefers-reduced-motion: reduce) {
-    #{$panel}, #{$panel}:not(:popover-open) {
-      transform: none;
+  @media (width >= 769px) and (prefers-reduced-motion: no-preference) {
+    #{$panel}:not(:popover-open) {
+      transform: translateY(-4px);
     }
     @starting-style {
       #{$panel}:popover-open {
-        transform: none;
+        transform: translateY(-4px);
       }
     }
   }

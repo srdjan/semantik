@@ -14,19 +14,17 @@ $part: ":where(dialog > section, dialog > form > section)";
     color: var(--color-text-primary);
     background-color: var(--color-bg-raised);
     box-shadow: var(--shadow-4);
-    // Opens and closes with motion, no script: it rises in and drops out while
-    // the page dims. allow-discrete keeps the dialog on screen until the close
-    // has played; @starting-style gives the opening its first frame.
+    // Opens and closes with a fade, no script, while the page dims. With motion
+    // it also rises in and drops out. allow-discrete keeps the dialog on screen
+    // until the close has played; @starting-style gives the opening its first frame.
     transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
   }
   dialog:not([open]) {
     opacity: 0;
-    transform: translateY(12px);
   }
   @starting-style {
     dialog[open] {
       opacity: 0;
-      transform: translateY(12px);
     }
   }
   dialog::backdrop {
@@ -79,23 +77,6 @@ $part: ":where(dialog > section, dialog > form > section)";
     inset-inline: auto calc(100% - 100vw);
     border-radius: 0;
   }
-  dialog[data-placement="end"]:not([open]) {
-    transform: translateX(24px);
-  }
-  @starting-style {
-    dialog[data-placement="end"][open] {
-      transform: translateX(24px);
-    }
-  }
-  // translateX has no logical form, so a right-to-left page slides in from the left.
-  dialog[data-placement="end"]:not([open]):where(:dir(rtl)) {
-    transform: translateX(-24px);
-  }
-  @starting-style {
-    dialog[data-placement="end"][open]:where(:dir(rtl)) {
-      transform: translateX(-24px);
-    }
-  }
   @media (width < 577px) {
     dialog[data-placement="end"] {
       inline-size: 100vw;
@@ -103,15 +84,31 @@ $part: ":where(dialog > section, dialog > form > section)";
     }
   }
 
-  // Less motion asked for: the dialog fades, without moving.
-  @media (prefers-reduced-motion: reduce) {
-    dialog, dialog:not([open]),
-    dialog[data-placement="end"], dialog[data-placement="end"]:not([open]) {
-      transform: none;
+  // The movement, on top of the fade.
+  @media (prefers-reduced-motion: no-preference) {
+    dialog:not([open]) {
+      transform: translateY(12px);
     }
     @starting-style {
-      dialog[open], dialog[data-placement="end"][open] {
-        transform: none;
+      dialog[open] {
+        transform: translateY(12px);
+      }
+    }
+    dialog[data-placement="end"]:not([open]) {
+      transform: translateX(24px);
+    }
+    @starting-style {
+      dialog[data-placement="end"][open] {
+        transform: translateX(24px);
+      }
+    }
+    // translateX has no logical form, so a right-to-left page slides in from the left.
+    dialog[data-placement="end"]:not([open]):where(:dir(rtl)) {
+      transform: translateX(-24px);
+    }
+    @starting-style {
+      dialog[data-placement="end"][open]:where(:dir(rtl)) {
+        transform: translateX(-24px);
       }
     }
   }

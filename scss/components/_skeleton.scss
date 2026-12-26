@@ -32,8 +32,11 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     to { opacity: 0.5; }
   }
 
-  #{$region}:not(#{$region} #{$region}) {
-    animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
+  // Without the visitor's consent to motion, the placeholder holds still.
+  @media (prefers-reduced-motion: no-preference) {
+    #{$region}:not(#{$region} #{$region}) {
+      animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
+    }
   }
 
   #{$region} {
@@ -117,15 +120,6 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     }
     :is(video, iframe, svg)#{$masked} {
       visibility: hidden;
-    }
-  }
-
-  // Honour a reader's reduced-motion preference: the placeholder still reads
-  // as a placeholder holding still.
-  @media (prefers-reduced-motion: reduce) {
-    #{$region} *,
-    #{$region} {
-      animation: none !important;
     }
   }
 }
