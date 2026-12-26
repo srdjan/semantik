@@ -12,6 +12,9 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     > div {
+      // A value does not wrap, so a card is not narrower than its value at a
+      // large font size.
+      min-inline-size: min-content;
       background-color: var(--color-bg-raised);
       border: var(--border-width) solid var(--color-border-subtle);
       border-radius: var(--surface-radius);
@@ -36,7 +39,7 @@
 
       @media (width >= 577px) {
         font-size: var(--font-size-h4);
-        line-height: 28px;
+        line-height: 1.75rem;
       }
     }
     dd > small {

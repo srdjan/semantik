@@ -14,14 +14,14 @@
     position: relative;
 
     > :is(input, select, textarea) {
-      --control-h: 56px;
-      padding-block: calc(24px - var(--border-width)) calc(8px - var(--border-width));
+      --control-h: 3.5rem;
+      padding-block: calc(1.5rem - var(--border-width)) calc(0.5rem - var(--border-width));
       line-height: var(--line-height-body-1);
     }
     > label {
       position: absolute;
       inset-inline-start: calc(12px + var(--border-width));
-      inset-block-start: 16px;
+      inset-block-start: 1rem;
       margin: 0;
       font-size: var(--font-size-body-1);
       line-height: var(--line-height-body-1);
@@ -31,7 +31,7 @@
     }
     > :focus + label,
     > :not(:placeholder-shown) + label {
-      inset-block-start: 6px;
+      inset-block-start: 0.375rem;
       font-size: var(--font-size-body-3);
       line-height: var(--line-height-body-3);
     }

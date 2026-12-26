@@ -131,14 +131,14 @@
     --item-radius: var(--radius-8);
     --border-width: 1px;
     --color-overlay: oklch(0% 0 0deg / 40%);
-    --control-height-sm: 32px;
-    --control-height: 40px;
-    --control-height-lg: 48px;
-    --control-touch: 8px;
-    --icon-size-1: 12px;
-    --icon-size-2: 16px;
-    --icon-size-3: 20px;
-    --icon-size-4: 24px;
+    --control-height-sm: 2rem;
+    --control-height: 2.5rem;
+    --control-height-lg: 3rem;
+    --control-touch: 0.5rem;
+    --icon-size-1: 0.75rem;
+    --icon-size-2: 1rem;
+    --icon-size-3: 1.25rem;
+    --icon-size-4: 1.5rem;
     --duration-1: 0.15s;
     --duration-2: 0.2s;
     --duration-3: 0.25s;
@@ -147,26 +147,26 @@
     --shadow-2: 3px 3px 8px oklch(79.32% 0.0307 271deg / 40%);
     --shadow-3: 5px 5px 12px oklch(79.32% 0.0307 271deg / 60%);
     --shadow-4: 7px 7px 16px oklch(79.32% 0.0307 271deg / 80%);
-    --font-size-h1: 40px;
-    --line-height-h1: 48px;
-    --font-size-h2: 32px;
-    --line-height-h2: 42px;
-    --font-size-h3: 28px;
-    --line-height-h3: 36px;
-    --font-size-h4: 24px;
-    --line-height-h4: 34px;
-    --font-size-h5: 20px;
-    --line-height-h5: 28px;
-    --font-size-h6: 18px;
-    --line-height-h6: 28px;
-    --font-size-body-1: 16px;
-    --line-height-body-1: 24px;
-    --font-size-body-2: 14px;
-    --line-height-body-2: 20px;
-    --font-size-body-3: 12px;
-    --line-height-body-3: 16px;
-    --font-size-body-4: 10px;
-    --line-height-body-4: 16px;
+    --font-size-h1: 2.5rem;
+    --line-height-h1: 3rem;
+    --font-size-h2: 2rem;
+    --line-height-h2: 2.625rem;
+    --font-size-h3: 1.75rem;
+    --line-height-h3: 2.25rem;
+    --font-size-h4: 1.5rem;
+    --line-height-h4: 2.125rem;
+    --font-size-h5: 1.25rem;
+    --line-height-h5: 1.75rem;
+    --font-size-h6: 1.125rem;
+    --line-height-h6: 1.75rem;
+    --font-size-body-1: 1rem;
+    --line-height-body-1: 1.5rem;
+    --font-size-body-2: 0.875rem;
+    --line-height-body-2: 1.25rem;
+    --font-size-body-3: 0.75rem;
+    --line-height-body-3: 1rem;
+    --font-size-body-4: 0.625rem;
+    --line-height-body-4: 1rem;
     --font-weight-regular: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
@@ -253,7 +253,7 @@
     line-height: var(--line-height-h6);
   }
   ul, ol {
-    padding-inline-start: 20px;
+    padding-inline-start: 1.25rem;
     margin: 0;
   }
   :where(ul, ol)[role=list],
@@ -671,8 +671,8 @@
     appearance: none;
     position: relative;
     flex: none;
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
     margin: 0;
     padding: 0;
     color: inherit;
@@ -686,13 +686,13 @@
     position: absolute;
     inset: 0;
     background-color: var(--check-mark);
-    mask: var(--check-icon) center/14px no-repeat;
+    mask: var(--check-icon) center/0.875rem no-repeat;
   }
   input[type=radio] {
     border-radius: 50%;
   }
   input[type=radio]::before {
-    inset: 4px;
+    inset: 0.25rem;
     border-radius: 50%;
     mask: none;
   }
@@ -726,8 +726,8 @@
     --check-bg: var(--switch-off, var(--color-border-strong));
     --check-mark: var(--color-white);
     --switch-edge: 0px;
-    inline-size: 48px;
-    block-size: 24px;
+    inline-size: 3rem;
+    block-size: 1.5rem;
     border: 0;
     border-radius: 1000px;
   }
@@ -736,10 +736,10 @@
   }
   input[type=checkbox]:is([role=switch], [switch])::before {
     inset: auto;
-    inset-block-start: calc(2px - var(--switch-edge));
-    inset-inline-start: calc(2px - var(--switch-edge));
-    inline-size: 20px;
-    block-size: 20px;
+    inset-block-start: calc(0.125rem - var(--switch-edge));
+    inset-inline-start: calc(0.125rem - var(--switch-edge));
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
     border-radius: 50%;
     mask: none;
     box-shadow: 0 1px 2px oklch(0% 0 0deg/30%);
@@ -748,7 +748,7 @@
     --check-bg: var(--color-primary-1);
   }
   input[type=checkbox]:is([role=switch], [switch]):checked::before {
-    inset-inline-start: calc(26px - var(--switch-edge));
+    inset-inline-start: calc(1.625rem - var(--switch-edge));
   }
   input[type=checkbox]:is([role=switch], [switch]):is(:disabled, [aria-disabled=true]) {
     --check-bg: var(--switch-off, var(--color-border-subtle));
@@ -894,14 +894,14 @@
     position: relative;
   }
   .float-label > :is(input, select, textarea) {
-    --control-h: 56px;
-    padding-block: calc(24px - var(--border-width)) calc(8px - var(--border-width));
+    --control-h: 3.5rem;
+    padding-block: calc(1.5rem - var(--border-width)) calc(0.5rem - var(--border-width));
     line-height: var(--line-height-body-1);
   }
   .float-label > label {
     position: absolute;
     inset-inline-start: calc(12px + var(--border-width));
-    inset-block-start: 16px;
+    inset-block-start: 1rem;
     margin: 0;
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
@@ -911,7 +911,7 @@
   }
   .float-label > :focus + label,
   .float-label > :not(:placeholder-shown) + label {
-    inset-block-start: 6px;
+    inset-block-start: 0.375rem;
     font-size: var(--font-size-body-3);
     line-height: var(--line-height-body-3);
   }
@@ -1192,20 +1192,20 @@
     inset-block: 0;
     inset-inline-start: 0;
     z-index: 1;
-    inline-size: 40px;
+    inline-size: 2.5rem;
     background-color: var(--color-text-muted);
     mask: var(--search-icon) center/var(--icon-size-3) no-repeat;
     pointer-events: none;
   }
   search form:has(input[type=search][data-size=sm])::before {
-    inline-size: 32px;
+    inline-size: 2rem;
     mask-size: var(--icon-size-2);
   }
   search input[type=search] {
-    padding-inline-start: 40px;
+    padding-inline-start: 2.5rem;
   }
   search input[type=search][data-size=sm] {
-    padding-inline-start: 32px;
+    padding-inline-start: 2rem;
   }
   @media (forced-colors: active) {
     search form:has(input[type=search])::before {
@@ -1239,7 +1239,7 @@
     border: 0;
     padding-block: var(--space-2);
     padding-inline: var(--space-3);
-    padding-inline-start: 44px;
+    padding-inline-start: calc(var(--control-height) + var(--space-1));
     overflow-y: auto;
     color: inherit;
     background-color: var(--color-bg-base);
@@ -1952,7 +1952,7 @@
     display: inline flex;
     align-items: center;
     white-space: nowrap;
-    block-size: 24px;
+    block-size: 1.5rem;
     padding-inline: var(--space-2);
     border: var(--border-width) solid var(--tone-border);
     border-radius: var(--item-radius);
@@ -1978,8 +1978,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
     border-radius: 50%;
     padding: 0;
     border: 0;
@@ -1990,8 +1990,8 @@
     font-weight: var(--font-weight-bold);
   }
   .avatar[data-size=sm] {
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: 2rem;
+    block-size: 2rem;
   }
   .avatar[data-tone] {
     background-color: var(--tone-bg);
@@ -2053,6 +2053,7 @@
     }
   }
   dl.stats > div {
+    min-inline-size: min-content;
     background-color: var(--color-bg-raised);
     border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--surface-radius);
@@ -2078,7 +2079,7 @@
   @media (width >= 577px) {
     dl.stats dd > data {
       font-size: var(--font-size-h4);
-      line-height: 28px;
+      line-height: 1.75rem;
     }
   }
   dl.stats dd > small {

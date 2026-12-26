@@ -57,7 +57,7 @@
   // list with role="list", a list inside nav, and menu. These rules come
   // after the one above and weigh the same or more, so they win.
   ul, ol {
-    padding-inline-start: 20px;
+    padding-inline-start: 1.25rem;
     margin: 0;
   }
   :where(ul, ol)[role="list"],

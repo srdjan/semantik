@@ -1,7 +1,8 @@
 // The design tokens are a contract with an adopter: a token that page CSS sets
 // on :root changes the named element. Each value here differs from the default.
 import { test } from '@playwright/test';
-import { blockRemote, expect, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+import { findOverflow } from '../support/overflow.mjs';
+import { blockRemote, exampleUrl, expect, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
 // Motion on: some transitions exist only with the consent of the visitor.
 test.use({ ...pageOptions, reducedMotion: 'no-preference' });
@@ -156,4 +157,28 @@ test.describe('with a coarse pointer', () => {
     await expect(page.locator('#email')).toHaveCSS('height', '60px');
     await expect(page.getByRole('button', { name: 'Notifications, 3 new' })).toHaveCSS('height', '40px');
   });
+});
+
+// The type, the controls and the icons are in rem, so they follow the font
+// size that a visitor sets in the browser.
+const openAtDoubleSize = async (page, url) => {
+  await blockRemote(page);
+  await openPage(page, url);
+  await injectStyle(page, ':root { font-size: 200%; }');
+};
+
+test('at a 200% font size the text, the controls, a box and an icon are twice as large', async ({ page }) => {
+  await openAtDoubleSize(page, pageUrl('controls'));
+  await expect(page.locator('body')).toHaveCSS('font-size', '32px');
+  await expect(page.locator('input[type="submit"]')).toHaveCSS('height', '80px');
+  await expect(page.locator('#email')).toHaveCSS('height', '80px');
+  await expect(page.locator('#float-name')).toHaveCSS('height', '112px');
+  await expect(page.locator('#remember')).toHaveCSS('height', '40px');
+  await expect(page.locator('#remember')).toHaveCSS('width', '40px');
+  await expect(page.locator('main > .cluster .material-icons').first()).toHaveCSS('width', '40px');
+});
+
+test('at a 200% font size the example page has no cut text at 1280px', async ({ page }) => {
+  await openAtDoubleSize(page, exampleUrl);
+  expect(await findOverflow(page)).toEqual({ overflows: [], sideways: 0 });
 });

@@ -1,5 +1,5 @@
 // Checkbox, radio and switch (bfb1435:docs/plan.md section 7.4, decision D9). The
-// input has appearance: none and is the box itself: 20px, with the border and
+// input has appearance: none and is the box itself: 1.25rem, with the border and
 // the corner of a field. Its ::before draws the mark: a mask icon for a
 // check or a dash, a dot for a radio, a knob for a switch.
 //
@@ -25,8 +25,8 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     appearance: none;
     position: relative;
     flex: none;
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
     margin: 0;
     padding: 0;
     color: inherit;
@@ -40,14 +40,14 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       position: absolute;
       inset: 0;
       background-color: var(--check-mark);
-      mask: var(--check-icon) center / 14px no-repeat;
+      mask: var(--check-icon) center / 0.875rem no-repeat;
     }
   }
   input[type="radio"] {
     border-radius: 50%;
 
     &::before {
-      inset: 4px;
+      inset: 0.25rem;
       border-radius: 50%;
       mask: none;
     }
@@ -92,14 +92,14 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     }
   }
 
-  // A switch: the input is the track, 48px by 24px, and ::before is the knob.
+  // A switch: the input is the track, 3rem by 1.5rem, and ::before is the knob.
   #{$switch} {
     --check-bg: var(--switch-off, var(--color-border-strong));
     --check-mark: var(--color-white);
-    // The track has no border, so the knob sits 2px from its edge.
+    // The track has no border, so the knob sits 0.125rem from its edge.
     --switch-edge: 0px;
-    inline-size: 48px;
-    block-size: 24px;
+    inline-size: 3rem;
+    block-size: 1.5rem;
     border: 0;
     border-radius: 1000px;
 
@@ -108,10 +108,10 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     }
     &::before {
       inset: auto;
-      inset-block-start: calc(2px - var(--switch-edge));
-      inset-inline-start: calc(2px - var(--switch-edge));
-      inline-size: 20px;
-      block-size: 20px;
+      inset-block-start: calc(0.125rem - var(--switch-edge));
+      inset-inline-start: calc(0.125rem - var(--switch-edge));
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
       border-radius: 50%;
       mask: none;
       box-shadow: 0 1px 2px oklch(0% 0 0deg / 30%);
@@ -120,7 +120,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       --check-bg: var(--color-primary-1);
     }
     &:checked::before {
-      inset-inline-start: calc(26px - var(--switch-edge));
+      inset-inline-start: calc(1.625rem - var(--switch-edge));
     }
     &:is(:disabled, [aria-disabled="true"]) {
       --check-bg: var(--switch-off, var(--color-border-subtle));
