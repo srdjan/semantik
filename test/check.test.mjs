@@ -659,6 +659,36 @@ test('popovertarget names the first element with a repeated id', () => {
   ]);
 });
 
+test('a complete static page reports a popovertarget or commandfor that names no id', () => {
+  const html = `<!doctype html><html lang="en"><body>
+<button type="button" popovertarget="nope">1</button>
+<button type="button" commandfor="gone" command="show-modal">2</button>
+<input type="button" popovertarget="in-template" value="3">
+<button type="button" popovertarget="here">4</button>
+<div id="here" popover></div>
+<template><div id="in-template" popover></div><button type="button" popovertarget="here">5</button></template>
+</body></html>`;
+  assert.deepEqual(check({ 'a.html': html, 'b.htm': '<HTML><button popovertarget="nope">x</button>' }).lines, [
+    'a.html:2  <button> names #nope in popovertarget, but the page has no such id',
+    'a.html:3  <button> names #gone in commandfor, but the page has no such id',
+    'a.html:4  <input> names #in-template in popovertarget, but the page has no such id',
+    'b.htm:1  <button> names #nope in popovertarget, but the page has no such id',
+    ...P4,
+  ]);
+});
+
+test('a missing id is not reported when the file cannot show each id of the page', () => {
+  const button = '<button type="button" popovertarget="nope">x</button>';
+  const files = {
+    'fragment.html': button,
+    'layout.erb': `<html>${button}</html>`,
+    'server.html': `<html>${button}{% include "dialogs.html" %}</html>`,
+    'dynamic.html': `<html>${button}<div :id="name" popover></div></html>`,
+    'spread.html': `<html>${button}<div x-bind="panel" popover></div></html>`,
+  };
+  assert.deepEqual(check(files), { code: 0, lines: NONE });
+});
+
 test('a child of menu[popover] must be li, script or template', () => {
   const html = `<menu popover id="m">
   <li><a href="/a">A</a></li>

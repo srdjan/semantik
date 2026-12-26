@@ -362,7 +362,7 @@ function checkClass(name, tag, kit, page) {
 }
 
 // What the markup rules say about one element.
-function markupRules(element, report, byId) {
+function markupRules(element, report, byId, complete) {
   const { tag, serverAttrs, parent } = element;
   if (attrOf(element, 'data-tooltip') && !attrOf(element, ':aria-label') && !attrOf(element, 'v-bind:aria-label')) {
     const label = attrOf(element, 'aria-label');
@@ -392,6 +392,13 @@ function markupRules(element, report, byId) {
   if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !serverAttrs
     && (attrOf(element, 'data-skeleton') || someBelow(element, (inner) => attrOf(inner, 'data-skeleton')))) {
     report(element.line, 'aria-busy="true" region has data-skeleton but no inert');
+  }
+  // A button in a template can be cloned next to an id of the page.
+  for (const name of ['popovertarget', 'commandfor']) {
+    const id = attrOf(element, name);
+    if (complete && !element.scope && ['button', 'input'].includes(tag) && id?.value && !id.dynamic && !byId.has(id.value)) {
+      report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
+    }
   }
   const target = attrOf(element, 'popovertarget');
   const popover = target?.value != null && !target.dynamic ? byId.get(target.value) : undefined;
@@ -424,6 +431,10 @@ function problemsIn(text, kit, kitNames, extension) {
     if (id?.value && !id.dynamic && !byId.has(id.value)) byId.set(id.value, element);
     if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }
+  // A complete static page shows each of its ids.
+  const complete = (extension === '.html' || extension === '.htm') && !/<[%?]|\{[{%]/.test(text)
+    && elements.some((element) => element.tag === 'html')
+    && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
   const seen = new Set();
   for (const element of elements) {
     const { page, byId } = scopes.get(element.scope);
@@ -454,7 +465,7 @@ function problemsIn(text, kit, kitNames, extension) {
         }
       }
     }
-    markupRules(element, report, byId);
+    markupRules(element, report, byId, complete);
   }
   return found.sort((a, b) => a.line - b.line);
 }

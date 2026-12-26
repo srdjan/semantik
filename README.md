@@ -246,6 +246,8 @@ The checker reports these problems:
   Another is a child of `menu[popover]` that is not an `li`. Others are a
   skeleton region without `inert` and a `style` attribute that sets more than a
   custom property.
+- A `popovertarget` or `commandfor` that names no `id` on a complete static
+  page. Such a page is an HTML file with an `html` element and no server tag.
 - A stacked table that fails on a phone. Its parent has no `role="region"` or no
   `tabindex`. A `data-hide="stacked"` cell holds a link or a control. The cell of
   `details[data-fold]` has `data-label`.
