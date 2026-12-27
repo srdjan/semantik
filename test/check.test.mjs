@@ -5,10 +5,11 @@ import { test } from 'node:test';
 import { check as checkFiles, checkHtml } from '../bin/check.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compileString } from 'sass';
 
 const kit = fileURLToPath(new URL('./fixtures/check/kit.css', import.meta.url));
 
@@ -2061,4 +2062,40 @@ test('field data-variant="bare" and data-size="lg" stay restricted to valid fiel
       ...P2,
     ],
   });
+});
+
+test('checker parses minified CSS with the same vocabulary and findings as expanded CSS', () => {
+  const scss = `
+@layer page {
+  section.page-card[data-page-mode="dense"] {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><path d='M0 0'/></svg>");
+  }
+  :is(button, a)[data-variant="promo"] { color: inherit; }
+  .w-1\\/2 { inline-size: 50%; }
+  @media (width < 769px) {
+    .page-card > [data-page-flag] { display: none; }
+  }
+}
+`;
+  const expanded = compileString(scss, { style: 'expanded' }).css;
+  const compressed = compileString(scss, { style: 'compressed' }).css;
+  const sample = `<section class="page-card w-1/2" data-page-mode="dense">
+<a href="#" data-variant="promo" data-page-flag>Go</a>
+</section>
+<p class="page-unknown" data-variant="promo" data-size="promo">Bad</p>`;
+  const expected = [
+    { line: 4, message: '.page-unknown' },
+    { line: 4, message: 'data-variant="promo"  is not used on <p>' },
+    { line: 4, message: 'data-size="promo"  is not in the vocabulary' },
+  ];
+  assert.deepEqual(checkHtml(sample, { css: [expanded] }), expected);
+  assert.deepEqual(checkHtml(sample, { css: [compressed] }), expected);
+
+  const rootExample = readFileSync(fileURLToPath(new URL('../example.html', import.meta.url)), 'utf8');
+  const alloyMin = readFileSync(fileURLToPath(new URL('../dist/alloy.min.css', import.meta.url)), 'utf8');
+  assert.deepEqual(checkHtml(rootExample, { css: [alloyMin] }), []);
+  assert.deepEqual(
+    checkHtml('<p class="made-up" data-variant="bare">x</p>', { css: [alloyMin] }),
+    checkHtml('<p class="made-up" data-variant="bare">x</p>'),
+  );
 });
