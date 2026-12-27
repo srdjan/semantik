@@ -626,6 +626,72 @@ test.describe('the select arrow', () => {
   });
 });
 
+// Rendered SVG field icons: arrow on <select>, calendar and clock tokens in all themes.
+// An encoding typo (such as an unescaped '#') renders a flat background with zero ink pixels.
+test.describe('field SVG icons', () => {
+  const hasInk = (png, bg) => {
+    for (let y = 0; y < png.height; y++) {
+      for (let x = 0; x < png.width; x++) {
+        if (png.colorAt(x, y) !== bg) return true;
+      }
+    }
+    return false;
+  };
+
+  for (const [theme, href] of Object.entries(themes)) {
+    test(`${theme}: select arrow, calendar and clock data URIs render visible strokes`, async ({ page, browserName }) => {
+      await applyThemeFile(page, dist, href);
+      await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+        <div id="svg-probes" style="display:flex;gap:8px;padding:8px;background:var(--field-bg, var(--color-bg-raised))">
+          <span data-icon="arrow" style="display:block;width:16px;height:16px;background:var(--field-arrow) no-repeat center/16px"></span>
+          <span data-icon="calendar" style="display:block;width:16px;height:16px;background:var(--field-calendar) no-repeat center/16px"></span>
+          <span data-icon="clock" style="display:block;width:16px;height:16px;background:var(--field-clock) no-repeat center/16px"></span>
+          <input id="probe-date" type="date" value="2026-11-16" aria-label="Probe date" style="width:160px">
+          <input id="probe-time" type="time" value="09:30" aria-label="Probe time" style="width:160px">
+        </div>`));
+
+      const probeBg = renderedValue(
+        'background-color',
+        await page.locator('#svg-probes').evaluate((el) => getComputedStyle(el).backgroundColor),
+      );
+      for (const icon of ['arrow', 'calendar', 'clock']) {
+        const png = decodePng(await page.locator(`#svg-probes [data-icon="${icon}"]`).screenshot());
+        expect(png.colorAt(0, 0), `${theme} --field-${icon} background`).toBe(probeBg);
+        expect(hasInk(png, probeBg), `${theme} --field-${icon} rendered`).toBe(true);
+      }
+
+      const select = page.locator('#ltr-select');
+      await select.scrollIntoViewIfNeeded();
+      const selectBg = renderedValue(
+        'background-color',
+        await select.evaluate((el) => getComputedStyle(el).backgroundColor),
+      );
+      const box = await select.boundingBox();
+      const arrowPng = decodePng(await page.screenshot({
+        clip: { x: box.x + box.width - 24, y: box.y + box.height / 2 - 8, width: 16, height: 16 },
+      }));
+      expect(hasInk(arrowPng, selectBg), `${theme} select arrow rendered`).toBe(true);
+
+      // Chromium paints ::-webkit-calendar-picker-indicator on date and time inputs.
+      if (browserName === 'chromium') {
+        for (const id of ['#probe-date', '#probe-time']) {
+          const input = page.locator(id);
+          await input.scrollIntoViewIfNeeded();
+          const inputBg = renderedValue(
+            'background-color',
+            await input.evaluate((el) => getComputedStyle(el).backgroundColor),
+          );
+          const rect = await input.boundingBox();
+          const iconPng = decodePng(await page.screenshot({
+            clip: { x: rect.x + rect.width - 28, y: rect.y + rect.height / 2 - 8, width: 20, height: 16 },
+          }));
+          expect(hasInk(iconPng, inputBg), `${theme} ${id} picker icon rendered`).toBe(true);
+        }
+      }
+    });
+  }
+});
+
 // Forced colours: the fill shows in the system highlight against the track. Read by pixel,
 // because each engine draws the fill in its own pseudo-element. Bundled WebKit keeps the author colours.
 const forcedMeter = {

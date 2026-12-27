@@ -200,7 +200,7 @@ test.describe('accordion', () => {
     expect(await pseudo(page, summary, '::after', 'width')).toBe('20px');
     expect(await pseudo(page, summary, '::after', 'height')).toBe('20px');
     expect(await pseudo(page, summary, '::after', 'mask-size')).toBe('20px auto');
-    expect(await pseudo(page, summary, '::after', 'mask-image')).toContain('data:image/svg+xml;base64');
+    expect(await pseudo(page, summary, '::after', 'mask-image')).toContain('data:image/svg+xml,');
     expect(await pseudo(page, summary, '::after', 'transform')).toBe('none');
     await page.locator(summary).first().click();
     expect(await pseudo(page, summary, '::after', 'transform')).toBe('matrix(-1, 0, 0, -1, 0, 0)');

@@ -118,6 +118,18 @@ const halfSteps = {
   '--color-violet-dark-3': 'rgb(26, 0, 102)',
 };
 const css1x = (href) => readFileSync(`${fixtures1x}${href}`, 'utf8');
+// Decode data:image/svg+xml URLs so 1.x base64 tokens and 2.0 percent-encoded
+// tokens compare by their exact SVG markup (normalising quote style). Reject an
+// unescaped '#' in a percent-encoded URI so a broken icon cannot match.
+const normalizeSvgDataUri = (value) => {
+  const match = /^\s*url\((?:"data:image\/svg\+xml(;base64)?,([^"]+)"|'data:image\/svg\+xml(;base64)?,([^']+)'|data:image\/svg\+xml(;base64)?,([^)]+))\)\s*$/i.exec(value);
+  if (!match) return value;
+  const base64 = match[1] ?? match[3] ?? match[5];
+  const payload = match[2] ?? match[4] ?? match[6];
+  if (!base64 && payload.includes('#')) return value;
+  const svg = base64 ? Buffer.from(payload, 'base64').toString('utf8') : decodeURIComponent(payload);
+  return `url("data:image/svg+xml,${svg.replaceAll("'", '"')}")`;
+};
 const censusThemes = [
   { theme: 'light', href: null, names: 126 },
   { theme: 'dark', href: themes.dark, names: 242 },
@@ -139,7 +151,9 @@ for (const { theme, href, names: count } of censusThemes) {
           return getComputedStyle(probe).getPropertyValue(property);
         });
       }, names);
-      return values.map((value) => value.replace(/\b(?:rgba?|color|okl(?:ch|ab))\([^()]*\)/g, renderedColor));
+      return values.map((value) =>
+        normalizeSvgDataUri(value).replace(/\b(?:rgba?|color|okl(?:ch|ab))\([^()]*\)/g, renderedColor),
+      );
     };
     await applyThemeFile(page, dist, href);
     await injectStyle(page, readFileSync(`${dist}themes/palette.css`, 'utf8'));
