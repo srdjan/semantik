@@ -2,7 +2,7 @@
 // kit's own dist/alloy.css grows with each unit, so a rejection test uses only
 // values that the plan never defines.
 import { test } from 'node:test';
-import { check as checkFiles } from '../bin/check.mjs';
+import { check as checkFiles, checkHtml } from '../bin/check.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -43,7 +43,7 @@ const P4 = ['', '4 problems.'];
 const P5 = ['', '5 problems.'];
 const P6 = ['', '6 problems.'];
 const P7 = ['', '7 problems.'];
-const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
+const USAGE = 'usage: semantic check [paths... | -] [--css your.css ...] [--allow name,name]';
 
 const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap text-tabular a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
 const HINT_LINES = [
@@ -1773,4 +1773,121 @@ test('bound attributes and attribute spreads defer missing-attribute rules while
       ...P3,
     ],
   });
+});
+
+test('checkHtml validates rendered HTML with literal attributes, CSS strings, and allow lists', () => {
+  const html = `<!doctype html><html><body>
+<p class="bad{literal} app-ok icon-ok">1</p>
+<p data-tones="warn" data-page-mode="draft">2</p>
+<script>const tpl = "{{ ignored }}";</script>
+<button commandfor="missing" command="show-modal">Open</button>
+</body></html>`;
+  const findings = checkHtml(html, {
+    css: ['.app-ok {} [data-tones] {} [data-page-mode="live"] {}'],
+    allow: ['icon-ok'],
+  });
+  assert.deepEqual(findings, [
+    { line: 2, message: '.bad{literal}' },
+    { line: 3, message: 'data-tones starts with the kit attribute data-tone' },
+    { line: 5, message: '<button> names #missing in commandfor, but the page has no such id' },
+  ]);
+});
+
+test('checkHtml works in a fresh process before any CLI check call and handles fragments', () => {
+  const mod = new URL('../bin/check.mjs', import.meta.url).href;
+  const code = `import { checkHtml } from ${JSON.stringify(mod)};
+console.log(JSON.stringify(checkHtml('<p class="oops">x</p><button popovertarget="gone">y</button>')));`;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), [{ line: 1, message: '.oops' }]);
+});
+
+test('complete pages skip raw-text server-like syntax and report duplicate targeted IDs', () => {
+  const fileHtml = `<!doctype html><html><body>
+<script>const x = "{{ not a template }}";</script>
+<button popovertarget="dup" popovertargetaction="show">A</button>
+<button popovertarget="dup" popovertargetaction="show">B</button>
+<button commandfor="dlg" command="show-modal">C</button>
+<div id="dup" popover="manual" role="status">1</div>
+<div id="dup" popover="manual" role="status">2</div>
+<dialog id="dlg"></dialog>
+<dialog id="dlg"></dialog>
+<div id="plain">1</div>
+<div id="plain">2</div>
+<template><div id="dup" popover="manual" role="status">3</div></template>
+</body></html>`;
+  assert.deepEqual(checkDist({ 'page.html': fileHtml }), {
+    code: 1,
+    lines: [
+      'page.html:7  duplicate id "dup" (first on line 6)',
+      'page.html:9  duplicate id "dlg" (first on line 8)',
+      ...P2,
+    ],
+  });
+  assert.deepEqual(checkHtml(fileHtml), [
+    { line: 7, message: 'duplicate id "dup" (first on line 6)' },
+    { line: 9, message: 'duplicate id "dlg" (first on line 8)' },
+  ]);
+});
+
+test('check reads rendered HTML from stdin with - and rejects empty, mixed, repeated, or unreadable stdin', () => {
+  const runStdin = (args, reader) => {
+    const out = [];
+    const err = [];
+    const code = checkFiles(args, (line) => out.push(line), (line) => err.push(line), reader);
+    return { code, out: out.length ? out.join('\n').split('\n') : [], err };
+  };
+
+  assert.deepEqual(runStdin(['-'], () => '<p class="card">Ok</p>'), { code: 0, out: ['No problems found.'], err: [] });
+  assert.deepEqual(runStdin(['-'], () => '<p class="bad{x}">No</p>'), {
+    code: 1,
+    out: ['-:1  .bad{x}', '', '1 problem.'],
+    err: [],
+  });
+  assert.deepEqual(runStdin(['-'], () => '<p class="a-bad b-bad">No</p>'), {
+    code: 1,
+    out: ['-:1  .a-bad', '-:1  .b-bad', '', '2 problems.'],
+    err: [],
+  });
+  assert.deepEqual(runStdin(['-', '--allow', 'custom-icon'], () => '<i class="custom-icon">x</i>'), {
+    code: 0,
+    out: ['No problems found.'],
+    err: [],
+  });
+
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-stdin-'));
+  try {
+    const cssFile = join(dir, 'app.css');
+    writeFileSync(cssFile, '.app-tag {}');
+    assert.deepEqual(runStdin(['-', '--css', cssFile], () => '<span class="app-tag">x</span>'), {
+      code: 0,
+      out: ['No problems found.'],
+      err: [],
+    });
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+
+  assert.deepEqual(runStdin(['-'], () => '   \n\t '), {
+    code: 2,
+    out: [],
+    err: ['semantic check: stdin is empty.'],
+  });
+
+  let called = false;
+  const failRead = () => {
+    called = true;
+    throw new Error('EAGAIN');
+  };
+  assert.equal(runStdin(['-', '-'], failRead).code, 2);
+  assert.equal(called, false);
+  assert.equal(runStdin(['-', 'example.html'], failRead).code, 2);
+  assert.equal(called, false);
+  assert.equal(runStdin(['--help'], failRead).code, 0);
+  assert.equal(called, false);
+
+  const errRun = runStdin(['-'], failRead);
+  assert.equal(errRun.code, 2);
+  assert.equal(errRun.out.length, 0);
+  assert.match(errRun.err[0], /cannot read stdin: EAGAIN/);
 });

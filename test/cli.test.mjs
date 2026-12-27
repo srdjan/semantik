@@ -229,6 +229,26 @@ test('a missing checker option value goes to stderr with exit code 2', () => {
   assert.deepEqual(runAtRoot('check', '--css'), {
     code: 2,
     stdout: [''],
-    stderr: ['semantic check: --css needs a file', 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]'],
+    stderr: ['semantic check: --css needs a file', 'usage: semantic check [paths... | -] [--css your.css ...] [--allow name,name]'],
   });
+});
+
+test('check - validates rendered HTML from stdin across pass, fail, and empty inputs', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const pipe = (input) => spawnSync(process.execPath, [cli, 'check', '-'], { encoding: 'utf8', cwd: root, input });
+
+  const pass = pipe(readFileSync(join(root, 'example.html'), 'utf8'));
+  assert.equal(pass.status, 0);
+  assert.equal(pass.stdout.trim(), 'No problems found.');
+  assert.equal(pass.stderr, '');
+
+  const fail = pipe('<p class="oops">One</p>');
+  assert.equal(fail.status, 1);
+  assert.equal(fail.stdout, '-:1  .oops\n\n1 problem.\n');
+  assert.equal(fail.stderr, '');
+
+  const empty = pipe('   ');
+  assert.equal(empty.status, 2);
+  assert.equal(empty.stdout, '');
+  assert.equal(empty.stderr.trim(), 'semantic check: stdin is empty.');
 });

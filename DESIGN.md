@@ -73,11 +73,14 @@ to 768px on [data.html](test/fixtures/2x/data.html). A nested table keeps its co
 ## Checker
 
 [cli.mjs](bin/cli.mjs) dispatches `check` and `skill`. [check.mjs](bin/check.mjs) exports
-`check(args, print, error)` and returns a status. It caches the parsed `dist/alloy.css` in
-the process. After a rebuild, use a new process. [vocabulary.mjs](bin/vocabulary.mjs)
-adds free text, flags, permitted lists and 1.x hints. The checker owns structure rules.
+`check(args, print, error, readStdin)` (returning a status) and `checkHtml(html, { css, allow })`
+(taking CSS strings and returning `[{ line, message }]`). Both cache the parsed
+`dist/alloy.css` in the process. After a rebuild, use a new process.
+[vocabulary.mjs](bin/vocabulary.mjs) adds free text, flags, permitted lists and 1.x hints.
+The checker owns structure rules.
 
-Run `node bin/cli.mjs check --help` for syntax. Pass the changed files in one invocation.
+Run `node bin/cli.mjs check --help` for syntax. Pass the changed files in one invocation,
+or pass `-` to read rendered HTML from standard input (never combined with file paths).
 Omitting paths scans the current directory, including historical fixtures in this checkout.
 An explicit file bypasses extension filtering. Folder scans use `MARKUP` in the checker.
 They skip dot entries, `node_modules`, `vendor`, `dist`, `build` and linked directories.

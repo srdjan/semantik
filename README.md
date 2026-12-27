@@ -230,15 +230,31 @@ your clone of this repository.
 
 ```
 node /path/to/semantic/bin/cli.mjs check templates/
+curl -fsS http://localhost:8080/invoices | node /path/to/semantic/bin/cli.mjs check -
 ```
 
-The checker reads HTML and template files. A complete scan exits with code 0
-if it checks at least one file and finds no problems. If it finds problems,
-it prints each file, line and problem and exits with code 1.
+The checker reads HTML and template files, or rendered HTML from standard input
+with `-`. A complete scan exits with code 0 if it checks at least one file (or
+non-empty input) and finds no problems. If it finds problems, it prints each
+file, line and problem and exits with code 1.
 
-A usage error or a scan that finds no markup files gives exit code 2.
-If the scan finds no files, name a file directly or give a folder that contains
-markup. The checker accepts an explicitly named file with any extension.
+From Node tests, import `checkHtml` from `bin/check.mjs`:
+
+```js
+import { checkHtml } from '/path/to/semantic/bin/check.mjs';
+
+const problems = checkHtml(html, { css: [pageCss], allow: ['my-icon'] });
+```
+
+Rendered HTML (`-` or `checkHtml`) parses attributes literally and does not skip
+template expressions. The bundled stylesheet is cached for the lifetime of the
+process; restart after a rebuild. Both entry points use the same static HTML
+parser and named character reference subset below.
+
+A usage error, empty standard input, or a scan that finds no markup files gives
+exit code 2. If the scan finds no files, name a file directly or give a folder
+that contains markup. The checker accepts an explicitly named file with any
+extension. `-` cannot be repeated or combined with file paths.
 
 A folder scan checks linked files and skips linked folders. To scan a linked
 folder, give its path directly. If a link cannot be resolved during a scan,
@@ -256,8 +272,10 @@ The checker reports these problems:
   Another is a child of `menu[popover]` that is not an `li`. Others are a
   skeleton region without `inert` and a `style` attribute that sets more than a
   custom property.
-- A `popovertarget` or `commandfor` that names no `id` on a complete static
-  page. Such a page is an HTML file with an `html` element and no server tag.
+- A `popovertarget` or `commandfor` that names no `id`, or targets an `id` that
+  occurs twice in the same scope, on a complete static or rendered page. Such a
+  page is an HTML document with an `html` element and no server tag outside raw
+  text.
 - A stacked table that fails on a phone. Its parent has no `role="region"` or no
   `tabindex`. A `data-hide="stacked"` cell holds a link or a control. The cell of
   `details[data-fold]` has `data-label`.

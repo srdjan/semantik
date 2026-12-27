@@ -2,18 +2,20 @@
 // pages that Alloy CSS does not allow, so a made-up one (an AI's or your own
 // typo) can't slip through.
 //
-//   semantic check [paths...] [--css your.css ...] [--allow name,name]
+//   semantic check [paths... | -] [--css your.css ...] [--allow name,name]
 //
-// Paths are files or folders (default: the current folder). The kit's
-// vocabulary comes from dist/alloy.css, so it grows with the kit. --css adds
-// the classes and data values your own stylesheets define. --allow names
-// classes to skip, such as an icon font's. A value written with template
-// syntax (class="{{ x }}", <%= %>, <?= ?>, {expr}) is skipped, since only the
+// Paths are files or folders (default: the current folder), or - for rendered
+// HTML on standard input. The kit's vocabulary comes from dist/alloy.css, so
+// it grows with the kit. --css adds the classes and data values your own
+// stylesheets define. --allow names classes to skip, such as an icon font's.
+// Rendered HTML (from - or checkHtml) parses attributes literally with no
+// template skipping. In template files, a value written with template syntax
+// (class="{{ x }}", <%= %>, <?= ?>, {expr}) is skipped, since only the
 // server knows what it becomes. In a start tag, a server tag (<% %>, <? ?>,
 // {{ }}, {% %}) is one opaque part. In a .php file, a Blade directive or {!! !!}
 // is one too. If it stands between the attributes, it can add any attribute, so
-// no rule reports a missing one on that element. A path that does not exist, or
-// an option without its value, exits 2. A problem exits 1.
+// no rule reports a missing one on that element. A path that does not exist, an
+// empty stdin, or an option without its value, exits 2. A problem exits 1.
 
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
@@ -214,17 +216,22 @@ function impliedParent(current, tag) {
 
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
-function parse(text, extension) {
+function parse(text, extension, rendered = false) {
   // A HEEx <.component> is not read as a tag, but it can wrap a table.
-  const hiddenTags = /<\/[.:]/.test(text);
-  const server = extension === '.php' ? BLADE : SERVER;
-  const nativeTemplates = extension !== '.vue';
-  const html = extension === '.html' || extension === '.htm';
+  const hiddenTags = !rendered && /<\/[.:]/.test(text);
+  const server = rendered ? null : extension === '.php' ? BLADE : SERVER;
+  const nativeTemplates = rendered || extension !== '.vue';
+  const html = rendered || extension === '.html' || extension === '.htm';
   const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
   const elements = [];
   let current = {};
   let line = 1;
   let counted = 0;
+  let hasServerTags = false;
+  let rawEnd = 0;
+  const checkNonRaw = (upto) => {
+    if (!rendered && !hasServerTags && /<[%?]|\{[{%]/.test(text.slice(rawEnd, upto))) hasServerTags = true;
+  };
   const lineAt = (index) => {
     line += text.slice(counted, index).split(/\r\n|[\r\n]/).length - 1;
     counted = index;
@@ -250,20 +257,23 @@ function parse(text, extension) {
       const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope };
       // Server code directly before a table can open a wrapper that the file
       // does not show.
-      if (tag === 'table') element.unseenWrapper = hiddenTags || server.wraps.test(text.slice(0, start.index).trimEnd());
+      if (tag === 'table') element.unseenWrapper = hiddenTags || Boolean(server?.wraps.test(text.slice(0, start.index).trimEnd()));
       current.children?.push(element);
       elements.push(element);
       if (selfClosing || VOID.has(tag)) continue;
       if (RAW_TEXT.has(tag)) {
+        checkNonRaw(tags.lastIndex);
         const close = new RegExp(`</${tag}(?=[\\t\\n\\f\\r />])[^>]*>`, 'ig');
         close.lastIndex = tags.lastIndex;
         const closing = close.exec(text);
         element.raw = text.slice(tags.lastIndex, closing ? closing.index : text.length);
         tags.lastIndex = closing ? close.lastIndex : text.length;
+        rawEnd = tags.lastIndex;
       } else current = element;
     }
   }
-  return elements;
+  checkNonRaw(text.length);
+  return { elements, hasServerTags };
 }
 
 function decodeAttribute(value) {
@@ -279,9 +289,28 @@ function decodeAttribute(value) {
 
 // Attributes in double, single or no quotes, or a {braced} expression (JSX
 // and Svelte), up to the ">" that ends the tag. serverAttrs says that a server
-// tag stands between them.
+// tag stands between them. When server is null (rendered HTML), attributes are
+// read literally with no template or braced-expression skipping.
 function readAttributes(text, tags, lineAt, server) {
   const attrs = [];
+  if (!server) {
+    const tokens = />|([^\s"'<>/=]+)(\s*=\s*)?|$/g;
+    const values = /"([^"]*)"?|'([^']*)'?|([^\s>]*)/y;
+    tokens.lastIndex = tags.lastIndex;
+    let token;
+    while ((token = tokens.exec(text))[1]) {
+      const [, name, assigned] = token;
+      const attr = { name: name.toLowerCase(), value: null, line: lineAt(token.index) };
+      attrs.push(attr);
+      if (!assigned) continue;
+      values.lastIndex = tokens.lastIndex;
+      const [, double, single, bare] = values.exec(text);
+      tokens.lastIndex = values.lastIndex;
+      attr.value = decodeAttribute(double ?? single ?? bare);
+    }
+    tags.lastIndex = tokens.lastIndex;
+    return { attrs, serverAttrs: false, selfClosing: text[token.index - 1] === '/' };
+  }
   let serverAttrs = false;
   // A name stops before a server tag. "{%" is never a braced expression.
   const tokens = new RegExp(String.raw`>|(?:(${server.tag})|((?:(?!\{[{%])[^\s"'<>/=])+))(\s*=\s*)?|$`, 'g');
@@ -376,8 +405,9 @@ function checkClass(name, tag, kit, page) {
 }
 
 // What the markup rules say about one element.
-function markupRules(element, report, byId, complete) {
+function markupRules(element, report, scopeData, complete) {
   const { tag, parent } = element;
+  const { byId, duplicates, reportedDuplicates } = scopeData;
   if (attrOf(element, 'data-tooltip') && !isBound(element, 'aria-label')) {
     const label = attrOf(element, 'aria-label');
     if (!label) {
@@ -412,8 +442,16 @@ function markupRules(element, report, byId, complete) {
   // A button in a template can be cloned next to an id of the page.
   for (const name of ['popovertarget', 'commandfor']) {
     const id = attrOf(element, name);
-    if (complete && !element.scope && ['button', 'input'].includes(tag) && id?.value && !id.dynamic && !isBound(element, name) && !byId.has(id.value)) {
-      report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
+    if (complete && ['button', 'input'].includes(tag) && id?.value && !id.dynamic && !isBound(element, name)) {
+      if (!element.scope && !byId.has(id.value)) {
+        report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
+      }
+      const extras = duplicates.get(id.value);
+      if (extras && !reportedDuplicates.has(id.value)) {
+        reportedDuplicates.add(id.value);
+        const first = byId.get(id.value);
+        for (const dup of extras) report(dup.line, `duplicate id "${id.value}" (first on line ${first.line})`);
+      }
     }
   }
   const target = attrOf(element, 'popovertarget');
@@ -435,25 +473,34 @@ function markupRules(element, report, byId, complete) {
   }
 }
 
-function problemsIn(text, kit, kitNames, extension) {
+function problemsIn(text, kit, kitNames, extension, rendered = false) {
   const found = [];
   const report = (line, message) => found.push({ line, message });
-  const elements = parse(text, extension);
+  const { elements, hasServerTags } = parse(text, extension, rendered);
   const scopes = new Map();
   for (const element of elements) {
-    if (!scopes.has(element.scope)) scopes.set(element.scope, { page: newVocabulary(), byId: new Map() });
-    const { page, byId } = scopes.get(element.scope);
+    if (!scopes.has(element.scope)) {
+      scopes.set(element.scope, { page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set() });
+    }
+    const { page, byId, duplicates } = scopes.get(element.scope);
     const id = attrOf(element, 'id');
-    if (id?.value && !id.dynamic && !byId.has(id.value)) byId.set(id.value, element);
+    if (id?.value && !id.dynamic) {
+      if (!byId.has(id.value)) byId.set(id.value, element);
+      else {
+        if (!duplicates.has(id.value)) duplicates.set(id.value, []);
+        duplicates.get(id.value).push(element);
+      }
+    }
     if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }
-  // A complete static page shows each of its ids.
-  const complete = (extension === '.html' || extension === '.htm') && !/<[%?]|\{[{%]/.test(text)
+  // A complete static (or rendered) page shows each of its ids.
+  const complete = (rendered || ((extension === '.html' || extension === '.htm') && !hasServerTags))
     && elements.some((element) => element.tag === 'html')
     && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
   const seen = new Set();
   for (const element of elements) {
-    const { page, byId } = scopes.get(element.scope);
+    const scopeData = scopes.get(element.scope);
+    const { page } = scopeData;
     for (const attr of element.attrs) {
       const { name, value, line, dynamic } = attr;
       const plain = value !== null && !dynamic;
@@ -481,7 +528,7 @@ function problemsIn(text, kit, kitNames, extension) {
         }
       }
     }
-    markupRules(element, report, byId, complete);
+    markupRules(element, report, scopeData, complete);
   }
   return found.sort((a, b) => a.line - b.line);
 }
@@ -502,15 +549,43 @@ function* files(path, named, unresolved) {
   } else if (named || MARKUP.has(extname(path).toLowerCase())) yield path;
 }
 
-// The bundled sheet is shared. Each invocation gets its own page extensions.
+const KIT_SHEET = join(dirname(fileURLToPath(import.meta.url)), '../dist/alloy.css');
+// The bundled sheet already defines .material-icons.
+const DEFAULT_ALLOWED = [
+  'material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
+  'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp',
+];
+// The bundled sheet is shared for the lifetime of the process. Each invocation
+// gets its own page extensions, with kit attribute names captured before extra CSS.
 let bundled;
-export function check(args, print = console.log, error = console.error) {
+function prepareVocabulary(extraCss = [], extraAllowed = []) {
+  bundled ??= readCss(readFileSync(KIT_SHEET, 'utf8'), newVocabulary());
+  const kit = structuredClone(bundled);
+  for (const name of [...DEFAULT_ALLOWED, ...extraAllowed]) kit.classes.set(name, new Set(['*']));
+  const kitNames = [...kit.types.keys()];
+  for (const css of extraCss) readCss(css, kit);
+  return { kit, kitNames };
+}
+
+/**
+ * Checks rendered HTML against the kit vocabulary and markup rules without
+ * reading files beyond the cached kit stylesheet. Uses the checker's static
+ * HTML parser and documented named character reference subset.
+ *
+ * @param {string} html
+ * @param {{ css?: string[], allow?: string[] }} [options]
+ * @returns {{ line: number, message: string }[]}
+ */
+export function checkHtml(html, { css = [], allow = [] } = {}) {
+  const { kit, kitNames } = prepareVocabulary(css, allow);
+  return problemsIn(html, kit, kitNames, '.html', true);
+}
+
+export function check(args, print = console.log, error = console.error, readStdin = () => readFileSync(0, 'utf8')) {
   const paths = [];
-  const sheets = [join(dirname(fileURLToPath(import.meta.url)), '../dist/alloy.css')];
-  // The bundled sheet already defines .material-icons.
-  const allowed = ['material-icons-outlined', 'material-icons-round', 'material-icons-sharp', 'material-icons-two-tone',
-    'material-symbols-outlined', 'material-symbols-rounded', 'material-symbols-sharp'];
-  const USAGE = 'usage: semantic check [paths...] [--css your.css ...] [--allow name,name]';
+  const extraSheets = [];
+  const allowed = [];
+  const USAGE = 'usage: semantic check [paths... | -] [--css your.css ...] [--allow name,name]';
   // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
   function fail(reason) {
     error(`semantic check: ${reason}\n${USAGE}`);
@@ -521,7 +596,7 @@ export function check(args, print = console.log, error = console.error) {
     if (flag === '--css' || flag === '--allow') {
       const value = flags.next().value;
       if (!value || value.startsWith('--') || value === '-h') return fail(flag === '--css' ? '--css needs a file' : '--allow needs a list of class names');
-      if (flag === '--css') sheets.push(value);
+      if (flag === '--css') extraSheets.push(value);
       else for (const name of value.split(',')) allowed.push(name.trim());
     } else if (flag === '--help' || flag === '-h') {
       print(USAGE);
@@ -529,15 +604,35 @@ export function check(args, print = console.log, error = console.error) {
     } else paths.push(flag);
   }
   if (!paths.length) paths.push('.');
-  for (const path of [...sheets, ...paths]) if (!existsSync(path)) return fail(`${path} does not exist`);
-  for (const sheet of sheets) if (statSync(sheet).isDirectory()) return fail(`${sheet} is a folder, not a stylesheet`);
+  const stdinCount = paths.filter((path) => path === '-').length;
+  if (stdinCount > 1) return fail('- may only be given once');
+  if (stdinCount === 1 && paths.length > 1) return fail('cannot combine - with file paths');
+  const filePaths = paths.filter((path) => path !== '-');
+  for (const path of [KIT_SHEET, ...extraSheets, ...filePaths]) if (!existsSync(path)) return fail(`${path} does not exist`);
+  for (const sheet of [KIT_SHEET, ...extraSheets]) if (statSync(sheet).isDirectory()) return fail(`${sheet} is a folder, not a stylesheet`);
 
-  const [kitSheet, ...extraSheets] = sheets;
-  bundled ??= readCss(readFileSync(kitSheet, 'utf8'), newVocabulary());
-  const kit = structuredClone(bundled);
-  for (const name of allowed) kit.classes.set(name, new Set(['*']));
-  const kitNames = [...kit.types.keys()];
-  for (const sheet of extraSheets) readCss(readFileSync(sheet, 'utf8'), kit);
+  const extraCss = extraSheets.map((sheet) => readFileSync(sheet, 'utf8'));
+  const { kit, kitNames } = prepareVocabulary(extraCss, allowed);
+
+  if (stdinCount === 1) {
+    let text;
+    try {
+      text = readStdin();
+    } catch (err) {
+      return fail(`cannot read stdin: ${err.message}`);
+    }
+    if (!text.trim()) {
+      error('semantic check: stdin is empty.');
+      return 2;
+    }
+    let problems = 0;
+    for (const { line, message } of problemsIn(text, kit, kitNames, '.html', true)) {
+      print(`-:${line}  ${message}`);
+      problems++;
+    }
+    print(problems ? `\n${problems} problem${problems === 1 ? '' : 's'}.` : 'No problems found.');
+    return problems ? 1 : 0;
+  }
 
   let problems = 0;
   let incomplete = false;
@@ -546,7 +641,7 @@ export function check(args, print = console.log, error = console.error) {
     incomplete = true;
     error(`semantic check: cannot resolve ${path}`);
   }
-  for (const path of paths) {
+  for (const path of filePaths) {
     for (const file of files(path, true, unresolved)) {
       const extension = extname(file).toLowerCase();
       scanned = true;
