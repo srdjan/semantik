@@ -57,7 +57,7 @@ if (command === "check") {
   // A SKILL.md is ours if only its command differs from what this file writes.
   const earlier = installed?.match(/run `([^`]*)`/)?.[1];
   const ours = installed === reminder(earlier) &&
-    /^(npx @srdjan\/semantic|node .*bin\/cli\.mjs"?) check$/.test(earlier);
+    /^(?:npx @srdjan\/semantic|node (?:(?:[^\s"]+\/)?bin\/cli\.mjs|"(?:[^"]+\/)?bin\/cli\.mjs")) check$/.test(earlier);
   if (installed !== undefined && !ours) {
     console.error(`semantic skill: refusing to replace an unfamiliar ${relative(process.cwd(), skill)}`);
     process.exit(1);

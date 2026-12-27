@@ -143,7 +143,12 @@ test('a package in node_modules writes the package command', () => {
 test('skill replaces the reminder that an earlier run wrote', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
   try {
-    for (const command of ['npx @srdjan/semantic check', 'node ../old-clone/bin/cli.mjs check']) {
+    for (const command of [
+      'npx @srdjan/semantic check',
+      'node ../old-clone/bin/cli.mjs check',
+      'node bin/cli.mjs check',
+      'node "../old clone/bin/cli.mjs" check',
+    ]) {
       writeFileSync(join(dir, 'SKILL.md'), reminder(command));
       assert.equal(runIn(dir, ['skill', '--to', '.']).stdout[0], 'Updated the semantic skill in ./');
       assert.deepEqual(runReminder(dir, '.'), FOUND);
@@ -163,6 +168,33 @@ test('installing over a custom skill leaves the skill and its reference intact',
     assert.deepEqual(result.stderr, ['semantic skill: refusing to replace an unfamiliar SKILL.md']);
     assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), 'See docs/reference.md.\n');
     assert.equal(readFileSync(join(dir, 'reference.md'), 'utf8'), 'My own notes.\n');
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('skill refuses a reminder-shaped file with a foreign command or edited prose', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  try {
+    for (const command of [
+      'make check',
+      'node ../foreign/notbin/cli.mjs check',
+      'node --eval foo bin/cli.mjs check',
+      'node "unclosed/bin/cli.mjs check',
+    ]) {
+      const text = reminder(command);
+      writeFileSync(join(dir, 'SKILL.md'), text);
+      const result = runIn(dir, ['skill', '--to', '.']);
+      assert.equal(result.code, 1, `expected refusal for ${command}`);
+      assert.deepEqual(result.stderr, ['semantic skill: refusing to replace an unfamiliar SKILL.md']);
+      assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), text);
+    }
+    const edited = reminder('npx @srdjan/semantic check') + 'Keep this custom note.\n';
+    writeFileSync(join(dir, 'SKILL.md'), edited);
+    const result = runIn(dir, ['skill', '--to', '.']);
+    assert.equal(result.code, 1);
+    assert.deepEqual(result.stderr, ['semantic skill: refusing to replace an unfamiliar SKILL.md']);
+    assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), edited);
   } finally {
     rmSync(dir, { recursive: true });
   }
