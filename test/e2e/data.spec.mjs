@@ -214,11 +214,63 @@ test.describe('table with a footer and row headers', () => {
   });
 });
 
-// Flow "Skeleton".
 // Bundled WebKit does not move the focus to a link on Tab, as Safari. Alt+Tab
 // does.
 const tabKey = { chromium: 'Tab', firefox: 'Tab', webkit: 'Alt+Tab' };
 
+test('Tab reaches the row fold at 768px and skips it at 769px in a wide viewport', async ({ page }, testInfo) => {
+  await open(page, 1280);
+  await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+    <button>Sort</button>
+    <div id="payments" role="region" aria-label="Payments" tabindex="0" style="width:768px">
+      <table data-stack role="table">
+        <thead role="rowgroup"><tr role="row">
+          <th role="columnheader">Action</th>
+          <th role="columnheader">Due</th>
+          <th role="columnheader">Details</th>
+        </tr></thead>
+        <tbody role="rowgroup"><tr role="row">
+          <td role="cell"><button>Pay</button></td>
+          <td role="cell" data-label="Due">Mon</td>
+          <td role="cell"><details data-fold><summary>Expand</summary></details></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <button>Next</button>`));
+  const sort = page.getByRole('button', { name: 'Sort' });
+  const region = page.getByRole('region', { name: 'Payments' });
+  const pay = region.getByRole('button', { name: 'Pay' });
+  const due = region.getByText('Mon');
+  const expand = region.getByText('Expand');
+  const next = page.getByRole('button', { name: 'Next' });
+  const tabTo = async (target) => {
+    await page.keyboard.press(tabKey[testInfo.project.name.replace(/-nojs$/, '')]);
+    await expect(target).toBeFocused();
+  };
+
+  await sort.focus();
+  await expect(sort).toBeFocused();
+  await tabTo(region);
+  await tabTo(pay);
+  await tabTo(expand);
+  await expect(due).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(due).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(due).toBeHidden();
+  await tabTo(next);
+
+  await setAttribute(page, '#payments', 'style', 'width:769px');
+  await sort.focus();
+  await expect(sort).toBeFocused();
+  await tabTo(region);
+  await tabTo(pay);
+  await tabTo(next);
+  await expect(expand).toBeHidden();
+  await expect(due).toBeVisible();
+});
+
+// Flow "Skeleton".
 test.describe('skeleton', () => {
   test('an innermost element is a bar and the kept part keeps its colour', async ({ page }) => {
     await open(page, 1280);
