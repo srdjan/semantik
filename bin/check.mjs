@@ -420,10 +420,10 @@ function isControl(element) {
 const hidesStackedControl = (element) => TABLE_CELLS.has(element.tag)
   && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, isControl);
 
-const fixedAttr = (element, name) => {
-  const attr = attrOf(element, name);
-  return attr && !attr.dynamic && !isBound(element, name) ? attr : undefined;
-};
+const dynamic = (el, name) => isBound(el, name) || attrOf(el, name)?.dynamic
+  || attrOf(el, `[${name}]`) || attrOf(el, `[attr.${name}]`);
+const fixedAttr = (el, name) => !dynamic(el, name) && attrOf(el, name);
+const mayHave = (el, name) => attrOf(el, name) || dynamic(el, name);
 const isFold = (element) => element.tag === 'details' && fixedAttr(element, 'data-fold');
 
 const hasKnownWrapper = (table) => table.tag === 'table' && !table.unseenWrapper
@@ -439,20 +439,22 @@ function hasTableAction(container) {
   return someBelow(container, (control) => {
     const { tag, parent } = control;
     const link = tag === 'a' && fixedAttr(control, 'href');
-    const summary = tag === 'summary' && parent.tag === 'details' && firstChildOfType(parent, tag) === control;
-    const field = tag !== 'a' && isControl(control) && !hasOrBinds(control, 'disabled');
+    const summary = tag === 'details' ? !firstChildOfType(control, 'summary')
+      : tag === 'summary' && parent.tag === 'details' && firstChildOfType(parent, tag) === control;
+    const field = tag !== 'a' && isControl(control) && !mayHave(control, 'disabled')
+      && !(tag === 'input' && dynamic(control, 'type'));
     if (!link && !summary && !field) return false;
 
     for (let el = control; el.tag && el.scope === control.scope; el = el.parent) {
-      if (!showsAttributes(el) || hasOrBinds(el, 'hidden') || hasOrBinds(el, 'inert')) return false;
+      if (!showsAttributes(el) || mayHave(el, 'hidden') || mayHave(el, 'inert')) return false;
       if (el === hiddenCell) return false;
-      if (hidesStackedControl(el)) {
+      if ((container.tag === 'thead' || el === container) && hidesStackedControl(el)) {
         hiddenCell = el;
         return false;
       }
-      if (el.parent === container && el.tag === 'details' && hasOrBinds(el, 'data-fold')) return false;
+      if (el.parent === container && el.tag === 'details' && mayHave(el, 'data-fold')) return false;
       // A disabled fieldset leaves the fields in its first legend enabled.
-      if (field && el.parent.tag === 'fieldset' && hasOrBinds(el.parent, 'disabled')
+      if (field && el.parent.tag === 'fieldset' && mayHave(el.parent, 'disabled')
         && (el.tag !== 'legend' || firstChildOfType(el.parent, 'legend') !== el)) return false;
     }
     return true;
@@ -490,8 +492,6 @@ function checkClass(name, tag, kit, page) {
 function checkTabs(element, report) {
   const first = element.children[0];
   if (!first) return;
-  const dynamic = (el, name) => isBound(el, name) || attrOf(el, name)?.dynamic
-    || attrOf(el, `[${name}]`) || attrOf(el, `[attr.${name}]`);
   const panels = element.children.filter((c) => c.tag === 'section');
   const limit = Math.min(panels.length, 12);
   // With no selection, the first panel shows.

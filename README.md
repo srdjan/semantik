@@ -289,7 +289,8 @@ The checker reports these problems:
   The `thead` hides a control when the table stacks. A fold cell hides a
   control outside `details[data-fold]` when the table is wide. These two
   checks include links, enabled form controls and the first `summary` of a
-  `details` element.
+  `details` element. If there is no `summary`, they include the default
+  control that the browser supplies.
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
 
