@@ -818,7 +818,7 @@ const STACKED = '<table data-stack role="table"></table>';
 test('table[data-stack] is directly inside a region that takes focus', () => {
   const html = `<main>${STACKED}</main>
 <div role="region">${STACKED}</div>
-<div tabindex="0">${STACKED}</div>
+<div tabindex="0"><table data-stack role="table"><thead><tr><th><button>Sort</button></th></tr></thead></table></div>
 <div role="group" tabindex="0">${STACKED}</div>
 <div role="region" tabindex="0"><div>${STACKED}</div></div>
 <div role="region" tabindex="0">${STACKED}</div>
