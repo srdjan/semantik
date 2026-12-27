@@ -175,6 +175,33 @@ for (const [theme, href] of Object.entries(themes)) {
       expect(below).toEqual([]);
     });
 
+    for (const colorScheme of ['light', 'dark']) {
+      test(`the brand of the reference keeps text, ring, accent and hover accessible when the device prefers ${colorScheme}`, async ({ page }) => {
+        const defaultHover = (await readTokenColors(page, ['--color-link-hover']))['--color-link-hover'];
+        await page.emulateMedia({ colorScheme });
+        await injectStyle(page, referenceBrand);
+
+        const textRatios = await measure(page, textPairs);
+        const belowText = textPairs
+          .map(([foreground, surface], i) => ({ theme, colorScheme, foreground, surface, ratio: textRatios[i] }))
+          .filter(({ ratio }) => ratio < 4.5);
+        expect(belowText).toEqual([]);
+
+        const ringPairs = nonText[theme].map(([foreground, surface]) => [foreground, surface]);
+        const ringRatios = await measure(page, ringPairs);
+        const belowRing = ringPairs
+          .map(([foreground, surface], i) => ({ theme, colorScheme, foreground, surface, ratio: ringRatios[i] }))
+          .filter(({ ratio }) => ratio < 3);
+        expect(belowRing).toEqual([]);
+
+        const accent = await readToneColors(page, 'accent');
+        expect(contrastRatio(accent.foreground, accent.background)).toBeGreaterThanOrEqual(4.5);
+
+        const brandHover = (await readTokenColors(page, ['--color-link-hover']))['--color-link-hover'];
+        expect(brandHover).not.toBe(defaultHover);
+      });
+    }
+
     test('a label in each hue of the palette file reaches 4.5:1', async ({ page }) => {
       await injectStyle(page, readFileSync(`${dist}themes/palette.css`, 'utf8'));
       const pairs = ['violet', 'amber', 'magenta', 'cyan', 'orange'].map((hue) => [`--ink-${hue}-dark-2`, `--tint-${hue}-light-1`]);

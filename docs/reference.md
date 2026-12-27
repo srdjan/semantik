@@ -79,9 +79,19 @@ buttons. Link the brand file after alloy.css.
   --brand-dark-primary-3: oklch(83.1% 0.1202 167.1deg);
   --brand-dark-on-primary: oklch(23.26% 0.0232 171.2deg); /* text on a brand fill */
 
-  /* Links and the focus ring do not follow the brand on their own. */
-  --color-link: oklch(50.56% 0.1083 161.3deg);
-  --color-focus-ring: oklch(50.56% 0.1083 161.3deg);
+  /* Links and the focus ring do not follow the brand on their own.
+     light-dark() follows the active theme's color-scheme, whether dark mode
+     uses a media query or stays always dark. */
+  --color-link: light-dark(
+    oklch(50.56% 0.1083 161.3deg),
+    oklch(78.41% 0.1198 166.65deg)
+  );
+  --color-link-hover: light-dark(
+    var(--brand-primary-dark-2),
+    var(--brand-dark-primary-3)
+  );
+  --color-focus-ring: var(--color-link);
+  --color-on-primary: light-dark(white, var(--brand-dark-on-primary));
 
   --font-family-heading: 'Merriweather', Georgia, serif;
   --font-family-base: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -90,20 +100,13 @@ buttons. Link the brand file after alloy.css.
   --control-radius: 0;
   --field-bg: var(--color-bg-base);
 }
-
-/* A :root rule wins over a theme, so give the dark themes a lighter link
-   and ring, under the same condition as the theme link. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-link: oklch(78.41% 0.1198 166.65deg);
-    --color-focus-ring: oklch(78.41% 0.1198 166.65deg);
-  }
-}
 ```
 
-The dark link value has a contrast of 5.41:1 or more on every surface of the two
-dark themes (computed). Without the `@media` block, the light value has 2.79:1
-on the dark page and 1.86:1 on a dark raised surface.
+The dark link value has a contrast of 5.39:1 or more on every surface of the two
+dark themes (computed). Using `light-dark()` keeps the light value on light pages
+even when the device prefers dark, and the dark value on always-dark pages even
+when the device prefers light. Without a dark value, the light link drops to
+1.85:1 on a dark raised surface and 1.81:1 on a midnight raised surface.
 
 Keep white button text at 4.5:1 or more against `--brand-primary-1`. The kit
 does not load fonts. Add the `@font-face` rules of your fonts in your own

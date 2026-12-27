@@ -81,6 +81,7 @@ these custom properties. Each value below is the default in `dist/alloy.css`.
 | `--font-family-heading` | the value of `--font-family-base`                | headings                      |
 | `--control-radius`      | no declared value; each rule falls back to `4px` | corners of fields and buttons |
 | `--color-link`          | `oklch(37.46% 0.1876 286.92deg)`                 | links                         |
+| `--color-link-hover`    | `oklch(32.99% 0.1704 286.05deg)`                 | hovered links                 |
 | `--color-focus-ring`    | `oklch(32.99% 0.1704 286.05deg)`                 | the keyboard focus ring       |
 
 ```css
@@ -96,11 +97,13 @@ these custom properties. Each value below is the default in `dist/alloy.css`.
 
 You can write a colour in any CSS notation.
 
-The dark themes set their own `--color-link` and `--color-focus-ring`, and a
-`:root` rule in your CSS wins over a theme. When you set these two tokens, also
-set a lighter value under the same condition as the theme link, for example
-`@media (prefers-color-scheme: dark)`. The section "Tokens and themes" of the
-[vocabulary reference](docs/reference.md#tokens-and-themes) shows an example.
+The dark themes set their own `--color-link`, `--color-link-hover` and
+`--color-focus-ring`, and an unlayered `:root` rule in your CSS wins over a
+theme. When you set these tokens alongside a dark theme, use
+`light-dark(light-value, dark-value)` so each colour follows the active theme's
+`color-scheme` rather than only the device preference. The section "Tokens and
+themes" of the [vocabulary reference](docs/reference.md#tokens-and-themes) shows
+an example.
 
 The kit does not load fonts. A full brand also sets tints and dark shades. The
 section "Tokens and themes" of the
