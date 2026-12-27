@@ -4,9 +4,16 @@
 // test/fixtures/2x/overlays.html. Every evaluate is synchronous, because a
 // promise evaluate never settles in Firefox with JavaScript off.
 import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { parseColor, renderedValue } from '../support/contrast.mjs';
 import { decodePng } from '../support/png.mjs';
 import { applyThemeFile, blockRemote, dist, expect, injectStyle, openPage, pageOptions, pageUrl, prependStyle, themes } from '../support/styles.mjs';
+
+const referenceDoc = readFileSync(new URL('../../docs/reference.md', import.meta.url), 'utf8');
+const recipeCss = (marker) =>
+  [...referenceDoc.matchAll(/<style>\n([\s\S]*?)<\/style>/g)]
+    .map((match) => match[1])
+    .find((css) => css.includes(`[${marker}]`)) ?? null;
 
 test.use(pageOptions);
 
@@ -609,5 +616,151 @@ test.describe('with forced colours', () => {
     await expect(dialog).toHaveCSS('outline-style', 'solid');
     await expect(dialog).toHaveCSS('outline-offset', '-2px');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
+});
+
+test.describe('menu action items recipe', () => {
+  const menuHtml = (logoutAction = '/logout', archiveAction = '/archive') => `
+    <main style="padding: 24px">
+      <button id="actions-trigger" type="button" popovertarget="actions-menu">Actions</button>
+      <menu id="actions-menu" popover data-page-menu-actions>
+        <li><a id="item-link" href="#profile"><i class="material-icons" aria-hidden="true">person_outline</i>Profile</a></li>
+        <li><button id="item-cmd" type="button" commandfor="confirm-del" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
+        <li><form method="post" action="${logoutAction}"><button id="item-form" type="submit"><i class="material-icons" aria-hidden="true">logout</i>Sign out</button></form></li>
+        <li><button id="item-danger" type="submit" form="archive-form" data-variant="danger"><i class="material-icons" aria-hidden="true">delete</i>Delete</button></li>
+        <li><button id="item-disabled" type="button" disabled><i class="material-icons" aria-hidden="true">block</i>Unavailable</button></li>
+      </menu>
+      <form id="archive-form" method="post" action="${archiveAction}"></form>
+      <dialog id="confirm-del"><section><p>Confirm rename.</p></section></dialog>
+    </main>`;
+
+  function mountMenu(page, css, logoutAction = '/logout', archiveAction = '/archive') {
+    return injectStyle(page, css).then(() =>
+      page.evaluate((html) => {
+        document.body.innerHTML = html;
+      }, menuHtml(logoutAction, archiveAction)),
+    );
+  }
+
+  test('command and POST buttons match sibling link geometry, type, icon size and icon gap', async ({ page }) => {
+    const css = recipeCss('data-page-menu-actions');
+    expect(css, 'docs/reference.md defines [data-page-menu-actions] recipe').toBeTruthy();
+    await open(page, 1280);
+    await mountMenu(page, css);
+    await page.locator('#actions-trigger').click();
+
+    const metrics = await page.evaluate(() => {
+      const read = (sel) => {
+        const el = document.querySelector(sel);
+        const cs = getComputedStyle(el);
+        const before = getComputedStyle(el, '::before');
+        const icon = el.querySelector('.material-icons');
+        const iconCs = getComputedStyle(icon);
+        const iconBox = icon.getBoundingClientRect();
+        const textNode = icon.nextSibling;
+        const range = document.createRange();
+        range.selectNodeContents(textNode);
+        const textBox = range.getBoundingClientRect();
+        return {
+          height: Math.round(el.getBoundingClientRect().height * 100) / 100,
+          width: Math.round(el.getBoundingClientRect().width * 100) / 100,
+          paddingTop: cs.paddingTop,
+          paddingRight: cs.paddingRight,
+          paddingBottom: cs.paddingBottom,
+          paddingLeft: cs.paddingLeft,
+          fontSize: cs.fontSize,
+          lineHeight: cs.lineHeight,
+          fontWeight: cs.fontWeight,
+          borderTopLeftRadius: cs.borderTopLeftRadius,
+          borderTopWidth: cs.borderTopWidth,
+          beforeContent: before.content,
+          iconFontSize: iconCs.fontSize,
+          iconMarginLeft: iconCs.marginLeft,
+          iconMarginRight: iconCs.marginRight,
+          iconGap: Math.round((textBox.left - iconBox.right) * 100) / 100,
+        };
+      };
+      return {
+        link: read('#item-link'),
+        cmd: read('#item-cmd'),
+        form: read('#item-form'),
+        danger: read('#item-danger'),
+        disabled: read('#item-disabled'),
+      };
+    });
+
+    for (const name of ['cmd', 'form', 'danger', 'disabled']) {
+      expect(metrics[name].height, `${name} height`).toBe(metrics.link.height);
+      expect(metrics[name].width, `${name} width`).toBe(metrics.link.width);
+      expect(metrics[name].paddingTop, `${name} padding-top`).toBe(metrics.link.paddingTop);
+      expect(metrics[name].paddingRight, `${name} padding-right`).toBe(metrics.link.paddingRight);
+      expect(metrics[name].paddingBottom, `${name} padding-bottom`).toBe(metrics.link.paddingBottom);
+      expect(metrics[name].paddingLeft, `${name} padding-left`).toBe(metrics.link.paddingLeft);
+      expect(metrics[name].fontSize, `${name} font-size`).toBe(metrics.link.fontSize);
+      expect(metrics[name].lineHeight, `${name} line-height`).toBe(metrics.link.lineHeight);
+      expect(metrics[name].fontWeight, `${name} font-weight`).toBe(metrics.link.fontWeight);
+      expect(metrics[name].borderTopLeftRadius, `${name} border-top-left-radius`).toBe(metrics.link.borderTopLeftRadius);
+      expect(metrics[name].borderTopWidth, `${name} border-top-width`).toBe('0px');
+      expect(metrics[name].beforeContent, `${name} ::before content`).toBe('none');
+      expect(metrics[name].iconFontSize, `${name} icon font-size`).toBe('20px');
+      expect(metrics[name].iconMarginLeft, `${name} icon margin-left`).toBe('0px');
+      expect(metrics[name].iconMarginRight, `${name} icon margin-right`).toBe('0px');
+      expect(metrics[name].iconGap, `${name} icon-to-text gap`).toBe(metrics.link.iconGap);
+    }
+  });
+
+  test('preserves danger colour, disabled styling and keyboard focus outline', async ({ page }) => {
+    const css = recipeCss('data-page-menu-actions');
+    expect(css, 'docs/reference.md defines [data-page-menu-actions] recipe').toBeTruthy();
+    await open(page, 1280);
+    await mountMenu(page, css);
+    await page.locator('#actions-trigger').press('Enter');
+
+    await expect(page.locator('#item-danger')).toHaveColor('color', 'rgb(138, 15, 36)');
+    await expect(page.locator('#item-disabled')).toHaveColor('color', 'rgb(95, 109, 129)');
+    await expect(page.locator('#item-disabled')).toHaveCSS('cursor', 'not-allowed');
+
+    await page.keyboard.press('Shift');
+    await page.locator('#item-cmd').focus();
+    await expect(page.locator('#item-cmd')).toBeFocused();
+    await expect(page.locator('#item-cmd')).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('#item-cmd')).toHaveCSS('outline-width', '2px');
+  });
+
+  test('submits native POST requests from inside-li and external form buttons', async ({ page }) => {
+    const css = recipeCss('data-page-menu-actions');
+    expect(css, 'docs/reference.md defines [data-page-menu-actions] recipe').toBeTruthy();
+
+    const requests = [];
+    // Register after blockRemote (called in beforeEach): last route handler wins in Playwright.
+    await page.route('http://menu-test.invalid/**', (route) => {
+      requests.push({ method: route.request().method(), url: route.request().url() });
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><title>ok</title><p>ok</p>',
+      });
+    });
+
+    await open(page, 1280);
+    await mountMenu(page, css, 'http://menu-test.invalid/logout', 'http://menu-test.invalid/archive');
+    await page.locator('#actions-trigger').click();
+    await Promise.all([
+      page.waitForURL('http://menu-test.invalid/logout'),
+      page.locator('#item-form').click(),
+    ]);
+
+    await open(page, 1280);
+    await mountMenu(page, css, 'http://menu-test.invalid/logout', 'http://menu-test.invalid/archive');
+    await page.locator('#actions-trigger').click();
+    await Promise.all([
+      page.waitForURL('http://menu-test.invalid/archive'),
+      page.locator('#item-danger').click(),
+    ]);
+
+    expect(requests).toEqual([
+      { method: 'POST', url: 'http://menu-test.invalid/logout' },
+      { method: 'POST', url: 'http://menu-test.invalid/archive' },
+    ]);
   });
 });

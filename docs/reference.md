@@ -691,6 +691,87 @@ custom property `--popover-width` sets the width of a panel. A link with
 </div>
 ```
 
+The kit styles `menu[popover] > li > a` as flat rows. For command buttons and
+POST actions in the same menu, add opt-in page CSS with
+`data-page-menu-actions`. Put a `<form method="post">` inside the `li` for a
+standalone menu, or use `<button type="submit" form="id">` targeting an
+external `<form id="...">` when the menu itself is inside a form (HTML forbids
+nested forms). A button with `command="show-modal"` closes the menu and a POST
+submission navigates, whereas a button with `popovertarget` that opens a
+manual toast leaves the menu open.
+
+```html
+<style>
+menu[popover][data-page-menu-actions] > li > form {
+  margin: 0;
+}
+menu[popover][data-page-menu-actions] > li > button,
+menu[popover][data-page-menu-actions] > li > form > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--item-radius);
+  background-color: transparent;
+  text-align: start;
+  white-space: normal;
+  font-size: var(--font-size-body-2);
+  line-height: var(--line-height-body-2);
+  font-weight: var(--font-weight-regular);
+}
+menu[popover][data-page-menu-actions] > li > button:not([data-variant="danger"], :disabled, [aria-disabled="true"]),
+menu[popover][data-page-menu-actions] > li > form > button:not([data-variant="danger"], :disabled, [aria-disabled="true"]) {
+  color: var(--color-text-primary);
+}
+menu[popover][data-page-menu-actions] > li > button::before,
+menu[popover][data-page-menu-actions] > li > form > button::before {
+  content: none;
+}
+menu[popover][data-page-menu-actions] > li > button > .material-icons,
+menu[popover][data-page-menu-actions] > li > form > button > .material-icons {
+  font-size: var(--icon-size-3);
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+menu[popover][data-page-menu-actions] > li > button > .material-icons:last-child:not(:first-child),
+menu[popover][data-page-menu-actions] > li > form > button > .material-icons:last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+menu[popover][data-page-menu-actions] > li > button:is([data-variant="danger"], :disabled, [aria-disabled="true"]) > .material-icons,
+menu[popover][data-page-menu-actions] > li > form > button:is([data-variant="danger"], :disabled, [aria-disabled="true"]) > .material-icons {
+  color: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  menu[popover][data-page-menu-actions] > li > button:hover:not(:disabled, [aria-disabled="true"]),
+  menu[popover][data-page-menu-actions] > li > form > button:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--color-bg-surface);
+  }
+}
+@media (pointer: coarse) {
+  menu[popover][data-page-menu-actions] > li > button:active:not(:disabled, [aria-disabled="true"]),
+  menu[popover][data-page-menu-actions] > li > form > button:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--color-bg-surface);
+  }
+}
+</style>
+<button type="button" data-size="sm" popovertarget="actions">Actions</button>
+<menu id="actions" popover data-placement="end" data-page-menu-actions>
+  <li><a href="#profile"><i class="material-icons" aria-hidden="true">person_outline</i>Profile</a></li>
+  <li><button type="button" aria-haspopup="dialog" commandfor="confirm-delete" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
+  <li><form method="post" action="/logout"><button type="submit"><i class="material-icons" aria-hidden="true">logout</i>Sign out</button></form></li>
+  <li><button type="submit" form="archive-form" data-variant="danger"><i class="material-icons" aria-hidden="true">delete</i>Delete</button></li>
+  <li><button type="button" disabled><i class="material-icons" aria-hidden="true">block</i>Unavailable</button></li>
+</menu>
+<form id="archive-form" method="post" action="/archive"></form>
+<dialog id="confirm-delete" aria-labelledby="confirm-delete-title">
+  <section><h2 id="confirm-delete-title">Rename item</h2></section>
+</dialog>
+```
+
 ### Tooltip
 
 A button or a link with `aria-label` shows a tooltip when it has `data-tooltip`.

@@ -176,3 +176,25 @@ failing public case.
 
 - **Expected:** a visible `CanvasText` inset outline under `forced-colors: active` that preserves
   the focus outline on `:focus-visible` and does not change normal-mode geometry.
+
+### 11. Command and POST buttons inside menu[popover] need page CSS
+
+- **Status:** `proposed`. Starts as an opt-in page CSS recipe in
+  [reference.md](reference.md#menu-and-popover) until a second project justifies kit promotion.
+- **Seen:** 2026-12-27, repository review on `v0.9.0`, `78b20bb`, in Chromium, Firefox and WebKit.
+- **Observed:** `menu[popover]` styles only `> li > a` as flat rows. A direct command button or a
+  submit button inside a `<form method="post">` keeps the bordered, centred button styling from
+  `_button.scss`, its `::before` strut (which adds an extra flex gap), and its icon margins, so it
+  does not match sibling `<a>` rows.
+
+  ```html
+  <menu id="actions" popover>
+    <li><a href="#profile"><i class="material-icons" aria-hidden="true">person_outline</i>Profile</a></li>
+    <li><button type="button" commandfor="confirm-del" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
+    <li><form method="post" action="/logout"><button type="submit"><i class="material-icons" aria-hidden="true">logout</i>Sign out</button></form></li>
+  </menu>
+  ```
+
+- **Expected:** command and POST buttons inside `menu[popover]` render as full-width flat rows
+  matching sibling `<a>` items in height, padding, type, radius, icon size and icon gap, while
+  preserving `data-variant="danger"` text colour, `:disabled` styling and `:focus-visible` outlines.
