@@ -625,13 +625,13 @@ test.describe('menu action items recipe', () => {
       <button id="actions-trigger" type="button" popovertarget="actions-menu">Actions</button>
       <menu id="actions-menu" popover data-page-menu-actions>
         <li><a id="item-link" href="#profile"><i class="material-icons" aria-hidden="true">person_outline</i>Profile</a></li>
-        <li><button id="item-cmd" type="button" commandfor="confirm-del" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
+        <li><button id="item-cmd" type="button" commandfor="rename-item" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
         <li><form method="post" action="${logoutAction}"><button id="item-form" type="submit"><i class="material-icons" aria-hidden="true">logout</i>Sign out</button></form></li>
         <li><button id="item-danger" type="submit" form="archive-form" data-variant="danger"><i class="material-icons" aria-hidden="true">delete</i>Delete</button></li>
         <li><button id="item-disabled" type="button" disabled><i class="material-icons" aria-hidden="true">block</i>Unavailable</button></li>
       </menu>
       <form id="archive-form" method="post" action="${archiveAction}"></form>
-      <dialog id="confirm-del"><section><p>Confirm rename.</p></section></dialog>
+      <dialog id="rename-item"><section><p>Rename item.</p></section></dialog>
     </main>`;
 
   function mountMenu(page, css, logoutAction = '/logout', archiveAction = '/archive') {

@@ -761,14 +761,14 @@ menu[popover][data-page-menu-actions] > li > form > button:is([data-variant="dan
 <button type="button" data-size="sm" popovertarget="actions">Actions</button>
 <menu id="actions" popover data-placement="end" data-page-menu-actions>
   <li><a href="#profile"><i class="material-icons" aria-hidden="true">person_outline</i>Profile</a></li>
-  <li><button type="button" aria-haspopup="dialog" commandfor="confirm-delete" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
+  <li><button type="button" aria-haspopup="dialog" commandfor="rename-item" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
   <li><form method="post" action="/logout"><button type="submit"><i class="material-icons" aria-hidden="true">logout</i>Sign out</button></form></li>
   <li><button type="submit" form="archive-form" data-variant="danger"><i class="material-icons" aria-hidden="true">delete</i>Delete</button></li>
   <li><button type="button" disabled><i class="material-icons" aria-hidden="true">block</i>Unavailable</button></li>
 </menu>
 <form id="archive-form" method="post" action="/archive"></form>
-<dialog id="confirm-delete" aria-labelledby="confirm-delete-title">
-  <section><h2 id="confirm-delete-title">Rename item</h2></section>
+<dialog id="rename-item" aria-labelledby="rename-item-title">
+  <section><h2 id="rename-item-title">Rename item</h2></section>
 </dialog>
 ```
 
