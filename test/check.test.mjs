@@ -849,6 +849,99 @@ test('a table[data-stack] whose wrapper the file does not show is not reported',
   assert.deepEqual(check(files), { code: 0, lines: NONE });
 });
 
+test('responsive table headers clip controls when the table stacks', () => {
+  const html = `<div role="region" tabindex="0"><table data-stack role="table">
+<thead><tr><th><span><button>Sort</button></span></th></tr></thead>
+<tbody><tr><td><button>Pay</button><table><thead><tr><th><button>Sort</button></th></tr></thead></table></td></tr></tbody>
+</table>
+<table data-stack role="table">
+<thead><tr><th><a>Title</a><input type="hidden"><input :type="kind"><template><button>Sort</button></template>
+<button disabled>Sort</button><a href="{{ url }}">Sort</a><button :disabled="locked">Sort</button>
+<span hidden><button>Sort</button></span><span inert><input></span></th></tr></thead>
+</table>
+<table data-stack role="table">
+<thead><tr><th data-hide="stacked"><details><summary>Sort</summary><a href="/sort">Sort</a></details></th></tr></thead>
+</table>
+<table><thead><tr><th><button>Sort</button></th></tr></thead></table>
+<%= wrapper %><table data-stack role="table"><thead><tr><th><button>Sort</button></th></tr></thead></table>
+<div data-stack><thead><tr><th><button>Sort</button></th></tr></thead></div>
+</div>
+<div :role="role" tabindex="0"><table data-stack role="table"><thead><tr><th><button>Sort</button></th></tr></thead></table></div>
+<table data-stack role="table"><thead><tr><th><button>Sort</button></th></tr></thead></table>
+<div hidden><template><div role="region" tabindex="0">
+<table data-stack role="table"><thead><tr><th><button>Sort</button></th></tr></thead></table>
+</div></template></div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }).lines, [
+    'a.html:2  thead hides a control when the table stacks',
+    'a.html:11  th[data-hide="stacked"] hides a control when the table stacks',
+    'a.html:15  data-stack  is not used on <div>',
+    'a.html:20  thead hides a control when the table stacks',
+    ...P4,
+  ]);
+});
+
+test('responsive table headers clip summaries and actions still active in disabled containers', () => {
+  const start = '<table data-stack role="table"><thead><tr><th>';
+  const end = '</th></tr></thead></table>';
+  const html = `<div role="region" tabindex="0">
+${start}<fieldset disabled><legend><button>Sort</button></legend></fieldset>${end}
+${start}<fieldset disabled><a href="/sort">Sort</a></fieldset>${end}
+${start}<div disabled><button>Sort</button></div>${end}
+${start}<fieldset disabled><legend>Options</legend><button>Sort</button></fieldset>${end}
+${start}<details><summary>Options</summary></details>${end}
+<table data-stack role="table"><thead><tr><th data-hide="stacked"><details><summary>Sort</summary>By date</details>${end}
+${start}<details><summary hidden>Options</summary><summary>Extra</summary><p>By date</p></details>${end}
+${start}<details><span>Options</span><summary>Sort</summary></details>${end}
+${start}<link itemprop="url" href="/details"><summary>Options</summary>${end}
+</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }).lines, [
+    'a.html:2  thead hides a control when the table stacks',
+    'a.html:3  thead hides a control when the table stacks',
+    'a.html:4  thead hides a control when the table stacks',
+    'a.html:6  thead hides a control when the table stacks',
+    'a.html:7  thead hides a control when the table stacks',
+    'a.html:9  thead hides a control when the table stacks',
+    ...P6,
+  ]);
+});
+
+test('responsive table fold cells hide controls outside the fold in wide tables', () => {
+  const html = `<div role="region" tabindex="0"><table data-stack role="table"><tbody><tr>
+<td><span><button>Pay</button></span><details data-fold><summary>More</summary></details></td>
+<td><details data-fold><summary>More</summary><button>Pay</button></details><input type="hidden"><a>Title</a></td>
+<td><div><details data-fold><summary>More</summary></details></div><button>Pay</button></td>
+<td><details :data-fold="fold"><summary>More</summary></details><button>Pay</button></td>
+<td><table><tr><td><details data-fold><summary>More</summary></details><button>Pay</button></td></tr></table></td>
+</tr></tbody><tfoot><tr>
+<td><details data-fold><summary>More</summary></details><a href="/pay">Pay</a></td>
+</tr></tfoot></table>
+<table data-stack role="table"><tr>
+<td><details data-fold><summary>More</summary></details><input type="submit"></td>
+<th scope="row"><details data-fold><summary>More</summary></details><button>Pay</button></th>
+<td><button>Pay</button></td>
+<td><details data-fold><summary>More</summary></details><details><summary>Fees</summary></details></td>
+<td><details data-fold><summary>More</summary></details><table><tr><td><button>Pay</button></td></tr></table></td>
+<td><details data-fold><summary>More</summary></details><div data-fold><button>Pay</button></div></td>
+<td><details data-fold><summary>More</summary></details><div><details data-fold><summary>Fees</summary></details></div></td>
+<td><details data-fold><summary>More</summary></details><details :data-fold="enabled"><summary>Extra</summary></details></td>
+<td><div data-fold>Info</div><button>Pay</button></td>
+</tr></table>
+<table data-stack role="table"><tbody><div><td><details data-fold><summary>More</summary></details><button>Pay</button></td></div></tbody></table>
+</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }).lines, [
+    'a.html:2  td with details[data-fold] hides a control outside the fold in wide tables',
+    'a.html:8  td with details[data-fold] hides a control outside the fold in wide tables',
+    'a.html:11  td with details[data-fold] hides a control outside the fold in wide tables',
+    'a.html:14  td with details[data-fold] hides a control outside the fold in wide tables',
+    'a.html:15  td with details[data-fold] hides a control outside the fold in wide tables',
+    'a.html:16  td with details[data-fold] hides a control outside the fold in wide tables',
+    'a.html:16  data-fold  is not used on <div>',
+    'a.html:17  td with details[data-fold] hides a control outside the fold in wide tables',
+    'a.html:19  data-fold  is not used on <div>',
+    '', '9 problems.',
+  ]);
+});
+
 test('a td without data-label in table[data-stack] is not a problem', () => {
   const html = '<table data-stack role="table"><tbody><tr><td>title</td><td>a</td></tr></tbody></table>';
   assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });

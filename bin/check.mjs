@@ -420,6 +420,45 @@ function isControl(element) {
   return showsAttributes(element) && !isBound(element, 'type');
 }
 
+const hidesStackedControl = (element) => TABLE_CELLS.has(element.tag)
+  && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, isControl);
+
+const fixedAttr = (element, name) => {
+  const attr = attrOf(element, name);
+  return attr && !attr.dynamic && !isBound(element, name) ? attr : undefined;
+};
+const isFold = (element) => element.tag === 'details' && fixedAttr(element, 'data-fold');
+
+function stacks(table) {
+  if (table.tag !== 'table' || table.unseenWrapper || !fixedAttr(table, 'data-stack')) return false;
+  const region = table.parent;
+  return HTML_NAME.test(region.tag ?? '') && !TRANSPARENT.has(region.tag)
+    && fixedAttr(region, 'role')?.value === 'region' && fixedAttr(region, 'tabindex');
+}
+
+const hasOrBinds = (element, name) => attrOf(element, name) || isBound(element, name);
+const firstChildOfType = (parent, tag) => parent.children.find((child) => child.tag === tag);
+
+function hasTableAction(container) {
+  return someBelow(container, (control) => {
+    const { tag, parent } = control;
+    const link = tag === 'a' && fixedAttr(control, 'href');
+    const summary = tag === 'summary' && parent.tag === 'details' && firstChildOfType(parent, tag) === control;
+    const field = tag !== 'a' && isControl(control) && !hasOrBinds(control, 'disabled');
+    if (!link && !summary && !field) return false;
+
+    for (let el = control; el.tag && el.scope === control.scope; el = el.parent) {
+      if (!showsAttributes(el) || hasOrBinds(el, 'hidden') || hasOrBinds(el, 'inert')) return false;
+      if (hidesStackedControl(el)) return false;
+      if (el.parent === container && el.tag === 'details' && hasOrBinds(el, 'data-fold')) return false;
+      // A disabled fieldset leaves the fields in its first legend enabled.
+      if (field && el.parent.tag === 'fieldset' && hasOrBinds(el.parent, 'disabled')
+        && firstChildOfType(el.parent, 'legend') !== el) return false;
+    }
+    return true;
+  });
+}
+
 function checkValue(name, value, tag, kit, page) {
   if (FREE_TEXT.includes(name) || BOOLEAN.includes(name)) {
     const styled = [kit, page].some((vocab) => vocab.types.get(name)?.has('*') || vocab.types.get(name)?.has(tag));
@@ -475,6 +514,17 @@ function markupRules(element, report, scopeData, complete) {
       report(element.line, 'table[data-stack] is not directly inside role="region" with tabindex, so it never stacks');
     }
   }
+  if (tag === 'thead' && stacks(parent) && hasTableAction(element)) {
+    report(element.line, 'thead hides a control when the table stacks');
+  }
+  if (tag === 'td' && parent.tag === 'tr' && element.children.some(isFold)) {
+    // Browsers insert a tbody around rows written directly under a table.
+    const group = parent.parent;
+    const table = ROW_GROUPS.has(group.tag) ? group.parent : group;
+    if (stacks(table) && hasTableAction(element)) {
+      report(element.line, 'td with details[data-fold] hides a control outside the fold in wide tables');
+    }
+  }
   if (tag === 'details' && attrOf(element, 'data-fold') && parent.tag === 'td') {
     if (attrOf(parent, 'data-label')) {
       report(element.line, 'details[data-fold] is in a cell with data-label, so the closed row hides it');
@@ -528,7 +578,7 @@ function markupRules(element, report, scopeData, complete) {
     for (let up = element.parent; up; up = up.parent) inside ||= up === popover;
     if (!inside) report(element.line, `<${tag}> toggles the status popover #${target.value}: add popovertargetaction="show"`);
   }
-  if (['td', 'th'].includes(tag) && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, isControl)) {
+  if (hidesStackedControl(element)) {
     report(element.line, `${tag}[data-hide="stacked"] hides a control when the table stacks`);
   }
   if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search')) {

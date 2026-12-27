@@ -282,9 +282,13 @@ The checker reports these problems:
   unreachable `.tabs` panel or tab (including past the 12-tab limit), or more
   than one `aria-current="step"` in `.steps`. Such a page is an HTML document
   with an `html` element and no server tag outside raw text.
-- A stacked table that fails on a phone. Its parent has no `role="region"` or no
-  `tabindex`. A `data-hide="stacked"` cell holds a link, a control, or
+- A stacked table that hides a control or cannot stack. Its parent has no
+  `role="region"` or no `tabindex`. A `data-hide="stacked"` cell holds a link, a control, or
   `details[data-fold]`. The cell of `details[data-fold]` has `data-label`.
+  The `thead` hides a control when the table stacks. A fold cell hides a
+  control outside `details[data-fold]` when the table is wide. These two
+  checks include links, enabled form controls and the first `summary` of a
+  `details` element.
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
 
