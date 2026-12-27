@@ -343,7 +343,7 @@ const isBound = (element, name) => [`:${name}`, `v-bind:${name}`, `x-bind:${name
 function isControl(element) {
   if (element.tag !== 'input') return ['a', 'button', 'select', 'textarea'].includes(element.tag);
   const type = attrOf(element, 'type');
-  if (type) return !type.dynamic && type.value?.toLowerCase() !== 'hidden';
+  if (type) return !type.dynamic && !isBound(element, 'type') && type.value?.toLowerCase() !== 'hidden';
   return showsAttributes(element) && !isBound(element, 'type');
 }
 
@@ -377,18 +377,19 @@ function checkClass(name, tag, kit, page) {
 
 // What the markup rules say about one element.
 function markupRules(element, report, byId, complete) {
-  const { tag, serverAttrs, parent } = element;
-  if (attrOf(element, 'data-tooltip') && !attrOf(element, ':aria-label') && !attrOf(element, 'v-bind:aria-label')) {
+  const { tag, parent } = element;
+  if (attrOf(element, 'data-tooltip') && !isBound(element, 'aria-label')) {
     const label = attrOf(element, 'aria-label');
     if (!label) {
-      if (!serverAttrs) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
+      if (showsAttributes(element)) report(element.line, `<${tag}> has data-tooltip but no aria-label`);
     } else if (!label.value?.trim()) report(element.line, `<${tag}> has data-tooltip but aria-label is blank`);
   }
   if (element.parent.tag === 'menu' && attrOf(element.parent, 'popover') && !['li', 'script', 'template'].includes(tag)) {
     report(element.line, `<${tag}> in menu[popover] is not li`);
   }
   const role = attrOf(element, 'role');
-  if (tag === 'table' && attrOf(element, 'data-stack') && (role ? !role.dynamic && role.value !== 'table' : !serverAttrs)) {
+  if (tag === 'table' && attrOf(element, 'data-stack') && !isBound(element, 'role')
+    && (role ? !role.dynamic && role.value !== 'table' : showsAttributes(element))) {
     report(element.line, 'table[data-stack] has no role="table"');
   }
   // The kit stacks a table only as a child of [role="region"][tabindex].
@@ -403,22 +404,24 @@ function markupRules(element, report, byId, complete) {
   if (tag === 'details' && attrOf(element, 'data-fold') && parent.tag === 'td' && attrOf(parent, 'data-label')) {
     report(element.line, 'details[data-fold] is in a cell with data-label, so the closed row hides it');
   }
-  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !serverAttrs
+  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !isBound(element, 'inert')
+    && showsAttributes(element)
     && (attrOf(element, 'data-skeleton') || someBelow(element, (inner) => attrOf(inner, 'data-skeleton')))) {
     report(element.line, 'aria-busy="true" region has data-skeleton but no inert');
   }
   // A button in a template can be cloned next to an id of the page.
   for (const name of ['popovertarget', 'commandfor']) {
     const id = attrOf(element, name);
-    if (complete && !element.scope && ['button', 'input'].includes(tag) && id?.value && !id.dynamic && !byId.has(id.value)) {
+    if (complete && !element.scope && ['button', 'input'].includes(tag) && id?.value && !id.dynamic && !isBound(element, name) && !byId.has(id.value)) {
       report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
     }
   }
   const target = attrOf(element, 'popovertarget');
-  const popover = target?.value != null && !target.dynamic ? byId.get(target.value) : undefined;
-  const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value);
+  const popover = target?.value != null && !target.dynamic && !isBound(element, 'popovertarget') ? byId.get(target.value) : undefined;
+  const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role');
   const action = attrOf(element, 'popovertargetaction');
-  const toggles = action ? !action.dynamic && !['show', 'hide'].includes(action.value) : !serverAttrs;
+  const toggles = !isBound(element, 'popovertargetaction')
+    && (action ? !action.dynamic && !['show', 'hide'].includes(action.value) : showsAttributes(element));
   if (['button', 'input'].includes(tag) && popover && attrOf(popover, 'popover')?.value === 'manual' && status && toggles) {
     let inside = false;
     for (let up = element.parent; up; up = up.parent) inside ||= up === popover;

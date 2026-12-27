@@ -1736,3 +1736,41 @@ test('the checker script scans the current folder when run directly without path
     rmSync(dir, { recursive: true });
   }
 });
+
+test('bound attributes and attribute spreads defer missing-attribute rules while keeping static errors', () => {
+  const html = `<button data-tooltip="Edit" x-bind:aria-label="label">1</button>
+<button data-tooltip="Edit" v-bind="attrs">2</button>
+<button data-tooltip="Edit" x-bind="attrs">3</button>
+<button data-tooltip="Edit" aria-label="" v-bind="attrs">4</button>
+<table data-stack :role="role"></table>
+<table data-stack v-bind="attrs"></table>
+<table data-stack role="grid" v-bind="attrs"></table>
+<section aria-busy="true" :inert="busy"><p data-skeleton="whole">x</p></section>
+<section aria-busy="true" v-bind="attrs"><p data-skeleton="whole">x</p></section>
+<button popovertarget="note" :popovertargetaction="act">5</button>
+<button popovertarget="note" v-bind="attrs">6</button>
+<button popovertarget="note" popovertargetaction="toggle" v-bind="attrs">7</button>
+<button popovertarget="note" :popovertarget="id">8</button>
+<button popovertarget="dyn-role">9</button>
+<div id="note" popover="manual" role="status"></div>
+<div id="dyn-role" popover="manual" role="status" :role="r"></div>
+<table><tbody><tr><td data-hide="stacked"><input type="text" :type="kind"></td></tr></tbody></table>`;
+  const jsx = `<button data-tooltip="Edit" {...props}>1</button>
+<table data-stack {...props}></table>
+<section aria-busy="true" {...props}><p data-skeleton="whole">x</p></section>
+<button popovertarget="note" {...props}>2</button>
+<div id="note" popover="manual" role="status"></div>`;
+  const complete = `<!doctype html><html><body>
+<button commandfor="missing" :commandfor="id" command="show-modal">A</button>
+<button popovertarget="missing" :popovertarget="id">B</button>
+</body></html>`;
+  assert.deepEqual(checkDist({ 'a.html': html, 'b.jsx': jsx, 'c.html': complete }), {
+    code: 1,
+    lines: [
+      'a.html:4  <button> has data-tooltip but aria-label is blank',
+      'a.html:7  table[data-stack] has no role="table"',
+      'a.html:12  <button> toggles the status popover #note: add popovertargetaction="show"',
+      ...P3,
+    ],
+  });
+});
