@@ -67,6 +67,8 @@ const LEADING_IS = /^:(?:is|where)\(([^()]*)\)/;
 const TYPE_NAME = /^[a-zA-Z][\w-]*/;
 // A type name, alone or with attribute selectors: a, a[data-variant].
 const TYPED = /^([a-zA-Z][\w-]*)(?:\[[^\]]*\])*$/;
+const PASS_THROUGH_AT_RULE = /^@(?:media|supports|layer|container|starting-style)\b/i;
+const NESTING_AMPERSAND = /&(?![\w-])/;
 const CSS_TOKEN = /\/\*.*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|[\s,>+~()[\]{};]/gs;
 
 function* topLevel(text) {
@@ -96,30 +98,6 @@ function splitTop(text, isSeparator) {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-// The selectors of a stylesheet: the text before each "{". Declarations end
-// at ";" or "}", and at-rule preludes (@layer, @media) are not selectors.
-function* selectorsIn(css) {
-  let text = '';
-  let start = 0;
-  let parens = 0;
-  for (const { 0: token, index } of css.matchAll(CSS_TOKEN)) {
-    if (token.startsWith('/*')) {
-      text += css.slice(start, index);
-    } else if (token === '{') {
-      const selector = (text + css.slice(start, index)).trim();
-      if (selector && !selector.startsWith('@')) yield selector;
-      text = '';
-    } else if (token === '}' || (token === ';' && parens <= 0)) {
-      text = '';
-    } else {
-      if (token === '(') parens++;
-      else if (token === ')') parens--;
-      continue;
-    }
-    start = index + token.length;
-  }
-}
-
 // The element types a compound selector allows: its leading type name, or the
 // type names of a leading :is() or :where() whose arguments are each a type
 // name with no more than attribute selectors. Anything else allows any
@@ -130,27 +108,44 @@ function typesOf(compound) {
   return [TYPE_NAME.exec(compound)?.[0].toLowerCase() ?? '*'];
 }
 
-// Only the subject of :is(), :where() or :not() shares the outer type.
-// A relative selector in :has() describes a different element.
-function scanCompound(compound, vocab, inherited) {
-  const own = typesOf(compound);
-  const types = !inherited || inherited.includes('*') ? own
-    : own.includes('*') ? inherited : own.filter((type) => inherited.includes(type));
+function combineTypes(own, inherited) {
+  if (!inherited || inherited.includes('*')) return own;
+  if (own.includes('*')) return inherited;
+  return own.filter((type) => inherited.includes(type));
+}
+
+// Only the subject of :is(), :where() or :not() shares the outer type, and
+// only a compound carrying a top-level '&' shares the enclosing rule's host
+// types. A relative selector in :has() describes a different element.
+function scanCompound(compound, vocab, inherited, parentTypes) {
   let outside = '';
   let end = 0;
+  const attrs = [];
+  const parens = [];
   for (const { token, index, open } of topLevel(compound)) {
-    if (token === ']') addAttribute(compound.slice(open + 1, index), types, vocab);
-    else if (token === ')') {
-      const prefix = compound.slice(0, open);
-      const inner = compound.slice(open + 1, index);
+    if (token === ']') {
+      attrs.push(compound.slice(open + 1, index));
       outside += compound.slice(end, open);
       end = index + 1;
-      if (SELECTOR_ARGUMENTS.test(prefix)) scanList(inner, vocab, prefix.endsWith(':has') ? undefined : types);
-      // A class in another function, such as :nth-child(), names no element.
-      else addClasses(inner, ['*'], vocab);
+    } else if (token === ')') {
+      parens.push({ prefix: compound.slice(0, open), inner: compound.slice(open + 1, index) });
+      outside += compound.slice(end, open);
+      end = index + 1;
     }
   }
-  addClasses(outside + compound.slice(end), types, vocab);
+  outside += compound.slice(end);
+  let types = combineTypes(typesOf(compound), inherited);
+  if (parentTypes && NESTING_AMPERSAND.test(outside.replace(/\\./gs, ''))) {
+    types = combineTypes(types, parentTypes);
+  }
+  for (const attr of attrs) addAttribute(attr, types, vocab);
+  for (const { prefix, inner } of parens) {
+    if (SELECTOR_ARGUMENTS.test(prefix)) scanList(inner, vocab, prefix.endsWith(':has') ? undefined : types);
+    // A class in another function, such as :nth-child(), names no element.
+    else addClasses(inner, ['*'], vocab);
+  }
+  addClasses(outside, types, vocab);
+  return types;
 }
 
 function addClasses(text, types, vocab) {
@@ -161,11 +156,18 @@ function addClasses(text, types, vocab) {
   }
 }
 
-function scanList(list, vocab, inherited) {
+function scanList(list, vocab, inherited, parentTypes) {
+  const subjects = [];
   for (const selector of splitTop(list, (c) => c === ',')) {
     const parts = splitTop(selector, (token) => /^[\s>+~]/.test(token));
-    parts.forEach((part, i) => scanCompound(part, vocab, i === parts.length - 1 ? inherited : undefined));
+    if (!parts.length) continue;
+    let subject;
+    parts.forEach((part, i) => {
+      subject = scanCompound(part, vocab, i === parts.length - 1 ? inherited : undefined, parentTypes);
+    });
+    subjects.push(subject);
   }
+  return subjects.length ? [...new Set(subjects.flat())] : ['*'];
 }
 
 function addAttribute(text, types, vocab) {
@@ -188,9 +190,35 @@ const newVocabulary = () => ({ classes: new Map(), types: new Map(), values: new
 // Reads a stylesheet into a vocabulary: its classes and data attribute names
 // with the element types of their selectors, and each data value with the
 // element types that carry it. Sass writes attribute values without quotes,
-// so both forms count.
+// so both forms count. Tracks the enclosing rule's subject host types across
+// native CSS nesting and conditional at-rules.
 function readCss(css, vocab) {
-  for (const selector of selectorsIn(css)) scanList(selector, vocab);
+  let text = '';
+  let start = 0;
+  let parens = 0;
+  const stack = [];
+  for (const { 0: token, index } of css.matchAll(CSS_TOKEN)) {
+    if (token.startsWith('/*')) {
+      text += css.slice(start, index);
+    } else if (token === '{') {
+      const selector = (text + css.slice(start, index)).trim();
+      const parent = stack.at(-1);
+      stack.push(selector.startsWith('@')
+        ? (PASS_THROUGH_AT_RULE.test(selector) ? parent : undefined)
+        : scanList(selector, vocab, undefined, parent));
+      text = '';
+    } else if (token === '}') {
+      stack.pop();
+      text = '';
+    } else if (token === ';' && parens <= 0) {
+      text = '';
+    } else {
+      if (token === '(') parens++;
+      else if (token === ')') parens--;
+      continue;
+    }
+    start = index + token.length;
+  }
   return vocab;
 }
 

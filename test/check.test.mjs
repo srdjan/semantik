@@ -2099,3 +2099,149 @@ test('checker parses minified CSS with the same vocabulary and findings as expan
     checkHtml('<p class="made-up" data-variant="bare">x</p>'),
   );
 });
+
+test('nested same-subject & selectors preserve parent host element types like flat selectors', () => {
+  const sample = `<div class="steps" data-variant="promo">1</div>
+<p class="steps" data-variant="promo">2</p>
+<button type="button" data-variant="promo">3</button>
+<a href="#" data-variant="promo">4</a>`;
+
+  // Single host (both --css / checkHtml and inline <style>)
+  const nestedSingle = 'div { color: red; &.steps { &[data-variant="promo"] { color: blue } } }';
+  const flatSingle = 'div.steps[data-variant="promo"] { color: blue }';
+  assert.deepEqual(checkHtml(sample, { css: [nestedSingle] }), checkHtml(sample, { css: [flatSingle] }));
+  assert.deepEqual(checkHtml(sample, { css: [nestedSingle] }), [
+    { line: 2, message: '.steps  is not used on <p>' },
+    { line: 2, message: 'data-variant="promo"  is not used on <p>' },
+    { line: 3, message: 'data-variant="promo"  is not used on <button>' },
+    { line: 4, message: 'data-variant="promo"  is not used on <a>' },
+  ]);
+  assert.deepEqual(checkDist({ 'a.html': `<style>${nestedSingle}</style>\n${sample}` }), {
+    code: 1,
+    lines: [
+      'a.html:3  .steps  is not used on <p>',
+      'a.html:3  data-variant="promo"  is not used on <p>',
+      'a.html:4  data-variant="promo"  is not used on <button>',
+      'a.html:5  data-variant="promo"  is not used on <a>',
+      '',
+      '4 problems.',
+    ],
+  });
+
+  // Selector list parent, typed narrowing, and mixed typed + untyped list
+  assert.deepEqual(
+    checkHtml(sample, { css: ['button, a { &[data-variant="promo"] { color: red } }'] }),
+    checkHtml(sample, { css: ['button[data-variant="promo"], a[data-variant="promo"] { color: red }'] }),
+  );
+  assert.deepEqual(
+    checkHtml('<button type="button" data-variant="promo">1</button>\n<a href="#" data-variant="promo">2</a>', {
+      css: ['button, a { a&[data-variant="promo"] { color: red } }'],
+    }),
+    [{ line: 1, message: 'data-variant="promo"  is not used on <button>' }],
+  );
+  assert.deepEqual(
+    checkHtml('<div data-variant="promo">1</div>\n<p data-variant="promo">2</p>', {
+      css: ['button, .any { &[data-variant="promo"] { color: red } }'],
+    }),
+    [],
+  );
+  // Impossible narrowing (a& inside div) stays empty even through deeper & nesting
+  assert.deepEqual(
+    checkHtml('<div class="steps">1</div>\n<a href="#" class="steps">2</a>', {
+      css: ['div { a& { &.steps { color: red } } }'],
+    }),
+    [
+      { line: 1, message: '.steps  is not used on <div>' },
+      { line: 2, message: '.steps  is not used on <a>' },
+    ],
+  );
+});
+
+test('nested conditional at-rules pass through parent host types while @scope stays conservative', () => {
+  const sample = '<div class="steps">1</div>\n<p class="steps">2</p>';
+  for (const atRule of [
+    '@MEDIA (min-width: 40rem)',
+    '@supports (display: grid)',
+    '@layer page',
+    '@container (inline-size > 20rem)',
+    '@starting-style',
+  ]) {
+    assert.deepEqual(
+      checkHtml(sample, { css: [`div { ${atRule} { &.steps { color: red } } }`] }),
+      [{ line: 2, message: '.steps  is not used on <p>' }],
+      atRule,
+    );
+  }
+  assert.deepEqual(
+    checkHtml(sample, { css: ['div { @scope ([data-x="@media"]) { &.steps { color: red } } }'] }),
+    [],
+  );
+  // Top-level conditional at-rule and top-level & stay unconstrained
+  assert.deepEqual(
+    checkHtml(sample, { css: ['@media (min-width: 40rem) { .steps { color: red } }'] }),
+    [],
+  );
+  assert.deepEqual(checkHtml(sample, { css: ['&.steps { color: red }'] }), []);
+});
+
+test('nested descendants, combinators, pseudo-functions and popped blocks do not inherit parent host types', () => {
+  const pSteps = '<p class="steps">1</p>';
+  for (const css of [
+    'div { .steps { color: red } }',
+    'div { & > .steps { color: red } }',
+    'div { & .steps { color: red } }',
+    'div { & + .steps { color: red } }',
+    'div { & ~ .steps { color: red } }',
+    'div { > .steps { color: red } }',
+    'div { > { &.steps { color: red } } }',
+    'div { .wrap { &.steps { color: red } } }',
+    'div { [data-label="a & b"].steps { color: red } }',
+    'div { .\\&.steps { color: red } }',
+    'div { &:has(.steps) { color: red } }',
+    'div { :where(&).steps { color: red } }',
+    'ol { :nth-child(2n of .steps) { color: red } }',
+    'div { &.badge { color: red } } .other { &.steps { color: blue } }',
+    'div { &.badge { color: red } } .steps { color: blue }',
+  ]) {
+    assert.deepEqual(checkHtml(pSteps, { css: [css] }), [], css);
+  }
+
+  // Same-subject compound left or right of a combinator, mixed list, and &:is()
+  assert.deepEqual(
+    checkHtml('<div class="steps">1</div>\n<p class="steps">2</p>\n<p class="stats">3</p>', {
+      css: ['div { &.steps > .stats { color: red } }'],
+    }),
+    [{ line: 2, message: '.steps  is not used on <p>' }],
+  );
+  assert.deepEqual(
+    checkHtml('<div class="steps">1</div>\n<p class="steps">2</p>', {
+      css: ['div { .wrap &.steps { color: red } }'],
+    }),
+    [{ line: 2, message: '.steps  is not used on <p>' }],
+  );
+  assert.deepEqual(
+    checkHtml('<div class="steps">1</div>\n<p class="steps">2</p>\n<p class="stats">3</p>', {
+      css: ['div { &.steps, .stats { color: red } }'],
+    }),
+    [{ line: 2, message: '.steps  is not used on <p>' }],
+  );
+  assert.deepEqual(
+    checkHtml('<div class="steps">1</div>\n<p class="steps">2</p>', {
+      css: ['div { &:is(.steps) { color: red } }'],
+    }),
+    [{ line: 2, message: '.steps  is not used on <p>' }],
+  );
+  // Popped nested blocks, empty blocks and declarations without whitespace keep the outer host
+  for (const css of [
+    'div { span { color: red }&.steps { color: blue } }',
+    'div { {} &.steps { color: red } }',
+    'div { color:red;&.steps { color: blue } }',
+    'div { p/*c*/:1;&.steps { color: blue } }',
+  ]) {
+    assert.deepEqual(
+      checkHtml('<div class="steps">1</div>\n<p class="steps">2</p>', { css: [css] }),
+      [{ line: 2, message: '.steps  is not used on <p>' }],
+      css,
+    );
+  }
+});
