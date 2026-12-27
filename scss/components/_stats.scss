@@ -1,20 +1,15 @@
 // Stats (bfb1435:docs/plan.md section 7.7): a dl of stat cards. Each div holds a dt
-// (the label) and a dd (the value and a note). Two columns up to 992px and
-// four from 993px, as the 1.x numbers row. No container: the grid and the
-// padding follow the viewport, as in 1.x.
+// (the label) and a dd (the value and a note). The flex minimum lets a
+// wide value move its card to the next line before the cards overlap.
 @layer alloy.components {
   dl.stats {
-    display: block grid;
+    display: block flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    @media (width >= 993px) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
     > div {
-      // A value does not wrap, so a card is not narrower than its value at a
-      // large font size.
-      min-inline-size: min-content;
+      flex-basis: calc((100% - var(--space-2)) / 2);
+      max-inline-size: 100%;
       background-color: var(--color-bg-raised);
       border: var(--border-width) solid var(--color-border-subtle);
       border-radius: var(--surface-radius);
@@ -22,6 +17,9 @@
 
       @media (width >= 577px) {
         padding: var(--space-5);
+      }
+      @media (width >= 993px) {
+        flex-basis: calc((100% - 3 * var(--space-2)) / 4);
       }
     }
     dt {
@@ -32,6 +30,7 @@
     // The value: 20px on 24px up to 576px, then 24px on 28px.
     dd > data {
       display: block flow;
+      white-space: normal;
       margin-block-start: var(--space-1);
       font-size: var(--font-size-h5);
       line-height: var(--line-height-body-1);

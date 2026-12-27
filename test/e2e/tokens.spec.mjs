@@ -267,6 +267,47 @@ test('at a 200% font size the example page has no cut text at 1280px', async ({ 
   expect(await findOverflow(page)).toEqual({ overflows: [], sideways: 0 });
 });
 
+// A card can cover its neighbour's value without causing scroll overflow.
+for (const [width, dir, url, style] of [
+  [375, 'ltr', exampleUrl, ':root { font-size: 200%; }'],
+  [375, 'rtl', exampleUrl, ':root { font-size: 200%; }'],
+  [1280, 'ltr', pageUrl('data'), 'main { inline-size: 320px; padding: 0; }'],
+  [1280, 'rtl', pageUrl('data'), ':root { font-size: 200%; } main { inline-size: 220px; padding: 0; }'],
+]) {
+  test(`stats keep each value readable at ${width}px ${dir}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await blockRemote(page);
+    await openPage(page, url);
+    await page.evaluate((dir) => { document.documentElement.dir = dir; }, dir);
+    await injectStyle(page, style);
+    const geometry = await page.locator('dl.stats data:visible').evaluateAll((values) =>
+      values.map((value) => {
+        const card = value.closest('div');
+        const box = card.getBoundingClientRect();
+        const list = card.parentElement.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const text = range.getBoundingClientRect();
+        const contained = text.width > 0 && text.height > 0 &&
+          list.left <= box.left && box.right <= list.right &&
+          box.left <= text.left && text.right <= box.right && box.top <= text.top && text.bottom <= box.bottom;
+        const overlaps = [...card.parentElement.children].some((other) => {
+          const rect = other.getBoundingClientRect();
+          return other !== card && text.right > rect.left && rect.right > text.left &&
+            text.bottom > rect.top && rect.bottom > text.top;
+        });
+        return { value: value.innerText, contained, overlaps };
+      })
+    );
+    expect(geometry).toEqual([
+      { value: '$18,240', contained: true, overlaps: false },
+      { value: '$4,860', contained: true, overlaps: false },
+      { value: '$32,410', contained: true, overlaps: false },
+      { value: '11 days', contained: true, overlaps: false },
+    ]);
+  });
+}
+
 // A preset sets tokens only. The page keeps each text in its box.
 const preset = (name) => readFileSync(`${dist}themes/${name}.css`, 'utf8');
 

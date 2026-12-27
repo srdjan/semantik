@@ -2068,17 +2068,13 @@
 }
 @layer alloy.components {
   dl.stats {
-    display: block grid;
+    display: block flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (width >= 993px) {
-    dl.stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
   }
   dl.stats > div {
-    min-inline-size: min-content;
+    flex-basis: calc((100% - var(--space-2)) / 2);
+    max-inline-size: 100%;
     background-color: var(--color-bg-raised);
     border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--surface-radius);
@@ -2089,6 +2085,11 @@
       padding: var(--space-5);
     }
   }
+  @media (width >= 993px) {
+    dl.stats > div {
+      flex-basis: calc((100% - 3 * var(--space-2)) / 4);
+    }
+  }
   dl.stats dt {
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
@@ -2096,6 +2097,7 @@
   }
   dl.stats dd > data {
     display: block flow;
+    white-space: normal;
     margin-block-start: var(--space-1);
     font-size: var(--font-size-h5);
     line-height: var(--line-height-body-1);

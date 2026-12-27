@@ -264,9 +264,11 @@
         margin-block: 0 var(--space-5);
       }
     }
+    [data-page-invoice-list] .stats > div {
+      flex: 1 1 0;
+    }
     @media (width >= 993px) {
-      [data-page-invoice-list],
-      [data-page-invoice-list] .stats {
+      [data-page-invoice-list] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       [data-page-invoice-list] > :not(.stats) { grid-column: 1 / -1; }

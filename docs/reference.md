@@ -933,7 +933,9 @@ no `role="status"`.
 ### Stats and meter
 
 The class `.stats` goes on a `dl`. Each `div` in it holds a `dt` and a `dd`, and
-it is one stat card. A `meter` is a share bar. Give it a name with
+it is one stat card. A row holds up to two cards, or four from 993px.
+If the values need more space, cards move to the next row.
+A `meter` is a share bar. Give it a name with
 `aria-labelledby`.
 
 ```html
