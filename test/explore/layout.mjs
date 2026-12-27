@@ -26,6 +26,10 @@ const focusUnderHeader = extract(({ document }) => {
   if (focused.closest(':modal, :popover-open') !== null) return false;
   const bar = header.getBoundingClientRect();
   const box = focused.getBoundingClientRect();
+  // A focusable container taller than the unobscured viewport (such as a tall
+  // scrollable table region) cannot fit both edges inside it; only fail if it
+  // does not extend cleanly into the visible area below the header.
+  if (box.height > document.documentElement.clientHeight - bar.bottom && box.bottom > bar.bottom) return false;
   return box.top < bar.bottom && box.bottom > bar.top && box.left < bar.right && box.right > bar.left;
 });
 export const focusClearOfHeader = always(now(() => lastKey.current === 9).implies(() => !focusUnderHeader.current));
