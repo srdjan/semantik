@@ -32,6 +32,8 @@ const TABLE_CELLS = new Set(['td', 'th']);
 const ROW_GROUPS = new Set(['tbody', 'thead', 'tfoot']);
 // A table in one of these can have another parent in the rendered page.
 const TRANSPARENT = new Set(['template', 'slot', 'component', 'transition', 'p']);
+const DIALOG_COMMANDS = new Set(['show-modal', 'close', 'request-close']);
+const FLOAT_FIELDS = new Set(['input', 'select', 'textarea']);
 
 const TEMPLATE = /\{|<[%?]/;
 // A server tag can hold quotes and ">", which do not end an attribute or a tag.
@@ -216,7 +218,7 @@ function impliedParent(current, tag) {
 
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
-function parse(text, extension, rendered = false) {
+function parse(text, extension, rendered) {
   // A HEEx <.component> is not read as a tag, but it can wrap a table.
   const hiddenTags = !rendered && /<\/[.:]/.test(text);
   const server = rendered ? null : extension === '.php' ? BLADE : SERVER;
@@ -230,7 +232,7 @@ function parse(text, extension, rendered = false) {
   let hasServerTags = false;
   let rawEnd = 0;
   const checkNonRaw = (upto) => {
-    if (!rendered && !hasServerTags && /<[%?]|\{[{%]/.test(text.slice(rawEnd, upto))) hasServerTags = true;
+    if (!hasServerTags && /<[%?]|\{[{%]/.test(text.slice(rawEnd, upto))) hasServerTags = true;
   };
   const lineAt = (index) => {
     line += text.slice(counted, index).split(/\r\n|[\r\n]/).length - 1;
@@ -353,14 +355,28 @@ function readAttributes(text, tags, lineAt, server) {
 }
 
 const attrOf = (element, name) => element.attrs.find((attr) => attr.name === name);
+function hasClass(element, name) {
+  const attr = attrOf(element, 'class') ?? attrOf(element, 'classname');
+  return Boolean(attr?.value && !attr.dynamic && attr.value.split(/[\t\n\f\r ]+/).includes(name));
+}
 function someBelow(element, matches) {
   return element.children.some((child) =>
     child.scope === element.scope && (matches(child) || someBelow(child, matches)));
 }
-function ancestor(element, tag) {
-  for (let up = element.parent; up && up.scope === element.scope; up = up.parent) if (up.tag === tag) return up;
+function findBelow(element, matches) {
+  for (const child of element.children) {
+    if (child.scope !== element.scope) continue;
+    if (matches(child)) return child;
+    const hit = findBelow(child, matches);
+    if (hit) return hit;
+  }
   return undefined;
 }
+function ancestorMatching(element, matches) {
+  for (let up = element.parent; up?.tag && up.scope === element.scope; up = up.parent) if (matches(up)) return up;
+  return undefined;
+}
+const ancestor = (element, tag) => ancestorMatching(element, (up) => up.tag === tag);
 
 // The start tag shows each attribute that the element can get.
 const showsAttributes = (element) => !element.serverAttrs
@@ -431,8 +447,14 @@ function markupRules(element, report, scopeData, complete) {
       report(element.line, 'table[data-stack] is not directly inside role="region" with tabindex, so it never stacks');
     }
   }
-  if (tag === 'details' && attrOf(element, 'data-fold') && parent.tag === 'td' && attrOf(parent, 'data-label')) {
-    report(element.line, 'details[data-fold] is in a cell with data-label, so the closed row hides it');
+  if (tag === 'details' && attrOf(element, 'data-fold') && parent.tag === 'td') {
+    if (attrOf(parent, 'data-label')) {
+      report(element.line, 'details[data-fold] is in a cell with data-label, so the closed row hides it');
+    }
+    const table = ancestor(element, 'table');
+    if (attrOf(parent, 'data-hide')?.value === 'stacked' && table && attrOf(table, 'data-stack')) {
+      report(element.line, 'details[data-fold] is in td[data-hide="stacked"], so it never shows');
+    }
   }
   if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !isBound(element, 'inert')
     && showsAttributes(element)
@@ -454,6 +476,19 @@ function markupRules(element, report, scopeData, complete) {
       }
     }
   }
+  if (complete && tag === 'button') {
+    const cmd = attrOf(element, 'command');
+    const forId = attrOf(element, 'commandfor');
+    if (cmd?.value && !cmd.dynamic && !isBound(element, 'command')
+      && DIALOG_COMMANDS.has(cmd.value.toLowerCase())
+      && forId?.value && !forId.dynamic && !isBound(element, 'commandfor')
+      && !duplicates.has(forId.value)) {
+      const targetEl = byId.get(forId.value);
+      if (targetEl && HTML_NAME.test(targetEl.tag) && targetEl.tag !== 'dialog') {
+        report(element.line, `<button> uses command="${cmd.value}" on #${forId.value}, which is <${targetEl.tag}>, not <dialog>`);
+      }
+    }
+  }
   const target = attrOf(element, 'popovertarget');
   const popover = target?.value != null && !target.dynamic && !isBound(element, 'popovertarget') ? byId.get(target.value) : undefined;
   const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role');
@@ -470,6 +505,47 @@ function markupRules(element, report, scopeData, complete) {
   }
   if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search')) {
     report(element.line, 'data-show="focus" is not inside search');
+  }
+  if (complete && hasClass(element, 'tabs')) {
+    const first = element.children[0];
+    const isRadioRow = (el) => attrOf(el, 'role')?.value === 'radiogroup';
+    const radioRow = first ? (isRadioRow(first) ? first : findBelow(first, isRadioRow)) : undefined;
+    const radioLabels = radioRow
+      ? radioRow.children.filter((c) => c.tag === 'label' && c.children.some((i) => i.tag === 'input' && attrOf(i, 'type')?.value?.toLowerCase() === 'radio'))
+      : [];
+    const panels = element.children.filter((c) => c.tag === 'section');
+    const maxShown = Math.min(Math.max(1, radioLabels.length), 12);
+    for (const panel of panels.slice(maxShown)) {
+      report(panel.line, 'section in .tabs has no matching tab, so it never shows');
+    }
+    for (const label of radioLabels.slice(Math.min(panels.length, 12))) {
+      report(label.line, 'tab in .tabs has no visible panel');
+    }
+  }
+  if (tag === 'ol' && hasClass(element, 'steps')) {
+    if (!ancestor(element, 'nav') && !isBound(element, 'role')
+      && (role ? !role.dynamic && role.value !== 'list' : showsAttributes(element))) {
+      report(element.line, 'ol.steps has no role="list"');
+    }
+    if (complete) {
+      const current = element.children.filter((c) => c.tag === 'li' && attrOf(c, 'aria-current')?.value === 'step');
+      for (const extra of current.slice(1)) {
+        report(extra.line, 'ol.steps has more than one aria-current="step"');
+      }
+    }
+  }
+  if (hasClass(element, 'float-label')) {
+    const kids = element.children;
+    for (let i = 0; i < kids.length; i++) {
+      if (kids[i].tag !== 'label') continue;
+      const prev = kids[i - 1];
+      if (!prev || (HTML_NAME.test(prev.tag) && !FLOAT_FIELDS.has(prev.tag))) {
+        report(kids[i].line, 'label in .float-label must directly follow its input, select or textarea');
+      }
+    }
+  }
+  if (hasClass(element, 'toggle') && ancestorMatching(element, (up) => hasClass(up, 'toggle'))) {
+    report(element.line, '.toggle cannot be nested inside .toggle');
   }
 }
 
@@ -558,7 +634,7 @@ const DEFAULT_ALLOWED = [
 // The bundled sheet is shared for the lifetime of the process. Each invocation
 // gets its own page extensions, with kit attribute names captured before extra CSS.
 let bundled;
-function prepareVocabulary(extraCss = [], extraAllowed = []) {
+function prepareVocabulary(extraCss, extraAllowed) {
   bundled ??= readCss(readFileSync(KIT_SHEET, 'utf8'), newVocabulary());
   const kit = structuredClone(bundled);
   for (const name of [...DEFAULT_ALLOWED, ...extraAllowed]) kit.classes.set(name, new Set(['*']));
@@ -578,7 +654,7 @@ function prepareVocabulary(extraCss = [], extraAllowed = []) {
  */
 export function checkHtml(html, { css = [], allow = [] } = {}) {
   const { kit, kitNames } = prepareVocabulary(css, allow);
-  return problemsIn(html, kit, kitNames, '.html', true);
+  return problemsIn(html, kit, kitNames, '', true);
 }
 
 export function check(args, print = console.log, error = console.error, readStdin = () => readFileSync(0, 'utf8')) {
@@ -626,7 +702,7 @@ export function check(args, print = console.log, error = console.error, readStdi
       return 2;
     }
     let problems = 0;
-    for (const { line, message } of problemsIn(text, kit, kitNames, '.html', true)) {
+    for (const { line, message } of problemsIn(text, kit, kitNames, '', true)) {
       print(`-:${line}  ${message}`);
       problems++;
     }

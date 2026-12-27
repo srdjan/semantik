@@ -1781,6 +1781,9 @@ test('checkHtml validates rendered HTML with literal attributes, CSS strings, an
 <p data-tones="warn" data-page-mode="draft">2</p>
 <script>const tpl = "{{ ignored }}";</script>
 <button commandfor="missing" command="show-modal">Open</button>
+<p class = 'single-bad' data-stack><input disabled /><span class=bare-bad>x</span></p>
+<div class="card"/><p class="after-self-close">y</p>
+<p class="unclosed-quote" title="open
 </body></html>`;
   const findings = checkHtml(html, {
     css: ['.app-ok {} [data-tones] {} [data-page-mode="live"] {}'],
@@ -1790,7 +1793,15 @@ test('checkHtml validates rendered HTML with literal attributes, CSS strings, an
     { line: 2, message: '.bad{literal}' },
     { line: 3, message: 'data-tones starts with the kit attribute data-tone' },
     { line: 5, message: '<button> names #missing in commandfor, but the page has no such id' },
+    { line: 6, message: '.single-bad' },
+    { line: 6, message: 'data-stack  is not used on <p>' },
+    { line: 6, message: '.bare-bad' },
+    { line: 7, message: '.after-self-close' },
+    { line: 8, message: '.unclosed-quote' },
   ]);
+  assert.deepEqual(checkHtml('<span class="unclosed-eof'), [{ line: 1, message: '.unclosed-eof' }]);
+  assert.deepEqual(checkHtml("<span class='unclosed-single"), [{ line: 1, message: '.unclosed-single' }]);
+  assert.deepEqual(checkHtml('<div class="toggle"/><section class="toggle">sibling</section>'), []);
 });
 
 test('checkHtml works in a fresh process before any CLI check call and handles fragments', () => {
@@ -1810,23 +1821,26 @@ test('complete pages skip raw-text server-like syntax and report duplicate targe
 <button commandfor="dlg" command="show-modal">C</button>
 <div id="dup" popover="manual" role="status">1</div>
 <div id="dup" popover="manual" role="status">2</div>
+<div id="dup" popover="manual" role="status">3</div>
 <dialog id="dlg"></dialog>
 <dialog id="dlg"></dialog>
 <div id="plain">1</div>
 <div id="plain">2</div>
-<template><div id="dup" popover="manual" role="status">3</div></template>
+<template><div id="dup" popover="manual" role="status">4</div></template>
 </body></html>`;
   assert.deepEqual(checkDist({ 'page.html': fileHtml }), {
     code: 1,
     lines: [
       'page.html:7  duplicate id "dup" (first on line 6)',
-      'page.html:9  duplicate id "dlg" (first on line 8)',
-      ...P2,
+      'page.html:8  duplicate id "dup" (first on line 6)',
+      'page.html:10  duplicate id "dlg" (first on line 9)',
+      ...P3,
     ],
   });
   assert.deepEqual(checkHtml(fileHtml), [
     { line: 7, message: 'duplicate id "dup" (first on line 6)' },
-    { line: 9, message: 'duplicate id "dlg" (first on line 8)' },
+    { line: 8, message: 'duplicate id "dup" (first on line 6)' },
+    { line: 10, message: 'duplicate id "dlg" (first on line 9)' },
   ]);
 });
 
@@ -1879,9 +1893,13 @@ test('check reads rendered HTML from stdin with - and rejects empty, mixed, repe
     called = true;
     throw new Error('EAGAIN');
   };
-  assert.equal(runStdin(['-', '-'], failRead).code, 2);
+  const dupDash = runStdin(['-', '-'], failRead);
+  assert.equal(dupDash.code, 2);
+  assert.match(dupDash.err[0], /- may only be given once/);
   assert.equal(called, false);
-  assert.equal(runStdin(['-', 'example.html'], failRead).code, 2);
+  const mixed = runStdin(['-', 'example.html'], failRead);
+  assert.equal(mixed.code, 2);
+  assert.match(mixed.err[0], /cannot combine - with file paths/);
   assert.equal(called, false);
   assert.equal(runStdin(['--help'], failRead).code, 0);
   assert.equal(called, false);
@@ -1890,4 +1908,141 @@ test('check reads rendered HTML from stdin with - and rejects empty, mixed, repe
   assert.equal(errRun.code, 2);
   assert.equal(errRun.out.length, 0);
   assert.match(errRun.err[0], /cannot read stdin: EAGAIN/);
+
+  const script = fileURLToPath(new URL('../bin/check.mjs', import.meta.url));
+  const piped = spawnSync(process.execPath, [script, '-'], { input: '<p class="oops">x</p>', encoding: 'utf8' });
+  assert.equal(piped.status, 1);
+  assert.equal(piped.stdout, '-:1  .oops\n\n1 problem.\n');
+});
+
+test('details[data-fold] inside td[data-hide="stacked"] in a stacked table is reported', () => {
+  const html = `<div role="region" tabindex="0"><table role="table" data-stack><tbody><tr>
+<td data-hide="stacked"><details data-fold><summary>One</summary></details></td>
+<td><details data-fold><summary>Ok</summary></details></td>
+<td data-hide="stacked"><details><summary>Not a fold</summary></details></td>
+</tr></tbody></table></div>
+<table><tbody><tr><td data-hide="stacked"><details data-fold><summary>Plain table</summary></details></td></tr></tbody></table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:2  details[data-fold] is in td[data-hide="stacked"], so it never shows', ...P1],
+  });
+});
+
+test('unreachable panels or tabs in .tabs are reported on complete pages while preserving nav and wrapped rows', () => {
+  const makeRadios = (n) => Array.from({ length: n }, (_, i) => `<label><input type="radio" name="t">T${i + 1} <span>${i}</span></label>`).join('');
+  const makeSections = (n) => Array.from({ length: n }, (_, i) => `<section>P${i + 1}</section>`).join('');
+  const makeLinks = (n) => Array.from({ length: n }, (_, i) => `<a href="#${i}">L${i + 1}</a>`).join('');
+
+  const page = `<!doctype html><html><body>
+<div class="tabs"><div role="radiogroup">${makeRadios(13)}</div>${makeSections(13)}</div>
+<div class="tabs"><div role="radiogroup">${makeRadios(2)}</div>${makeSections(3)}</div>
+<div class="tabs"><div role="radiogroup">${makeRadios(3)}</div>${makeSections(2)}</div>
+<div class="tabs"><nav>${makeLinks(2)}</nav>${makeSections(2)}</div>
+<div class="tabs"><div>${makeRadios(2)}</div>${makeSections(2)}</div>
+<div class="tabs"><nav>${makeLinks(14)}</nav>${makeSections(1)}</div>
+<div class="tabs"><div><p>Lead</p><div><div role="radiogroup">${makeRadios(2)}<span>extra</span><div><input type="radio">not-label</div><label><span type="radio">not-input</span></label><label><input type>empty-type</label><label><input>no-type</label><label><input type="checkbox">box</label><label><span>plain</span></label></div></div></div>${makeSections(2)}</div>
+<div class="tabs"><div role="radiogroup">${makeRadios(12)}</div>${makeSections(12)}</div>
+<div class="tabs"><nav>${makeLinks(2)}</nav></div>
+<div class="tabs"><div><template><div role="radiogroup">${makeRadios(2)}</div></template></div>${makeSections(2)}</div>
+</body></html>`;
+  const fragment = `<div class="tabs"><div role="radiogroup">${makeRadios(13)}</div>${makeSections(13)}</div>`;
+
+  assert.deepEqual(checkDist({ 'a.html': page, 'frag.html': fragment }), {
+    code: 1,
+    lines: [
+      'a.html:2  section in .tabs has no matching tab, so it never shows',
+      'a.html:2  tab in .tabs has no visible panel',
+      'a.html:3  section in .tabs has no matching tab, so it never shows',
+      'a.html:4  tab in .tabs has no visible panel',
+      'a.html:5  section in .tabs has no matching tab, so it never shows',
+      'a.html:6  section in .tabs has no matching tab, so it never shows',
+      'a.html:11  section in .tabs has no matching tab, so it never shows',
+      ...P7,
+    ],
+  });
+});
+
+test('ol.steps requires role="list" outside nav and at most one aria-current="step" on complete pages', () => {
+  const page = `<!doctype html><html><body>
+<ol class="steps"><li>One</li></ol>
+<ol class="steps" role="menu"><li>One</li></ol>
+<ol class="steps" role="list"><li>One</li><li>Two</li></ol>
+<ol class="steps" role="list"><li aria-current="step">One</li><li aria-current="step">Two</li><span aria-current="step">Not li</span></ol>
+<nav><ol class="steps"><li>One</li></ol></nav>
+<ol><li>Plain list</li></ol>
+<ul class="steps"><li>Wrong tag</li></ul>
+</body></html>`;
+  const dynamic = `<ol class="steps" :role="r"><li>One</li></ol>
+<ol class="steps" v-bind="a"><li>One</li></ol>
+<ol class="steps" role="list"><li aria-current="step">Branch A</li><li aria-current="step">Branch B</li></ol>`;
+  assert.deepEqual(checkDist({ 'a.html': page, 'b.html': dynamic }), {
+    code: 1,
+    lines: [
+      'a.html:2  ol.steps has no role="list"',
+      'a.html:3  ol.steps has no role="list"',
+      'a.html:5  ol.steps has more than one aria-current="step"',
+      'a.html:8  .steps  is not used on <ul>',
+      ...P4,
+    ],
+  });
+});
+
+test('label in .float-label must directly follow its field', () => {
+  const html = `<div class="float-label"><label for="a">A</label><input id="a" placeholder=" "></div>
+<div class="float-label"><input id="b" placeholder=" "><span>x</span><label for="b">B</label></div>
+<div class="float-label"><input id="c" placeholder=" "><label for="c">C</label></div>
+<div class="float-label"><select id="d"><option>1</option></select><label for="d">D</label></div>
+<div class="float-label"><textarea id="e" placeholder=" "></textarea><label for="e">E</label></div>
+<div class="float-label"><input id="f"><label for="f">F</label></div>`;
+  const jsx = `<div className="float-label"><TextField id="g" /><label for="g">G</label></div>
+<div className="card   float-label"><label for="h">H</label><input id="h" placeholder=" " /></div>`;
+  assert.deepEqual(checkDist({ 'a.html': html, 'b.jsx': jsx }), {
+    code: 1,
+    lines: [
+      'a.html:1  label in .float-label must directly follow its input, select or textarea',
+      'a.html:2  label in .float-label must directly follow its input, select or textarea',
+      'b.jsx:2  label in .float-label must directly follow its input, select or textarea',
+      ...P3,
+    ],
+  });
+});
+
+test('nested .toggle in the same scope is reported while sibling and template toggles pass', () => {
+  const html = `<section class="toggle">
+<label class="toggle"><input type="checkbox"><span data-show="on">On</span></label>
+<template><label class="toggle"><input type="checkbox"><span data-show="on">Ok</span></label></template>
+</section>
+<section class="toggle"><label><input type="checkbox">A</label><span data-show="on">B</span></section>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: ['a.html:2  .toggle cannot be nested inside .toggle', ...P1],
+  });
+});
+
+test('dialog commands on a button must target a dialog on complete pages', () => {
+  const page = `<!doctype html><html><body>
+<button commandfor="box" command="show-modal">1</button>
+<button commandfor="box" command="CLOSE">2</button>
+<button commandfor="box" command="request-close">3</button>
+<button commandfor="dlg" command="show-modal">4</button>
+<button commandfor="pop" command="toggle-popover">5</button>
+<button commandfor="box" command="--refresh">6</button>
+<button commandfor="box" command="show-modal" :command="c">7</button>
+<button commandfor="box" command="show-modal" :commandfor="t">8</button>
+<button command="show-modal">9</button>
+<div commandfor="box" command="show-modal">10</div>
+<div id="box"></div>
+<dialog id="dlg"></dialog>
+<div id="pop" popover></div>
+</body></html>`;
+  const fragment = '<button commandfor="box" command="show-modal">1</button><div id="box"></div>';
+  assert.deepEqual(checkDist({ 'a.html': page, 'frag.html': fragment }), {
+    code: 1,
+    lines: [
+      'a.html:2  <button> uses command="show-modal" on #box, which is <div>, not <dialog>',
+      'a.html:3  <button> uses command="CLOSE" on #box, which is <div>, not <dialog>',
+      'a.html:4  <button> uses command="request-close" on #box, which is <div>, not <dialog>',
+      ...P3,
+    ],
+  });
 });

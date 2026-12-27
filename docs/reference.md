@@ -526,7 +526,8 @@ checked, so the first `section` shows. The server renders only the current list.
 The class `.toggle` shows parts by the state of a checkbox inside it. A part
 with `data-show="on"` shows while the box is checked. A part with
 `data-show="off"` shows while it is not checked. A part with
-`data-show="on-narrow"` hides below 769px until the box is checked.
+`data-show="on-narrow"` hides below 769px until the box is checked. Toggles do
+not nest.
 
 ```html
 <section class="toggle" aria-label="All invoices">

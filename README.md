@@ -271,17 +271,20 @@ The checker reports these problems:
   `choices` on a `div`. Page styles and `--css` can add elements.
 - A kit `data-*` value that is not in the vocabulary, or an attribute or value on an
   element that never uses it, for example `data-stack` on a `div`.
-- A broken markup rule. One example is `data-tooltip` without `aria-label`.
-  Another is a child of `menu[popover]` that is not an `li`. Others are a
-  skeleton region without `inert` and a `style` attribute that sets more than a
-  custom property.
-- A `popovertarget` or `commandfor` that names no `id`, or targets an `id` that
-  occurs twice in the same scope, on a complete static or rendered page. Such a
-  page is an HTML document with an `html` element and no server tag outside raw
-  text.
+- A broken markup rule. Examples include `data-tooltip` without `aria-label`,
+  a child of `menu[popover]` that is not an `li`, a skeleton region without
+  `inert`, a `style` attribute that sets more than a custom property, a nested
+  `.toggle`, a `.float-label` whose `label` does not directly follow its field,
+  and an `ol` with `.steps` outside `nav` that lacks `role="list"`.
+- On a complete static or rendered page: a `popovertarget` or `commandfor` that
+  names no `id` or targets a duplicate `id` in the same scope, a dialog
+  `command` on a `button` targeting an element that is not a `dialog`, an
+  unreachable `.tabs` panel or tab (including past the 12-tab limit), or more
+  than one `aria-current="step"` in `.steps`. Such a page is an HTML document
+  with an `html` element and no server tag outside raw text.
 - A stacked table that fails on a phone. Its parent has no `role="region"` or no
-  `tabindex`. A `data-hide="stacked"` cell holds a link or a control. The cell of
-  `details[data-fold]` has `data-label`.
+  `tabindex`. A `data-hide="stacked"` cell holds a link, a control, or
+  `details[data-fold]`. The cell of `details[data-fold]` has `data-label`.
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
 
