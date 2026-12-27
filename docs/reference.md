@@ -907,6 +907,48 @@ it is one stat card. A `meter` is a share bar. Give it a name with
   aria-labelledby="client-1">$14,200</meter>
 ```
 
+For a list of names and values inside a card, use page CSS on a plain `dl` with
+`div` groups instead of `.stats`:
+
+```html
+<style>
+[data-page-facts] {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  container-type: inline-size;
+}
+[data-page-facts] > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--color-border-subtle);
+}
+@container (inline-size > 18rem) {
+  [data-page-facts] > div {
+    grid-template-columns: minmax(0, min(12rem, 40%)) minmax(0, 1fr);
+  }
+}
+[data-page-facts] > div:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+[data-page-facts] dt {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+[data-page-facts] dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+</style>
+<dl data-page-facts>
+  <div><dt>Start</dt><dd>Saturday 26 December at 22:00</dd></div>
+  <div><dt>Time zone</dt><dd>Europe/London</dd></div>
+</dl>
+```
+
 ### Steps
 
 The class `.steps` goes on an `ol` with `role="list"`. It shows how far a process

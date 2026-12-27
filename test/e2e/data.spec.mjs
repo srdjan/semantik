@@ -4,9 +4,16 @@
 // test/fixtures/2x/data.html. Every evaluate is synchronous, because a promise
 // evaluate never settles in Firefox with JavaScript off.
 import { test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { renderedValue } from '../support/contrast.mjs';
 import { decodePng } from '../support/png.mjs';
-import { blockRemote, expect, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+import { blockRemote, expect, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
+
+const referenceDoc = readFileSync(new URL('../../docs/reference.md', import.meta.url), 'utf8');
+const recipeCss = (marker) =>
+  [...referenceDoc.matchAll(/<style>\n([\s\S]*?)<\/style>/g)]
+    .map((match) => match[1])
+    .find((css) => css.includes(`[${marker}]`)) ?? null;
 
 test.use(pageOptions);
 
@@ -419,6 +426,72 @@ test.describe('steps', () => {
       await page.emulateMedia({ forcedColors });
       await open(page, 1280);
       expect(await markers(page, 'Order HT-104733')).toEqual(['done', 'done']);
+    });
+  }
+});
+
+// Finding 9: opt-in key-value <dl> page CSS recipe in docs/reference.md.
+test.describe('facts list recipe', () => {
+  const cases = [
+    { label: '320px at 100%', width: 320, fontSize: '100%', dir: 'ltr', columns: 1 },
+    { label: '320px at 200%', width: 320, fontSize: '200%', dir: 'ltr', columns: 1 },
+    { label: '375px at 100%', width: 375, fontSize: '100%', dir: 'ltr', columns: 2 },
+    { label: '1280px at 100%', width: 1280, fontSize: '100%', dir: 'ltr', columns: 2 },
+    { label: '375px at 200%', width: 375, fontSize: '200%', dir: 'ltr', columns: 1 },
+    { label: '1280px at 200%', width: 1280, fontSize: '200%', dir: 'ltr', columns: 2 },
+    { label: '375px RTL', width: 375, fontSize: '100%', dir: 'rtl', columns: 2 },
+  ];
+
+  for (const { label, width: vw, fontSize, dir, columns } of cases) {
+    test(`[data-page-facts] lays out cleanly at ${label}`, async ({ page }) => {
+      const css = recipeCss('data-page-facts');
+      expect(css, 'docs/reference.md defines [data-page-facts] recipe').toBeTruthy();
+      await open(page, vw);
+      await injectStyle(page, `${css}\nhtml { font-size: ${fontSize}; }`);
+      await page.evaluate((direction) => {
+        document.documentElement.dir = direction;
+        document.body.innerHTML = `
+          <main style="padding: 16px">
+            <section class="card">
+              <dl data-page-facts>
+                <div><dt>Start</dt><dd>Saturday 26 December at 22:00</dd></div>
+                <div><dt>Translated-long-property-name</dt><dd>https://example.invalid/very-long-unbreakable-identifier-value</dd></div>
+              </dl>
+            </section>
+          </main>`;
+      }, dir);
+
+      const layout = await page.evaluate(() => {
+        const card = document.querySelector('.card');
+        const rows = [...document.querySelectorAll('[data-page-facts] > div')].map((row) => {
+          const dt = row.querySelector('dt').getBoundingClientRect();
+          const dd = row.querySelector('dd').getBoundingClientRect();
+          return {
+            dt: { left: dt.left, right: dt.right, top: dt.top, bottom: dt.bottom },
+            dd: { left: dd.left, right: dd.right, top: dd.top, bottom: dd.bottom },
+            dtColor: getComputedStyle(row.querySelector('dt')).color,
+            ddColor: getComputedStyle(row.querySelector('dd')).color,
+          };
+        });
+        return {
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          cardOverflow: card.scrollWidth - card.clientWidth,
+          rows,
+        };
+      });
+
+      expect(layout.pageOverflow).toBeLessThanOrEqual(0);
+      expect(layout.cardOverflow).toBeLessThanOrEqual(0);
+      for (const row of layout.rows) {
+        expect(renderedValue('color', row.dtColor)).toBe('rgb(95, 109, 129)');
+        expect(renderedValue('color', row.dtColor)).not.toBe(renderedValue('color', row.ddColor));
+        if (columns === 2) {
+          if (dir === 'ltr') expect(row.dt.right).toBeLessThan(row.dd.left);
+          else expect(row.dd.right).toBeLessThan(row.dt.left);
+        } else {
+          expect(row.dt.bottom).toBeLessThanOrEqual(row.dd.top + 1);
+        }
+      }
     });
   }
 });
