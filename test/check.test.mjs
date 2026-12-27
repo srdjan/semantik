@@ -905,6 +905,19 @@ ${start}<link itemprop="url" href="/details"><summary>Options</summary>${end}
   ]);
 });
 
+test('only the first legend keeps a button active in a disabled fieldset in a stacked header', () => {
+  const start = '<table data-stack role="table"><thead><tr><th><fieldset disabled>';
+  const end = '</fieldset></th></tr></thead></table>';
+  const html = `<div role="region" tabindex="0">
+${start}<legend><button>Sort</button></legend>${end}
+${start}<legend>Options</legend><legend><button>Sort</button></legend>${end}
+</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }).lines, [
+    'a.html:2  thead hides a control when the table stacks',
+    ...P1,
+  ]);
+});
+
 test('responsive table fold cells hide controls outside the fold in wide tables', () => {
   const html = `<div role="region" tabindex="0"><table data-stack role="table"><tbody><tr>
 <td><span><button>Pay</button></span><details data-fold><summary>More</summary></details></td>

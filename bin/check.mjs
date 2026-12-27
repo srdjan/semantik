@@ -426,17 +426,16 @@ const fixedAttr = (element, name) => {
 };
 const isFold = (element) => element.tag === 'details' && fixedAttr(element, 'data-fold');
 
-function stacks(table) {
-  if (table.tag !== 'table' || table.unseenWrapper || !fixedAttr(table, 'data-stack')) return false;
-  const region = table.parent;
-  return HTML_NAME.test(region.tag ?? '') && !TRANSPARENT.has(region.tag)
-    && fixedAttr(region, 'role')?.value === 'region' && fixedAttr(region, 'tabindex');
-}
+const hasKnownWrapper = (table) => table.tag === 'table' && !table.unseenWrapper
+  && HTML_NAME.test(table.parent.tag ?? '') && !TRANSPARENT.has(table.parent.tag);
+const stacks = (table) => hasKnownWrapper(table) && fixedAttr(table, 'data-stack')
+  && fixedAttr(table.parent, 'role')?.value === 'region' && fixedAttr(table.parent, 'tabindex');
 
 const hasOrBinds = (element, name) => attrOf(element, name) || isBound(element, name);
 const firstChildOfType = (parent, tag) => parent.children.find((child) => child.tag === tag);
 
 function hasTableAction(container) {
+  let hiddenCell;
   return someBelow(container, (control) => {
     const { tag, parent } = control;
     const link = tag === 'a' && fixedAttr(control, 'href');
@@ -446,11 +445,15 @@ function hasTableAction(container) {
 
     for (let el = control; el.tag && el.scope === control.scope; el = el.parent) {
       if (!showsAttributes(el) || hasOrBinds(el, 'hidden') || hasOrBinds(el, 'inert')) return false;
-      if (hidesStackedControl(el)) return false;
+      if (el === hiddenCell) return false;
+      if (hidesStackedControl(el)) {
+        hiddenCell = el;
+        return false;
+      }
       if (el.parent === container && el.tag === 'details' && hasOrBinds(el, 'data-fold')) return false;
       // A disabled fieldset leaves the fields in its first legend enabled.
       if (field && el.parent.tag === 'fieldset' && hasOrBinds(el.parent, 'disabled')
-        && firstChildOfType(el.parent, 'legend') !== el) return false;
+        && (el.tag !== 'legend' || firstChildOfType(el.parent, 'legend') !== el)) return false;
     }
     return true;
   });
@@ -490,8 +493,9 @@ function checkTabs(element, report) {
   const dynamic = (el, name) => isBound(el, name) || attrOf(el, name)?.dynamic
     || attrOf(el, `[${name}]`) || attrOf(el, `[attr.${name}]`);
   const panels = element.children.filter((c) => c.tag === 'section');
+  const limit = Math.min(panels.length, 12);
   // With no selection, the first panel shows.
-  const possible = new Set([0]);
+  const reachable = new Set([0]);
   const extra = new Set();
   for (const row of subtree(first)) {
     const bound = dynamic(row, 'role');
@@ -504,10 +508,10 @@ function checkTabs(element, report) {
         if (input.tag !== 'input') continue;
         const unknownType = dynamic(input, 'type');
         if (!unknownType && attrOf(input, 'type')?.value?.toLowerCase() !== 'radio') continue;
-        possible.add(index);
+        if (index < limit) reachable.add(index);
         if (bound || unknownType) continue;
         radios.push(input);
-        if (index >= 12 || !panels[index]) extra.add(label);
+        if (index >= limit) extra.add(label);
       }
     }
     if (radios.length < 2) continue;
@@ -523,7 +527,7 @@ function checkTabs(element, report) {
     }
   }
   for (const [index, panel] of panels.entries()) {
-    if (index >= 12 || !possible.has(index)) {
+    if (!reachable.has(index)) {
       report(panel.line, 'section in .tabs has no matching tab, so it never shows');
     }
   }
@@ -549,11 +553,10 @@ function markupRules(element, report, scopeData, complete) {
     report(element.line, 'table[data-stack] has no role="table"');
   }
   // The kit stacks a table only as a child of [role="region"][tabindex].
-  if (tag === 'table' && attrOf(element, 'data-stack') && !element.unseenWrapper
-    && HTML_NAME.test(parent.tag ?? '') && !TRANSPARENT.has(parent.tag) && showsAttributes(parent)) {
+  if (hasKnownWrapper(element) && attrOf(element, 'data-stack') && showsAttributes(parent)) {
     const parentRole = attrOf(parent, 'role');
     const region = isBound(parent, 'role') || parentRole?.dynamic || parentRole?.value === 'region';
-    if (!region || !(attrOf(parent, 'tabindex') || isBound(parent, 'tabindex'))) {
+    if (!region || !hasOrBinds(parent, 'tabindex')) {
       report(element.line, 'table[data-stack] is not directly inside role="region" with tabindex, so it never stacks');
     }
   }
@@ -577,7 +580,7 @@ function markupRules(element, report, scopeData, complete) {
       report(element.line, 'details[data-fold] is in td[data-hide="stacked"], so it never shows');
     }
   }
-  if (attrOf(element, 'aria-busy')?.value === 'true' && !attrOf(element, 'inert') && !isBound(element, 'inert')
+  if (attrOf(element, 'aria-busy')?.value === 'true' && !hasOrBinds(element, 'inert')
     && showsAttributes(element)
     && (attrOf(element, 'data-skeleton') || someBelow(element, (inner) => attrOf(inner, 'data-skeleton')))) {
     report(element.line, 'aria-busy="true" region has data-skeleton but no inert');
