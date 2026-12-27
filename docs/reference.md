@@ -487,9 +487,14 @@ Values: `data-show="open"` and `data-show="closed"`.
 
 ### Tabs
 
-The class `.tabs` holds a radio row and one panel for each radio. Panel n shows
-while radio n is checked. An element with the class `tabs` takes up to 12 tabs.
-The radios keep their arrow-key behaviour. A panel can also be a `.toggle`.
+Put the `role="radiogroup"` row first in `.tabs` or inside its first child.
+Give all radios in the row the same nonempty `name` so the arrow keys work.
+Put each radio directly inside a `label` that is a direct child of the row.
+
+The position of the checked radio's `label` selects the matching `section`
+in `.tabs`. Every direct `label` counts, even one without a radio.
+If no radio is checked, the first panel shows. Use up to 12 tabs.
+A panel can also be a `.toggle`.
 
 ```html
 <div class="tabs">

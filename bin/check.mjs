@@ -391,14 +391,11 @@ function someBelow(element, matches) {
   return element.children.some((child) =>
     child.scope === element.scope && (matches(child) || someBelow(child, matches)));
 }
-function findBelow(element, matches) {
+function* subtree(element) {
+  yield element;
   for (const child of element.children) {
-    if (child.scope !== element.scope) continue;
-    if (matches(child)) return child;
-    const hit = findBelow(child, matches);
-    if (hit) return hit;
+    if (child.scope === element.scope) yield* subtree(child);
   }
-  return undefined;
 }
 function ancestorMatching(element, matches) {
   for (let up = element.parent; up?.tag && up.scope === element.scope; up = up.parent) if (matches(up)) return up;
@@ -485,6 +482,52 @@ function checkClass(name, tag, kit, page) {
   }
   if (bundled.classes.has(name) && HTML_NAME.test(tag) && tag !== 'component'
     && !hosts.some((types) => types.has('*') || types.has(tag))) return `.${name}  is not used on <${tag}>`;
+}
+
+function checkTabs(element, report) {
+  const first = element.children[0];
+  if (!first) return;
+  const dynamic = (el, name) => isBound(el, name) || attrOf(el, name)?.dynamic
+    || attrOf(el, `[${name}]`) || attrOf(el, `[attr.${name}]`);
+  const panels = element.children.filter((c) => c.tag === 'section');
+  // With no selection, the first panel shows.
+  const possible = new Set([0]);
+  const extra = new Set();
+  for (const row of subtree(first)) {
+    const bound = dynamic(row, 'role');
+    if (!bound && attrOf(row, 'role')?.value !== 'radiogroup') continue;
+    const radios = [];
+    // CSS counts every direct label, even a label without a radio.
+    const labels = row.children.filter((c) => c.tag === 'label' && c.scope === row.scope);
+    for (const [index, label] of labels.entries()) {
+      for (const input of label.children) {
+        if (input.tag !== 'input') continue;
+        const unknownType = dynamic(input, 'type');
+        if (!unknownType && attrOf(input, 'type')?.value?.toLowerCase() !== 'radio') continue;
+        possible.add(index);
+        if (bound || unknownType) continue;
+        radios.push(input);
+        if (index >= 12 || !panels[index]) extra.add(label);
+      }
+    }
+    if (radios.length < 2) continue;
+    let shared;
+    for (const input of radios) {
+      if (dynamic(input, 'name')) continue;
+      const name = attrOf(input, 'name')?.value;
+      shared ??= name;
+      if (!name || name !== shared) {
+        report(input.line, 'radios in .tabs must share a nonempty name');
+        break;
+      }
+    }
+  }
+  for (const [index, panel] of panels.entries()) {
+    if (index >= 12 || !possible.has(index)) {
+      report(panel.line, 'section in .tabs has no matching tab, so it never shows');
+    }
+  }
+  for (const label of extra) report(label.line, 'tab in .tabs has no visible panel');
 }
 
 // What the markup rules say about one element.
@@ -584,22 +627,7 @@ function markupRules(element, report, scopeData, complete) {
   if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search')) {
     report(element.line, 'data-show="focus" is not inside search');
   }
-  if (complete && hasClass(element, 'tabs')) {
-    const first = element.children[0];
-    const isRadioRow = (el) => attrOf(el, 'role')?.value === 'radiogroup';
-    const radioRow = first ? (isRadioRow(first) ? first : findBelow(first, isRadioRow)) : undefined;
-    const radioLabels = radioRow
-      ? radioRow.children.filter((c) => c.tag === 'label' && c.children.some((i) => i.tag === 'input' && attrOf(i, 'type')?.value?.toLowerCase() === 'radio'))
-      : [];
-    const panels = element.children.filter((c) => c.tag === 'section');
-    const maxShown = Math.min(Math.max(1, radioLabels.length), 12);
-    for (const panel of panels.slice(maxShown)) {
-      report(panel.line, 'section in .tabs has no matching tab, so it never shows');
-    }
-    for (const label of radioLabels.slice(Math.min(panels.length, 12))) {
-      report(label.line, 'tab in .tabs has no visible panel');
-    }
-  }
+  if (complete && hasClass(element, 'tabs')) checkTabs(element, report);
   if (tag === 'ol' && hasClass(element, 'steps')) {
     if (!ancestor(element, 'nav') && !isBound(element, 'role')
       && (role ? !role.dynamic && role.value !== 'list' : showsAttributes(element))) {

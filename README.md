@@ -279,8 +279,9 @@ The checker reports these problems:
 - On a complete static or rendered page: a `popovertarget` or `commandfor` that
   names no `id` or targets a duplicate `id` in the same scope, a dialog
   `command` on a `button` targeting an element that is not a `dialog`, an
-  unreachable `.tabs` panel or tab (including past the 12-tab limit), or more
-  than one `aria-current="step"` in `.steps`. Such a page is an HTML document
+  unreachable `.tabs` panel or tab (including past the 12-tab limit), a row of
+  tab radios without a shared nonempty `name`, or more than one
+  `aria-current="step"` in `.steps`. Such a page is an HTML document
   with an `html` element and no server tag outside raw text.
 - A stacked table that hides a control or cannot stack. Its parent has no
   `role="region"` or no `tabindex`. A `data-hide="stacked"` cell holds a link, a control, or

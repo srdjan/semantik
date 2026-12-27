@@ -2056,6 +2056,63 @@ test('unreachable panels or tabs in .tabs are reported on complete pages while p
   });
 });
 
+test('.tabs panel positions count every direct label and keep the first panel as fallback', () => {
+  const page = `<html><body>
+<div class="tabs"><header><div role="radiogroup">
+<label><input type="radio" name="t">One</label>
+<label>Plain</label>
+<label><input type="radio" name="t">Three</label>
+</div></header><section>One</section>
+<section>Two</section></div>
+<div class="tabs"><div role="radiogroup"><label>Plain</label><span>Extra</span>
+<label><input type="radio">Two</label><label>Trailing</label>
+</div><section>Fallback</section><section>Two</section></div>
+<div class="tabs"><div role="radiogroup"><label><input type="radio">One</label>
+<label><input :type="kind">Two</label></div><section>One</section><section>Two</section></div>
+<div class="tabs"><div :role="group"><label><input type="radio" name="x">One</label>
+<label><input type="radio" name="x">Two</label></div><section>One</section><section>Two</section></div>
+<div class="tabs"><nav><a :role="kind" href="/">A</a></nav><section>One</section><section>Two</section></div>
+<div class="tabs"><div :role="group"><label><input type="radio">One</label></div><section>One</section><section>Two</section></div>
+<div class="tabs"><div [role]="group"><label>A</label><label><input type="radio">B</label></div><section>A</section><section>B</section></div>
+<div class="tabs"><div [attr.role]="group"><label>A</label><label><input type="radio">B</label></div><section>A</section><section>B</section></div>
+<div class="tabs"><div role="radiogroup"><label>A</label><label><input [type]="t">B</label><label><input [attr.type]="t">C</label></div><section>A</section><section>B</section><section>C</section></div>
+<div class="tabs"></div>
+<div class="tabs"><template role="radiogroup"><label><input type="radio" name="t">A</label><label><input type="radio" name="t">B</label></template><section>A</section><section>B</section></div>
+</body></html>`;
+  assert.deepEqual(checkHtml(page), [
+    { line: 5, message: 'tab in .tabs has no visible panel' },
+    { line: 7, message: 'section in .tabs has no matching tab, so it never shows' },
+    { line: 15, message: 'section in .tabs has no matching tab, so it never shows' },
+    { line: 16, message: 'section in .tabs has no matching tab, so it never shows' },
+    { line: 21, message: 'section in .tabs has no matching tab, so it never shows' },
+  ]);
+});
+
+test('.tabs radios in a row must share an exact nonempty name when known', () => {
+  const row = (a, b) => `<div class="tabs"><div role="radiogroup"><label><input type="radio" ${a}>One</label><label><input type="radio" ${b}>Two</label></div><section>One</section><section>Two</section></div>`;
+  const page = `<html><body>
+${row('', '')}
+${row('name', 'name="b"')}
+${row('name="c"', 'name=""')}
+${row('name="d"', 'name="D"')}
+${row('name="e"', 'name="e "')}
+${row('name=" "', 'name=" "')}
+${row('name="f"', 'name="&#102;"')}
+${row('name="g"', ':name="group"')}
+${row('name="h"', '[name]="group"')}
+${row('name="i"', '[attr.name]="group"')}
+</body></html>`;
+  const message = 'radios in .tabs must share a nonempty name';
+  assert.deepEqual(checkHtml(page), [
+    { line: 2, message },
+    { line: 3, message },
+    { line: 4, message },
+    { line: 5, message },
+    { line: 6, message },
+  ]);
+  assert.deepEqual(checkHtml(row('', '')), []);
+});
+
 test('ol.steps requires role="list" outside nav and at most one aria-current="step" on complete pages', () => {
   const page = `<!doctype html><html><body>
 <ol class="steps"><li>One</li></ol>
