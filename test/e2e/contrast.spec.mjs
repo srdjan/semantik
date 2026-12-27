@@ -161,7 +161,7 @@ for (const [theme, href] of Object.entries(themes)) {
           ];
         });
         const below = pairs
-          .map(([name, foreground, surface]) => ({ name, ratio: round2(contrastRatio(foreground, surface)) }))
+          .map(([name, foreground, surface]) => ({ name, ratio: contrastRatio(foreground, surface) }))
           .filter(({ ratio }) => ratio < 3);
         expect(below).toEqual([]);
       });
