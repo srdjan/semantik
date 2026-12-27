@@ -510,9 +510,9 @@ function formOwner(element, scopeData, complete) {
     if (!complete || element.scope) return { kind: 'unknown' };
     const target = scopeData.byId.get(formAttr.value);
     if (target) {
-      if (attrOf(target, 'id').unresolvedReference) return { kind: 'unknown' };
+      if (attrOf(target, 'id').unresolvedReference || dynamic(target, 'id')) return { kind: 'unknown' };
       if (target.tag === 'form') return { kind: 'form', form: target };
-      return HTML_NAME.test(target.tag) ? { kind: 'none' } : { kind: 'unknown' };
+      return scopeData.hasUnresolvedFormId || !HTML_NAME.test(target.tag) ? { kind: 'unknown' } : { kind: 'none' };
     }
     return scopeData.hasUnresolvedFormId ? { kind: 'unknown' } : { kind: 'none' };
   }
@@ -648,7 +648,9 @@ function markupRules(element, report, scopeData, complete) {
     }
     if (name === 'popovertarget' && !extras) {
       const targetEl = byId.get(id.value);
-      if (targetEl && HTML_NAME.test(targetEl.tag) && showsAttributes(targetEl) && !mayHave(targetEl, 'popover')) {
+      if (targetEl && !id.unresolvedReference && !attrOf(targetEl, 'id').unresolvedReference
+        && !dynamic(targetEl, 'id') && HTML_NAME.test(targetEl.tag)
+        && showsAttributes(targetEl) && !mayHave(targetEl, 'popover')) {
         report(element.line, `<${tag}> targets #${id.value} in popovertarget, which has no popover attribute`);
       }
     }

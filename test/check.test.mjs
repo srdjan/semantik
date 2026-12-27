@@ -2526,8 +2526,16 @@ test('complete pages report popovertarget pointing at a unique HTML element with
 <button type="button" popovertarget="spread-pop">1</button>
 <div id="spread-pop" v-bind="attrs"></div>
 </body></html>`;
+  const unresolvedTargets = `<!doctype html><html><body>
+<button type="button" popovertarget="a&colon;b">1</button>
+<button type="button" popovertarget="c&amp;colon;d">2</button>
+<button type="button" popovertarget="dyn-box">3</button>
+<div id="a&amp;colon;b"></div>
+<div id="c&colon;d"></div>
+<div id="dyn-box" [id]="other"></div>
+</body></html>`;
   const fragment = '<button type="button" popovertarget="box">Open</button><div id="box"></div>';
-  assert.deepEqual(checkDist({ 'a.html': page, 'spread.html': spread, 'frag.html': fragment }), {
+  assert.deepEqual(checkDist({ 'a.html': page, 'spread.html': spread, 'unresolved.html': unresolvedTargets, 'frag.html': fragment }), {
     code: 1,
     lines: [
       'a.html:2  <button> targets #box in popovertarget, which has no popover attribute',
@@ -2575,8 +2583,10 @@ test('form-owned invoker buttons require type="button"', () => {
   const unresolved = `<!doctype html><html><body>
 <form id="a:b"><button form="a&colon;b" popovertarget="m">1</button></form>
 <form id="x&colon;y"></form>
-<button form="other" popovertarget="m">2</button>
-<button form="x&amp;colon;y" popovertarget="m">3</button>
+<form id="f" [id]="dyn"></form>
+<button form="f" popovertarget="m">2</button>
+<button form="other" popovertarget="m">3</button>
+<button form="x&amp;colon;y" popovertarget="m">4</button>
 <div id="m" popover></div>
 </body></html>`;
   const spread = `<form><button v-bind="attrs" popovertarget="m">1</button></form>`;
@@ -2649,6 +2659,14 @@ ${row('form="a:b"', 'form="a&amp;colon;b"')}
 <my-form id="custom"></my-form>
 <form id="wrap">${row('', 'form="custom"')}</form>
 </body></html>`;
+  const unresolvedNonFormShadow = `<!doctype html><html><body>
+<form id="a&colon;b">${row('', 'form="a:b"')}</form>
+<div id="a:b"></div>
+</body></html>`;
+  const plainNonFormTarget = `<!doctype html><html><body>
+<form id="wrap">${row('', 'form="plain"')}</form>
+<div id="plain"></div>
+</body></html>`;
   const msg = 'radios in .tabs must belong to the same form';
   assert.deepEqual(checkDist({
     'a.html': page,
@@ -2659,6 +2677,8 @@ ${row('form="a:b"', 'form="a&amp;colon;b"')}
     'un.html': unresolvedNonForm,
     'ut.html': unresolvedTargetMatch,
     'cf.html': customFormTarget,
+    'us.html': unresolvedNonFormShadow,
+    'pn.html': plainNonFormTarget,
   }), {
     code: 1,
     lines: [
@@ -2666,11 +2686,12 @@ ${row('form="a:b"', 'form="a&amp;colon;b"')}
       `a.html:5  ${msg}`,
       `a.html:6  ${msg}`,
       `a.html:7  ${msg}`,
+      `pn.html:2  ${msg}`,
       `r.html:4  ${msg}`,
       `uf.html:4  ${msg}`,
       `un.html:3  ${msg}`,
       '',
-      '7 problems.',
+      '8 problems.',
     ],
   });
   assert.deepEqual(checkHtml(refs), [{ line: 4, message: msg }]);
