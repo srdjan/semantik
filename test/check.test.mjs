@@ -2465,3 +2465,213 @@ test('nested descendants, combinators, pseudo-functions and popped blocks do not
     );
   }
 });
+
+test('angular and attribute bindings silence popovertarget, commandfor and command checks', () => {
+  const page = `<!doctype html><html><body>
+<button type="button" popovertarget="missing" [attr.popovertarget]="target">1</button>
+<button type="button" popovertarget="missing" [popovertarget]="target">2</button>
+<button type="button" commandfor="missing" [attr.commandfor]="target" command="show-modal">3</button>
+<button type="button" commandfor="box" command="show-modal" [attr.command]="cmd">4</button>
+<button type="button" popovertarget="note" [attr.popovertarget]="target">5</button>
+<button type="button" popovertarget="box" [popovertarget]="target">6</button>
+<div id="box"></div>
+<div id="note" popover="manual" role="status"></div>
+</body></html>`;
+  assert.deepEqual(checkDist({ 'a.html': page }), { code: 0, lines: NONE });
+});
+
+test('empty popovertarget and commandfor attributes are reported on invoker elements', () => {
+  const html = `<button type="button" popovertarget>1</button>
+<button type="button" popovertarget="   ">2</button>
+<button type="button" commandfor="">3</button>
+<input type="button" popovertarget="" value="4">
+<button type="button" :popovertarget="">5</button>
+<button type="button" popovertarget="" [attr.popovertarget]="t">6</button>
+<div popovertarget>7</div>
+<input type="button" commandfor="" value="8">
+<button type="button" popovertarget="{{ id }}">9</button>
+<button type="button" commandfor>10</button>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  <button> has an empty popovertarget attribute',
+      'a.html:2  <button> has an empty popovertarget attribute',
+      'a.html:3  <button> has an empty commandfor attribute',
+      'a.html:4  <input> has an empty popovertarget attribute',
+      'a.html:10  <button> has an empty commandfor attribute',
+      '',
+      '5 problems.',
+    ],
+  });
+});
+
+test('complete pages report popovertarget pointing at a unique HTML element without popover', () => {
+  const page = `<!doctype html><html><body>
+<button type="button" popovertarget="box">1</button>
+<input type="button" popovertarget="box" value="2">
+<button type="button" popovertarget="ok">3</button>
+<button type="button" popovertarget="vue-pop">4</button>
+<button type="button" popovertarget="ng-pop">5</button>
+<button type="button" popovertarget="dup">6</button>
+<button type="button" popovertarget="custom">7</button>
+<div id="box"></div>
+<div id="ok" popover></div>
+<div id="vue-pop" :popover="m"></div>
+<div id="ng-pop" [attr.popover]="m"></div>
+<div id="dup"></div>
+<div id="dup"></div>
+<my-panel id="custom"></my-panel>
+</body></html>`;
+  const spread = `<!doctype html><html><body>
+<button type="button" popovertarget="spread-pop">1</button>
+<div id="spread-pop" v-bind="attrs"></div>
+</body></html>`;
+  const fragment = '<button type="button" popovertarget="box">Open</button><div id="box"></div>';
+  assert.deepEqual(checkDist({ 'a.html': page, 'spread.html': spread, 'frag.html': fragment }), {
+    code: 1,
+    lines: [
+      'a.html:2  <button> targets #box in popovertarget, which has no popover attribute',
+      'a.html:3  <input> targets #box in popovertarget, which has no popover attribute',
+      'a.html:14  duplicate id "dup" (first on line 13)',
+      ...P3,
+    ],
+  });
+});
+
+test('form-owned invoker buttons require type="button"', () => {
+  const page = `<!doctype html><html><body>
+<form id="f">
+  <button popovertarget="m">1</button>
+  <button commandfor="d" command="show-modal">2</button>
+  <button type="submit" popovertarget="m">3</button>
+  <button type="reset" commandfor="d" command="close">4</button>
+  <button type="invalid" popovertarget="m">5</button>
+  <button type="button" popovertarget="m">6</button>
+  <button type="BUTTON" commandfor="d" command="show-modal">7</button>
+  <button form="missing" popovertarget="m">8</button>
+  <button form="" popovertarget="m">9</button>
+  <button form popovertarget="m">10</button>
+  <button form="plain" popovertarget="m">11</button>
+  <button form="custom" popovertarget="m">12</button>
+  <button :type="t" popovertarget="m">13</button>
+  <button [attr.type]="t" popovertarget="m">14</button>
+  <button [form]="x" popovertarget="m">15</button>
+  <input type="button" popovertarget="m" value="16">
+  <input type="submit" popovertarget="m" value="17">
+  <button popovertarget="">18</button>
+  <button popovertarget="   ">19</button>
+  <button type popovertarget="m">20</button>
+  <button :popovertarget="x">21</button>
+  <button type="submit" popovertarget="m" form="f">22</button>
+  <template><button popovertarget="m">23</button></template>
+</form>
+<button popovertarget="m">24</button>
+<button form="f" popovertarget="m">25</button>
+<div id="plain"></div>
+<my-form id="custom"></my-form>
+<div id="m" popover></div>
+<dialog id="d"></dialog>
+</body></html>`;
+  const unresolved = `<!doctype html><html><body>
+<form id="a:b"><button form="a&colon;b" popovertarget="m">1</button></form>
+<form id="x&colon;y"></form>
+<button form="other" popovertarget="m">2</button>
+<button form="x&amp;colon;y" popovertarget="m">3</button>
+<div id="m" popover></div>
+</body></html>`;
+  const spread = `<form><button v-bind="attrs" popovertarget="m">1</button></form>`;
+  const server = `<form><button popovertarget="m" <%= attrs %>>1</button><button popovertarget="m">2</button></form>`;
+  const fragment = `<button form="f" popovertarget="m">1</button><form id="f"></form>`;
+  const msg = '<button> invokes a control inside a form: add type="button"';
+  assert.deepEqual(checkDist({ 'a.html': page, 'u.html': unresolved, 'sp.html': spread, 's.html': server, 'frag.html': fragment }), {
+    code: 1,
+    lines: [
+      `a.html:3  ${msg}`,
+      `a.html:4  ${msg}`,
+      `a.html:5  ${msg}`,
+      `a.html:6  ${msg}`,
+      `a.html:7  ${msg}`,
+      'a.html:20  <button> has an empty popovertarget attribute',
+      'a.html:21  <button> has an empty popovertarget attribute',
+      `a.html:22  ${msg}`,
+      `a.html:24  ${msg}`,
+      `a.html:28  ${msg}`,
+      `s.html:1  ${msg}`,
+      '',
+      '11 problems.',
+    ],
+  });
+});
+
+test('radios in .tabs must share a form owner on complete pages', () => {
+  const row = (a, b) => `<div class="tabs"><div role="radiogroup"><label><input type="radio" name="t" ${a}>One</label><label><input type="radio" name="t" ${b}>Two</label></div><section>One</section><section>Two</section></div>`;
+  const page = `<!doctype html><html><body>
+<form id="a"></form>
+<form id="b"></form>
+${row('form="a"', 'form="b"')}
+${row('form="a"', '')}
+<form id="wrap">${row('', 'form=""')}</form>
+<form id="wrap2">${row('', 'form="b"')}</form>
+<form id="same">${row('', '')}</form>
+${row('form="a"', 'form="a"')}
+${row('', '')}
+${row('form="a"', ':form="f"')}
+${row(':form="f"', 'form="a"')}
+<template>${row('form="a"', 'form="b"')}</template>
+</body></html>`;
+  const spread = `<!doctype html><html><body>
+<form id="a"></form>
+${row('form="a"', 'v-bind="attrs"')}
+</body></html>`;
+  const refs = `<!doctype html><html><body>
+<form id="a:b"></form>
+${row('form="a:b"', 'form="a&colon;b"')}
+${row('form="a:b"', 'form="a&amp;colon;b"')}
+</body></html>`;
+  const unresolvedForm = `<!doctype html><html><body>
+<form id="x&colon;y"></form>
+<form id="wrap">${row('', 'form="other"')}</form>
+<form id="wrap2">${row('', 'form=""')}</form>
+</body></html>`;
+  const dynamicFormId = `<!doctype html><html><body>
+<form [id]="dyn"></form>
+<form id="wrap">${row('', 'form="other"')}</form>
+</body></html>`;
+  const unresolvedNonForm = `<!doctype html><html><body>
+<div id="x&colon;y"></div>
+<form id="wrap">${row('', 'form="other"')}</form>
+</body></html>`;
+  const unresolvedTargetMatch = `<!doctype html><html><body>
+<form id="a&colon;b"></form>
+<form id="wrap">${row('', 'form="a&amp;colon;b"')}</form>
+</body></html>`;
+  const customFormTarget = `<!doctype html><html><body>
+<my-form id="custom"></my-form>
+<form id="wrap">${row('', 'form="custom"')}</form>
+</body></html>`;
+  const msg = 'radios in .tabs must belong to the same form';
+  assert.deepEqual(checkDist({
+    'a.html': page,
+    'sp.html': spread,
+    'r.html': refs,
+    'uf.html': unresolvedForm,
+    'df.html': dynamicFormId,
+    'un.html': unresolvedNonForm,
+    'ut.html': unresolvedTargetMatch,
+    'cf.html': customFormTarget,
+  }), {
+    code: 1,
+    lines: [
+      `a.html:4  ${msg}`,
+      `a.html:5  ${msg}`,
+      `a.html:6  ${msg}`,
+      `a.html:7  ${msg}`,
+      `r.html:4  ${msg}`,
+      `uf.html:4  ${msg}`,
+      `un.html:3  ${msg}`,
+      '',
+      '7 problems.',
+    ],
+  });
+  assert.deepEqual(checkHtml(refs), [{ line: 4, message: msg }]);
+});

@@ -307,14 +307,20 @@ function parse(text, extension, rendered) {
 }
 
 function decodeAttribute(value) {
-  return value.replace(/\r\n?/g, '\n').replace(REFERENCE, (reference, number, name) => {
-    if (name) return NAMED_REFERENCES.get(name) ?? reference;
+  let unresolvedReference = false;
+  const decoded = value.replace(/\r\n?/g, '\n').replace(REFERENCE, (reference, number, name) => {
+    if (name) {
+      if (NAMED_REFERENCES.has(name)) return NAMED_REFERENCES.get(name);
+      unresolvedReference = true;
+      return reference;
+    }
     // The leading zero makes x41 and X41 hexadecimal. Decimal digits stay decimal.
     const code = Number('0' + number);
     if (!code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return '\ufffd';
     if (code <= 0x9f) return WINDOWS_1252.decode(Uint8Array.of(code));
     return String.fromCodePoint(code);
   });
+  return { value: decoded, unresolvedReference };
 }
 
 // Attributes in double, single or no quotes, or a {braced} expression (JSX
@@ -336,7 +342,9 @@ function readAttributes(text, tags, lineAt, server) {
       values.lastIndex = tokens.lastIndex;
       const [, double, single, bare] = values.exec(text);
       tokens.lastIndex = values.lastIndex;
-      attr.value = decodeAttribute(double ?? single ?? bare);
+      const decoded = decodeAttribute(double ?? single ?? bare);
+      attr.value = decoded.value;
+      if (decoded.unresolvedReference) attr.unresolvedReference = true;
     }
     tags.lastIndex = tokens.lastIndex;
     return { attrs, serverAttrs: false, selfClosing: text[token.index - 1] === '/' };
@@ -376,7 +384,11 @@ function readAttributes(text, tags, lineAt, server) {
     if (server.value.test(value)) {
       attr.dynamic = true;
       attr.value = value;
-    } else attr.value = decodeAttribute(value);
+    } else {
+      const decoded = decodeAttribute(value);
+      attr.value = decoded.value;
+      if (decoded.unresolvedReference) attr.unresolvedReference = true;
+    }
   }
   tags.lastIndex = tokens.lastIndex;
   return { attrs, serverAttrs, selfClosing: text[token.index - 1] === '/' };
@@ -489,7 +501,27 @@ function checkClass(name, tag, kit, page) {
     && !hosts.some((types) => types.has('*') || types.has(tag))) return `.${name}  is not used on <${tag}>`;
 }
 
-function checkTabs(element, report) {
+function formOwner(element, scopeData, complete) {
+  if (!showsAttributes(element) || dynamic(element, 'form')) return { kind: 'unknown' };
+  const formAttr = attrOf(element, 'form');
+  if (formAttr) {
+    if (formAttr.unresolvedReference) return { kind: 'unknown' };
+    if (!formAttr.value) return { kind: 'none' };
+    if (!complete || element.scope) return { kind: 'unknown' };
+    const target = scopeData.byId.get(formAttr.value);
+    if (target) {
+      if (attrOf(target, 'id').unresolvedReference) return { kind: 'unknown' };
+      if (target.tag === 'form') return { kind: 'form', form: target };
+      return HTML_NAME.test(target.tag) ? { kind: 'none' } : { kind: 'unknown' };
+    }
+    return scopeData.hasUnresolvedFormId ? { kind: 'unknown' } : { kind: 'none' };
+  }
+  const up = ancestor(element, 'form');
+  if (up) return { kind: 'form', form: up };
+  return complete && !element.scope ? { kind: 'none' } : { kind: 'unknown' };
+}
+
+function checkTabs(element, report, scopeData, complete) {
   const first = element.children[0];
   if (!first) return;
   const panels = element.children.filter((c) => c.tag === 'section');
@@ -522,6 +554,16 @@ function checkTabs(element, report) {
       shared ??= name;
       if (!name || name !== shared) {
         report(input.line, 'radios in .tabs must share a nonempty name');
+        break;
+      }
+    }
+    let owner;
+    for (const input of radios) {
+      const current = formOwner(input, scopeData, complete);
+      if (current.kind === 'unknown') continue;
+      owner ??= current;
+      if (current.form !== owner.form) {
+        report(input.line, 'radios in .tabs must belong to the same form');
         break;
       }
     }
@@ -587,25 +629,45 @@ function markupRules(element, report, scopeData, complete) {
   }
   // A button in a template can be cloned next to an id of the page.
   for (const name of ['popovertarget', 'commandfor']) {
+    const applies = name === 'popovertarget' ? ['button', 'input'].includes(tag) : tag === 'button';
     const id = attrOf(element, name);
-    if (complete && ['button', 'input'].includes(tag) && id?.value && !id.dynamic && !isBound(element, name)) {
-      if (!element.scope && !byId.has(id.value)) {
-        report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
-      }
-      const extras = duplicates.get(id.value);
-      if (extras && !reportedDuplicates.has(id.value)) {
-        reportedDuplicates.add(id.value);
-        const first = byId.get(id.value);
-        for (const dup of extras) report(dup.line, `duplicate id "${id.value}" (first on line ${first.line})`);
+    if (!applies || !id || dynamic(element, name)) continue;
+    if (!id.value?.trim()) {
+      report(element.line, `<${tag}> has an empty ${name} attribute`);
+      continue;
+    }
+    if (!complete) continue;
+    if (!element.scope && !byId.has(id.value)) {
+      report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
+    }
+    const extras = duplicates.get(id.value);
+    if (extras && !reportedDuplicates.has(id.value)) {
+      reportedDuplicates.add(id.value);
+      const first = byId.get(id.value);
+      for (const dup of extras) report(dup.line, `duplicate id "${id.value}" (first on line ${first.line})`);
+    }
+    if (name === 'popovertarget' && !extras) {
+      const targetEl = byId.get(id.value);
+      if (targetEl && HTML_NAME.test(targetEl.tag) && showsAttributes(targetEl) && !mayHave(targetEl, 'popover')) {
+        report(element.line, `<${tag}> targets #${id.value} in popovertarget, which has no popover attribute`);
       }
     }
+  }
+  const hasStaticInvoker = ['popovertarget', 'commandfor'].some((name) => {
+    const attr = attrOf(element, name);
+    return attr && !dynamic(element, name) && attr.value?.trim();
+  });
+  if (tag === 'button' && hasStaticInvoker && showsAttributes(element)
+    && !dynamic(element, 'type') && attrOf(element, 'type')?.value?.toLowerCase() !== 'button'
+    && formOwner(element, scopeData, complete).kind === 'form') {
+    report(element.line, '<button> invokes a control inside a form: add type="button"');
   }
   if (complete && tag === 'button') {
     const cmd = attrOf(element, 'command');
     const forId = attrOf(element, 'commandfor');
-    if (cmd?.value && !cmd.dynamic && !isBound(element, 'command')
+    if (cmd?.value && !dynamic(element, 'command')
       && DIALOG_COMMANDS.has(cmd.value.toLowerCase())
-      && forId?.value && !forId.dynamic && !isBound(element, 'commandfor')
+      && forId?.value && !dynamic(element, 'commandfor')
       && !duplicates.has(forId.value)) {
       const targetEl = byId.get(forId.value);
       if (targetEl && HTML_NAME.test(targetEl.tag) && targetEl.tag !== 'dialog') {
@@ -614,7 +676,7 @@ function markupRules(element, report, scopeData, complete) {
     }
   }
   const target = attrOf(element, 'popovertarget');
-  const popover = target?.value != null && !target.dynamic && !isBound(element, 'popovertarget') ? byId.get(target.value) : undefined;
+  const popover = target?.value != null && !dynamic(element, 'popovertarget') ? byId.get(target.value) : undefined;
   const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role');
   const action = attrOf(element, 'popovertargetaction');
   const toggles = !isBound(element, 'popovertargetaction')
@@ -630,7 +692,7 @@ function markupRules(element, report, scopeData, complete) {
   if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search')) {
     report(element.line, 'data-show="focus" is not inside search');
   }
-  if (complete && hasClass(element, 'tabs')) checkTabs(element, report);
+  if (complete && hasClass(element, 'tabs')) checkTabs(element, report, scopeData, complete);
   if (tag === 'ol' && hasClass(element, 'steps')) {
     if (!ancestor(element, 'nav') && !isBound(element, 'role')
       && (role ? !role.dynamic && role.value !== 'list' : showsAttributes(element))) {
@@ -665,10 +727,14 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
   const scopes = new Map();
   for (const element of elements) {
     if (!scopes.has(element.scope)) {
-      scopes.set(element.scope, { page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set() });
+      scopes.set(element.scope, { page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(), hasUnresolvedFormId: false });
     }
-    const { page, byId, duplicates } = scopes.get(element.scope);
+    const scopeData = scopes.get(element.scope);
+    const { page, byId, duplicates } = scopeData;
     const id = attrOf(element, 'id');
+    if (element.tag === 'form' && (id?.unresolvedReference || dynamic(element, 'id'))) {
+      scopeData.hasUnresolvedFormId = true;
+    }
     if (id?.value && !id.dynamic) {
       if (!byId.has(id.value)) byId.set(id.value, element);
       else {

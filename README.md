@@ -277,12 +277,21 @@ The checker reports these problems:
   `.toggle`, a `.float-label` whose `label` does not directly follow its field,
   and an `ol` with `.steps` outside `nav` that lacks `role="list"`.
 - On a complete static or rendered page: a `popovertarget` or `commandfor` that
-  names no `id` or targets a duplicate `id` in the same scope, a dialog
+  names no `id` or targets a duplicate `id` in the same scope, a
+  `popovertarget` that targets a unique HTML element without `popover`, a dialog
   `command` on a `button` targeting an element that is not a `dialog`, an
   unreachable `.tabs` panel or tab (including past the 12-tab limit), a row of
-  tab radios without a shared nonempty `name`, or more than one
-  `aria-current="step"` in `.steps`. Such a page is an HTML document
-  with an `html` element and no server tag outside raw text.
+  tab radios without a shared nonempty `name` or with mismatched form owners, or
+  more than one `aria-current="step"` in `.steps`. Such a page is an HTML
+  document with an `html` element and no server tag outside raw text.
+- An empty static `popovertarget` on a `button` or `input`, or an empty static
+  `commandfor` on a `button`. Because `checkHtml` and stdin inspect markup
+  snapshots, they cannot detect JavaScript-assigned `popoverTargetElement` or
+  `commandForElement` properties when the content attribute is empty.
+- A form-owned `button` with a static nonempty `popovertarget` or `commandfor`
+  whose `type` is not `button` (case-insensitively). On a fragment, this
+  applies to buttons inside a `form`; on a complete page, it also follows a
+  static `form` attribute to a `form` in the same scope.
 - A stacked table that hides a control or cannot stack. Its parent has no
   `role="region"` or no `tabindex`. A `data-hide="stacked"` cell holds a link, a control, or
   `details[data-fold]`. The cell of `details[data-fold]` has `data-label`.

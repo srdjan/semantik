@@ -483,3 +483,35 @@ test('radio options in a tab panel stay visible and independent of the tab row',
   await expect(page.getByRole('radio', { name: 'Tomorrow' })).toBeChecked();
   await expect(panel(page, 1)).toBeVisible();
 });
+
+test('a .tabs radio row inside one form switches panels with one visible panel at a time', async ({ page }) => {
+  await page.evaluate(() => {
+    document.querySelector('main').insertAdjacentHTML('beforeend', `
+      <form id="form-tabs-wrap">
+        <div class="tabs" id="form-tabs">
+          <div role="radiogroup" aria-label="Form tabs">
+            <label><input type="radio" name="ft" id="ft-1" checked>First</label>
+            <label><input type="radio" name="ft" id="ft-2">Second</label>
+            <label><input type="radio" name="ft" id="ft-3">Third</label>
+          </div>
+          <section><p>Panel 1</p></section>
+          <section><p>Panel 2</p></section>
+          <section><p>Panel 3</p></section>
+        </div>
+      </form>`);
+  });
+  const visibleCount = () =>
+    page.evaluate(() => [...document.querySelectorAll('#form-tabs > section')].filter((s) => getComputedStyle(s).display !== 'none').length);
+  const formPanel = (n) => page.locator(`#form-tabs > section:nth-of-type(${n})`);
+
+  expect(await visibleCount()).toBe(1);
+  await expect(formPanel(1)).toHaveCSS('display', 'block');
+  await page.locator('#ft-2').click();
+  expect(await visibleCount()).toBe(1);
+  await expect(formPanel(2)).toHaveCSS('display', 'block');
+  await expect(formPanel(1)).toHaveCSS('display', 'none');
+  await page.locator('#ft-3').click();
+  expect(await visibleCount()).toBe(1);
+  await expect(formPanel(3)).toHaveCSS('display', 'block');
+  await expect(formPanel(2)).toHaveCSS('display', 'none');
+});
