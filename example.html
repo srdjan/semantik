@@ -136,9 +136,10 @@
       }
     }
 
-    /* 62: the menu button keeps its 40px width. */
-    [data-page-menu] {
-      flex-shrink: 0;
+    /* 62: Menu and Search can shrink to the width of their icons. */
+    [data-page-header] > button {
+      flex-basis: var(--control-height);
+      min-inline-size: var(--icon-size-4);
     }
     /* 84: the two header controls sit at the end, 8px apart, and do not shrink. */
     [data-page-actions] {
@@ -549,10 +550,9 @@
       </aside>
 
       <!-- Top bar -->
-      <header>
+      <header data-page-header>
         <button type="button" popovertarget="nav" aria-label="Menu"
-          data-variant="ghost" data-tooltip data-hide="md-up"
-          data-page-menu><i class="material-icons" aria-hidden="true">menu</i></button>
+          data-variant="ghost" data-tooltip data-hide="md-up"><i class="material-icons" aria-hidden="true">menu</i></button>
 
         <!-- Search: a dropdown of recent searches; below 769px a popover that fills the screen. -->
         <button type="button" popovertarget="search-pop" aria-label="Search"

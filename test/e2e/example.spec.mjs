@@ -358,6 +358,41 @@ const activeName = (page) =>
 // returns to body, not to the opener.
 const afterMouse = { chromium: 'Search', firefox: 'Search', webkit: 'BODY' };
 
+for (const dir of ['ltr', 'rtl']) {
+  test(`the header controls fit at 320px with 200% text in ${dir}`, async ({ page }) => {
+    await openExample(page, 320, 812);
+    await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+      document.documentElement.style.fontSize = '200%';
+    }, dir);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    const header = page.getByRole('banner');
+    const bounds = await header.boundingBox();
+    const middle = bounds.y + bounds.height / 2;
+    const control = async (name, panel) => {
+      const button = header.getByRole('button', { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      const { x, y, width, height } = await button.boundingBox();
+      expect(bounds.y <= y && y + height <= bounds.y + bounds.height).toBe(true);
+      expect(y < middle && middle < y + height).toBe(true);
+      await button.click();
+      await expect(page.locator(panel)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator(panel)).toBeHidden();
+      return { left: x, right: x + width };
+    };
+    const [a, b, c, d] = [
+      await control('Menu', '#nav'),
+      await control('Search', '#search-pop'),
+      await control('Notifications, 3 new', '#notifications'),
+      await control('Account', '#account'),
+    ].sort((a, b) => a.left - b.left);
+    expect(bounds.x <= a.left && d.right <= bounds.x + bounds.width).toBe(true);
+    expect(a.right <= b.left && b.right <= c.left && c.right <= d.left).toBe(true);
+  });
+}
+
 test.describe('the header search with a touch screen at 375px', () => {
   test.use({ hasTouch: true });
 
