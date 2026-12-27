@@ -559,3 +559,55 @@ test('a manual popover with a layout class stays hidden until opened', async ({ 
   await button(page, 'Tools').click();
   await expect(tools).toBeHidden();
 });
+
+test.describe('with forced colours', () => {
+  for (const colorScheme of ['light', 'dark']) {
+    test(`modal dialog, side dialog and toast draw a visible inset edge in ${colorScheme} forced colours`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      await open(page, 1280);
+
+      for (const [trigger, selector] of [
+        ['New invoice', '#new-invoice'],
+        ['Filters', '#filters'],
+        ['Send reminder', '#sent'],
+      ]) {
+        await button(page, trigger).click();
+        const overlay = page.locator(selector);
+        await expect(overlay).toHaveCSS('outline-style', 'solid');
+        await expect(overlay).toHaveCSS('outline-width', '2px');
+        await expect(overlay).toHaveCSS('outline-offset', '-2px');
+        const png = decodePng(await overlay.screenshot());
+        const edge = png.colorAt(Math.floor(png.width / 2), 1);
+        const inside = png.colorAt(Math.floor(png.width / 2), 10);
+        expect(edge).not.toEqual(inside);
+        if (selector === '#sent') await page.locator('#sent button').click();
+        else await page.keyboard.press('Escape');
+      }
+    });
+  }
+
+  test('a focused dialog without focusable children keeps the focus ring outside its edge', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await open(page, 1280);
+    await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', `
+      <button id="open-empty" commandfor="empty-dlg" command="show-modal">Open empty</button>
+      <dialog id="empty-dlg" tabindex="-1"><section><p>Notice only.</p></section></dialog>`));
+    await page.locator('#open-empty').press('Enter');
+    const dialog = page.locator('#empty-dlg');
+    await dialog.focus();
+    await expect(dialog).toBeFocused();
+    await expect(dialog).toHaveCSS('outline-style', 'solid');
+    await expect(dialog).toHaveCSS('outline-width', '2px');
+    await expect(dialog).toHaveCSS('outline-offset', '2px');
+  });
+
+  test('at 375px an open full-screen dialog draws its inset edge without sideways overflow', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await open(page, 375);
+    await button(page, 'New invoice').click();
+    const dialog = page.locator('#new-invoice');
+    await expect(dialog).toHaveCSS('outline-style', 'solid');
+    await expect(dialog).toHaveCSS('outline-offset', '-2px');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
+});

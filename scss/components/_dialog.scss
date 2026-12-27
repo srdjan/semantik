@@ -108,6 +108,16 @@ $part: ":where(dialog > section, dialog > form > section)";
         }
       }
     }
+
+    // Forced colours remove shadows and map surfaces to Canvas, leaving a
+    // borderless dialog with no edge. Exclude :focus-visible so a focused
+    // dialog keeps the base focus ring.
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: 2px solid CanvasText;
+        outline-offset: -2px;
+      }
+    }
   }
 
   // The parts.

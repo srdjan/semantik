@@ -159,3 +159,20 @@ failing public case.
   ```
 
 - **Expected:** two columns, with a muted name, for a `dl` with `div` groups that has no class.
+
+### 10. Dialogs and toasts lose their edges in forced colours
+
+- **Status:** `released`. Dialogs and toasts draw an inset `CanvasText` outline under
+  `forced-colors: active` when not `:focus-visible`.
+- **Seen:** 2026-12-27, repository review on `overlays.html`, `a70057e`, in Chromium with emulated
+  forced colours, light and dark. Real Windows high contrast is not tested.
+- **Observed:** `dialog` and `toast` set `border: 0` and rely on `box-shadow` and background
+  contrast. Forced colours remove shadows and map surfaces to `Canvas`, leaving both overlays with
+  no visible outer edge.
+
+  ```html
+  <div id="sent" popover="manual" role="status"><p>Saved.</p></div>
+  ```
+
+- **Expected:** a visible `CanvasText` inset outline under `forced-colors: active` that preserves
+  the focus outline on `:focus-visible` and does not change normal-mode geometry.

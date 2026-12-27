@@ -1497,6 +1497,12 @@
       }
     }
   }
+  @media (forced-colors: active) {
+    dialog:not(:focus-visible) {
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+  }
   :where(dialog > section, dialog > form > section) > header {
     display: block flex;
     align-items: center;
@@ -1703,6 +1709,12 @@
   @media (hover: hover) and (pointer: fine) {
     [popover]:is([role=status], [role=alert]) button[data-variant=ghost]:hover:not(:active, :disabled, [aria-disabled=true]) {
       background-color: transparent;
+    }
+  }
+  @media (forced-colors: active) {
+    [popover]:is([role=status], [role=alert]):not(:focus-visible) {
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
     }
   }
 }
