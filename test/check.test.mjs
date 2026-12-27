@@ -2046,3 +2046,19 @@ test('dialog commands on a button must target a dialog on complete pages', () =>
     ],
   });
 });
+
+test('field data-variant="bare" and data-size="lg" stay restricted to valid field elements', () => {
+  const html = `<input data-variant="bare" data-size="lg">
+<select data-variant="bare" data-size="sm"><option>1</option></select>
+<textarea data-variant="bare" data-size="lg"></textarea>
+<p data-variant="bare">No</p>
+<div data-size="lg">No</div>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:4  data-variant="bare"  is not used on <p>',
+      'a.html:5  data-size="lg"  is not used on <div>',
+      ...P2,
+    ],
+  });
+});

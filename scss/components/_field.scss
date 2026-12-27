@@ -17,7 +17,10 @@ $dates: "input:where([type='date'], [type='datetime-local'], [type='month'], [ty
 $fields: "#{$text-input}, select, textarea";
 
 @layer alloy.components {
-  #{$fields} {
+  // Group the state-only base block with :is() to avoid repeating the field
+  // list across nested states. Keep data-* blocks below flat so the checker
+  // preserves per-element attribute host restrictions.
+  :is(#{$fields}) {
     --control-h: calc(var(--control-height) + var(--touch, 0px));
     --control-lh: var(--line-height-body-1);
     display: block flow;

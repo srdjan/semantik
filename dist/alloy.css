@@ -526,7 +526,7 @@
   }
 }
 @layer alloy.components {
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea {
+  :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea) {
     --control-h: calc(var(--control-height) + var(--touch, 0px));
     --control-lh: var(--line-height-body-1);
     display: block flow;
@@ -544,27 +544,27 @@
     border-radius: var(--control-radius, 4px);
     transition: border-color var(--duration-1) ease, box-shadow var(--duration-1) ease;
   }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden]))::placeholder, select::placeholder, textarea::placeholder {
+  :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea)::placeholder {
     opacity: 1;
     color: var(--field-placeholder, var(--color-text-muted));
   }
   @media (hover: hover) and (pointer: fine) {
-    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus), select:where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus), textarea:where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus) {
+    :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea):where(:hover):not(:disabled, [aria-disabled=true], [readonly], :focus) {
       border-color: var(--field-border-hover, var(--color-text-muted));
     }
   }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):focus, select:focus, textarea:focus {
+  :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea):focus {
     border-color: var(--field-border-focus, var(--color-border-strong));
   }
   @media (forced-colors: active) {
-    input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):focus-visible, select:focus-visible, textarea:focus-visible {
+    :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea):focus-visible {
       outline: 2px solid CanvasText;
     }
   }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):is([aria-invalid=true], :user-invalid), select:is([aria-invalid=true], :user-invalid), textarea:is([aria-invalid=true], :user-invalid) {
+  :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea):is([aria-invalid=true], :user-invalid) {
     border-color: var(--color-border-invalid);
   }
-  input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])):is(:disabled, [aria-disabled=true]), select:is(:disabled, [aria-disabled=true]), textarea:is(:disabled, [aria-disabled=true]) {
+  :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=image], [type=hidden])), select, textarea):is(:disabled, [aria-disabled=true]) {
     opacity: 1;
     color: var(--color-text-muted);
     background-color: var(--field-disabled-bg, var(--color-bg-sunken));
