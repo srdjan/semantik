@@ -79,9 +79,10 @@ buttons. Link the brand file after alloy.css.
   --brand-dark-primary-3: oklch(83.1% 0.1202 167.1deg);
   --brand-dark-on-primary: oklch(23.26% 0.0232 171.2deg); /* text on a brand fill */
 
-  /* Links and the focus ring do not follow the brand on their own.
-     light-dark() follows the active theme's color-scheme, whether dark mode
-     uses a media query or stays always dark. */
+  /* Links, the focus ring and brand text in tabs, menus and floating labels
+     do not follow the brand on their own. light-dark() follows the active
+     theme's color-scheme, whether dark mode uses a media query or stays always
+     dark. */
   --color-link: light-dark(
     oklch(50.56% 0.1083 161.3deg),
     oklch(78.41% 0.1198 166.65deg)
@@ -91,6 +92,7 @@ buttons. Link the brand file after alloy.css.
     var(--brand-dark-primary-3)
   );
   --color-focus-ring: var(--color-link);
+  --ink-primary-1: var(--color-link);
   --color-on-primary: light-dark(white, var(--brand-dark-on-primary));
 
   --font-family-heading: 'Merriweather', Georgia, serif;
@@ -108,9 +110,10 @@ even when the device prefers dark, and the dark value on always-dark pages even
 when the device prefers light. Without a dark value, the light link drops to
 1.85:1 on a dark raised surface and 1.81:1 on a midnight raised surface.
 
-Keep white button text at 4.5:1 or more against `--brand-primary-1`. The kit
-does not load fonts. Add the `@font-face` rules of your fonts in your own
-stylesheet.
+Keep white button text at 4.5:1 or more against `--brand-primary-1`, and keep
+`--ink-primary-1` at 4.5:1 or more on page, hover and field surfaces using
+`light-dark()`. The kit does not load fonts. Add the `@font-face` rules of your
+fonts in your own stylesheet.
 
 The file `palette.css` is optional. It adds five hues that the kit does not use:
 violet, amber, magenta, cyan and orange. Each hue has a background in three

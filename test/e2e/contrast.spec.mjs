@@ -202,6 +202,90 @@ for (const [theme, href] of Object.entries(themes)) {
       });
     }
 
+    for (const [brand, css] of Object.entries(brands)) {
+      for (const colorScheme of ['light', 'dark']) {
+        test(`brand-as-text component states reach 4.5:1 with ${brand} when the device prefers ${colorScheme}`, async ({ page }) => {
+          await page.emulateMedia({ colorScheme });
+          await injectStyle(page, css);
+          await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `
+            <section class="card" id="brand-text-card">
+              <div class="float-label"><input id="fl" placeholder=" "><label for="fl">Name</label></div>
+              <button type="button" popovertarget="m">Open</button>
+              <menu id="m" popover><li><a href="#" aria-current="true">Current</a></li></menu>
+              <div class="tabs"><div role="radiogroup" aria-label="Tabs"><label><input type="radio" name="t" checked>Active</label></div><section><p>Body</p></section></div>
+            </section>`));
+
+          const surfaceColor = (top, bottom) => {
+            const { r, g, b } = composite(parseColor(top), parseColor(bottom));
+            return `rgb(${r}, ${g}, ${b})`;
+          };
+
+          // 1. Focused .float-label
+          await page.locator('#fl').focus();
+          const floatLabel = await page.evaluate(() => {
+            const input = document.querySelector('#fl');
+            const label = document.querySelector('label[for="fl"]');
+            const card = document.querySelector('#brand-text-card');
+            return {
+              fg: getComputedStyle(label).color,
+              bg: getComputedStyle(input).backgroundColor,
+              cardBg: getComputedStyle(card).backgroundColor,
+            };
+          });
+          const floatBg = parseColor(floatLabel.bg).a < 1
+            ? surfaceColor(floatLabel.bg, floatLabel.cardBg)
+            : floatLabel.bg;
+
+          // 2. Active menu item in menu[popover] at rest and :hover
+          await page.locator('button[popovertarget="m"]').click();
+          const menuLink = page.locator('#m a[aria-current="true"]');
+          await expect(menuLink).toBeVisible();
+          const menuRest = await page.evaluate(() => {
+            const menu = document.querySelector('#m');
+            const link = menu.querySelector('a[aria-current="true"]');
+            return {
+              fg: getComputedStyle(link).color,
+              bg: getComputedStyle(menu).backgroundColor,
+            };
+          });
+          await menuLink.hover();
+          const menuHover = await page.evaluate(() => {
+            const menu = document.querySelector('#m');
+            const link = menu.querySelector('a[aria-current="true"]');
+            return {
+              fg: getComputedStyle(link).color,
+              bg: getComputedStyle(link).backgroundColor,
+              menuBg: getComputedStyle(menu).backgroundColor,
+            };
+          });
+          const menuHoverBg = parseColor(menuHover.bg).a < 1
+            ? surfaceColor(menuHover.bg, menuHover.menuBg)
+            : menuHover.bg;
+
+          // 3. Selected .tabs label
+          const tabs = await page.evaluate(() => {
+            const container = document.querySelector('.tabs');
+            const active = container.querySelector('label:has(> input:checked)');
+            return {
+              fg: getComputedStyle(active).color,
+              bg: getComputedStyle(container).backgroundColor,
+            };
+          });
+
+          const cases = [
+            ['focused .float-label', floatLabel.fg, floatBg],
+            ['menu[popover] a[aria-current="true"] rest', menuRest.fg, menuRest.bg],
+            ['menu[popover] a[aria-current="true"] hover', menuHover.fg, menuHoverBg],
+            ['selected .tabs label', tabs.fg, tabs.bg],
+          ];
+          const below = cases
+            .map(([name, fg, bg]) => ({ name, ratio: contrastRatio(fg, bg) }))
+            .filter(({ ratio }) => ratio < 4.5);
+          expect(below).toEqual([]);
+        });
+      }
+    }
+
     test('a label in each hue of the palette file reaches 4.5:1', async ({ page }) => {
       await injectStyle(page, readFileSync(`${dist}themes/palette.css`, 'utf8'));
       const pairs = ['violet', 'amber', 'magenta', 'cyan', 'orange'].map((hue) => [`--ink-${hue}-dark-2`, `--tint-${hue}-light-1`]);
