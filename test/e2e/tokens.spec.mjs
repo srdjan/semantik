@@ -28,6 +28,9 @@ const groups = [
       ['--field-text', ink, '#rw-text', 'color', ink],
       ['--field-border', ink, '#rw-text', 'border-top-color', ink],
       ['--field-placeholder', ink, '#item::placeholder', 'color', ink],
+      ['--field-disabled-bg', ink, '#forms > input[disabled]', 'background-color', ink],
+      ['--color-bg-sunken', ink, '#forms > input[disabled]', 'background-color', ink],
+      ['--color-link', ink, '#plain-link', 'color', ink],
       ['--switch-off', ink, '#alerts', 'background-color', ink],
       ['--switch-off-knob', ink, '#alerts::before', 'background-color', ink],
       ['--choice-picked', ink, '#chip-picked', 'border-top-color', ink],
@@ -39,7 +42,9 @@ const groups = [
     rows: [
       ['--color-bg-raised', ink, 'section.card', 'background-color', ink],
       ['--color-border-subtle', ink, 'section.card', 'border-top-color', ink],
+      ['--color-border-default', ink, '#invoices thead tr', 'border-bottom-color', ink],
       ['--font-weight-bold', '200', '#invoices th', 'font-weight', '200'],
+      ['--color-text-secondary', ink, '.stats dt', 'color', ink],
       ['--color-text-muted', ink, '#invoices thead tr', 'color', ink],
       ['--skeleton-color', ink, '#sk-whole', 'background-color', ink],
     ],
@@ -58,6 +63,7 @@ const groups = [
       ['--font-size-body-1', '19px', '#email', 'font-size', '19px'],
       ['--line-height-body-1', '31px', '#email', 'line-height', '31px'],
       ['--font-size-body-2', '17px', '#buttons button[data-size="sm"]', 'font-size', '17px'],
+      ['--line-height-body-2', '27px', '#buttons button[data-size="sm"]', 'line-height', '27px'],
       ['--font-family-base', 'serif', 'body', 'font-family', 'serif'],
       ['--font-family-heading', 'monospace', 'h1', 'font-family', 'monospace'],
       ['--icon-size-2', '30px', '#buttons button[data-size="sm"] > .material-icons', 'font-size', '30px'],
@@ -94,8 +100,25 @@ const groups = [
     ],
   },
   {
+    page: 'foundations',
+    rows: [
+      ['--color-border-default', ink, '#base hr', 'border-top-color', ink],
+      ['--font-size-h1', '51px', '#base h1', 'font-size', '51px'],
+      ['--line-height-h1', '61px', '#base h1', 'line-height', '61px'],
+      ['--font-size-h2', '41px', '#base h2', 'font-size', '41px'],
+      ['--line-height-h2', '51px', '#base h2', 'line-height', '51px'],
+      ['--font-size-h3', '35px', '#base h3', 'font-size', '35px'],
+      ['--line-height-h3', '45px', '#base h3', 'line-height', '45px'],
+      ['--font-size-body-3', '15px', '#small-note', 'font-size', '15px'],
+      ['--line-height-body-3', '23px', '#small-note', 'line-height', '23px'],
+    ],
+  },
+  {
     page: 'overlays',
     rows: [
+      ['--color-bg-inverse', ink, '#sent', 'background-color', ink],
+      ['--color-text-inverse', ink, '#sent', 'color', ink],
+      ['--drawer-width', '310px', '#nav', 'width', '310px'],
       ['--surface-radius', '3px', '#new-invoice', corner, '3px'],
       ['--surface-radius', '3px', '#account', corner, '3px'],
       ['--surface-radius', '3px', '#sent', corner, '3px'],
@@ -149,6 +172,26 @@ for (const { page: name, width, rows } of groups) {
       await expect.poll(() => computed(page, selector, property)).toBe(expected);
     });
   }
+}
+
+// Tokens that take effect on interactive states (hover, focus, open panel).
+for (const [token, value, name, selector, state, property, expected] of [
+  ['--color-bg-surface', ink, 'controls', '#buttons button[data-variant="ghost"]', 'hover', 'background-color', ink],
+  ['--color-link-hover', ink, 'controls', '#plain-link', 'hover', 'color', ink],
+  ['--field-border-hover', ink, 'controls', '#rw-text', 'hover', 'border-top-color', ink],
+  ['--field-border-focus', ink, 'controls', '#rw-text', 'focus', 'border-top-color', ink],
+  ['--color-focus-ring', ink, 'controls', '#rw-text', 'focus', 'outline-color', ink],
+  ['--popover-width', '310px', 'overlays', '#closed-panel', 'open', 'width', '310px'],
+]) {
+  test(`${token} changes ${property} of ${selector} (${state}) on ${name}`, async ({ page }) => {
+    await blockRemote(page);
+    await openPage(page, pageUrl(name));
+    await injectStyle(page, `:root { ${token}: ${value}; }`);
+    if (state === 'hover') await page.locator(selector).hover();
+    else if (state === 'focus') await page.locator(selector).focus();
+    else if (state === 'open') await openHost(page, selector);
+    await expect.poll(() => computed(page, selector, property)).toBe(expected);
+  });
 }
 
 test('with a 3px border a one-line button, field and chip keep their heights', async ({ page }) => {
