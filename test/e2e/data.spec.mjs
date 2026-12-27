@@ -495,3 +495,105 @@ test.describe('facts list recipe', () => {
     });
   }
 });
+
+// Opt-in 200%-text narrow stacked-table page CSS recipe in docs/reference.md.
+test.describe('narrow 200% stacked table recipe', () => {
+  const cases = [
+    { label: '320px at 200% LTR', width: 320, dir: 'ltr' },
+    { label: '375px at 200% LTR', width: 375, dir: 'ltr' },
+    { label: '320px at 200% RTL', width: 320, dir: 'rtl' },
+    { label: '375px at 200% RTL', width: 375, dir: 'rtl' },
+  ];
+
+  for (const { label, width: vw, dir } of cases) {
+    test(`[data-page-reflow] prevents overlap and horizontal scroll at ${label}`, async ({ page }) => {
+      const css = recipeCss('data-page-reflow');
+      expect(css, 'docs/reference.md defines [data-page-reflow] recipe').toBeTruthy();
+      await open(page, vw);
+      await injectStyle(page, `${css}\nhtml { font-size: 200%; }`);
+      await page.evaluate((direction) => {
+        document.documentElement.dir = direction;
+        document.body.innerHTML = `
+          <main style="padding: 16px">
+            <div id="reflow-region" role="region" aria-labelledby="reflow-cap" tabindex="0">
+              <table role="table" data-stack data-page-reflow>
+                <caption id="reflow-cap" class="visually-hidden">Invoices</caption>
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader">Reference</th>
+                    <th role="columnheader">Deadline</th>
+                    <th role="columnheader">Status</th>
+                    <th role="columnheader">Amount</th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  <tr role="row">
+                    <td role="cell"><a href="#"><b>INV-2026-12-27-UNBREAKABLE</b></a></td>
+                    <td role="cell" data-label="Zahlungsfrist-Verlängerung"><span><time datetime="2026-12-27">27. Dezember 2026</time> <small data-tone="danger">14 Tage überfällig</small></span></td>
+                    <td role="cell" data-label="Bearbeitungsstatus"><span class="badge" data-tone="danger">Zahlungsüberfällig — Mahnung</span></td>
+                    <td role="cell" data-label="Rechnungsbetrag"><data value="1980000">$1,980,000.00</data></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </main>`;
+      }, dir);
+
+      const layout = await page.evaluate(() => {
+        const region = document.querySelector('#reflow-region');
+        const regionRect = region.getBoundingClientRect();
+        const row = region.querySelector('tbody > tr');
+        const cells = [...row.children].map((cell) => {
+          const rect = cell.getBoundingClientRect();
+          const childRect = cell.firstElementChild?.getBoundingClientRect() ?? rect;
+          const before = getComputedStyle(cell, '::before');
+          return {
+            hasLabel: cell.hasAttribute('data-label'),
+            flexDirection: getComputedStyle(cell).flexDirection,
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+            childLeft: childRect.left,
+            childRight: childRect.right,
+            childTop: childRect.top,
+            beforeHeight: parseFloat(before.height) || 0,
+          };
+        });
+        return {
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          regionOverflow: region.scrollWidth - region.clientWidth,
+          regionLeft: regionRect.left,
+          regionRight: regionRect.right,
+          cells,
+        };
+      });
+
+      expect(layout.pageOverflow).toBeLessThanOrEqual(0);
+      expect(layout.regionOverflow).toBeLessThanOrEqual(0);
+      for (const cell of layout.cells) {
+        expect(cell.left).toBeGreaterThanOrEqual(layout.regionLeft - 1);
+        expect(cell.right).toBeLessThanOrEqual(layout.regionRight + 1);
+        expect(cell.childLeft).toBeGreaterThanOrEqual(layout.regionLeft - 1);
+        expect(cell.childRight).toBeLessThanOrEqual(layout.regionRight + 1);
+        if (cell.hasLabel) {
+          expect(cell.flexDirection).toBe('column');
+          expect(cell.childTop).toBeGreaterThanOrEqual(cell.top + cell.beforeHeight - 1);
+        }
+      }
+      const labelled = layout.cells.filter((cell) => cell.hasLabel);
+      for (let i = 1; i < labelled.length; i++) {
+        expect(labelled[i].top).toBeGreaterThanOrEqual(labelled[i - 1].bottom - 1);
+      }
+    });
+  }
+
+  test('[data-page-reflow] keeps normal table rows at 1280px', async ({ page }) => {
+    const css = recipeCss('data-page-reflow');
+    expect(css, 'docs/reference.md defines [data-page-reflow] recipe').toBeTruthy();
+    await open(page, 1280);
+    await injectStyle(page, css);
+    await setAttribute(page, '#invoices', 'data-page-reflow', '');
+    expect(await style(page, '#invoices tbody tr', 'display')).toBe('table-row');
+  });
+});

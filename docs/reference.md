@@ -248,7 +248,9 @@ length too, not a factor.
 Text, controls and icons use `rem`, so they follow the font size that the visitor
 sets in the browser. The pixel values here are for a font size of 16px. Spaces,
 corners and borders stay in pixels. Do not set a font size in pixels on `html`.
-At 200%, long values in a stacked table can overlap on a 375px screen.
+At 200%, long values in a stacked table can overlap on a 375px screen. Use the
+opt-in page CSS recipe under [Table](#table) when a stacked table holds long
+labels or values.
 
 ### Presets
 
@@ -825,6 +827,49 @@ row hides each cell that has one.
             <summary><span class="visually-hidden">Details of HT-104820</span></summary>
           </details>
         </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+When a stacked table holds long translated labels or values at 200% text size or
+320px width, add page CSS to place each label above its value and allow wrapping:
+
+```html
+<style>
+@container alloy-table (inline-size <= 24rem) {
+  [data-page-reflow] > :is(tbody, tfoot) > tr > :is(td, th)[data-label] {
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-1);
+    text-align: start;
+  }
+  [data-page-reflow] > :is(tbody, tfoot) > tr > :is(td, th)[data-label] > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  [data-page-reflow] > :is(tbody, tfoot) > tr > :is(td, th)[data-label] > .cluster {
+    justify-content: start;
+  }
+  [data-page-reflow] > :is(tbody, tfoot) > tr > :is(td, th),
+  [data-page-reflow] :is(time, data, .badge) {
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-page-reflow] .badge {
+    block-size: auto;
+  }
+}
+</style>
+<div role="region" aria-label="Invoices" tabindex="0">
+  <table role="table" data-stack data-page-reflow>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <td role="cell">INV-0144</td>
+        <td role="cell" data-label="Payment deadline"><time datetime="2026-11-11">Nov 11</time></td>
+        <td role="cell" data-label="Amount"><data value="1980">$1,980.00</data></td>
       </tr>
     </tbody>
   </table>
