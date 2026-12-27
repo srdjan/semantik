@@ -2170,6 +2170,17 @@ ${row('name="i"', '[attr.name]="group"')}
     { line: 6, message },
   ]);
   assert.deepEqual(checkHtml(row('', '')), []);
+
+  const newlines = `<html><body>
+${row('name="a&#13;b"', 'name="a\rb"')}
+${row('name="c\r\nd"', 'name="c\nd"')}
+${row('name="e\rf"', 'name="e\nf"')}
+</body></html>`;
+  assert.deepEqual(checkHtml(newlines), [{ line: 2, message }]);
+  assert.deepEqual(checkDist({ 'a.html': newlines }), {
+    code: 1,
+    lines: ['a.html:2  radios in .tabs must share a nonempty name', ...P1],
+  });
 });
 
 test('ol.steps requires role="list" outside nav and at most one aria-current="step" on complete pages', () => {

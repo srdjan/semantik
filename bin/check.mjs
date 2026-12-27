@@ -307,7 +307,7 @@ function parse(text, extension, rendered) {
 }
 
 function decodeAttribute(value) {
-  return value.replace(REFERENCE, (reference, number, name) => {
+  return value.replace(/\r\n?/g, '\n').replace(REFERENCE, (reference, number, name) => {
     if (name) return NAMED_REFERENCES.get(name) ?? reference;
     // The leading zero makes x41 and X41 hexadecimal. Decimal digits stay decimal.
     const code = Number('0' + number);

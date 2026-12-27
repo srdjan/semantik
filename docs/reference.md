@@ -489,6 +489,7 @@ Values: `data-show="open"` and `data-show="closed"`.
 
 Put the `role="radiogroup"` row first in `.tabs` or inside its first child.
 Give all radios in the row the same nonempty `name` so the arrow keys work.
+If one radio belongs to a form, all radios in the row must belong to that form.
 Put each radio directly inside a `label` that is a direct child of the row.
 
 The position of the checked radio's `label` selects the matching `section`
