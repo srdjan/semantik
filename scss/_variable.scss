@@ -211,3 +211,6 @@ $semantic-colors: map-merge(
 @function ink($hue) {
   @return color-mix(in srgb, var(--color-#{$hue}-1) 35%, oklch(100% 0 0deg));
 }
+
+// Shared check mask for checkboxes and completed steps, in a 16px box.
+$check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");

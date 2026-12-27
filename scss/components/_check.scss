@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // Checkbox, radio and switch (bfb1435:docs/plan.md section 7.4, decision D9). The
 // input has appearance: none and is the box itself: 1.25rem, with the border and
 // the corner of a field. Its ::before draws the mark: a mask icon for a
@@ -18,7 +20,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
     --check-border: var(--field-border, var(--color-border-strong));
     --check-mark: transparent;
     // The check, in a 16px box: a path with round ends.
-    --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --check-icon: #{v.$check-icon};
     // The dash of the indeterminate state.
     --dash-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 
