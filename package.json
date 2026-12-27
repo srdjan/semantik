@@ -19,6 +19,7 @@
     "test": "node build.mjs --check && stylelint \"scss/**/*.scss\" && node --test \"test/**/*.test.mjs\"",
     "test:e2e": "node build.mjs && playwright test",
     "test:explore": "node build.mjs && root=$(node -p \"require('node:url').pathToFileURL('.').href\") && for spec in test/explore/*.mjs; do name=$(basename \"$spec\" .mjs); if [ \"$name\" = example ]; then url=\"$root/example.html\"; else url=\"$root/test/fixtures/2x/$name.html\"; fi; for width in 375 1280; do bombadil browser test \"$url\" \"$spec\" --headless --width \"$width\" --height 900 --time-limit 60s --exit-on-violation || exit $?; done; done",
+    "test:perf": "node test/performance.mjs",
     "test:mutation": "stryker run",
     "prepublishOnly": "node build.mjs"
   },
