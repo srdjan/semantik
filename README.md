@@ -2,7 +2,7 @@
 
 One stylesheet for HTML that a server renders. The elements carry the look: a
 `button` is a button without a class. The kit adds a small vocabulary of 17
-classes and 12 data attributes. Dialogs, menus, drawers, tabs, tooltips and
+classes and 13 data attributes. Dialogs, menus, drawers, tabs, tooltips and
 toasts work with scripts off.
 
 semantic is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The
@@ -133,6 +133,11 @@ To make the page always dark, omit the `media` attribute. A theme is a file of
 custom property values. To make your own, copy one of these files and change the
 values.
 
+A theme file holds the light and the dark values. Put `data-theme="dark"` or
+`data-theme="light"` on an element to show that part of the page in the other theme. On
+`html`, `data-theme="auto"` follows the device without the `media` attribute.
+See [A part in the other theme](docs/reference.md#a-part-in-the-other-theme).
+
 ### Icons
 
 The kit includes no icons. A page that uses the Material Icons font imports its
@@ -216,8 +221,8 @@ These names can collide with the names in your app:
   `.cluster`, `.float-label`, `.grid`, `.material-icons`, `.shell`, `.stack`,
   `.stats`, `.steps`, `.tabs`, `.toggle` and `.visually-hidden`.
 - The data attributes `data-fold`, `data-hide`, `data-label`, `data-placement`,
-  `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-tone`,
-  `data-tooltip`, `data-variant` and `data-width`.
+  `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-theme`,
+  `data-tone`, `data-tooltip`, `data-variant` and `data-width`.
 - The custom properties that start with `--color-`, `--font-`, `--space-`,
   `--radius-`, `--shadow-`, `--line-`, `--tone-`, `--tint-`, `--ink-`,
   `--brand-`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,

@@ -1,7 +1,7 @@
 # semantic vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 17 classes and 12 data attributes.
+Elements carry most of the look. The kit has 17 classes and 13 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -36,12 +36,15 @@ field lose their icons.
 ## Tokens and themes
 
 A theme sets the colours of surfaces, text and borders. The kit is light. The
-files `dark.css` and `midnight.css` are the two themes. The kit writes its
-colours in `oklch()`, so a script that reads a token gets that notation. A theme
-of your own goes after `dark.css`, so it keeps the dark extras. The dark extras
-include `--tint-neutral`, the fill of the neutral tone. The token
+files `dark.css` and `midnight.css` are the two themes. A theme of your own goes
+after `dark.css`, so it keeps the tints, the shadows and the icons for dark
+surfaces. One of them is `--tint-neutral`, the fill of the neutral tone. The token
 `--color-border-invalid` is the edge of an invalid control: red in light, and a
 lighter red in the dark themes.
+
+A script that reads a colour token gets the text of the token: `oklch(...)` from the
+kit, and `light-dark(...)` from a theme file. To get the colour that shows, set the
+token as the `color` of an element and read its computed `color`.
 
 ```css
 /* my-theme.css: link it after alloy.css and themes/dark.css. */
@@ -56,6 +59,35 @@ lighter red in the dark themes.
   --color-text-muted: oklch(74.3% 0.0085 286.1deg); /* keep 4.5:1 on cards */
 }
 ```
+
+### A part in the other theme
+
+A theme file holds the light and the dark value of each colour. With a theme file
+linked, `data-theme="dark"` or `data-theme="light"` shows a part of the page in that
+theme. The part gets the background and the text colour of a page in that theme. A
+card, a header or a dialog gets its own background in that theme.
+
+```html
+<section class="card" data-theme="dark">
+  <h2>Preview</h2>
+  <p>This card is dark in a light page and in a dark page.</p>
+</section>
+```
+
+On `html`, `data-theme` selects the theme of the page. The value `data-theme="auto"`
+follows the device. It replaces the `media` attribute of the theme link. Omit that
+attribute, because a dark part needs the file when the device prefers light too.
+
+```html
+<html lang="en" data-theme="auto">
+```
+
+A token that you set to one value has that value in both themes. Give it two values
+with `light-dark()`, light first. A part sets `--color-border-default` and the icons of
+the fields again, so set those on the part too. Without a theme file, `data-theme` does
+not change the colours.
+
+### Brand
 
 A brand sets the product colour, the fonts and the corners of fields and
 buttons. Link the brand file after alloy.css.

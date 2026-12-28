@@ -71,12 +71,7 @@ $hues: (
       @each $step, $value in $steps {
         --color-#{$hue}-#{$step}: #{$value};
       }
-      @each $step in (1, 2, 3) {
-        --tint-#{$hue}-light-#{$step}: light-dark(var(--color-#{$hue}-light-#{$step}), #{v.tint($hue, $step)});
-        --tint-border-#{$hue}-light-#{$step}: light-dark(var(--color-#{$hue}-light-#{$step}), #{v.tint-border($hue)});
-        --ink-#{$hue}-#{$step}: light-dark(var(--color-#{$hue}-#{$step}), #{v.ink($hue)});
-        --ink-#{$hue}-dark-#{$step}: light-dark(var(--color-#{$hue}-dark-#{$step}), #{v.ink($hue)});
-      }
+      @include v.hue-roles($hue);
     }
   }
 }

@@ -1,7 +1,7 @@
 # Migrating from Alloy CSS 1.x to semantic
 
 This guide is for the author of a page that uses Alloy CSS 1.x. semantic
-replaces the utility classes with elements, 17 classes and 12 data attributes.
+replaces the utility classes with elements, 17 classes and 13 data attributes.
 semantic has no 1.x compatibility file. A 1.x page needs new markup.
 
 The [vocabulary reference](reference.md) lists the full semantic

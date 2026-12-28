@@ -1,0 +1,90 @@
+// A dark theme file (dark.scss, midnight.scss). Each token holds its light and its
+// dark value in light-dark(), and color-scheme selects one. An element with
+// data-theme sets color-scheme for its part of the page. Only variables: the kit's
+// rules read them, so a theme file never competes with them. A light-only site never
+// downloads any of it.
+//   $colors    the dark values, by the token name after --color-
+//   $skeleton  the bar of a loading region
+@use "../variable" as v;
+
+// The light half of what light-dark() cannot hold: images, and a token that light
+// does not set.
+@mixin light-part {
+  --color-border-default: initial;
+  @include v.field-icons("66686B");
+}
+
+@function pair($light, $dark) {
+  @return light-dark(#{$light}, #{$dark});
+}
+
+// The light shadow colour would look like a glow on a dark page.
+@function shadow($length, $alpha) {
+  @return #{$length} pair(oklch(79.32% 0.0307 271deg / #{$alpha}), oklch(0% 0 0deg / #{$alpha}));
+}
+
+@mixin dark-theme($colors, $skeleton) {
+  // The same layer as the kit's tokens, so the theme file wins by coming later.
+  @layer alloy.tokens {
+    :root {
+      // Native controls, scrollbars and dialogs draw dark too.
+      color-scheme: dark;
+
+      @each $token, $value in $colors {
+        --color-#{$token}: #{pair(map-get(v.$light-tokens, $token), $value)};
+      }
+      --skeleton-color: #{pair(v.$skeleton, $skeleton)};
+
+      // Coloured tints, borders and text, mixed for dark surfaces.
+      @each $hue in ("primary", "red", "blue", "green") {
+        @include v.hue-roles($hue);
+      }
+
+      // The neutral light steps map to the dark surfaces and the subtle border.
+      @each $step, $surface in (1: "base", 2: "base", 3: "surface") {
+        --tint-light-#{$step}: #{pair(var(--color-light-#{$step}), var(--color-bg-#{$surface}))};
+        --tint-border-light-#{$step}: #{pair(var(--color-light-#{$step}), var(--color-border-subtle))};
+      }
+
+      // The neutral tone: a fill one step above the card, as the coloured tints
+      // are, not the near-black sunken well.
+      --tint-neutral: #{pair(var(--color-bg-sunken), var(--color-border-subtle))};
+
+      // The edge of an invalid control: the red is too dark on a dark card.
+      --color-border-invalid: var(--ink-red-1);
+
+      --shadow-1: #{shadow(1px 1px 4px, 20%)};
+      --shadow-2: #{shadow(3px 3px 8px, 40%)};
+      --shadow-3: #{shadow(5px 5px 12px, 60%)};
+      --shadow-4: #{shadow(7px 7px 16px, 80%)};
+
+      // Form fields: a dark well below the card, instead of a white panel. The
+      // edge, text and placeholder follow the theme's own tokens already.
+      --field-bg: #{pair(var(--color-bg-raised), var(--color-bg-base))};
+      --switch-off-knob: #{pair(var(--color-white), var(--color-bg-base))};
+    }
+
+    // The values that light-dark() cannot hold. Each part sets them again.
+    :root, [data-theme="dark"], [data-theme="auto"] {
+      // The default border (.border, <hr>, table lines) without a colour class:
+      // the light palette's light-3 would be a near-white line here.
+      --color-border-default: var(--color-border-subtle);
+      // Light enough to see on the well.
+      @include v.field-icons("A1A1AA");
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      @include light-part;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+    }
+    [data-theme="auto"] {
+      color-scheme: light dark;
+
+      @media (prefers-color-scheme: light) {
+        @include light-part;
+      }
+    }
+  }
+}

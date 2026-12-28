@@ -5,11 +5,15 @@
   // The page canvas and its text. Every surface (bg-base, bg-surface,
   // bg-raised) sits on top of this, and a theme file only changes the tokens,
   // so the page follows the theme too.
-  body {
+  // A part with data-theme paints them again, because a child inherits the colour that
+  // its parent computed. A theme file (themes/) selects the values of the part.
+  body, :is([data-theme="light"], [data-theme="dark"], [data-theme="auto"]):not(html) {
     background-color: var(--color-bg-base);
     color: var(--color-text-primary);
     // The controls that the browser draws, such as a range input, take the brand.
     accent-color: var(--color-primary-1);
+  }
+  body {
     font-family: var(--font-family-base);
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);

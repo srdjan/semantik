@@ -140,19 +140,36 @@ $semantic-colors: map-merge(
   $semantic-text
 );
 
+// Every colour token of the light theme, by its name after --color-. A theme file
+// reads the light half of each light-dark() pair here. The brand colours read
+// --brand-* first, so a product's brand (set by its own small stylesheet, in any
+// order) wins over the kit's violet.
+$light-tokens: ();
+@each $color, $value in $colors {
+  $value: if(str-index($color, "primary") == 1, var(--brand-#{$color}, #{$value}), $value);
+  $light-tokens: map-merge($light-tokens, ($color: $value));
+}
+$light-tokens: map-merge(map-merge($light-tokens, $semantic-colors), (
+  // Focus ring. Its own token rather than the brand, so a light brand cannot
+  // take the ring under its contrast floor. A ring is chrome, so it uses the
+  // darkest brand step: well past the 3:1 WCAG 2.1 SC 1.4.11 asks of a non-text
+  // indicator, on every light surface. Enforced by the contrast check.
+  "focus-ring": map-get($colors, "primary-dark-3"),
+  // Link colour. Its own tokens, one step darker than primary-1, so a link
+  // reads as brand but sits a little heavier than a filled button. Both
+  // clear 4.5:1 on every light surface; enforced by the contrast check.
+  "link": map-get($colors, "primary-dark-2"),
+  "link-hover": map-get($colors, "primary-dark-3"),
+  // Text on a brand fill, for example a primary button. White in light; the dark
+  // themes set a dark colour, because their lifted brand is too light for
+  // white text.
+  "on-primary": map-get($colors, "white"),
+));
+
 // The light theme: the kit's built-in look, emitted on :root by
-// layers/_tokens.scss. The brand colours read --brand-* first, so a product's
-// brand (set by its own small stylesheet, in any order) wins over the kit's
-// violet. Theme files in scss/themes/ replace these values.
+// layers/_tokens.scss. Theme files in scss/themes/ replace these values.
 @mixin light-theme-tokens {
-  @each $color, $value in $colors {
-    @if str-index($color, "primary") == 1 {
-      --color-#{$color}: var(--brand-#{$color}, #{$value});
-    } @else {
-      --color-#{$color}: #{$value};
-    }
-  }
-  @each $token, $value in $semantic-colors {
+  @each $token, $value in $light-tokens {
     --color-#{$token}: #{$value};
   }
 
@@ -169,24 +186,6 @@ $semantic-colors: map-merge(
   // The code face: the system's own monospace, so nothing extra to load.
   // The kit does not read this token or the serif one; page CSS can.
   --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  // Focus ring. Its own token rather than the brand, so a light brand cannot
-  // take the ring under its contrast floor. Not a member of the role maps
-  // above: a ring is not a background, a border or a text colour.
-  // A ring is chrome, so it uses the darkest brand step: well past the 3:1
-  // WCAG 2.1 SC 1.4.11 asks of a non-text indicator, on every light surface.
-  // Enforced by the contrast check in both themes.
-  --color-focus-ring: #{map-get($colors, "primary-dark-3")};
-
-  // Link colour. Its own tokens, one step darker than primary-1, so a link
-  // reads as brand but sits a little heavier than a filled button. Both
-  // clear 4.5:1 on every light surface; enforced by the contrast check.
-  --color-link: #{map-get($colors, "primary-dark-2")};
-  --color-link-hover: #{map-get($colors, "primary-dark-3")};
-  // Text on a brand fill, for example a primary button. White in light; the dark
-  // themes set a dark colour, because their lifted brand is too light for
-  // white text.
-  --color-on-primary: #{map-get($colors, "white")};
 }
 
 // The jobs of a palette colour on a dark surface. In the dark themes a colour
@@ -210,6 +209,33 @@ $semantic-colors: map-merge(
 // light cards, so the inks keep little colour.
 @function ink($hue) {
   @return color-mix(in srgb, var(--color-#{$hue}-1) 35%, oklch(100% 0 0deg));
+}
+
+// The three jobs of one hue, for the light and the dark theme. In light, each role
+// has its palette value, as the fallback in the rules that read it.
+@mixin hue-roles($hue) {
+  @each $step in (1, 2, 3) {
+    --tint-#{$hue}-light-#{$step}: light-dark(var(--color-#{$hue}-light-#{$step}), #{tint($hue, $step)});
+    --tint-border-#{$hue}-light-#{$step}: light-dark(var(--color-#{$hue}-light-#{$step}), #{tint-border($hue)});
+    @if $hue == "primary" {
+      // The brand as text keeps 60%, so every brand clears 4.5:1 on every
+      // dark surface; fills (buttons) keep the brand itself.
+      --ink-primary-#{$step}: light-dark(var(--color-primary-#{$step}), color-mix(in srgb, var(--color-primary-#{$step}) 60%, oklch(100% 0 0deg)));
+    } @else {
+      --ink-#{$hue}-#{$step}: light-dark(var(--color-#{$hue}-#{$step}), #{ink($hue)});
+    }
+    --ink-#{$hue}-dark-#{$step}: light-dark(var(--color-#{$hue}-dark-#{$step}), #{ink($hue)});
+  }
+}
+
+// The bar of a loading region in the light theme.
+$skeleton: oklch(92.8% 0 0deg);
+
+// The icons of the select, date and time fields, in one stroke colour (hex digits).
+@mixin field-icons($stroke) {
+  --field-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Crect x='2.67' y='3.33' width='10.67' height='10' rx='1.33' stroke='%23#{$stroke}' stroke-width='1.33333'/%3E%3Cpath d='M2.67 6.67H13.33M5.33 2V4.67M10.67 2V4.67' stroke='%23#{$stroke}' stroke-width='1.33333' stroke-linecap='round'/%3E%3C/svg%3E");
+  --field-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Ccircle cx='8' cy='8' r='5.67' stroke='%23#{$stroke}' stroke-width='1.33333'/%3E%3Cpath d='M8 5V8L10 9.33' stroke='%23#{$stroke}' stroke-width='1.33333' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --field-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23#{$stroke}' stroke-width='1.33333' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 // Shared check mask for checkboxes and completed steps, in a 16px box.

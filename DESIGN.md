@@ -36,7 +36,7 @@ utilities enforce visibility. Some component files also emit utility rules.
 [Page CSS](docs/reference.md#page-css) can override normal layers. Preserve important hiding rules.
 
 [Variables](scss/_variable.scss) supply the light theme and the mixes for dark surfaces. [Text wrapping](scss/_mixin.scss)
-limits overflow. Each dark [theme entry](scss/themes) holds its own values, shares the dark extras and overrides tokens
+limits overflow. Each dark [theme entry](scss/themes) holds its own dark values, pairs them with the light values in `light-dark()` through one shared mixin, and overrides tokens
 after the kit. The palette entry adds hues that the kit does not read. The compact and round entries set role tokens only.
 Components read a role token, for example `--surface-radius`, for a value that they share.
 [build.mjs](build.mjs) compiles the kit and each theme entry into readable and minified files under

@@ -103,14 +103,14 @@
     --color-text-secondary: oklch(47.23% 0.0311 269.5deg);
     --color-text-muted: oklch(53.04% 0.0358 258.4deg);
     --color-text-inverse: oklch(100% 0 0deg);
-    --font-family-base: "Plus Jakarta Sans", system-ui, sans-serif;
-    --font-family-heading: var(--font-family-base);
-    --font-family-serif: "Merriweather", Georgia, serif;
-    --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --color-focus-ring: oklch(32.99% 0.1704 286.05deg);
     --color-link: oklch(37.46% 0.1876 286.92deg);
     --color-link-hover: oklch(32.99% 0.1704 286.05deg);
     --color-on-primary: oklch(100% 0 0deg);
+    --font-family-base: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-family-heading: var(--font-family-base);
+    --font-family-serif: "Merriweather", Georgia, serif;
+    --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --color-border-invalid: var(--color-red-1);
     --space-0: 0;
     --space-1: 4px;
@@ -209,10 +209,12 @@
   }
 }
 @layer alloy.base {
-  body {
+  body, :is([data-theme=light], [data-theme=dark], [data-theme=auto]):not(html) {
     background-color: var(--color-bg-base);
     color: var(--color-text-primary);
     accent-color: var(--color-primary-1);
+  }
+  body {
     font-family: var(--font-family-base);
     font-size: var(--font-size-body-1);
     line-height: var(--line-height-body-1);
