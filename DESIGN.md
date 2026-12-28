@@ -35,8 +35,8 @@ values, base styles elements, layout arranges children, components style control
 utilities enforce visibility. Some component files also emit utility rules.
 [Page CSS](docs/reference.md#page-css) can override normal layers. Preserve important hiding rules.
 
-[Variables](scss/_variable.scss) supply the light theme and the mixes for dark surfaces. [Text wrapping](scss/_mixin.scss)
-limits overflow. Each dark [theme entry](scss/themes) holds its own dark values, pairs them with the light values in `light-dark()` through one shared mixin, and overrides tokens
+[Variables](scss/_variable.scss) supply the light theme and the mixes for dark surfaces. The [mixins](scss/_mixin.scss)
+limit overflow and show a part by a private property. Each dark [theme entry](scss/themes) holds its own dark values, pairs them with the light values in `light-dark()` through one shared mixin, and overrides tokens
 after the kit. The palette entry adds hues that the kit does not read. The compact and round entries set role tokens only.
 Components read a role token, for example `--surface-radius`, for a value that they share.
 [build.mjs](build.mjs) compiles the kit and each theme entry into readable and minified files under
@@ -58,7 +58,7 @@ Use the linked reference for legal combinations.
 |---|---|---|
 | [Text](docs/reference.md#text-elements), [theme tokens](docs/reference.md#tokens-and-themes) | `layers/reset` sets defaults, `layers/base` styles prose, `layers/tokens` exposes custom properties | `foundations`, `contrast`, `edges` |
 | [Layout](docs/reference.md#layout-primitives), [visibility](docs/reference.md#visibility) | `layers/layout` arranges stacks, clusters, grids, centered columns and the shell. `layers/utilities` handles hiding and screen reader text. | `layout` |
-| [Controls](docs/reference.md#controls-and-forms) | `icon` bounds the glyph. `button` sizes actions. `field` styles inputs, selects and textareas. `float-label` moves the label. `check` draws boxes, radios and switches. `choices` groups radio labels. | `controls` |
+| [Controls](docs/reference.md#controls-and-forms) | `icon` bounds the glyph. `button` sizes actions. `field` styles inputs, selects and textareas. `float-label` moves the label. `check` draws boxes, radios and switches. `choices` groups radio labels. `form-state` shows a part by the state of its form. | `controls`, `form-state` |
 | [Disclosure](docs/reference.md#disclosure) | `details` styles summaries. `tabs` selects a panel by radio or marks a current link. `toggle` reads checkbox state. `search` expands header search. `show` reveals parts on hover or focus. `late` shows or hides a part at a time. | `disclosure`, `late` |
 | [Overlays](docs/reference.md#overlays), [shell](docs/reference.md#layout-primitives) | `dialog` presents a modal. `popover` anchors menus and panels. `drawer` docks shell navigation. `toast` presents manual status or alert popovers. `tooltip` shows a hint on hover or focus. | `overlays`, `example` |
 | [Tables](docs/reference.md#table), [loading](docs/reference.md#skeleton) | `table` stacks rows by region width. `skeleton` masks busy, inert content. | `data`, `controls` |

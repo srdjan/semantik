@@ -6,3 +6,15 @@
   word-wrap: break-word;
   white-space: normal;
 }
+
+// Shows a part while a private property has the value initial, and hides it while the value is
+// none. !important, because a page rule without a layer would show the part. revert-rule
+// gives a visible part the display of the page or of the kit. An older browser does not have
+// it, and there the part takes the display of the kit.
+@mixin show-while($state) {
+  display: var(#{$state}, revert-rule) !important;
+
+  @supports not (display: revert-rule) {
+    display: var(#{$state}, revert-layer) !important;
+  }
+}

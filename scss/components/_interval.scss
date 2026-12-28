@@ -1,3 +1,5 @@
+@use "../mixin" as m;
+
 // Record range. In ol.interval, two radios in each row choose the two ends of a range, in
 // either order. Each row from one end to the other shows its data-show="included" part. While
 // one end is missing, no row shows it.
@@ -21,12 +23,7 @@ $later: ":has(~ li > label > #{$radio}:checked, ~ li > #{$radio}:checked)";
     }
   }
 
-  // revert-rule keeps the page's display. Older browsers restore the kit's display.
   :where(ol.interval > li) [data-show="included"] {
-    display: var(--_included, revert-rule) !important;
-
-    @supports not (display: revert-rule) {
-      display: var(--_included, revert-layer) !important;
-    }
+    @include m.show-while(--_included);
   }
 }

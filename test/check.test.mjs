@@ -1089,6 +1089,64 @@ test('data-show="focus" belongs in a search', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:2  ${message}`, `a.html:5  ${message}`, ...P2]);
 });
 
+test('form state parts need an enclosing form or fieldset', () => {
+  const html = `<span data-show="changed">Edited</span>
+<span data-show="unchanged">Saved</span>
+<output data-show="complete">Ready</output>
+<output data-show="incomplete">Missing</output>
+<p data-show="invalid">Check the code</p>
+<fieldset><div><span data-show="changed">Edited</span></div></fieldset>
+<form><p data-show="invalid">Check the code</p></form>`;
+  const template = '<%= open_form %><div><output data-show="changed">Edited</output></div><%= close_form %>';
+  const part = '<div><output data-show="changed">Edited</output></div>';
+  assert.deepEqual(checkDist({
+    'a.html': html,
+    'b.erb': template,
+    'c.tsx': `<Form>${part}</Form>`,
+    'd.jsx': `<custom-form>${part}</custom-form>`,
+    'e.vue': `<template><component :is="tag">${part}</component></template>`,
+    'f.jsx': part,
+    'g.html': `<custom-form>${part}</custom-form>`,
+    'h.blade.php': `<p>Use ops@example.org</p>${part}`,
+    'i.blade.php': `<h1>List {5}</h1>${part}`,
+    'j.blade.php': `@form($case)${part}@endform`,
+    'k.blade.php': `{!! $open !!}${part}`,
+  }), { code: 1, lines: [
+    'a.html:1  data-show="changed" is not inside a form or fieldset',
+    'a.html:2  data-show="unchanged" is not inside a form or fieldset',
+    'a.html:3  data-show="complete" is not inside a form or fieldset',
+    'a.html:4  data-show="incomplete" is not inside a form or fieldset',
+    'a.html:5  data-show="invalid" is not inside a form or fieldset',
+    'f.jsx:1  data-show="changed" is not inside a form or fieldset',
+    'g.html:1  data-show="changed" is not inside a form or fieldset',
+    'h.blade.php:1  data-show="changed" is not inside a form or fieldset',
+    'i.blade.php:1  data-show="changed" is not inside a form or fieldset',
+    '', '9 problems.',
+  ] });
+});
+
+test('form state outputs on complete pages name controls of the same form', () => {
+  const html = `<html><body>
+<form id="a"><input id="seal">
+<output data-show="complete" for="seal weight">Ready</output>
+<output data-show="incomplete" for="code">Missing</output>
+<output data-show="complete" for="seal cost">Checked</output>
+<output data-show="changed" for="weight">Edited</output>
+<button id="submit" form="b">Send</button><output data-show="complete" for="submit">Ready</output>
+<output data-show="complete" for="bound">Unknown</output></form>
+<form id="b"><select id="weight"></select></form>
+<textarea id="code"></textarea><input id="cost" form="a"><input id="bound" :form="owner">
+</body></html>`;
+  const fragment = '<form><output data-show="complete" for="x">Ready</output></form><input id="x">';
+  const template = `<html>${fragment}<%= more %></html>`;
+  assert.deepEqual(checkDist({ 'a.html': html, 'b.html': fragment, 'c.html': template }), { code: 1, lines: [
+    'a.html:3  output[data-show="complete"] names #weight outside its form',
+    'a.html:4  output[data-show="incomplete"] names #code outside its form',
+    'a.html:7  output[data-show="complete"] names #submit outside its form',
+    ...P3,
+  ] });
+});
+
 test('a style attribute may set custom properties only', () => {
   const html = `<div style="--gap: 2rem">a</div>
 <div style="color: red; --gap: 1rem; margin:0">b</div>

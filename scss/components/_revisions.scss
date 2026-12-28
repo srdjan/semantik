@@ -1,3 +1,5 @@
+@use "../mixin" as m;
+
 // Revision views. The server marks the difference of two versions with <ins> and <del>.
 // .revisions holds the document and a fieldset of radios. The radio with value="revised"
 // shows the new version, the radio with value="original" shows the old version, and each
@@ -82,15 +84,13 @@ $stripe: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
   }
 }
 
-// Hiding rules live in the last layer and use !important, so a page rule without a layer
-// cannot show the other version. Without a value, revert-layer gives each part the display
-// of the kit. :where() lets hidden and data-hide win over these rules.
+// :where() lets hidden and data-hide win over these rules.
 @layer alloy.utilities {
   :where(.revisions) :where(del, #{$removed}) {
-    display: var(--_del, revert-layer) !important;
+    @include m.show-while(--_del);
   }
   :where(.revisions) :where(ins, #{$added}) {
-    display: var(--_ins, revert-layer) !important;
+    @include m.show-while(--_ins);
   }
   @media print {
     .revisions > fieldset:has(input[type="radio"][value="revised"]) {

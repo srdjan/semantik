@@ -1271,6 +1271,74 @@
   }
 }
 @layer alloy.utilities {
+  :where([data-show=changed]) {
+    display: var(--_changed, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where([data-show=changed]) {
+      display: var(--_changed, revert-layer) !important;
+    }
+  }
+  :where([data-show=unchanged]) {
+    display: var(--_unchanged, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where([data-show=unchanged]) {
+      display: var(--_unchanged, revert-layer) !important;
+    }
+  }
+  :where([data-show=complete]) {
+    display: var(--_complete, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where([data-show=complete]) {
+      display: var(--_complete, revert-layer) !important;
+    }
+  }
+  :where([data-show=incomplete]) {
+    display: var(--_incomplete, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where([data-show=incomplete]) {
+      display: var(--_incomplete, revert-layer) !important;
+    }
+  }
+  :where([data-show=invalid]) {
+    display: var(--_invalid, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where([data-show=invalid]) {
+      display: var(--_invalid, revert-layer) !important;
+    }
+  }
+  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])) {
+    --_changed: none;
+    --_unchanged: initial;
+    --_invalid: none;
+  }
+  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):valid {
+    --_complete: initial;
+    --_incomplete: none;
+  }
+  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):invalid {
+    --_complete: none;
+    --_incomplete: initial;
+  }
+  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):has(:user-invalid, [aria-invalid=true]) {
+    --_invalid: initial;
+  }
+  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):has(:is(input[checked]:not(:checked),
+  input:checked:not([checked]),
+  option[selected]:not(:checked),
+  :is(option, optgroup:not(:empty)):enabled ~ option:checked:not([selected]),
+  :is(option, optgroup:not(:empty)):enabled ~ optgroup > option:checked:not([selected]),
+  select:is([multiple], [size]:not([size="0"], [size="1"])) option:checked:not([selected]),
+  :is(input:not([type=checkbox], [type=radio]), textarea):is(:user-valid, :user-invalid)):not([form], [form] *)) {
+    --_changed: initial;
+    --_unchanged: none;
+  }
+}
+@layer alloy.utilities {
   [data-show=late] {
     animation: show-late 0s var(--late, 0s) backwards;
   }
@@ -2133,10 +2201,20 @@
 }
 @layer alloy.utilities {
   :where(.revisions) :where(del, tr:has(> :first-child > del):not(:has(> :first-child > ins)), li:has(> del):not(:has(> ins))) {
-    display: var(--_del, revert-layer) !important;
+    display: var(--_del, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where(.revisions) :where(del, tr:has(> :first-child > del):not(:has(> :first-child > ins)), li:has(> del):not(:has(> ins))) {
+      display: var(--_del, revert-layer) !important;
+    }
   }
   :where(.revisions) :where(ins, tr:has(> :first-child > ins):not(:has(> :first-child > del)), li:has(> ins):not(:has(> del))) {
-    display: var(--_ins, revert-layer) !important;
+    display: var(--_ins, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where(.revisions) :where(ins, tr:has(> :first-child > ins):not(:has(> :first-child > del)), li:has(> ins):not(:has(> del))) {
+      display: var(--_ins, revert-layer) !important;
+    }
   }
   @media print {
     .revisions > fieldset:has(input[type=radio][value=revised]) {

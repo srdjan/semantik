@@ -36,6 +36,7 @@ const DIALOG_COMMANDS = new Set(['show-modal', 'close', 'request-close']);
 const FLOAT_FIELDS = new Set(['input', 'select', 'textarea']);
 
 const TEMPLATE = /\{|<[%?]/;
+const SERVER_MARKER = /<[%?]|\{[{%]/;
 // A server tag can hold quotes and ">", which do not end an attribute or a tag.
 const SERVER_TAG = String.raw`<%[^]*?%>|<\?[^]*?\?>|\{\{[^]*?\}\}|\{%[^]*?%\}`;
 const SERVER = { tag: SERVER_TAG, value: TEMPLATE, wraps: /(?:[%?]>|[%}]\})$/ };
@@ -45,8 +46,10 @@ const STRING = String.raw`"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'`;
 let PARENS = String.raw`\((?:${STRING}|[^()"'])*\)`;
 for (let depth = 1; depth < 8; depth++) PARENS = String.raw`\((?:${STRING}|[^()"']|${PARENS})*\)`;
 // A directive is not an Alpine or Vue attribute such as @click="..." or @keyup.enter.
-const DIRECTIVE = String.raw`(?<![\w@])@[a-zA-Z]+(?![\w.:-]|\s*=)(?:\s*${PARENS})?`;
+const DIRECTIVE_NAME = String.raw`(?<![\w@])@[a-zA-Z]+(?![\w.:-]|\s*=)`;
+const DIRECTIVE = String.raw`${DIRECTIVE_NAME}(?:\s*${PARENS})?`;
 const BLADE = {
+  marker: new RegExp(String.raw`${SERVER_MARKER.source}|\{!!|${DIRECTIVE_NAME}`),
   tag: `${SERVER_TAG}|\\{!![^]*?!!\\}|${DIRECTIVE}`,
   value: /\{|<[%?]|@[a-zA-Z]/,
   wraps: /(?:[%?]>|[%}!]\}|\)|@\w+)$/,
@@ -258,9 +261,11 @@ function parse(text, extension, rendered) {
   let line = 1;
   let counted = 0;
   let hasServerTags = false;
-  let rawEnd = 0;
+  const serverMarker = server?.marker ?? SERVER_MARKER;
+  let scanned = 0;
   const checkNonRaw = (upto) => {
-    if (!hasServerTags && /<[%?]|\{[{%]/.test(text.slice(rawEnd, upto))) hasServerTags = true;
+    if (!hasServerTags && serverMarker.test(text.slice(scanned, upto))) hasServerTags = true;
+    scanned = upto;
   };
   const lineAt = (index) => {
     line += text.slice(counted, index).split(/\r\n|[\r\n]/).length - 1;
@@ -285,9 +290,13 @@ function parse(text, extension, rendered) {
       current = impliedParent(current, tag);
       const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
       const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope };
-      // Server code directly before a table can open a wrapper that the file
-      // does not show.
+      // A table needs a direct wrapper. A form can start farther up the page.
       if (tag === 'table') element.unseenWrapper = hiddenTags || Boolean(server?.wraps.test(text.slice(0, start.index).trimEnd()));
+      if (server && attrOf(element, 'data-show')) {
+        checkNonRaw(start.index);
+        element.unseenForm = hiddenTags || hasServerTags
+          || (!html && Boolean(ancestorMatching(element, (up) => !HTML_NAME.test(up.tag) || up.tag === 'component')));
+      }
       current.children?.push(element);
       elements.push(element);
       if (selfClosing || VOID.has(tag)) continue;
@@ -298,7 +307,7 @@ function parse(text, extension, rendered) {
         const closing = close.exec(text);
         element.raw = text.slice(tags.lastIndex, closing ? closing.index : text.length);
         tags.lastIndex = closing ? close.lastIndex : text.length;
-        rawEnd = tags.lastIndex;
+        scanned = tags.lastIndex;
       } else current = element;
     }
   }
@@ -631,6 +640,25 @@ function checkInterval(list, report) {
   if (names.size > 2) report(list.line, 'ol.interval has more than two radio names');
 }
 
+function checkFormState(element, state, report, scopeData, complete) {
+  const form = ancestor(element, 'form');
+  if (!form && !ancestor(element, 'fieldset') && !element.unseenForm && showsAttributes(element)) {
+    report(element.line, `data-show="${state}" is not inside a form or fieldset`);
+  }
+  if (!complete || !form || element.scope || element.tag !== 'output' || !['complete', 'incomplete'].includes(state)) return;
+  const refs = fixedAttr(element, 'for');
+  if (!refs?.value || refs.unresolvedReference) return;
+  for (const id of refs.value.split(/[\t\n\f\r ]+/)) {
+    const control = scopeData.byId.get(id);
+    if (!control || scopeData.duplicates.has(id) || dynamic(control, 'id')) continue;
+    if (!['input', 'select', 'textarea', 'button'].includes(control.tag)) continue;
+    const owner = formOwner(control, scopeData, complete);
+    if (owner.kind !== 'unknown' && owner.form !== form) {
+      report(element.line, `output[data-show="${state}"] names #${id} outside its form`);
+    }
+  }
+}
+
 // What the markup rules say about one element.
 function markupRules(element, report, scopeData, complete) {
   const { tag, parent } = element;
@@ -746,8 +774,12 @@ function markupRules(element, report, scopeData, complete) {
   if (hidesStackedControl(element)) {
     report(element.line, `${tag}[data-hide="stacked"] hides a control when the table stacks`);
   }
-  if (attrOf(element, 'data-show')?.value === 'focus' && !ancestor(element, 'search')) {
+  const state = attrOf(element, 'data-show')?.value;
+  if (state === 'focus' && !ancestor(element, 'search')) {
     report(element.line, 'data-show="focus" is not inside search');
+  }
+  if (['changed', 'unchanged', 'complete', 'incomplete', 'invalid'].includes(state) && !dynamic(element, 'data-show')) {
+    checkFormState(element, state, report, scopeData, complete);
   }
   if (complete && hasClass(element, 'tabs')) checkTabs(element, report, scopeData, complete);
   if (tag === 'ol' && hasClass(element, 'steps')) {

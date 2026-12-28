@@ -1,0 +1,56 @@
+@use "../mixin" as m;
+
+// Form state. A part shows by the state of the nearest form or fieldset, so a section can
+// have its own state. A form or a fieldset that is itself a part reads its own state.
+//
+//   changed, unchanged     a control differs from the HTML that the server sent, or none does
+//   incomplete, complete   a control breaks a constraint, or none does
+//   invalid                the browser or the server marked a control
+//
+// Each state is a private property on the form: none hides the part, and initial shows it.
+// Only a form with a part gets the properties. A new value restyles everything in the form,
+// and in a form with 1,000 table rows that takes 30ms or more.
+$parts: '[data-show="changed"], [data-show="unchanged"], [data-show="complete"], [data-show="incomplete"], [data-show="invalid"]';
+
+@layer alloy.utilities {
+  @each $state in changed, unchanged, complete, incomplete, invalid {
+    :where([data-show="#{$state}"]) {
+      @include m.show-while(--_#{$state});
+    }
+  }
+
+  :is(form, fieldset):is(#{$parts}, :has(#{$parts})) {
+    // A fieldset does not take the state of the form around it.
+    --_changed: none;
+    --_unchanged: initial;
+    --_invalid: none;
+
+    &:valid {
+      --_complete: initial;
+      --_incomplete: none;
+    }
+    &:invalid {
+      --_complete: none;
+      --_incomplete: initial;
+    }
+    &:has(:user-invalid, [aria-invalid="true"]) {
+      --_invalid: initial;
+    }
+
+    // Without a selected attribute, a single menu starts at its first enabled option. Text has
+    // no selector for a new value, only for an edit. A control with a form attribute belongs to
+    // another form or to none, for example the radios of a view.
+    &:has(:is(
+      input[checked]:not(:checked),
+      input:checked:not([checked]),
+      option[selected]:not(:checked),
+      :is(option, optgroup:not(:empty)):enabled ~ option:checked:not([selected]),
+      :is(option, optgroup:not(:empty)):enabled ~ optgroup > option:checked:not([selected]),
+      select:is([multiple], [size]:not([size="0"], [size="1"])) option:checked:not([selected]),
+      :is(input:not([type="checkbox"], [type="radio"]), textarea):is(:user-valid, :user-invalid)
+    ):not([form], [form] *)) {
+      --_changed: initial;
+      --_unchanged: none;
+    }
+  }
+}

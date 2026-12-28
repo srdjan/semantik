@@ -128,10 +128,11 @@ test('the stripes alternate on the rows that each view shows', async ({ page }) 
   }
 });
 
-test('page CSS without a layer does not show the other version', async ({ page }) => {
+test('page CSS without a layer lays out a change, but does not show the other version', async ({ page }) => {
   await open(page);
-  await select(page, 'revised');
   await injectStyle(page, '#text del, #text tr, #text li { display: block; }');
+  await expect(page.locator('#text p > del')).toHaveCSS('display', 'block');
+  await select(page, 'revised');
   for (const part of oldOnly) await expect(page.locator('#text').getByText(part, { exact: true })).toBeHidden();
   await select(page, 'original');
   await injectStyle(page, '#text ins { display: block; }');

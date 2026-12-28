@@ -564,6 +564,95 @@ the visitor leaves a `required` control empty and the browser rejects it.
 </form>
 ```
 
+### Form state parts
+
+The nearest `form` or `fieldset` around a part sets its state. Put the part
+inside a `fieldset` to report on one section. Put it outside the fieldsets
+but inside the form to report on the whole form.
+
+```html
+<form class="stack" method="post">
+  <fieldset>
+    <legend>Contact</legend>
+    <label for="contact-email">Email (required)</label>
+    <input id="contact-email" type="email" name="email" required>
+    <p data-show="incomplete">Email address incomplete.</p>
+    <p data-show="complete">Email address complete.</p>
+    <p data-show="invalid" data-tone="danger">Enter an email like name@example.com.</p>
+  </fieldset>
+  <label><input type="checkbox" name="alerts" checked> Email alerts</label>
+  <p data-show="changed">Unsaved changes</p>
+  <p data-show="unchanged">No changes</p>
+  <button type="reset">Discard changes</button>
+  <button type="submit" data-variant="primary">Save</button>
+</form>
+```
+
+`data-show="incomplete"` shows as soon as a control fails a browser
+constraint, even before the first edit. `data-show="complete"` shows when
+all constraints pass. A fieldset checks its descendants. A form checks all
+its controls, even those outside it. Set `form` on each external control
+to the form ID. The `for` on an `output` alone does not connect the control
+to the form.
+
+```html
+<form id="case" method="post">
+  <output for="case-title" data-show="incomplete">Title missing</output>
+  <output for="case-title" data-show="complete">Title complete</output>
+  <button type="submit">Save case</button>
+</form>
+<label for="case-title">Title (required)</label>
+<input id="case-title" form="case" name="title" required>
+```
+
+`data-show="invalid"` shows when a descendant matches `:user-invalid`
+or the server sets `aria-invalid="true"` on it. If the server marks the
+`fieldset` itself, put the `invalid` part after the fieldset inside the form.
+A server error alone does not change browser validity. Thus `complete` and
+`invalid` can show together.
+Reset restores the HTML defaults but does not remove server errors.
+
+`data-show="changed"` shows when a checkbox, radio or option differs from
+its `checked` or `selected` attribute. In a single-choice menu without
+`selected`, the first enabled option is the default. If an earlier enabled
+`optgroup` contains only whitespace or only disabled options, the menu can
+show a false change on load and after reset. Remove the empty group, set
+`disabled` on the group or set `selected` on the default option.
+`data-show="unchanged"` shows when the kit detects no change.
+
+For text, the kit uses `:user-valid` and `:user-invalid`. No placeholder is
+necessary. An edit counts when the field loses focus. Typing the original
+text again does not clear the change. A rejected submission also counts as
+a change. Chromium can miss a number changed only with the arrow keys.
+Firefox can keep edited text on reload without showing a change.
+
+A control outside the form element does not set `changed` or `invalid`. A
+control with a `form` attribute does not set `changed`, also inside the form.
+Use an empty one, `form=""`, for a control that only selects a view, for
+example the radios of `.tabs`. The form then does not send it.
+
+A hidden part leaves the layout, the Tab order and the accessibility tree.
+Its controls can still block submission or send values. Keep the controls
+that need correction visible.
+
+A form or a fieldset that has the value itself reads its own state. A list of
+forms with `data-show="incomplete"` thus shows only the forms with work to do.
+To show a fieldset by the state of its form, put the value on an element
+around the fieldset.
+
+The first change in a form restyles the whole form. In a form with 1,000 table
+rows and a state part, it took 33 ms in Chromium, 11 ms in Firefox and 115 ms in
+WebKit. Each later change took 4 ms or less. Put a long table outside the form
+or the fieldset that holds the part.
+
+The parts work in all browsers that the kit supports, but only Chromium 159,
+Firefox 159 and WebKit 27.2 were tested. No screen reader was tested. Page CSS
+can set `display` on a visible part from Chrome 148, Firefox 150 and Safari 27.
+In an older browser the part takes the `display` of the kit.
+
+Values: `data-show="changed"`, `data-show="unchanged"`, `data-show="incomplete"`,
+`data-show="complete"` and `data-show="invalid"`.
+
 ## Disclosure
 
 ### Accordion
@@ -1351,8 +1440,9 @@ Limits:
   control that the view hides still submits. The checker reports the first case.
 - The kit does not read the other text of a row or an item. To delete only a part of a first
   cell or of an item, put the `del` in a `span`. The row or the item then stays.
-- Page CSS cannot set `display` on an `ins`, a `del`, or an added or removed row or item in
-  `.revisions`.
+- Page CSS can set `display` on an `ins`, a `del`, or an added or removed row or item from
+  Chrome 148, Firefox 150 and Safari 27. In an older browser the part takes the `display` of
+  the kit.
 - A view change restyles the text in `.revisions`. With 2,000 changed paragraphs it took 10
   to 24 ms in the three browsers. With a striped table of 1,004 rows more, it took 27 ms in
   Chromium, 18 ms in Firefox and 143 ms in WebKit.
