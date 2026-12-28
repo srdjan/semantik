@@ -1,7 +1,7 @@
 # semantik vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 19 classes and 13 data attributes.
+Elements carry most of the look. The kit has 20 classes and 14 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -452,6 +452,32 @@ when you resize the page with the drawer open.
   </main>
 </div>
 ```
+
+### List and detail view
+
+Put the list first in `.reader`. Put each `article` directly after the list or
+the previous article. Give the list and each article a unique `id` and
+`tabindex="-1"` so links can move focus without adding a Tab stop.
+
+```html
+<div class="reader">
+  <nav id="invoices" tabindex="-1" aria-label="Invoices">
+    <a href="#inv-0149">INV-0149</a>
+  </nav>
+  <article id="inv-0149" tabindex="-1">
+    <a href="#invoices">Back to invoices</a>
+    <h2>INV-0149</h2>
+    <p>Okafor Legal</p>
+  </article>
+</div>
+```
+
+By default, only the list appears. A link to an article shows it beside the
+list. A link to an element inside the article also shows the article.
+If the reader is narrower than `49rem`, the article replaces the list.
+No modal opens. Share the URL with its fragment to open the same article.
+The return link shows the list alone. Browser Back and Forward follow the
+history of visited links.
 
 ## Controls and forms
 

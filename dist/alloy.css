@@ -385,6 +385,17 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min)), 1fr));
     gap: var(--gap);
   }
+  :where(.reader) {
+    --gap: var(--space-4);
+  }
+  .reader {
+    container: alloy-reader/inline-size;
+    display: block grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--gap);
+  }
   .center {
     inline-size: 100%;
     max-inline-size: 1320px;
@@ -432,6 +443,16 @@
     }
     .shell > main {
       padding-block: var(--space-7);
+    }
+  }
+}
+@layer alloy.utilities {
+  .reader > article[id][tabindex="-1"]:not(:first-child, :target, :has(:target)) {
+    display: none !important;
+  }
+  @container alloy-reader (inline-size < 49rem) {
+    .reader > :first-child:has(~ article[id][tabindex="-1"]:not([hidden]):target, ~ article[id][tabindex="-1"]:not([hidden]) :target) {
+      display: none !important;
     }
   }
 }

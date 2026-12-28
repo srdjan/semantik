@@ -48,6 +48,19 @@
     gap: var(--gap);
   }
 
+  // Only visible children make columns. The list or the article can stand alone.
+  :where(.reader) {
+    --gap: var(--space-4);
+  }
+  .reader {
+    container: alloy-reader / inline-size;
+    display: block grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--gap);
+  }
+
   // A centred column. Copy of the 1.x container-1320.
   .center {
     inline-size: 100%;
@@ -113,6 +126,20 @@
       > main {
         padding-block: var(--space-7);
       }
+    }
+  }
+}
+
+@layer alloy.utilities {
+  .reader > article[id][tabindex="-1"]:not(:first-child, :target, :has(:target)) {
+    display: none !important;
+  }
+
+  // Allow two 24rem columns and the default gap.
+  @container alloy-reader (inline-size < 49rem) {
+    $detail: 'article[id][tabindex="-1"]:not([hidden])';
+    .reader > :first-child:has(~ #{$detail}:target, ~ #{$detail} :target) {
+      display: none !important;
     }
   }
 }

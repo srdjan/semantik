@@ -385,6 +385,93 @@
       [data-page-invoice-list] > :not([data-page-outstanding], [data-page-payments]) { grid-column: 1 / -1; }
       [data-page-payments] { grid-area: 2 / 2; }
     }
+    [data-page-invoice-tabs], [data-page-invoice] {
+      scroll-margin-block-start: 1.5rem;
+    }
+    [data-page-invoice-list]:has([data-page-invoice]:target, [data-page-invoice] :target) {
+      container: invoice-page / inline-size;
+    }
+    @container invoice-page (inline-size < 49rem) {
+      [data-page-invoice-list] > :not(.reader) {
+        display: none;
+      }
+    }
+    @container alloy-reader (inline-size >= 49rem) {
+      [data-page-invoice] {
+        position: sticky;
+        inset-block-start: calc(var(--control-height) + 2 * var(--space-3) + var(--space-4) + var(--border-width));
+      }
+    }
+    [data-page-invoice] {
+      padding: 0;
+      overflow: clip;
+      background-color: oklch(29% 0.047 200deg);
+      overflow-wrap: anywhere;
+    }
+    [data-page-invoice] > * {
+      padding-inline: var(--space-5);
+    }
+    [data-page-invoice] header {
+      flex-wrap: wrap;
+      padding-block: var(--space-4);
+      border-block-end: var(--border-width) solid oklch(100% 0 0 / 20%);
+    }
+    [data-page-invoice] a {
+      padding-block: var(--space-3);
+      margin-block: calc(-1 * var(--space-3));
+      color: white;
+      font-size: var(--font-size-body-2);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    [data-page-invoice] :is(.badge, time) {
+      white-space: normal;
+      min-block-size: 1.5em;
+      block-size: auto;
+    }
+    [data-page-invoice] h2 {
+      /* Leave room for the return link and a wrapped status on direct links. */
+      scroll-margin-block-start: 8rem;
+      color: oklch(84% 0.03 179deg);
+      margin-block: var(--space-6) var(--space-1);
+      letter-spacing: 0.04em;
+    }
+    [data-page-invoice] p {
+      color: white;
+      font-size: var(--font-size-h4);
+      line-height: var(--line-height-h4);
+      font-weight: var(--font-weight-semibold);
+    }
+    [data-page-invoice] data {
+      display: block flow;
+      color: oklch(91% 0.105 167deg);
+      padding-block: var(--space-4) var(--space-6);
+      font-size: min(var(--font-size-h1), 16cqi);
+      line-height: 1.2;
+      font-weight: var(--font-weight-bold);
+      letter-spacing: -0.04em;
+    }
+    [data-page-invoice]:dir(rtl) data {
+      text-align: right;
+    }
+    [data-page-invoice] dl {
+      background-color: var(--color-bg-raised);
+      padding-block: var(--space-4);
+    }
+    [data-page-invoice] dl > div {
+      display: block flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-block: var(--space-2);
+    }
+    [data-page-invoice] dt {
+      color: var(--color-text-muted);
+    }
+    [data-page-invoice] dd {
+      font-weight: var(--font-weight-semibold);
+    }
+
     /* Keep the hidden column headings inside the table's scroll region. */
     [data-page-table] {
       position: relative;
@@ -798,7 +885,8 @@
         </figure>
 
         <!-- The invoices: tabs over four lists. -->
-        <div class="tabs" data-page-invoice-tabs>
+        <div class="reader">
+          <div class="tabs" id="invoice-list" tabindex="-1" data-page-invoice-tabs>
           <div role="radiogroup" aria-label="Invoices">
             <label><input type="radio" name="status" checked>All <span>24</span></label>
             <label><input type="radio" name="status" id="tab-overdue">Overdue <span>3</span></label>
@@ -855,7 +943,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0149" aria-label="Select INV-0149"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0149</b></a> <small>Nov 15</small></td>
+                      role="cell"><a href="#inv-0149"><b>INV-0149</b></a> <small>Nov 15</small></td>
                     <td role="cell" data-label="Client">Okafor Legal</td>
                     <td role="cell"
                       data-label="Due"><time datetime="2026-11-29" data-tone="neutral">Nov 29</time></td>
@@ -871,7 +959,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0148" aria-label="Select INV-0148"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0148</b></a> <small>Nov 14</small></td>
+                      role="cell"><a href="#inv-0148"><b>INV-0148</b></a> <small>Nov 14</small></td>
                     <td role="cell" data-label="Client">Tidewater Coffee</td>
                     <td role="cell"
                       data-label="Due"><time datetime="2026-11-28" data-tone="neutral">Nov 28</time></td>
@@ -887,7 +975,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0147" aria-label="Select INV-0147"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0147</b></a> <small>Nov 12</small></td>
+                      role="cell"><a href="#inv-0147"><b>INV-0147</b></a> <small>Nov 12</small></td>
                     <td role="cell" data-label="Client">Lumen Architects</td>
                     <td role="cell"
                       data-label="Due"><time datetime="2026-11-26" data-tone="neutral">Nov 26</time></td>
@@ -903,7 +991,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0146" aria-label="Select INV-0146"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0146</b></a> <small>Nov 10</small></td>
+                      role="cell"><a href="#inv-0146"><b>INV-0146</b></a> <small>Nov 10</small></td>
                     <td role="cell" data-label="Client">Brightline Studio</td>
                     <td role="cell"
                       data-label="Due"><time datetime="2026-11-24" data-tone="neutral">Nov 24</time></td>
@@ -919,7 +1007,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0145" aria-label="Select INV-0145"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0145</b></a> <small>Nov 3</small></td>
+                      role="cell"><a href="#inv-0145"><b>INV-0145</b></a> <small>Nov 3</small></td>
                     <td role="cell" data-label="Client">Okafor Legal</td>
                     <td role="cell"
                       data-label="Due"><time datetime="2026-11-17" data-tone="neutral">Nov 17</time></td>
@@ -935,7 +1023,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0144" aria-label="Select INV-0144"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0144</b></a> <small>Oct 28</small></td>
+                      role="cell"><a href="#inv-0144"><b>INV-0144</b></a> <small>Oct 28</small></td>
                     <td role="cell" data-label="Client">Harbor &amp; Pine</td>
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-11-11" data-tone="neutral">Nov 11</time> <small data-tone="danger" data-page-late><b>5 days late</b></small></span></td>
@@ -951,7 +1039,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0143" aria-label="Select INV-0143"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0143</b></a> <small>Oct 24</small></td>
+                      role="cell"><a href="#inv-0143"><b>INV-0143</b></a> <small>Oct 24</small></td>
                     <td role="cell" data-label="Client">Northfield Clinic</td>
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-11-07" data-tone="neutral">Nov 7</time> <small data-tone="danger" data-page-late><b>9 days late</b></small></span></td>
@@ -967,7 +1055,7 @@
                     <td
                       role="cell"><label><input type="checkbox" name="invoice" value="INV-0142" aria-label="Select INV-0142"></label></td>
                     <td
-                      role="cell"><a href="#"><b>INV-0142</b></a> <small>Oct 20</small></td>
+                      role="cell"><a href="#inv-0142"><b>INV-0142</b></a> <small>Oct 20</small></td>
                     <td role="cell" data-label="Client">Vega Logistics</td>
                     <td role="cell"
                       data-label="Due"><time datetime="2026-11-03" data-tone="neutral">Nov 3</time></td>
@@ -1012,7 +1100,7 @@
                 <tbody role="rowgroup">
                   <tr role="row">
                     <td
-                      role="cell"><a href="#"><b>INV-0144</b></a> <small>Oct 28</small></td>
+                      role="cell"><a href="#inv-0144"><b>INV-0144</b></a> <small>Oct 28</small></td>
                     <td role="cell" data-label="Client">Harbor &amp; Pine</td>
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-11-11" data-tone="neutral">Nov 11</time> <small data-tone="danger" data-page-late><b>5 days late</b></small></span></td>
@@ -1021,7 +1109,7 @@
                   </tr>
                   <tr role="row">
                     <td
-                      role="cell"><a href="#"><b>INV-0143</b></a> <small>Oct 24</small></td>
+                      role="cell"><a href="#inv-0143"><b>INV-0143</b></a> <small>Oct 24</small></td>
                     <td role="cell" data-label="Client">Northfield Clinic</td>
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-11-07" data-tone="neutral">Nov 7</time> <small data-tone="danger" data-page-late><b>9 days late</b></small></span></td>
@@ -1030,7 +1118,7 @@
                   </tr>
                   <tr role="row">
                     <td
-                      role="cell"><a href="#"><b>INV-0141</b></a> <small>Oct 15</small></td>
+                      role="cell"><a href="#inv-0141"><b>INV-0141</b></a> <small>Oct 15</small></td>
                     <td role="cell" data-label="Client">Marlow Books</td>
                     <td role="cell"
                       data-label="Due"><span><time datetime="2026-10-29" data-tone="neutral">Oct 29</time> <small data-tone="danger" data-page-late><b>18 days late</b></small></span></td>
@@ -1063,28 +1151,28 @@
                 </thead>
                 <tbody role="rowgroup">
                   <tr role="row">
-                    <td role="cell"><a href="#"><b>INV-0145</b></a></td>
+                    <td role="cell"><a href="#inv-0145"><b>INV-0145</b></a></td>
                     <td role="cell" data-label="Client">Okafor Legal</td>
                     <td role="cell"
                       data-label="Paid on"><time datetime="2026-11-11" data-tone="neutral">Nov 11, by card</time></td>
                     <td role="cell"><data value="3600">$3,600.00</data></td>
                   </tr>
                   <tr role="row">
-                    <td role="cell"><a href="#"><b>INV-0140</b></a></td>
+                    <td role="cell"><a href="#inv-0140"><b>INV-0140</b></a></td>
                     <td role="cell" data-label="Client">Brightline Studio</td>
                     <td role="cell"
                       data-label="Paid on"><time datetime="2026-11-09" data-tone="neutral">Nov 9, bank transfer</time></td>
                     <td role="cell"><data value="2900">$2,900.00</data></td>
                   </tr>
                   <tr role="row">
-                    <td role="cell"><a href="#"><b>INV-0139</b></a></td>
+                    <td role="cell"><a href="#inv-0139"><b>INV-0139</b></a></td>
                     <td role="cell" data-label="Client">Tidewater Coffee</td>
                     <td role="cell"
                       data-label="Paid on"><time datetime="2026-11-06" data-tone="neutral">Nov 6, by card</time></td>
                     <td role="cell"><data value="1100">$1,100.00</data></td>
                   </tr>
                   <tr role="row">
-                    <td role="cell"><a href="#"><b>INV-0142</b></a></td>
+                    <td role="cell"><a href="#inv-0142"><b>INV-0142</b></a></td>
                     <td role="cell" data-label="Client">Vega Logistics</td>
                     <td role="cell"
                       data-label="Paid on"><time datetime="2026-11-02" data-tone="neutral">Nov 2, bank transfer</time></td>
@@ -1106,9 +1194,168 @@
                 data-tone="neutral"><i class="material-icons" aria-hidden="true">edit_note</i></span>
               <p><b>2 drafts waiting</b></p>
               <p>INV-0149 for Okafor Legal and INV-0148 for Tidewater Coffee, $2,200.00 together.</p>
-              <a href="#" data-variant="secondary">Finish INV-0149</a>
+              <a href="#inv-0149" data-variant="secondary">Finish INV-0149</a>
             </div>
           </section>
+          </div>
+
+          <article class="card" id="inv-0149" tabindex="-1" aria-labelledby="title-0149" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="neutral">Draft</span>
+            </header>
+            <h2 id="title-0149">INV-0149</h2>
+            <p>Okafor Legal</p>
+            <data value="950" dir="ltr">$950.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-11-15">Nov 15, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-29">Nov 29, 2026</time></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0148" tabindex="-1" aria-labelledby="title-0148" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="neutral">Draft</span>
+            </header>
+            <h2 id="title-0148">INV-0148</h2>
+            <p>Tidewater Coffee</p>
+            <data value="1250" dir="ltr">$1,250.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-11-14">Nov 14, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-28">Nov 28, 2026</time></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0147" tabindex="-1" aria-labelledby="title-0147" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="info">Sent</span>
+            </header>
+            <h2 id="title-0147">INV-0147</h2>
+            <p>Lumen Architects</p>
+            <data value="4800" dir="ltr">$4,800.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-11-12">Nov 12, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-26">Nov 26, 2026</time></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0146" tabindex="-1" aria-labelledby="title-0146" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="info">Opened</span>
+            </header>
+            <h2 id="title-0146">INV-0146</h2>
+            <p>Brightline Studio</p>
+            <data value="2340" dir="ltr">$2,340.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-11-10">Nov 10, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-24">Nov 24, 2026</time></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0145" tabindex="-1" aria-labelledby="title-0145" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="success">Paid</span>
+            </header>
+            <h2 id="title-0145">INV-0145</h2>
+            <p>Okafor Legal</p>
+            <data value="3600" dir="ltr">$3,600.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-11-03">Nov 3, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-17">Nov 17, 2026</time></dd></div>
+              <div><dt>Paid on</dt><dd><time datetime="2026-11-11">Nov 11, 2026</time></dd></div>
+              <div><dt>Method</dt><dd>Card</dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0144" tabindex="-1" aria-labelledby="title-0144" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="danger">Overdue · 5 days late</span>
+            </header>
+            <h2 id="title-0144">INV-0144</h2>
+            <p>Harbor &amp; Pine</p>
+            <data value="1980" dir="ltr">$1,980.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-10-28">Oct 28, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-11">Nov 11, 2026</time></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0143" tabindex="-1" aria-labelledby="title-0143" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="danger">Overdue · 9 days late</span>
+            </header>
+            <h2 id="title-0143">INV-0143</h2>
+            <p>Northfield Clinic</p>
+            <data value="2150" dir="ltr">$2,150.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-10-24">Oct 24, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-07">Nov 7, 2026</time></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0142" tabindex="-1" aria-labelledby="title-0142" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="success">Paid</span>
+            </header>
+            <h2 id="title-0142">INV-0142</h2>
+            <p>Vega Logistics</p>
+            <data value="6400" dir="ltr">$6,400.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-10-20">Oct 20, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-11-03">Nov 3, 2026</time></dd></div>
+              <div><dt>Paid on</dt><dd><time datetime="2026-11-02">Nov 2, 2026</time></dd></div>
+              <div><dt>Method</dt><dd>Bank transfer</dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0141" tabindex="-1" aria-labelledby="title-0141" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="danger">Overdue · 18 days late</span>
+            </header>
+            <h2 id="title-0141">INV-0141</h2>
+            <p>Marlow Books</p>
+            <data value="730" dir="ltr">$730.00</data>
+            <dl>
+              <div><dt>Invoice date</dt><dd><time datetime="2026-10-15">Oct 15, 2026</time></dd></div>
+              <div><dt>Due</dt><dd><time datetime="2026-10-29">Oct 29, 2026</time></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0140" tabindex="-1" aria-labelledby="title-0140" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="success">Paid</span>
+            </header>
+            <h2 id="title-0140">INV-0140</h2>
+            <p>Brightline Studio</p>
+            <data value="2900" dir="ltr">$2,900.00</data>
+            <dl>
+              <div><dt>Paid on</dt><dd><time datetime="2026-11-09">Nov 9, 2026</time></dd></div>
+              <div><dt>Method</dt><dd>Bank transfer</dd></div>
+            </dl>
+          </article>
+
+          <article class="card" id="inv-0139" tabindex="-1" aria-labelledby="title-0139" data-page-invoice>
+            <header>
+              <a href="#invoice-list">Back to invoices</a>
+              <span class="badge" data-tone="success">Paid</span>
+            </header>
+            <h2 id="title-0139">INV-0139</h2>
+            <p>Tidewater Coffee</p>
+            <data value="1100" dir="ltr">$1,100.00</data>
+            <dl>
+              <div><dt>Paid on</dt><dd><time datetime="2026-11-06">Nov 6, 2026</time></dd></div>
+              <div><dt>Method</dt><dd>Card</dd></div>
+            </dl>
+          </article>
         </div>
 
         <dl class="stats" data-page-payments>

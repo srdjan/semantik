@@ -1,8 +1,8 @@
 # semantik
 
 One stylesheet for HTML that a server renders. The elements carry the look: a
-`button` is a button without a class. The kit adds a small vocabulary of 19
-classes and 13 data attributes. Dialogs, menus, drawers, tabs, tooltips and
+`button` is a button without a class. The kit adds a small vocabulary of 20
+classes and 14 data attributes. Dialogs, menus, drawers, tabs, tooltips and
 toasts work with scripts off.
 
 semantik is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The
@@ -235,7 +235,7 @@ These names can collide with the names in your app:
 
 - The classes `.avatar`, `.badge`, `.callout`, `.card`, `.center`, `.choices`,
   `.cluster`, `.float-label`, `.grid`, `.interval`, `.material-icons`,
-  `.revisions`, `.shell`, `.stack`,
+  `.reader`, `.revisions`, `.shell`, `.stack`,
   `.stats`, `.steps`, `.tabs`, `.toggle` and `.visually-hidden`.
 - The data attributes `data-bars`, `data-fold`, `data-hide`, `data-label`, `data-placement`,
   `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-theme`,
