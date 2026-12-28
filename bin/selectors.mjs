@@ -126,8 +126,7 @@ function placesOf(selectors) {
   return places;
 }
 
-const cache = new Map();
-function read(selector) {
+function read(selector, cache) {
   if (!cache.has(selector)) {
     const selectors = parse(selector);
     cache.set(selector, selectors && placesOf(selectors));
@@ -155,15 +154,7 @@ function parentOf(element) {
   const { parent, scope } = element;
   if (!parent?.tag || parent.scope !== scope) return undefined;
   const tag = insertedParent(element.tag, parent.tag);
-  return tag ? { tag, attrs: [], children: parent.children, parent, scope } : parent;
-}
-
-// The ancestors and their siblings: where the element of a :has() can be.
-function* around(element) {
-  for (let up = element; up; up = parentOf(up)) {
-    if (up !== element) yield up;
-    for (const sibling of up.parent?.children ?? []) if (sibling !== up) yield sibling;
-  }
+  return tag ? { tag, attrs: [], children: parent.children, parent, scope, wrapped: element } : parent;
 }
 
 // Matches selectors for one question: can this attribute of this element matter?
@@ -202,11 +193,11 @@ function matcher(target, name, closed) {
       case 'not': return YES - best(test.args, (parts) => matches(element, parts));
       // A swap can add content, so a :has() that finds nothing stays possible.
       case 'has': return Math.max(MAYBE, best(test.args, (parts) =>
-        best(subtree(element), (inner) => matches(inner, parts, parts.length - 1, element))));
+        best(subtree(element), (inner) => matches(inner, parts, parts.length - 1, (host) => host === element ? YES : NO))));
       default: return MAYBE;
     }
   }
-  // parts up to k. An anchor is the element of a :has() that holds the parts.
+  // Match parts up to k. For a relative selector, anchor tests the host of :has().
   function matches(element, parts, k = parts.length - 1, anchor) {
     let result = YES;
     for (const test of parts[k].tests) {
@@ -217,7 +208,7 @@ function matcher(target, name, closed) {
   }
   function before(element, parts, k, anchor) {
     if (!k && !anchor) return YES;
-    const previous = (candidate) => k ? matches(candidate, parts, k - 1, anchor) : candidate === anchor ? YES : NO;
+    const previous = (candidate) => k ? matches(candidate, parts, k - 1, anchor) : anchor(candidate);
     const { combinator } = parts[k];
     const parent = parentOf(element);
     if (combinator === ' ') {
@@ -230,26 +221,51 @@ function matcher(target, name, closed) {
       const unsure = element.unseenWrapper || TRANSPARENT.has(parent.tag) || !HTML_NAME.test(parent.tag);
       return Math.max(previous(parent), unsure ? MAYBE : NO);
     }
-    // A swap can add a sibling, so a missing one stays possible. It has the same ancestors.
-    const missing = k ? Math.min(MAYBE, before(element, parts, k - 1, anchor)) : MAYBE;
+    // A swap can add a sibling, but a relative path must reach its actual host.
+    const missing = k ? Math.min(MAYBE, before(element, parts, k - 1, anchor)) : anchor ? NO : MAYBE;
     const siblings = element.parent.children ?? [];
-    const earlier = siblings.slice(0, siblings.indexOf(element));
-    return Math.max(missing, best(combinator === '+' ? earlier.slice(-1) : earlier, previous));
+    let index = siblings.indexOf(element.wrapped ?? element);
+    if (index < 0) return MAYBE;
+    // An implied body or tbody starts at the first child in its group.
+    if (element.wrapped) {
+      for (let i = index - 1; i >= 0; i--) {
+        const { tag } = siblings[i];
+        if (insertedParent(tag, element.parent.tag) === element.tag) index = i;
+        else if (element.tag !== 'tbody' || !['script', 'style', 'template'].includes(tag)) break;
+      }
+    }
+    let result = missing;
+    let certainty = YES;
+    while (index && result < YES) {
+      const sibling = siblings[--index];
+      // A conditional branch or an empty loop can leave the next element adjacent.
+      const optional = sibling.attrs.some(({ name }) => /^v-(?:if|else-if|else|for)$/.test(name));
+      result = Math.max(result, Math.min(optional ? MAYBE : certainty, previous(sibling)));
+      if (combinator === '+') {
+        if (!optional) break;
+        certainty = MAYBE;
+      }
+    }
+    return result;
   }
   // A step is possible if no other alternative is certain and its parts can match.
-  function admits(element, { parts, k, others }) {
-    return others.every((alternative) => matches(element, alternative) < YES) && matches(element, parts, k) > NO;
+  function admits(element, { parts, k, others }, anchor) {
+    return others.every((alternative) => matches(element, alternative) < YES) && matches(element, parts, k, anchor) > NO;
   }
 
-  return (place) => place.name === name
-    && place.steps.every((step) => admits(target, step))
-    && (!place.host || !closed || [...around(target)].some((element) => place.host.every((step) => admits(element, step))));
+  return (place) => {
+    if (place.name !== name) return false;
+    const anchor = place.host && closed
+      ? (host) => place.host.every((step) => admits(host, step)) ? YES : NO
+      : undefined;
+    return place.steps.every((step, i) => admits(target, step, i === 0 ? anchor : undefined));
+  };
 }
 
 // Can the attribute change which of these selectors match the element? Only a
 // certain "no" is false. complete says that the text shows the whole page.
-export function hasEffect(element, name, selectors, complete) {
+export function hasEffect(element, name, selectors, complete, cache = new Map()) {
   const canMatter = matcher(element, name, complete && !element.scope);
   // An unreadable selector can ask for the attribute in any way.
-  return selectors.some((selector) => read(selector)?.some(canMatter) ?? true);
+  return selectors.some((selector) => read(selector, cache)?.some(canMatter) ?? true);
 }

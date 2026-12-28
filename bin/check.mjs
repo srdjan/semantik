@@ -32,7 +32,7 @@ const SKIP_DIRS = new Set(['node_modules', 'vendor', 'dist', 'build']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
 // A start tag of one of these closes an open element of the same name.
-const IMPLIED_END = new Set(['li', 'option']);
+const IMPLIED_END = new Set(['li', 'option', 'optgroup']);
 // The start tag of one of these closes an open dt or dd.
 const DEFINITION = new Set(['dt', 'dd']);
 // The start tag of one of these closes an open p. The HTML standard also names
@@ -270,6 +270,7 @@ const COMPONENT = /^[A-Z].*[a-z]/;
 
 function impliedParent(current, tag) {
   if (CLOSES_P.has(tag) && current.tag === 'p') current = current.parent;
+  if (tag === 'optgroup' && current.tag === 'option') current = current.parent;
   if (IMPLIED_END.has(tag) && current.tag === tag) return current.parent;
   if (DEFINITION.has(tag) && DEFINITION.has(current.tag)) return current.parent;
   const group = ROW_GROUPS.has(tag);
@@ -671,6 +672,7 @@ const isStepScope = (el) => el.tag === 'li' && el.parent?.tag === 'ol' && el.par
   && el.children.some((child) => child.tag === 'details' && child.scope === el.scope);
 
 function checkFormState(element, state, report, scopeData, complete) {
+  if (element.tag === 'form' || element.tag === 'fieldset') return;
   const form = ancestor(element, 'form');
   const inStep = isStepScope(element) || Boolean(ancestorMatching(element, isStepScope));
   if (!form && !ancestor(element, 'fieldset') && !inStep && !element.unseenForm && showsAttributes(element)) {
@@ -895,8 +897,7 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
   // A complete static (or rendered) page shows each of its ids.
   const complete = staticHtml && elements.some((element) => element.tag === 'html')
     && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
-  const sheets = [kit, ...Array.from(scopes.values(), (scope) => scope.page)];
-  const selectorsFor = (name) => sheets.flatMap((sheet) => [...sheet.selectors.get(name) ?? []]);
+  const selectorCache = new Map();
   const seen = new Set();
   for (const element of elements) {
     const scopeData = scopes.get(element.scope);
@@ -938,7 +939,12 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
       if (!isElement(element) || ANY_ELEMENT.includes(name)) continue;
       // A markup rule that names the attribute says more than this one.
       if (specific.some(({ message }) => message.includes(name))) continue;
-      if (hasEffect(element, name, selectorsFor(name), complete)) continue;
+      const selectors = [...kit.selectors.get(name) ?? []];
+      // A clone can use enclosing styles. Its own styles stay inert outside the template.
+      for (let current = element; current; current = current.scope) {
+        selectors.push(...scopes.get(current.scope).page.selectors.get(name) ?? []);
+      }
+      if (hasEffect(element, name, selectors, complete, selectorCache)) continue;
       const attribute = value === null ? name : `${name}="${value}"`;
       report(line, `${attribute}  has no effect on <${element.tag}> here`);
     }

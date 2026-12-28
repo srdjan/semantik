@@ -97,7 +97,7 @@ form button:not([form]):is([popovertarget]:not([popovertarget=""]), [commandfor]
   @include fault(show-focus, "put this element in a search element");
 }
 
-:is([data-show="changed"], [data-show="unchanged"], [data-show="complete"], [data-show="incomplete"], [data-show="invalid"]):not(form *, fieldset *, ol.steps > li:has(> details), ol.steps > li:has(> details) *) {
+:is([data-show="changed"], [data-show="unchanged"], [data-show="complete"], [data-show="incomplete"], [data-show="invalid"]):not(form, fieldset, form *, fieldset *, ol.steps > li:has(> details), ol.steps > li:has(> details) *) {
   @include fault(form-state, "put this element in a form or a fieldset");
 }
 

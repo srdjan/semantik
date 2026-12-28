@@ -1131,14 +1131,16 @@ test('data-show="focus" belongs in a search', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:2  ${message}`, `a.html:5  ${message}`, ...P2]);
 });
 
-test('form state parts need an enclosing form or fieldset', () => {
+test('form state parts belong on or inside a form or fieldset', () => {
   const html = `<span data-show="changed">Edited</span>
 <span data-show="unchanged">Saved</span>
 <output data-show="complete">Ready</output>
 <output data-show="incomplete">Missing</output>
 <p data-show="invalid">Check the code</p>
 <fieldset><div><span data-show="changed">Edited</span></div></fieldset>
-<form><p data-show="invalid">Check the code</p></form>`;
+<form><p data-show="invalid">Check the code</p></form>
+<form data-show="incomplete"></form>
+<fieldset data-show="complete"></fieldset>`;
   const template = '<%= open_form %><div><output data-show="changed">Edited</output></div><%= close_form %>';
   const part = '<div><output data-show="changed">Edited</output></div>';
   assert.deepEqual(checkDist({
@@ -2948,6 +2950,9 @@ test('check reports a kit attribute that has no effect on its element', () => {
     ['<span class="badge" data-placement="end">x</span>', 'data-placement="end"', 'span'],
     ['<div class="cluster" data-width="narrow">x</div>', 'data-width="narrow"', 'div'],
     ['<a href="#" data-size="sm">x</a>', 'data-size="sm"', 'a'],
+    ['<template><style>a[data-size]{font-size:12px}</style></template><a href="/" data-size="sm">x</a>', 'data-size="sm"', 'a'],
+    [page('<template><style>p[data-size]{color:red}</style></template><template><p data-size="sm">x</p></template>'), 'data-size="sm"', 'p'],
+    [page('<details><summary>More</summary><p data-show="closed">Text</p></details>'), 'data-show="closed"', 'p'],
     ['<table><tbody><tr><td data-label="Name">x</td></tr></tbody></table>', 'data-label="Name"', 'td'],
     ['<style>.card[data-label] {}</style><p data-label>x</p>', 'data-label', 'p'],
   ]) assert.deepEqual(checkHtml(sample), [effectless(attribute, tag)], sample);
@@ -2960,6 +2965,8 @@ test('check accepts each attribute on an element where it has an effect', () => 
   for (const sample of [
     '<button type="button" data-size="sm">x</button>',
     '<a href="#" data-variant="secondary" data-size="sm">x</a>',
+    '<style>a[data-size]{font-size:12px}</style><a href="/" data-size="sm">x</a>',
+    '<details><summary><span data-show="closed">More</span></summary></details>',
     '<span class="avatar" data-size="sm">AB</span>',
     '<div popover data-placement="end">x</div>',
     '<button type="button" aria-label="x" data-tooltip="x" data-placement="end">x</button>',
@@ -3006,6 +3013,11 @@ test('the CSS of the page and of --css counts for an attribute', () => {
     ['[popovertarget] > [data-size] { color: red }', sized],
     ['.x\\:y[data-size] { color: red }', sized],
     ['.stack:has(+ [data-size]) { color: red }', `<div class="stack"></div>${sized}`],
+    ['.stack:has(+ [data-size]) { color: red }', `<div class="stack"></div><i v-if="visible"></i>${sized}`],
+    ['.stack:has(~ [data-size]) { color: red }', `<div class="stack"></div><i></i>${sized}`],
+    ['.stack:has(> [data-size]) { color: red }', boxed],
+    ['.stack:has(> h2 + [data-size]) { color: red }', boxed],
+    ['caption:has(+ tbody > tr[data-size]) { color: red }', '<table><caption>Test</caption><tr data-size="sm"><td>x</td></tr></table>'],
     ['[data-size]:not(:has(> b)) { color: red }', '<p data-size="sm"><i><b>x</b></i></p>'],
     ['[data-size]:not(.callout + *) { color: red }', `<div class="callout"></div><i></i>${sized}`],
     ['[data-size]:not(.callout ~ *) { color: red }', `${sized}<div class="callout"></div>`],
@@ -3026,6 +3038,10 @@ test('the CSS of the page and of --css counts for an attribute', () => {
     ['.callout { &[data-size="sm"] { color: red } }', sized],
     ['.callout { p[data-size] { color: red } }', sized],
     ['.callout:has([data-size]) { color: red }', boxed],
+    ['.stack:has(> [data-size]) { color: red }', `<div class="stack"><div>${sized}</div></div>`],
+    ['.stack:has(> h2 + [data-size]) { color: red }', `<div class="stack"><article>${sized}</article></div>`],
+    ['.stack:has(+ [data-size]) { color: red }', `<div class="stack"></div><i></i>${sized}`],
+    ['.stack:has(~ [data-size]) { color: red }', `${sized}<div class="stack"></div>`],
     ['.stack:has(p) > ul[data-size] { color: red }', boxed],
     ['.card:has([data-size]) { color: red }', sized],
     ['[data-size=\'lg\'] { color: red }', sized],
@@ -3077,6 +3093,10 @@ test('check reads an omitted tag as the browser does', () => {
     ['<dl><dt>a<dd data-size="sm">b</dl>', 'dl > [data-size] { color: red }'],
     ['<dl><dd>a<dt data-size="sm">b</dl>', 'dl > [data-size] { color: red }'],
     ['<dl><dt><p>a<dd data-size="sm">b</dl>', 'dl > [data-size] { color: red }'],
+    ['<select><optgroup label="First"><option>1<optgroup label="Second"><option data-size="sm">2</select>',
+      'optgroup:has(+ optgroup > option[data-size]) { color: red }'],
+    ['<table><caption>Test</caption><tr><td>1</td></tr><script></script><tr data-size="sm"><td>2</td></tr></table>',
+      'caption:has(+ tbody > tr[data-size]) { color: red }'],
     ['<table><tr><td data-size="sm">x</table>', 'table > tbody > tr > [data-size] { color: red }'],
     ['<table><tr><td data-size="sm">x</table>', 'tbody [data-size] { color: red }'],
   ]) assert.deepEqual(checkHtml(styled(sample, css)), [], sample);

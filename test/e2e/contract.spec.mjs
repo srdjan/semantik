@@ -67,7 +67,7 @@ const rows = [
     '<search><p data-show="focus">Press Enter</p></search>'],
   ['form-state', 'data-show="changed" is not inside a form or fieldset',
     '<p data-show="changed">Not saved</p>',
-    '<form><p data-show="changed">Not saved</p></form>'],
+    '<form><p data-show="changed">Not saved</p></form><form data-show="incomplete"></form><fieldset data-show="complete"></fieldset>'],
   ['float-label', 'label in .float-label must directly follow its input, select or textarea',
     '<div class="float-label"><label for="name">Name</label><input id="name"></div>',
     '<div class="float-label"><input id="name" placeholder=" "><label for="name">Name</label></div>'],
