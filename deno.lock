@@ -77,7 +77,10 @@
         "npm:@antithesishq/bombadil@0.8.0",
         "npm:@playwright/test@1.65.1",
         "npm:@stryker-mutator/core@10.1.1",
-        "npm:sass@1.77.6"
+        "npm:postcss-scss@4.0.9",
+        "npm:sass@1.77.6",
+        "npm:stylelint-config-modern@2.0.1",
+        "npm:stylelint@18.3.0"
       ]
     }
   }
