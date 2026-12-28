@@ -411,7 +411,7 @@ test('data values from the CSS pass, quoted or not', () => {
 
 test('a sheet from --css gives double, single and bare values', () => {
   const css = '.x[data-variant="a"], .x[data-variant=\'b\'], .x[data-variant=c], .x[data-variant|=d], .x[data-variant^=e] { color: red }';
-  const html = '<p data-variant="a"></p>\n<p data-variant="b"></p>\n<p data-variant="c"></p>\n<p data-variant="d"></p>\n<p data-variant="e"></p>';
+  const html = '<p class="x" data-variant="a"></p>\n<p class="x" data-variant="b"></p>\n<p class="x" data-variant="c"></p>\n<p class="x" data-variant="d"></p>\n<p class="x" data-variant="e"></p>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
     'a.html:4  data-variant="d"  is not in the vocabulary',
     'a.html:5  data-variant="e"  is not in the vocabulary',
@@ -457,7 +457,7 @@ test('element types come from :is(), :where(), :not() and :has()', () => {
 
 test('a type name with attribute selectors in :is() or :where() limits the elements', () => {
   const css = ':where(b[data-kind], i)[data-variant=one] {}';
-  const html = '<b data-variant="one"></b>\n<i data-variant="one"></i>\n<p data-variant="one"></p>';
+  const html = '<b data-kind data-variant="one"></b>\n<i data-variant="one"></i>\n<p data-variant="one"></p>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
     'a.html:3  data-variant="one"  is not used on <p>',
     ...P1,
@@ -466,7 +466,7 @@ test('a type name with attribute selectors in :is() or :where() limits the eleme
 
 test('an :is() or :where() with a class, or a selector in @media, allows any element', () => {
   const css = ':is(.card, button)[data-variant=one] { color: red }\n@media (min-width: 40rem) { [data-variant=two] { color: red } }\n:where(.a, b)[data-variant=three] {}';
-  const html = '<p data-variant="one"></p>\n<p data-variant="two"></p>\n<p data-variant="three"></p>\n<b data-variant="three"></b>';
+  const html = '<p class="card" data-variant="one"></p>\n<p data-variant="two"></p>\n<p class="a" data-variant="three"></p>\n<b data-variant="three"></b>';
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css'), { code: 0, lines: NONE });
 });
 
@@ -793,7 +793,7 @@ test('table[data-stack] needs role="table"', () => {
 });
 
 test('a td[data-hide="stacked"] cannot hold a button or a link', () => {
-  const html = `<table><tbody><tr>
+  const html = `<table data-stack role="table"><tbody><tr>
 <td data-hide="stacked"><button type="button">A</button></td>
 <td data-hide="stacked"><span><a href="/x">B</a></span></td>
 <td data-hide="stacked">text</td>
@@ -843,7 +843,7 @@ test('a cell that hides when the table stacks holds no form control', () => {
 });
 
 test('the cell that holds details[data-fold] has no data-label', () => {
-  const html = `<table><tbody><tr>
+  const html = `<table data-stack role="table"><tbody><tr>
 <td data-label="Actions"><details data-fold><summary>Show</summary></details></td>
 <td><details data-fold><summary>Show</summary></details></td>
 <td data-label="Notes"><details><summary>Show</summary></details></td>
@@ -1065,7 +1065,7 @@ test('optional table tags keep controls in their own cells and rows', () => {
 });
 
 test('row groups close the preceding cells and rows when end tags are omitted', () => {
-  const html = `<table>
+  const html = `<table data-stack role="table">
 <thead aria-busy="true"><tr><th data-hide="stacked">Name
 <tbody><tr><td><button>Edit</button><span data-skeleton="whole">Loading</span>
 <tbody aria-busy="true"><tr><td data-hide="stacked">Fees
@@ -1398,7 +1398,7 @@ p b[data-width=v] { color: red }`;
 });
 
 test('a free-text attribute takes any value, even when a stylesheet lists values for it', () => {
-  assert.deepEqual(check({ 'a.html': '<p data-label="anything">x</p>', 'own.css': '[data-label=known] { color: red }' }, '--css', 'own.css'), { code: 0, lines: NONE });
+  assert.deepEqual(check({ 'a.html': '<p data-label="anything">x</p>', 'own.css': '[data-label=known], p[data-label] { color: red }' }, '--css', 'own.css'), { code: 0, lines: NONE });
 });
 
 test('styling one application state does not restrict other states', () => {
@@ -1554,7 +1554,7 @@ test('--help and -h print the usage and exit 0', () => {
 
 test('a free-text or boolean attribute on an element that the kit does not style with it fails', () => {
   const html = `<section><div data-stack>a</div></section>
-<table><tr><td data-label="Notes"><div data-fold>b</div></td></tr></table>
+<table data-stack role="table"><tr><td data-label="Notes"><div data-fold>b</div></td></tr></table>
 <span data-label>c</span>
 <div data-tooltip aria-label="x">d</div>`;
   assert.deepEqual(check({ 'a.html': html }), {
@@ -1653,7 +1653,7 @@ test('typed selector alternatives must also match the outer host', () => {
     .item:is(b[data-variant=bold], i[data-variant=italic]) {}
     button:where(button[data-variant=extra], a[data-variant=extra]) {}
   </style>
-  <b data-variant="bold"></b><i data-variant="italic"></i>
+  <b class="item" data-variant="bold"></b><i class="item" data-variant="italic"></i>
   <button data-variant="extra"></button>
   <a data-variant="extra"></a>`;
   assert.deepEqual(checkDist({ 'a.html': html }), {
@@ -2007,7 +2007,7 @@ test('bound attributes and attribute spreads defer missing-attribute rules while
 <button popovertarget="dyn-role">9</button>
 <div id="note" popover="manual" role="status"></div>
 <div id="dyn-role" popover="manual" role="status" :role="r"></div>
-<table><tbody><tr><td data-hide="stacked"><input type="text" :type="kind"></td></tr></tbody></table>`;
+<table data-stack role="table"><tbody><tr><td data-hide="stacked"><input type="text" :type="kind"></td></tr></tbody></table>`;
   const jsx = `<button data-tooltip="Edit" {...props}>1</button>
 <table data-stack {...props}></table>
 <section aria-busy="true" {...props}><p data-skeleton="whole">x</p></section>
@@ -2177,7 +2177,11 @@ test('details[data-fold] inside td[data-hide="stacked"] in a stacked table is re
 <table><tbody><tr><td data-hide="stacked"><details data-fold><summary>Plain table</summary></details></td></tr></tbody></table>`;
   assert.deepEqual(checkDist({ 'a.html': html }), {
     code: 1,
-    lines: ['a.html:2  details[data-fold] is in td[data-hide="stacked"], so it never shows', ...P1],
+    lines: [
+      'a.html:2  details[data-fold] is in td[data-hide="stacked"], so it never shows',
+      'a.html:6  data-hide="stacked"  has no effect on <td> here',
+      ...P2,
+    ],
   });
 });
 
@@ -2501,7 +2505,7 @@ test('nested same-subject & selectors preserve parent host element types like fl
     [{ line: 1, message: 'data-variant="promo"  is not used on <button>' }],
   );
   assert.deepEqual(
-    checkHtml('<div data-variant="promo">1</div>\n<p data-variant="promo">2</p>', {
+    checkHtml('<div class="any" data-variant="promo">1</div>\n<p class="any" data-variant="promo">2</p>', {
       css: ['button, .any { &[data-variant="promo"] { color: red } }'],
     }),
     [],
@@ -2932,4 +2936,166 @@ test('details in ol.steps share a nonempty name, forbid aria-current="step" and 
       ...P7,
     ],
   });
+});
+
+const page = (body, head = '') => `<html><head>${head}</head><body>${body}</body></html>`;
+const styled = (body, css) => page(body, `<style>${css}</style>`);
+const effectless = (attribute, tag) => ({ line: 1, message: `${attribute}  has no effect on <${tag}> here` });
+
+test('check reports a kit attribute that has no effect on its element', () => {
+  for (const [sample, attribute, tag] of [
+    ['<p class="card" data-size="sm">x</p>', 'data-size="sm"', 'p'],
+    ['<span class="badge" data-placement="end">x</span>', 'data-placement="end"', 'span'],
+    ['<div class="cluster" data-width="narrow">x</div>', 'data-width="narrow"', 'div'],
+    ['<a href="#" data-size="sm">x</a>', 'data-size="sm"', 'a'],
+    ['<table><tbody><tr><td data-label="Name">x</td></tr></tbody></table>', 'data-label="Name"', 'td'],
+    ['<style>.card[data-label] {}</style><p data-label>x</p>', 'data-label', 'p'],
+  ]) assert.deepEqual(checkHtml(sample), [effectless(attribute, tag)], sample);
+  const result = checkDist({ 'a.html': '<a href="#" data-size="sm">x</a>' });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.lines, ['a.html:1  data-size="sm"  has no effect on <a> here', ...P1]);
+});
+
+test('check accepts each attribute on an element where it has an effect', () => {
+  for (const sample of [
+    '<button type="button" data-size="sm">x</button>',
+    '<a href="#" data-variant="secondary" data-size="sm">x</a>',
+    '<span class="avatar" data-size="sm">AB</span>',
+    '<div popover data-placement="end">x</div>',
+    '<button type="button" aria-label="x" data-tooltip="x" data-placement="end">x</button>',
+    '<div class="center" data-width="narrow">x</div>',
+    '<table data-size="sm"></table>',
+  ]) assert.deepEqual(checkHtml(page(sample)), [], sample);
+});
+
+test('check reports a missing ancestor on a complete page, not in a fragment', () => {
+  const sample = '<div class="card" data-show="open">x</div>';
+  assert.deepEqual(checkHtml(page(sample)), [effectless('data-show="open"', 'div')]);
+  assert.deepEqual(checkHtml(sample), []);
+  assert.deepEqual(checkHtml(page(`<template>${sample}</template>`)), []);
+  const cloned = '<div class="callout"><template><p data-size="sm">x</p></template></div>';
+  assert.deepEqual(checkHtml(styled(cloned, '[data-size]:not(.callout *) { color: red }')), []);
+  assert.deepEqual(checkHtml(page(`<details><summary>${sample}</summary></details>`)), []);
+});
+
+test('check allows for a state and for content that can come later', () => {
+  for (const sample of [
+    page('<p class="stack" data-skeleton="whole">x</p>'),
+    page('<table data-variant="striped"></table>'),
+    page('<div class="grid" data-variant="aligned"></div>'),
+    styled('<div class="card"><p data-size="sm">x</p></div>', '.card:has(img) > [data-size] { color: red }'),
+    styled('<p data-size="sm">x</p>', 'h2 + [data-size] { color: red }'),
+  ]) assert.deepEqual(checkHtml(sample), [], sample);
+});
+
+test('the CSS of the page and of --css counts for an attribute', () => {
+  const sized = '<p class="card" data-size="sm">x</p>';
+  const boxed = `<div class="stack">${sized}</div>`;
+  for (const [css, sample] of [
+    ['p.card[data-size="sm"] { color: red }', sized],
+    ['p:not([data-size]) { color: red }', sized],
+    [':is([data-size], [data-size="sm"]) { color: red }', sized],
+    ['[data-size~="sm"] { color: red }', sized],
+    ['[data-size="SM"  i] { color: red }', sized],
+    // An operator that the reader does not compare stays possible.
+    ['[data-size^="s"] { color: red }', sized],
+    ['p[data-label=""] { color: red }', '<p data-label>x</p>'],
+    ['[type=TEXT] > [data-size] { color: red }', '<div type="text"><p data-size="sm">x</p></div>'],
+    // These attributes can change after the load.
+    ['[enctype] > [data-size] { color: red }', sized],
+    ['[popovertarget] > [data-size] { color: red }', sized],
+    ['.x\\:y[data-size] { color: red }', sized],
+    ['.stack:has(+ [data-size]) { color: red }', `<div class="stack"></div>${sized}`],
+    ['[data-size]:not(:has(> b)) { color: red }', '<p data-size="sm"><i><b>x</b></i></p>'],
+    ['[data-size]:not(.callout + *) { color: red }', `<div class="callout"></div><i></i>${sized}`],
+    ['[data-size]:not(.callout ~ *) { color: red }', `${sized}<div class="callout"></div>`],
+    ['.card { &[data-size="sm"] { color: red } }', sized],
+    ['.stack { p[data-size] { color: red } }', boxed],
+    ['.stack { > [data-size] { color: red } }', boxed],
+    ['.stack:has([data-size]) { color: red }', boxed],
+    ['.stack > h2 + [data-size] { color: red }', boxed],
+    [':host([data-size]) { color: red }', sized],
+    ['p:nth-child(1 of [data-size]) { color: red }', sized],
+  ]) {
+    assert.deepEqual(checkHtml(styled(sample, css)), [], css);
+    assert.deepEqual(checkHtml(page(sample), { css: [css] }), [], css);
+  }
+  for (const [css, sample] of [
+    ['[data-size="lg"] { color: red }', sized],
+    [':is(p, [data-size]) { color: red }', sized],
+    ['.callout { &[data-size="sm"] { color: red } }', sized],
+    ['.callout { p[data-size] { color: red } }', sized],
+    ['.callout:has([data-size]) { color: red }', boxed],
+    ['.stack:has(p) > ul[data-size] { color: red }', boxed],
+    ['.card:has([data-size]) { color: red }', sized],
+    ['[data-size=\'lg\'] { color: red }', sized],
+    ['[data-size=SM] { color: red }', sized],
+    ['[data-size="LG"  i] { color: red }', sized],
+    ['[data-size~="lg"] { color: red }', sized],
+    [':is(*, [data-size]) { color: red }', sized],
+    [':is([data-x], [data-size]) { color: red }', '<p data-x data-size="sm">x</p>'],
+    ['p[data-size]:not(div[data-size] *) { color: red }', `<div data-size="sm">${sized}</div>`],
+    // A swap can add a sibling, but it has the same ancestors.
+    ['.callout > h2 + [data-size] { color: red }', boxed],
+    ['.callout h2 ~ [data-size] { color: red }', boxed],
+    ['.callout  >  [data-size] { color: red }', boxed],
+    ['.callout   [data-size] { color: red }', sized],
+    ['.callout:nth-child(2) [data-size] { color: red }', sized],
+    ['.callout:nth-child(odd of :not([hidden])) [data-size] { color: red }', sized],
+    ['[data-size]:not(.callout *) { color: red }', `<div class="callout">${sized}</div>`],
+    ['[data-size]:not(:has(> b)) { color: red }', '<p data-size="sm"><b>x</b></p>'],
+    ['[data-size]:not(.callout + *) { color: red }', `<div class="callout"></div>${sized}`],
+    ['[data-size]:not(.callout ~ *) { color: red }', `<div class="callout"></div><i></i>${sized}`],
+  ]) assert.deepEqual(checkHtml(styled(sample, css)), [effectless('data-size="sm"', 'p')], css);
+
+  const files = { 'a.html': page(sized), 'page.css': 'p[data-size] { color: red }' };
+  assert.deepEqual(run(files, (dir) => ['--css', `${dir}/page.css`, dir]).lines, NONE);
+});
+
+test('check does not guess what a template, a component or a custom element renders', () => {
+  const result = checkDist({
+    'a.html': '<p class="{{ c }}" data-size="sm">x</p>\n<p {{ attrs }} data-size="sm">x</p>',
+    'b.jsx': '<Card data-show="open">x</Card>\n<p className={c} data-size="sm">x</p>',
+    'd.html': '<style>[data-x] > [data-size] {}</style><div {{ a }}><p data-size="sm">x</p></div>',
+    // A server block can put a wrapper around the table.
+    'c.html': '<style>.card > [data-width] {}</style><div>{% if a %}<table data-width="narrow"></table>{% endif %}</div>',
+  });
+  assert.deepEqual(result.lines, NONE);
+  assert.deepEqual(checkHtml(page('<my-icon data-show="open">x</my-icon>')), []);
+  for (const [sample, css] of [
+    // A custom element can add a class to itself.
+    ['<my-card><p data-size="sm">x</p></my-card>', '.card p[data-size] { color: red }'],
+    ['<my-card><p data-size="sm">x</p></my-card>', '[data-x] > [data-size] { color: red }'],
+    // In quirks mode the table stays in the paragraph, in standards mode it does not.
+    ['<div class="card"><p><table data-width="narrow"></table></div>', '.card > [data-width] { color: red }'],
+  ]) assert.deepEqual(checkHtml(styled(sample, css)), [], sample);
+});
+
+test('check reads an omitted tag as the browser does', () => {
+  for (const [sample, css] of [
+    ['<p>a<div data-size="sm">b</div>', 'div[data-size]:not(p *) { color: red }'],
+    ['<dl><dt>a<dd data-size="sm">b</dl>', 'dl > [data-size] { color: red }'],
+    ['<dl><dd>a<dt data-size="sm">b</dl>', 'dl > [data-size] { color: red }'],
+    ['<dl><dt><p>a<dd data-size="sm">b</dl>', 'dl > [data-size] { color: red }'],
+    ['<table><tr><td data-size="sm">x</table>', 'table > tbody > tr > [data-size] { color: red }'],
+    ['<table><tr><td data-size="sm">x</table>', 'tbody [data-size] { color: red }'],
+  ]) assert.deepEqual(checkHtml(styled(sample, css)), [], sample);
+  const bare = (css) => `<html><style>${css}</style><p data-size="sm">x</p></html>`;
+  assert.deepEqual(checkHtml(bare('body > [data-size] { color: red }')), []);
+  assert.deepEqual(checkHtml(bare('html > [data-size], body.callout > [data-size] { color: red }')), [effectless('data-size="sm"', 'p')]);
+  const css = '[data-size]:not(tbody *), tbody.callout [data-size] { color: red }';
+  assert.deepEqual(checkHtml(styled('<table><tr><td data-size="sm">x</table>', css)), [effectless('data-size="sm"', 'td')]);
+});
+
+test('a more specific message about an attribute is the only one', () => {
+  assert.deepEqual(checkHtml(page('<div data-show="focus">x</div>')), [
+    { line: 1, message: 'data-show="focus" is not inside search' },
+  ]);
+  assert.deepEqual(checkHtml(page('<table data-stack role="table"></table>')), [
+    { line: 1, message: 'table[data-stack] is not directly inside role="region" with tabindex, so it never stacks' },
+  ]);
+});
+
+test('check accepts data-theme on any element', () => {
+  assert.deepEqual(checkHtml('<html data-theme="dark"><body></body></html>'), []);
 });

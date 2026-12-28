@@ -78,6 +78,8 @@ to 768px on [data.html](test/fixtures/2x/data.html). A nested table keeps its co
 `dist/alloy.css` in the process. After a rebuild, use a new process.
 [vocabulary.mjs](bin/vocabulary.mjs) adds free text, flags, permitted lists and 1.x hints.
 The checker owns structure rules.
+[selectors.mjs](bin/selectors.mjs) reads the selectors that name a data attribute. It reports
+an effect unless it is certain that the attribute cannot change which selectors match.
 
 Run `node bin/cli.mjs check --help` for syntax. Pass the changed files in one invocation,
 or pass `-` to read rendered HTML from standard input (never combined with file paths).

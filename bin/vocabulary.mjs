@@ -3,6 +3,9 @@
 
 export const FREE_TEXT = ['data-tooltip', 'data-label'];
 export const BOOLEAN = ['data-stack', 'data-fold'];
+// The theme files style these on each element, but the checker reads only
+// dist/alloy.css, so it does not ask whether they have an effect.
+export const ANY_ELEMENT = ['data-theme'];
 // The combined placement needs a host that supports both values.
 export const PERMITTED_LISTS = { 'data-placement': ['up end'] };
 

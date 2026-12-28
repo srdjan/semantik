@@ -16,22 +16,34 @@
 // is one too. If it stands between the attributes, it can add any attribute, so
 // no rule reports a missing one on that element. A path that does not exist, an
 // empty stdin, or an option without its value, exits 2. A problem exits 1.
+// It also reports a kit data attribute that no selector of the kit, the page or
+// --css can use on its element.
 
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BOOLEAN, FREE_TEXT, HINTS, PERMITTED_LISTS } from './vocabulary.mjs';
+import { ANY_ELEMENT, BOOLEAN, FREE_TEXT, HINTS, PERMITTED_LISTS } from './vocabulary.mjs';
+import {
+  HTML_NAME, TRANSPARENT, attrOf, dynamic, hasClass, hasEffect, isBound, isElement, showsAttributes, subtree,
+} from './selectors.mjs';
 
 const MARKUP = new Set(['.html', '.htm', '.erb', '.php', '.twig', '.jinja', '.j2', '.njk', '.hbs', '.liquid', '.vue', '.svelte', '.jsx', '.tsx', '.astro', '.heex', '.templ']);
 const SKIP_DIRS = new Set(['node_modules', 'vendor', 'dist', 'build']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
 // A start tag of one of these closes an open element of the same name.
-const IMPLIED_END = new Set(['li', 'p', 'option', 'dt', 'dd']);
+const IMPLIED_END = new Set(['li', 'option']);
+// The start tag of one of these closes an open dt or dd.
+const DEFINITION = new Set(['dt', 'dd']);
+// The start tag of one of these closes an open p. The HTML standard also names
+// table, but a page in quirks mode keeps the table inside the p.
+const CLOSES_P = new Set([
+  'address', 'article', 'aside', 'blockquote', 'dd', 'details', 'dialog', 'dir', 'div', 'dl', 'dt', 'fieldset',
+  'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'li',
+  'main', 'menu', 'nav', 'ol', 'p', 'pre', 'search', 'section', 'ul',
+]);
 const TABLE_CELLS = new Set(['td', 'th']);
 const ROW_GROUPS = new Set(['tbody', 'thead', 'tfoot']);
-// A table in one of these can have another parent in the rendered page.
-const TRANSPARENT = new Set(['template', 'slot', 'component', 'transition', 'p']);
 const DIALOG_COMMANDS = new Set(['show-modal', 'close', 'request-close']);
 const FLOAT_FIELDS = new Set(['input', 'select', 'textarea']);
 
@@ -72,6 +84,8 @@ const TYPE_NAME = /^[a-zA-Z][\w-]*/;
 const TYPED = /^([a-zA-Z][\w-]*)(?:\[[^\]]*\])*$/;
 const PASS_THROUGH_AT_RULE = /^@(?:media|supports|layer|container|starting-style)\b/i;
 const NESTING_AMPERSAND = /&(?![\w-])/;
+const AMPERSAND = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|&/gs;
+const DATA_NAME = /\[\s*(data-[\w-]+)/gi;
 const CSS_TOKEN = /\/\*.*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|[\s,>+~()[\]{};]/gs;
 
 function* topLevel(text) {
@@ -188,13 +202,35 @@ function addAttribute(text, types, vocab) {
   for (const type of types) byValue.get(value).add(type);
 }
 
-const newVocabulary = () => ({ classes: new Map(), types: new Map(), values: new Map() });
+const newVocabulary = () => ({ classes: new Map(), types: new Map(), values: new Map(), selectors: new Map() });
+
+// Native CSS nesting: "&" is the parent rule, and a selector without it is
+// relative to the parent.
+function resolveNesting(selector, parent) {
+  const children = splitTop(selector, (c) => c === ',');
+  if (!parent) return children;
+  const host = `:is(${parent})`;
+  return children.map((child) => {
+    const resolved = child.replace(AMPERSAND, (token) => token === '&' ? host : token);
+    return resolved === child ? `${host} ${child}` : resolved;
+  });
+}
+
+// Keeps a selector under each data attribute that it names.
+function addSelector(selector, vocab) {
+  for (const [, rawName] of selector.matchAll(DATA_NAME)) {
+    const name = rawName.toLowerCase();
+    if (!vocab.selectors.has(name)) vocab.selectors.set(name, new Set());
+    vocab.selectors.get(name).add(selector);
+  }
+}
 
 // Reads a stylesheet into a vocabulary: its classes and data attribute names
-// with the element types of their selectors, and each data value with the
-// element types that carry it. Sass writes attribute values without quotes,
-// so both forms count. Tracks the enclosing rule's subject host types across
-// native CSS nesting and conditional at-rules.
+// with the element types of their selectors, each data value with the element
+// types that carry it, and the selectors that name a data attribute. Sass writes
+// attribute values without quotes, so both forms count. Tracks the enclosing
+// rule's selector and subject host types across native CSS nesting and
+// conditional at-rules.
 function readCss(css, vocab) {
   let text = '';
   let start = 0;
@@ -206,9 +242,12 @@ function readCss(css, vocab) {
     } else if (token === '{') {
       const selector = (text + css.slice(start, index)).trim();
       const parent = stack.at(-1);
-      stack.push(selector.startsWith('@')
-        ? (PASS_THROUGH_AT_RULE.test(selector) ? parent : undefined)
-        : scanList(selector, vocab, undefined, parent));
+      if (selector.startsWith('@')) stack.push(PASS_THROUGH_AT_RULE.test(selector) ? parent : undefined);
+      else {
+        const resolved = resolveNesting(selector, parent?.selector);
+        for (const one of resolved) addSelector(one, vocab);
+        stack.push({ types: scanList(selector, vocab, undefined, parent?.types), selector: resolved.join(', ') });
+      }
       text = '';
     } else if (token === '}') {
       stack.pop();
@@ -225,15 +264,14 @@ function readCss(css, vocab) {
   return vocab;
 }
 
-// A plain HTML element name. A component can render any element.
-const HTML_NAME = /^[a-z][a-z\d]*$/;
 // A tag name that starts with a capital and has a lowercase letter, such as
 // Link, is a component and keeps its case. HTML names are read as lowercase.
 const COMPONENT = /^[A-Z].*[a-z]/;
 
 function impliedParent(current, tag) {
-  if (tag === 'li' && current.tag === 'p') current = current.parent;
+  if (CLOSES_P.has(tag) && current.tag === 'p') current = current.parent;
   if (IMPLIED_END.has(tag) && current.tag === tag) return current.parent;
+  if (DEFINITION.has(tag) && DEFINITION.has(current.tag)) return current.parent;
   const group = ROW_GROUPS.has(tag);
   if (!group && !TABLE_CELLS.has(tag) && tag !== 'tr') return current;
 
@@ -403,32 +441,15 @@ function readAttributes(text, tags, lineAt, server) {
   return { attrs, serverAttrs, selfClosing: text[token.index - 1] === '/' };
 }
 
-const attrOf = (element, name) => element.attrs.find((attr) => attr.name === name);
-function hasClass(element, name) {
-  const attr = attrOf(element, 'class') ?? attrOf(element, 'classname');
-  return Boolean(attr?.value && !attr.dynamic && attr.value.split(/[\t\n\f\r ]+/).includes(name));
-}
 function someBelow(element, matches) {
   return element.children.some((child) =>
     child.scope === element.scope && (matches(child) || someBelow(child, matches)));
-}
-function* subtree(element) {
-  yield element;
-  for (const child of element.children) {
-    if (child.scope === element.scope) yield* subtree(child);
-  }
 }
 function ancestorMatching(element, matches) {
   for (let up = element.parent; up?.tag && up.scope === element.scope; up = up.parent) if (matches(up)) return up;
   return undefined;
 }
 const ancestor = (element, tag) => ancestorMatching(element, (up) => up.tag === tag);
-
-// The start tag shows each attribute that the element can get.
-const showsAttributes = (element) => !element.serverAttrs
-  && !element.attrs.some(({ name }) => name === 'v-bind' || name === 'x-bind' || name.startsWith('{'));
-// Vue or Alpine binds the attribute, so only the script knows its value.
-const isBound = (element, name) => [`:${name}`, `v-bind:${name}`, `x-bind:${name}`].some((bound) => attrOf(element, bound));
 
 // A link or a control that the reader needs. An input of an unknown type can be hidden.
 function isControl(element) {
@@ -441,8 +462,6 @@ function isControl(element) {
 const hidesStackedControl = (element) => TABLE_CELLS.has(element.tag)
   && attrOf(element, 'data-hide')?.value === 'stacked' && someBelow(element, isControl);
 
-const dynamic = (el, name) => isBound(el, name) || attrOf(el, name)?.dynamic
-  || attrOf(el, `[${name}]`) || attrOf(el, `[attr.${name}]`);
 const fixedAttr = (el, name) => !dynamic(el, name) && attrOf(el, name);
 const mayHave = (el, name) => attrOf(el, name) || dynamic(el, name);
 const isFold = (element) => element.tag === 'details' && fixedAttr(element, 'data-fold');
@@ -876,10 +895,13 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
   // A complete static (or rendered) page shows each of its ids.
   const complete = staticHtml && elements.some((element) => element.tag === 'html')
     && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
+  const sheets = [kit, ...Array.from(scopes.values(), (scope) => scope.page)];
+  const selectorsFor = (name) => sheets.flatMap((sheet) => [...sheet.selectors.get(name) ?? []]);
   const seen = new Set();
   for (const element of elements) {
     const scopeData = scopes.get(element.scope);
     const { page } = scopeData;
+    const accepted = [];
     for (const attr of element.attrs) {
       const { name, value, line, dynamic } = attr;
       const plain = value !== null && !dynamic;
@@ -904,11 +926,22 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
         } else if (kitName && (value === null || plain)) {
           const message = checkValue(name, value ?? '', element.tag, kit, page);
           if (message) report(line, message);
+          else accepted.push(attr);
         }
       }
     }
+    const ruled = found.length;
     if (staticHtml && element.tag === 'ol' && hasClass(element, 'interval')) checkInterval(element, report);
     markupRules(element, report, scopeData, complete, staticHtml);
+    const specific = found.slice(ruled);
+    for (const { name, value, line } of accepted) {
+      if (!isElement(element) || ANY_ELEMENT.includes(name)) continue;
+      // A markup rule that names the attribute says more than this one.
+      if (specific.some(({ message }) => message.includes(name))) continue;
+      if (hasEffect(element, name, selectorsFor(name), complete)) continue;
+      const attribute = value === null ? name : `${name}="${value}"`;
+      report(line, `${attribute}  has no effect on <${element.tag}> here`);
+    }
   }
   return found.sort((a, b) => a.line - b.line);
 }

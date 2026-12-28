@@ -324,6 +324,10 @@ The checker reports these problems:
   control that the browser supplies.
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
+- A kit `data-*` attribute that has no effect on its element, for example
+  `data-size` on a link without `data-variant`. The CSS of the page counts.
+  Give each external stylesheet with `--css`. A fragment has unknown ancestors,
+  so the checker reports less there.
 
 A server tag inside a start tag (`<% %>`, `<? ?>`, `{{ }}` or `{% %}`) is one
 opaque part. In a PHP file, a Blade directive or `{!! !!}` is one too. If it
