@@ -3,7 +3,7 @@
 // Every evaluate is synchronous, because a promise evaluate never settles in
 // Firefox with JavaScript off.
 import { test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
   blockRemote,
   dist,
@@ -89,6 +89,13 @@ for (const width of [375, 1280]) {
     expect(minified).toEqual(expanded);
   });
 }
+
+// A byte order mark or an @charset rule is valid only at the start of a file.
+test('each stylesheet of dist/ is ASCII, so a page can join or inline it', () => {
+  const files = readdirSync(dist, { recursive: true }).filter((file) => file.endsWith('.css'));
+  expect(files).toContain('alloy.min.css');
+  expect(files.filter((file) => /[^\x00-\x7f]/.test(readDist(file)))).toEqual([]);
+});
 
 test('dist/alloy.min.css keeps dialog, tabs and toast working without JavaScript', async ({ page }) => {
   await blockRemote(page);

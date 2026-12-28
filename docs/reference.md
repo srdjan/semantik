@@ -903,7 +903,11 @@ content. A row that holds a link, a button or a control highlights on hover.
 Values of `data-variant` on a table: `data-variant="striped"`,
 `data-variant="bordered"` and `data-variant="plain"`. The value `data-size="sm"`
 makes the cells compact. The `data-label` attribute takes free text. The
-`data-stack` attribute takes no value.
+`data-stack` attribute takes no value. A striped table does not count a row with
+`hidden`, so a filter keeps the stripes alternate.
+
+A `th` with `aria-sort="ascending"` or `aria-sort="descending"` shows an arrow after
+its text. A stacked table shows no headers, so it shows no arrow.
 
 The `data-fold` attribute goes on a `details` in a cell of a stacked table. It
 folds the row until the `details` opens. The fold cell shows only while the

@@ -1833,6 +1833,14 @@
     inline-size: 1%;
     white-space: nowrap;
   }
+  th[aria-sort=ascending]::after {
+    content: "\2191"/"";
+    margin-inline-start: var(--space-1);
+  }
+  th[aria-sort=descending]::after {
+    content: "\2193"/"";
+    margin-inline-start: var(--space-1);
+  }
   td:has(> data:only-child) {
     font-weight: var(--font-weight-bold);
     text-align: end;
@@ -1873,7 +1881,7 @@
   :where(table[data-variant=bordered] :is(th, td):not(:last-child)) {
     border-inline-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
-  :where(table[data-variant=striped] tbody tr:nth-of-type(odd)) {
+  :where(table[data-variant=striped] tbody tr:nth-child(odd of tr:not([hidden]))) {
     background-color: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
     --color-text-muted: var(--color-text-secondary);
   }

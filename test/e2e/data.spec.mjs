@@ -124,6 +124,25 @@ test.describe('table in a wide region', () => {
   });
 });
 
+test('a header with aria-sort shows an arrow for its direction, and no arrow without one', async ({ page }) => {
+  await open(page, 1280);
+  const header = page.locator('#invoices thead th').nth(2);
+  const contentWidth = () => header.evaluate((th) => {
+    th.style.cssText = 'position: absolute; inline-size: max-content';
+    const width = th.getBoundingClientRect().width;
+    th.style.cssText = '';
+    return width;
+  });
+  const arrow = () => header.evaluate((th) => getComputedStyle(th, '::after').content.match(/[\u2191\u2193]/)?.[0] ?? null);
+  const plain = await contentWidth();
+  for (const [value, expected] of [['ascending', '\u2191'], ['descending', '\u2193'], ['none', null], ['other', null]]) {
+    await header.evaluate((th, sort) => th.setAttribute('aria-sort', sort), value);
+    expect(await arrow(), value).toBe(expected);
+    expect(await contentWidth() > plain, value).toBe(expected !== null);
+    await expect(page.getByRole('columnheader', { name: 'Client', exact: true })).toHaveCount(1);
+  }
+});
+
 // A4 paper with 14mm margins gives 688px of text width, which is narrower than the stacking width.
 test('a stacked table prints as a table, with its columns and without its fold cell', async ({ page }) => {
   await open(page, 688);
@@ -152,6 +171,15 @@ test.describe('table variants', () => {
     await setAttribute(page, '#invoices', 'data-variant', 'striped');
     expect(await style(page, '#invoices tbody tr:nth-child(1)', 'background-color')).toBe('rgba(58, 64, 95, 0.03)');
     expect(await style(page, '#invoices tbody tr:nth-child(2)', 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('striped keeps alternate visible rows when a row between them is hidden', async ({ page }) => {
+    await open(page, 1280);
+    await setAttribute(page, '#invoices', 'data-variant', 'striped');
+    await setAttribute(page, '#invoices tbody tr:nth-child(2)', 'hidden', '');
+    const washed = await page.evaluate(() =>
+      [...document.querySelectorAll('#invoices tbody tr:not([hidden])')].slice(0, 4).map((row) => getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)'));
+    expect(washed).toEqual([true, false, true, false]);
   });
 
   test('bordered draws an outer border and lines between columns', async ({ page }) => {

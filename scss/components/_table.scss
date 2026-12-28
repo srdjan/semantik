@@ -67,6 +67,18 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
     white-space: nowrap;
   }
 
+  // The direction of a sorted column. A screen reader reads aria-sort, so the
+  // arrow has an empty text alternative. Interpolation keeps the escape: Sass
+  // would write the character and add a byte order mark to the minified file.
+  th[aria-sort="ascending"]::after {
+    content: #{'"\\2191"'} / "";
+    margin-inline-start: var(--space-1);
+  }
+  th[aria-sort="descending"]::after {
+    content: #{'"\\2193"'} / "";
+    margin-inline-start: var(--space-1);
+  }
+
   // A cell that holds only a data element is a number.
   td:has(> data:only-child) {
     font-weight: var(--font-weight-bold);
@@ -117,8 +129,9 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
     border-inline-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
   }
   // A faint wash of the text colour on odd rows: darker on light, lighter on
-  // dark. Use stronger text on these fills to keep small text legible.
-  :where(table[data-variant="striped"] tbody tr:nth-of-type(odd)) {
+  // dark. Use stronger text on these fills to keep small text legible. A hidden
+  // row does not count, so a filter keeps the stripes alternate.
+  :where(table[data-variant="striped"] tbody tr:nth-child(odd of tr:not([hidden]))) {
     background-color: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
     --color-text-muted: var(--color-text-secondary);
   }
