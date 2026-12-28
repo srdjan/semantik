@@ -2933,6 +2933,24 @@
     }
   }
 }
+@layer alloy.utilities {
+  :where(.tally) {
+    --tallies: initial;
+    counter-reset: var(--tallies);
+  }
+  :where(.tally) :where(input, output) {
+    --tally: initial;
+  }
+  :where(.tally) input:enabled:checked {
+    counter-increment: var(--tally);
+  }
+  :where(.tally) output:empty::after {
+    content: counter(var(--tally));
+  }
+  :where(.shortlist, .shortlist > [role=region]) > table.tally {
+    counter-reset: alloy-picked var(--tallies, );
+  }
+}
 @layer alloy.components {
   :where([aria-busy=true][inert] :not([data-skeleton=none], [data-skeleton=none] *) > [data-skeleton=none]) {
     color: var(--color-text-primary);

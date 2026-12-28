@@ -1,7 +1,7 @@
 # semantik vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 22 classes and 14 data attributes.
+Elements carry most of the look. The kit has 23 classes and 14 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -679,6 +679,46 @@ In an older browser the part takes the `display` of the kit.
 
 Values: `data-show="changed"`, `data-show="unchanged"`, `data-show="incomplete"`,
 `data-show="complete"` and `data-show="invalid"`.
+
+### Tally
+
+Use `.tally` on a form or wrapper to count checked boxes and radio buttons
+with CSS. List the counter names in `--tallies`. Put `--tally` on each input
+that you want to count. A label cannot set it for the input.
+
+```html
+<form class="tally" style="--tallies: parties seats">
+  <fieldset>
+    <legend>Who will attend?</legend>
+    <label><input type="checkbox" style="--tally: parties seats" checked> Jo</label>
+    <label><input type="checkbox" style="--tally: parties seats 2"> Sam and Lee</label>
+  </fieldset>
+  <label>Parties <output style="--tally: parties"></output></label>
+  <label>Seats <output style="--tally: seats"></output></label>
+  <button type="reset">Reset</button>
+</form>
+```
+
+Each checked input adds one to each named counter. To change the amount,
+put an integer after the name. Select Sam and Lee to see two parties and
+three seats. Reset restores the initial selection.
+
+Put each labelled `output` after the inputs. Leave it empty, without even
+a space. If it has text, it keeps that text. Only enabled inputs that the
+browser renders count. Inputs under `display: none` do not count.
+
+For a table in a scrollable region, keep the `table` directly inside the
+region. The region isolates its counters. Put `.tally` and `--tallies` on
+the `table`. Put each `output` in a cell in the `tfoot`.
+
+Keep tally wrappers separate. Do not nest them. Use distinct CSS counter
+names. Avoid `list-item` and `alloy-picked`. Keep the selections in the HTML
+controls. Do not rely on the visual counts for submitted data, money,
+validation or required announcements.
+
+In Ledger, select **Plan follow-ups** on the outstanding card. Choose
+**Call**, **Write** or **Wait** for each of three overdue clients.
+You can change or reset the choices. Ledger saves and sends nothing.
 
 ## Disclosure
 

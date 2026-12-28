@@ -177,6 +177,11 @@ const HINT_LINES = [
 
 test('kit classes pass, a made-up one fails with its file and line', () => {
   assert.deepEqual(check({ 'a.html': '<div class="stack center badge">x</div>' }), { code: 0, lines: NONE });
+  const tally = `<form class="tally" style="--tallies: regular guests">
+<label><input type="checkbox" style="--tally: regular">Member</label>
+<label><input type="radio" name="party" style="--tally: guests 2">Pair</label>
+<output style="--tally: guests"></output></form>`;
+  assert.deepEqual(check({ 'a.html': tally }), { code: 0, lines: NONE });
   assert.deepEqual(check({ 'a.html': '<p>x</p>\n<div class="stack button-cart">x</div>' }), {
     code: 1,
     lines: ['a.html:2  .button-cart', ...P1],

@@ -1,7 +1,7 @@
 # semantik
 
 One stylesheet for HTML that a server renders. The elements carry the look: a
-`button` is a button without a class. The kit adds a small vocabulary of 22
+`button` is a button without a class. The kit adds a small vocabulary of 23
 classes and 14 data attributes. Dialogs, menus, drawers, tabs, tooltips and
 toasts work with scripts off.
 
@@ -236,7 +236,7 @@ These names can collide with the names in your app:
 - The classes `.avatar`, `.badge`, `.callout`, `.card`, `.center`, `.choices`,
   `.cluster`, `.compare`, `.float-label`, `.grid`, `.interval`, `.material-icons`,
   `.reader`, `.revisions`, `.shell`, `.shortlist`, `.stack`,
-  `.stats`, `.steps`, `.tabs`, `.toggle` and `.visually-hidden`.
+  `.stats`, `.steps`, `.tabs`, [`.tally`](docs/reference.md#tally), `.toggle` and `.visually-hidden`.
 - The data attributes `data-bars`, `data-fold`, `data-hide`, `data-label`, `data-placement`,
   `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-theme`,
   `data-tone`, `data-tooltip`, `data-variant` and `data-width`.
@@ -245,7 +245,7 @@ These names can collide with the names in your app:
   `--brand`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,
   `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`,
   `--dash-`, `--choice-`, `--button-`, `--surface-`, `--item-`, `--border-`,
-  `--icon-`, `--duration-`, `--busy-`, `--late`, `--share` or `--touch`.
+  `--icon-`, `--duration-`, `--busy-`, `--late`, `--share`, `--tallies`, `--tally` or `--touch`.
 - The keyframes `skeleton-pulse`, `button-busy`, `show-late` and `show-early`.
 
 ## Check markup

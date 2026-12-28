@@ -277,38 +277,63 @@
       --color-text-secondary: oklch(95% 0.015 179deg);
       --color-text-muted: oklch(84% 0.03 179deg);
       color: var(--color-text-secondary);
-      background-color: oklch(29% 0.047 200deg);
+      background:
+        linear-gradient(transparent, #032f32 84px),
+        linear-gradient(to left, transparent 8em, #032f32 15em),
+        repeating-radial-gradient(ellipse 185px 155px at 94% -22%, transparent 0 7px, rgb(129 234 203 / 12%) 8px, transparent 9px 10px)
+          right top / 15em 5.5em no-repeat #032f32;
       border-radius: var(--surface-radius);
-      padding: 10px var(--space-4);
+      padding: var(--space-3) min(4vi, var(--space-5));
       margin-block-end: var(--space-2);
-      gap: 6px var(--space-4);
     }
     [data-page-outstanding] figcaption {
-      flex: 1 1 max-content;
-      min-inline-size: 0;
-      font-size: var(--font-size-body-2);
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8125rem;
       line-height: var(--line-height-body-2);
     }
     [data-page-outstanding] figcaption small {
+      margin-inline-start: var(--space-1);
       white-space: nowrap;
     }
-    [data-page-outstanding] figcaption > span {
-      display: block flow;
-    }
     [data-page-outstanding] figcaption data {
-      margin-inline-end: var(--space-2);
+      display: block;
       color: white;
-      font-size: min(var(--font-size-h2), 1.5rem + 2vi);
-      line-height: var(--line-height-h2);
+      font-size: clamp(1.7rem, 1.25rem + 2.3vi, 2.25rem);
+      line-height: var(--line-height-h4);
       font-weight: var(--font-weight-bold);
       letter-spacing: -0.04em;
     }
-    [data-page-outstanding] dl {
-      flex: 2 1 14rem;
-      min-inline-size: 0;
+    [data-page-outstanding] figcaption button {
+      --color-focus-ring: white;
+      gap: var(--space-2);
+      color: #003933;
+      background: #b3f4d6;
+      padding-inline: 10px;
+      font-size: 0.8rem;
     }
-    @media (width <= 576px) {
-      [data-page-outstanding] dl::before { block-size: 2px; }
+    [data-page-outstanding] dl {
+      margin-block-start: 11px;
+    }
+    [data-page-outstanding] dl::before { block-size: var(--space-1); }
+    [data-page-outstanding] dd { line-height: 1.25; }
+    [data-page-outstanding] dd small {
+      display: block;
+      margin-block-start: var(--space-1);
+      font-size: 0.72rem;
+    }
+    @media (width < 420px) {
+      [data-page-outstanding] figcaption b { display: none; }
+    }
+    @media (width < 350px) {
+      [data-page-outstanding] { padding-block: var(--space-2); }
+      [data-page-outstanding] dl { margin-block-start: 5px; }
+      [data-page-outstanding] figcaption { font-size: 0.75rem; }
+      [data-page-outstanding] figcaption > div { flex: 1 1 7rem; }
+      [data-page-outstanding] figcaption button {
+        padding-inline: 5px;
+        font-size: 0.75rem;
+      }
     }
     [data-page-outstanding] [data-tone="accent"] {
       --tone-fg: oklch(86% 0.13 166deg);
@@ -317,8 +342,9 @@
       --tone-fg: oklch(81% 0.114 38deg);
     }
     [data-page-outstanding] dd > data {
-      font-size: var(--font-size-h6);
-      line-height: var(--line-height-h6);
+      display: inline;
+      font-size: 1.125rem;
+      line-height: var(--line-height-body-1);
     }
     [data-page-outstanding] dt {
       display: block flex;
@@ -326,26 +352,140 @@
     }
     [data-page-outstanding] button {
       --color-focus-ring: currentColor;
-      color: inherit;
-      background-color: transparent;
       border: 0;
-      padding: 0;
       min-block-size: 44px;
       white-space: normal;
       overflow-wrap: anywhere;
+    }
+    [data-page-outstanding] dt button {
+      color: inherit;
+      background: transparent;
+      padding: 0;
     }
     [data-page-outstanding] button > span {
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
     @media screen {
-      body:has(> [data-page-breakdown]:popover-open) > :not([data-page-breakdown]) {
+      body:has(> :is([data-page-breakdown], [data-page-planner]):popover-open) > :not([data-page-breakdown], [data-page-planner]) {
         interactivity: inert;
       }
       @supports not (interactivity: inert) {
-        body:has(> [data-page-breakdown]:popover-open) > :not([data-page-breakdown]) {
+        body:has(> :is([data-page-breakdown], [data-page-planner]):popover-open) > :not([data-page-breakdown], [data-page-planner]) {
           visibility: hidden;
         }
+      }
+    }
+    [data-page-planner] {
+      --plan-padding: clamp(14px, 4vi, 24px);
+      position-area: none;
+      inset: 0;
+      margin: auto;
+      inline-size: min(60rem, 100vi - 24px);
+      max-block-size: calc(100dvb - 40px);
+      border: 0;
+      background: light-dark(#edf3f2, var(--color-bg-surface));
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-page-planner]::backdrop { background: rgb(3 37 40 / 55%); }
+    [data-page-planner] .cluster {
+      justify-content: space-between;
+      gap: var(--space-1);
+    }
+    [data-page-planner] header {
+      padding: var(--plan-padding);
+      background: #032f32;
+      color: white;
+    }
+    [data-page-planner] header :is(small, h2, button) { color: inherit; }
+    [data-page-planner] header button {
+      --color-focus-ring: white;
+      font-size: 1.5rem;
+      background: transparent;
+    }
+    [data-page-planner] h2 {
+      font-size: 1.65rem;
+      letter-spacing: -0.045em;
+    }
+    [data-page-planner] form { padding: var(--plan-padding); }
+    [data-page-planner] form > div:first-child {
+      display: grid;
+      gap: 10px;
+    }
+    [data-page-planner] .card {
+      min-inline-size: 0;
+      padding: var(--space-3);
+    }
+    [data-page-planner] .card small:last-child {
+      color: light-dark(#a43515, #ff9a79);
+      font-weight: var(--font-weight-semibold);
+    }
+    [data-page-planner] h3 {
+      font-size: 1rem;
+      letter-spacing: -0.03em;
+    }
+    [data-page-planner] fieldset {
+      margin-block-start: var(--space-2);
+      gap: 6px;
+    }
+    [data-page-planner] fieldset label {
+      flex: 1 1 4.5rem;
+      justify-content: center;
+      padding: var(--space-1);
+      min-block-size: 44px;
+    }
+    [data-page-planner] label svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+      fill: currentColor;
+    }
+    [data-page-planner] footer small { flex: 1 1 10rem; }
+    @media (forced-colors: none) {
+      [data-page-planner] label:has(:checked) {
+        --choice-picked: #04614f;
+        color: white;
+        background: var(--choice-picked);
+      }
+    }
+    [data-page-planner] [data-page-totals] {
+      margin-block: var(--space-4);
+      padding: var(--space-2);
+      justify-content: space-around;
+      background: light-dark(#d9ede5, #133d35);
+      border-radius: var(--radius-8);
+    }
+    [data-page-totals] label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    [data-page-totals] output {
+      font-size: 1.4em;
+      font-weight: var(--font-weight-bold);
+      color: inherit;
+      background: none;
+      padding: 0;
+    }
+    @media (width < 58rem) {
+      [data-page-totals] svg { display: none; }
+    }
+    @media (width >= 58rem) {
+      [data-page-planner] form > div:first-child {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+      [data-page-planner] .card { padding: var(--space-5); }
+      [data-page-planner] h3 {
+        flex-basis: 100%;
+        font-size: 1.16rem;
+        margin-block-start: var(--space-4);
+      }
+      [data-page-planner] b { font-size: 1.55rem; }
+      [data-page-planner] fieldset { margin-block-start: var(--space-4); }
+      [data-page-planner] fieldset label {
+        flex-direction: column;
+        min-block-size: 68px;
       }
     }
     [data-page-breakdown] {
@@ -489,7 +629,7 @@
     [data-page-week] {
       display: block flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-evenly;
       min-inline-size: 0;
       padding: var(--space-4);
       margin-block-end: var(--space-4);
@@ -606,15 +746,18 @@
     /* Leave the payment metrics after the reader until both columns fit. */
     @media (width >= 577px) {
       [data-page-outstanding] {
-        padding: var(--space-6);
-        gap: var(--space-6);
+        padding-block: 14px;
         margin-block-end: var(--space-4);
       }
-      [data-page-outstanding] figcaption data {
-        display: block flow;
-        font-size: var(--font-size-h1);
-        line-height: var(--line-height-h1);
-        margin-inline-end: 0;
+      [data-page-outstanding] figcaption button {
+        padding-inline: var(--space-4);
+        font-size: var(--font-size-body-2);
+      }
+      [data-page-outstanding] dd data { font-size: 1.22rem; }
+      [data-page-outstanding] dd small {
+        display: inline;
+        margin-inline-start: 6px;
+        font-size: var(--font-size-body-3);
       }
     }
     @media (width >= 1100px) {
@@ -629,14 +772,9 @@
       }
       [data-page-outstanding] {
         margin-block-end: 0;
-        padding: var(--space-4);
-        gap: var(--space-3);
         border-end-start-radius: 0;
         border-end-end-radius: 0;
       }
-      [data-page-outstanding] figcaption { flex-basis: 8rem; }
-      [data-page-outstanding] figcaption data { font-size: 2.15rem; }
-      [data-page-outstanding] dl { flex-basis: 10rem; }
       [data-page-payments] {
         grid-area: 3 / 1;
         margin-block: 0 var(--space-5);
@@ -1237,8 +1375,30 @@
       }
     }
     @media print {
-      body:has(#letters:target) :is([data-page-banner], .shell > header, .shell > aside, .shell ~ *) {
+      body:has(> [data-page-planner]:popover-open) > :not([data-page-planner]),
+      [data-page-planner] :is(button, footer, svg, fieldset label:not(:has(:checked))),
+      body:has(#letters:target) :is([data-page-banner], .shell > header, .shell > aside, .shell ~ :not([data-page-planner])) {
         display: none !important;
+      }
+      [data-page-planner]:popover-open {
+        position: absolute;
+        inset: 0 auto auto 0;
+        max-block-size: none;
+        inline-size: 100%;
+        box-shadow: none;
+      }
+      [data-page-planner]::backdrop { background: transparent; }
+      [data-page-planner] fieldset label {
+        display: block;
+        min-block-size: 0;
+        padding: 0;
+        outline: none;
+        border: 0;
+        box-shadow: none;
+      }
+      [data-page-planner] header, [data-page-planner] fieldset label:has(:checked) {
+        background: white;
+        color: black;
       }
       html:has(#letters:target), body:has(#letters:target),
       body:has(#letters:target) :is(.shell, main, .reader, .tabs, #letters, #letters > [role="region"]) {
@@ -1516,10 +1676,10 @@
           </div>
         </div>
 
-        <figure class="cluster" data-page-outstanding>
-          <figcaption>
-            <span>Outstanding</span>
-            <data value="18240">$18,240</data> <small>12 invoices</small>
+        <figure data-page-outstanding>
+          <figcaption class="cluster">
+            <div><span>Outstanding</span> <small>12 invoices</small><data value="18240">$18,240</data></div>
+            <button type="button" popovertarget="plan">Plan follow-ups <b aria-hidden="true">→</b></button>
           </figcaption>
           <dl class="stats" data-variant="split">
             <div data-tone="accent" style="--share: 13380">
@@ -2170,6 +2330,66 @@
     </p>
       </main>
     </div>
+
+    <section id="plan" popover data-page-planner aria-labelledby="plan-title">
+      <svg class="visually-hidden" aria-hidden="true">
+        <symbol id="plan-call" viewBox="0 0 16 16">
+          <path d="M2 1h3l1.4 4-2 1.6a12 12 0 0 0 5 5l1.6-2 4 1.4v3q0 1-1 1A13 13 0 0 1 1 2q0-1 1-1Z"/>
+        </symbol>
+        <symbol id="plan-write" viewBox="0 0 16 16">
+          <path d="M1 4q0-1 1-1h12q1 0 1 1v8q0 1-1 1H2q-1 0-1-1ZM2 4v1.5l6 4 6-4V4L8 8Z"/>
+        </symbol>
+        <symbol id="plan-wait" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="6.25"/>
+          <path d="M8 4v4l3 2"/>
+        </symbol>
+      </svg>
+      <header class="cluster">
+        <div><small>3 overdue invoices · $4,860</small><h2 id="plan-title">Plan follow-ups</h2></div>
+        <button type="button" data-variant="ghost" aria-label="Close planner" autofocus
+          popovertarget="plan" popovertargetaction="hide">×</button>
+      </header>
+      <form class="tally" style="--tallies: call write wait">
+        <div>
+          <div class="card">
+            <div class="cluster"><small>INV-0144</small><small>5 days late</small></div>
+            <div class="cluster"><h3>Harbor &amp; Pine</h3><b>$1,980</b></div>
+            <fieldset class="choices" aria-label="Follow up with Harbor &amp; Pine">
+              <label><input type="radio" name="INV-0144" value="call" style="--tally: call"><svg aria-hidden="true"><use href="#plan-call"></use></svg>Call</label>
+              <label><input type="radio" name="INV-0144" value="write" style="--tally: write"><svg aria-hidden="true"><use href="#plan-write"></use></svg>Write</label>
+              <label><input type="radio" name="INV-0144" value="wait" style="--tally: wait"><svg aria-hidden="true"><use href="#plan-wait"></use></svg>Wait</label>
+            </fieldset>
+          </div>
+          <div class="card">
+            <div class="cluster"><small>INV-0143</small><small>9 days late</small></div>
+            <div class="cluster"><h3>Northfield Clinic</h3><b>$2,150</b></div>
+            <fieldset class="choices" aria-label="Follow up with Northfield Clinic">
+              <label><input type="radio" name="INV-0143" value="call" style="--tally: call"><svg aria-hidden="true"><use href="#plan-call"></use></svg>Call</label>
+              <label><input type="radio" name="INV-0143" value="write" style="--tally: write"><svg aria-hidden="true"><use href="#plan-write"></use></svg>Write</label>
+              <label><input type="radio" name="INV-0143" value="wait" style="--tally: wait"><svg aria-hidden="true"><use href="#plan-wait"></use></svg>Wait</label>
+            </fieldset>
+          </div>
+          <div class="card">
+            <div class="cluster"><small>INV-0141</small><small>18 days late</small></div>
+            <div class="cluster"><h3>Marlow Books</h3><b>$730</b></div>
+            <fieldset class="choices" aria-label="Follow up with Marlow Books">
+              <label><input type="radio" name="INV-0141" value="call" style="--tally: call"><svg aria-hidden="true"><use href="#plan-call"></use></svg>Call</label>
+              <label><input type="radio" name="INV-0141" value="write" style="--tally: write"><svg aria-hidden="true"><use href="#plan-write"></use></svg>Write</label>
+              <label><input type="radio" name="INV-0141" value="wait" style="--tally: wait"><svg aria-hidden="true"><use href="#plan-wait"></use></svg>Wait</label>
+            </fieldset>
+          </div>
+        </div>
+        <div class="cluster" data-page-totals>
+          <label><svg aria-hidden="true"><use href="#plan-call"></use></svg>Call <output style="--tally: call"></output></label>
+          <label><svg aria-hidden="true"><use href="#plan-write"></use></svg>Write <output style="--tally: write"></output></label>
+          <label><svg aria-hidden="true"><use href="#plan-wait"></use></svg>Wait <output style="--tally: wait"></output></label>
+        </div>
+        <footer class="cluster">
+          <small>Print from your browser. Nothing is saved or sent.</small>
+          <button type="reset" data-size="sm">Reset plan</button>
+        </footer>
+      </form>
+    </section>
 
     <section class="card" id="overdue-breakdown" popover data-page-breakdown data-hide="print" autofocus tabindex="-1"
       aria-labelledby="breakdown-title" style="--popover-width: min(30rem, 100vi - 24px)">
