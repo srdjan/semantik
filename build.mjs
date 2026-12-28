@@ -4,6 +4,7 @@ import { compile } from 'sass';
 
 const files = {
   alloy: 'scss/alloy.scss',
+  contract: 'scss/contract.scss',
   'themes/dark': 'scss/themes/dark.scss',
   'themes/midnight': 'scss/themes/midnight.scss',
   'themes/palette': 'scss/themes/palette.scss',

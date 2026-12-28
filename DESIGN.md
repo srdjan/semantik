@@ -39,8 +39,11 @@ utilities enforce visibility. Some component files also emit utility rules.
 limit overflow and show a part by a private property. Each dark [theme entry](scss/themes) holds its own dark values, pairs them with the light values in `light-dark()` through one shared mixin, and overrides tokens
 after the kit. The palette entry adds hues that the kit does not read. The compact and round entries set role tokens only.
 Components read a role token, for example `--surface-radius`, for a value that they share.
-[build.mjs](build.mjs) compiles the kit and each theme entry into readable and minified files under
-`dist/`. Change the Sass inputs. Keep all affected outputs with them.
+[build.mjs](build.mjs) compiles the kit, each theme entry and the contract entry into readable and
+minified files under `dist/`. Change the Sass inputs. Keep all affected outputs with them.
+[contract.scss](scss/contract.scss) marks illegal markup on a development page and is not part of
+the kit. It holds some of the checker rules. The [contract spec](test/e2e/contract.spec.mjs) compares
+the two. Change a shared rule in both.
 
 The Sass source follows the rules of [moderncss.ai](https://moderncss.ai/) that the
 [browser floor](README.md#browsers) permits: flow-relative properties, two-value `display`,

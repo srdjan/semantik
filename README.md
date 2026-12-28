@@ -355,6 +355,30 @@ run replaces an earlier reminder. If a different `SKILL.md` exists there, the
 command stops without changing it.
 The kit's working markup is in [example.html](example.html).
 
+### Mark faults in the browser
+
+`dist/contract.css` shows illegal markup in a live page. Link it after the kit,
+on a development page only:
+
+```html
+<link rel="stylesheet" href="dist/contract.css">
+```
+
+Each faulty element gets an outline. In the developer tools, `--rule` names the
+fault and `--problem` tells you what to do. The file also marks content that
+HTMX adds later. In a browser test, this line lists all marked faults:
+
+```js
+const faults = await page.evaluate(() => [...document.querySelectorAll('*')].map((element) => getComputedStyle(element).getPropertyValue('--problem')).filter(Boolean));
+```
+
+The file has limits. It holds 23 of the rules of the checker, so also run the
+checker. CSS cannot compare values, so it does not find different `name` values
+in `ol.steps`. It does not find an `aria-label` that has only spaces. It does not
+read the content of a `template`. It shows one fault for each element. A hidden
+element has no visible outline, for example an item in a closed menu. Look at a
+page at a narrow and at a wide width. The test line also lists hidden faults.
+
 ## Migrating from Alloy CSS 1.x
 
 semantik replaces the Alloy CSS 1.x utility classes with elements, a few

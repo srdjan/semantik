@@ -22,7 +22,8 @@ import { BOOLEAN, FREE_TEXT, PERMITTED_LISTS } from '../bin/vocabulary.mjs';
 const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const cli = fromRoot('bin/check.mjs');
 const kitCss = readFileSync(fromRoot('dist/alloy.css'), 'utf8');
-const distCss = kitCss + readdirSync(fromRoot('dist/themes')).map((name) => readFileSync(fromRoot(`dist/themes/${name}`), 'utf8')).join('\n');
+const sheets = ['contract.css', ...readdirSync(fromRoot('dist/themes')).map((name) => `themes/${name}`)];
+const distCss = kitCss + sheets.map((name) => readFileSync(fromRoot(`dist/${name}`), 'utf8')).join('\n');
 
 const CLI_OPTIONS = ['--allow', '--css'];
 const DOCUMENTS = ['README.md', 'docs/migration.md', 'docs/reference.md'];

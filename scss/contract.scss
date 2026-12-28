@@ -1,0 +1,134 @@
+/* contract.scss -> dist/contract.css
+   Link this file after the kit on a development page only. Each fault gets an outline.
+   In the developer tools, --rule names the fault and --problem explains it.
+     <link rel="stylesheet" href="dist/contract.css"> */
+
+@use "sass:meta";
+
+// inherits: false, so that the parts of a faulty element do not get its values.
+@property --rule {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --problem {
+  syntax: "*";
+  inherits: false;
+}
+
+// No layer, so that the outline wins over the layered kit. No token, because the
+// page can lack the kit. An element with two faults shows one of them.
+@mixin fault($rule, $problem) {
+  --rule: #{$rule};
+  --problem: #{meta.inspect($problem)};
+
+  outline: 3px solid oklch(63% 0.25 29);
+}
+
+// What a reader can operate. :enabled knows a disabled fieldset and its first legend.
+// A link in a disabled fieldset still works. A details without a summary stands apart,
+// because :has() cannot hold :has().
+$control: 'a[href], :is(button, input:not([type="hidden" i]), select, textarea):enabled, details > summary:first-of-type';
+$bare-details: 'details:not(:has(> summary))';
+$hidden: '[hidden], [inert], [hidden] *, [inert] *';
+
+// A cell that hides a control when the table stacks. Only stacked-control reports it.
+$hidden-cell: ':is(td, th)[data-hide="stacked"]:has(a, button, select, textarea, input:not([type="hidden" i]))';
+$fold-cell: '[role="region"][tabindex] > table[data-stack] > :is(tbody, thead, tfoot) > tr > td:not(#{$hidden-cell}):has(> details[data-fold])';
+
+[data-tooltip]:not([aria-label]) {
+  @include fault(tooltip-label, "add an aria-label");
+}
+
+// CSS cannot find a label that has only spaces. The checker reports it.
+[data-tooltip][aria-label=""] {
+  @include fault(tooltip-blank, "write text in the aria-label");
+}
+
+menu[popover] > :not(li, script, template) {
+  @include fault(menu-child, "put this item in an li");
+}
+
+table[data-stack]:not([role="table"]) {
+  @include fault(stack-role, "add role=table to the table");
+}
+
+:not([role="region"][tabindex]) > table[data-stack] {
+  @include fault(stack-region, "put the table directly in an element with role=region and tabindex");
+}
+
+[role="region"][tabindex] > table[data-stack] > thead :is(#{$control}, #{$bare-details}):not(#{$hidden}, #{$hidden-cell} *) {
+  @include fault(stack-thead, "move this control out of thead, which hides when the table stacks");
+}
+
+// The kit hides a fold cell in a wide table, so this mark shows only when the table stacks.
+#{$fold-cell}:has(:is(#{$control}):not(#{$hidden}, td > details[data-fold] *)),
+#{$fold-cell} #{$bare-details}:not(#{$hidden}, td > details[data-fold], td > details[data-fold] *) {
+  @include fault(fold-outside, "move the control into the fold, because wide tables hide it");
+}
+
+// The kit can hide the cell at each width, so these two marks are on the row.
+tr:has(> td[data-label] > details[data-fold]) {
+  @include fault(fold-label, "remove data-label from the cell of the fold, because the closed row hides it");
+}
+
+table[data-stack] tr:has(> td[data-hide="stacked"] > details[data-fold]) {
+  @include fault(fold-stacked, "remove data-hide=stacked from the cell of the fold, because it never shows");
+}
+
+#{$hidden-cell} {
+  @include fault(stacked-control, "move the control to a cell that stays when the table stacks");
+}
+
+[aria-busy="true"]:not([inert]):is([data-skeleton], :has([data-skeleton])) {
+  @include fault(skeleton-inert, "add inert to the busy region");
+}
+
+:is(button, input)[popovertarget=""],
+button[commandfor=""] {
+  @include fault(target-empty, "write the id of the target");
+}
+
+form button:not([form]):is([popovertarget]:not([popovertarget=""]), [commandfor]:not([commandfor=""])):not([type="button" i]) {
+  @include fault(invoker-type, "add type=button");
+}
+
+[data-show="focus"]:not(search *) {
+  @include fault(show-focus, "put this element in a search element");
+}
+
+:is([data-show="changed"], [data-show="unchanged"], [data-show="complete"], [data-show="incomplete"], [data-show="invalid"]):not(form *, fieldset *, ol.steps > li:has(> details), ol.steps > li:has(> details) *) {
+  @include fault(form-state, "put this element in a form or a fieldset");
+}
+
+.float-label > label:not(input + label, select + label, textarea + label) {
+  @include fault(float-label, "put the label directly after its field");
+}
+
+.toggle .toggle {
+  @include fault(toggle-nested, "do not put a toggle in a toggle");
+}
+
+.revisions :is(ins, del) :is(input, select, textarea) {
+  @include fault(revisions-control, "move this control out of ins and del, because a hidden control still submits");
+}
+
+.revisions:not(:has(> fieldset input[type="radio" i][value="revised"]):has(> fieldset input[type="radio" i][value="original"])) {
+  @include fault(revisions-radio, "add the radios revised and original in a fieldset child");
+}
+
+ol.steps:not([role="list"], nav *) {
+  @include fault(steps-role, "add role=list");
+}
+
+ol.steps > li[aria-current="step"]:has(> details) {
+  @include fault(steps-current, "remove aria-current from a step with details");
+}
+
+ol.steps > li > details:is(:not([name]), [name=""]) {
+  @include fault(steps-name, "give each details the same name");
+}
+
+ol.steps > li[aria-current="step"]:not(:has(> details)) ~ li[aria-current="step"]:not(:has(> details)) {
+  @include fault(steps-one, "keep aria-current=step on one step only");
+}
