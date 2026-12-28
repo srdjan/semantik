@@ -105,7 +105,7 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
       table[data-bars] {
         --_scale: attr(data-bars type(<number>), 0);
 
-        > tbody > tr > td > data[value]:only-child {
+        > tbody > tr > td > data[value]:only-child:where(:not([data-variant="delta"])) {
           --_track: 5rem;
           display: block grid;
           min-inline-size: var(--_track);

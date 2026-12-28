@@ -1,0 +1,43 @@
+@layer alloy.components {
+  time[data-variant="delta"],
+  data[data-variant="delta"] {
+    display: block flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-1);
+    align-items: baseline;
+    justify-content: space-between;
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    @media screen and (forced-colors: none) {
+      position: relative;
+      padding-block-end: 10px;
+
+      &::before, &::after {
+        content: "";
+        position: absolute;
+      }
+      &::before {
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 8px;
+        background:
+          linear-gradient(currentColor 0 0) center / 2px 100% no-repeat,
+          linear-gradient(var(--color-border-subtle) 0 0) center / 100% 2px no-repeat;
+      }
+      &::after {
+        // Clip the value to one side of zero before scaling it.
+        --_limit: max(0, var(--span, 100));
+        --_value: clamp(-1 * var(--_limit), var(--delta, 0), var(--_limit));
+        --_offset: calc(50% * var(--_value) / var(--_limit));
+        inset-inline-start: calc(50% + min(0%, var(--_offset)));
+        inline-size: max(var(--_offset), -1 * var(--_offset));
+        inset-block-end: 2px;
+        block-size: 4px;
+        background-color: currentColor;
+        border-radius: var(--radius-4);
+      }
+    }
+  }
+}

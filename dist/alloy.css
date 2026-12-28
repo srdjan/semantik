@@ -2058,13 +2058,13 @@
       table[data-bars] {
         --_scale: attr(data-bars type(<number>), 0);
       }
-      table[data-bars] > tbody > tr > td > data[value]:only-child {
+      table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta])) {
         --_track: 5rem;
         display: block grid;
         min-inline-size: var(--_track);
         row-gap: var(--space-1);
       }
-      table[data-bars] > tbody > tr > td > data[value]:only-child::before, table[data-bars] > tbody > tr > td > data[value]:only-child::after {
+      table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta]))::before, table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta]))::after {
         content: "";
         grid-area: 2/1;
         margin-inline-start: calc(100% - var(--_track));
@@ -2072,14 +2072,14 @@
         border-radius: var(--radius-4);
         background: var(--color-primary-1);
       }
-      table[data-bars] > tbody > tr > td > data[value]:only-child::before {
+      table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta]))::before {
         opacity: 0.15;
       }
-      table[data-bars] > tbody > tr > td > data[value]:only-child::after {
+      table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta]))::after {
         --_value: attr(value type(<number>), 0);
         inline-size: clamp(0rem, var(--_value) * var(--_track) / var(--_scale), sign(var(--_scale)) * var(--_track));
       }
-      table[data-bars] > tbody > tr > td > data[value]:only-child:where([aria-busy=true][inert], [aria-busy=true][inert] *)::before, table[data-bars] > tbody > tr > td > data[value]:only-child:where([aria-busy=true][inert], [aria-busy=true][inert] *)::after {
+      table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta])):where([aria-busy=true][inert], [aria-busy=true][inert] *)::before, table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta])):where([aria-busy=true][inert], [aria-busy=true][inert] *)::after {
         visibility: hidden;
       }
     }
@@ -2605,6 +2605,51 @@
   }
 }
 @layer alloy.components {
+  time[data-variant=delta],
+  data[data-variant=delta] {
+    display: block flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-1);
+    align-items: baseline;
+    justify-content: space-between;
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  @media screen and (forced-colors: none) {
+    time[data-variant=delta],
+    data[data-variant=delta] {
+      position: relative;
+      padding-block-end: 10px;
+    }
+    time[data-variant=delta]::before, time[data-variant=delta]::after,
+    data[data-variant=delta]::before,
+    data[data-variant=delta]::after {
+      content: "";
+      position: absolute;
+    }
+    time[data-variant=delta]::before,
+    data[data-variant=delta]::before {
+      inset-inline: 0;
+      inset-block-end: 0;
+      block-size: 8px;
+      background: linear-gradient(currentColor 0 0) center/2px 100% no-repeat, linear-gradient(var(--color-border-subtle) 0 0) center/100% 2px no-repeat;
+    }
+    time[data-variant=delta]::after,
+    data[data-variant=delta]::after {
+      --_limit: max(0, var(--span, 100));
+      --_value: clamp(-1 * var(--_limit), var(--delta, 0), var(--_limit));
+      --_offset: calc(50% * var(--_value) / var(--_limit));
+      inset-inline-start: calc(50% + min(0%, var(--_offset)));
+      inline-size: max(var(--_offset), -1 * var(--_offset));
+      inset-block-end: 2px;
+      block-size: 4px;
+      background-color: currentColor;
+      border-radius: var(--radius-4);
+    }
+  }
+}
+@layer alloy.components {
   ol[data-variant=week] {
     container: alloy-week/inline-size;
     contain-intrinsic-inline-size: 18rem;
@@ -2778,7 +2823,9 @@
       animation: skeleton-pulse 0.7s ease-in-out infinite alternate;
     }
   }
-  dl.stats[data-variant=timeline] > div:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::before, dl.stats[data-variant=timeline] > div:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::after {
+  dl.stats[data-variant=timeline] > div:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::before, dl.stats[data-variant=timeline] > div:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::after,
+  :is(time, data)[data-variant=delta]:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::before,
+  :is(time, data)[data-variant=delta]:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::after {
     visibility: hidden;
   }
   [aria-busy=true][inert] {

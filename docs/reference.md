@@ -1514,6 +1514,36 @@ For a list of names and values inside a card, use page CSS on a plain `dl` with
 </dl>
 ```
 
+### Delta
+
+Set `data-variant="delta"` on a `time` or `data` element to show a difference
+from a reference date or value. Write the direction and units in the text.
+Supply the signed difference as a number without units in `--delta`.
+It defaults to zero. semantik does not calculate it from `datetime` or `value`.
+
+Give the elements the same width and the same positive `--span`. This sets
+the maximum on each side of zero and defaults to 100.
+
+```html
+<div class="stack" style="--span: 5">
+  <p>The target temperature is 20 °C.</p>
+  <data value="18" data-variant="delta" style="--delta: -2">
+    <span>North lab 18 °C</span> <small>2 °C below target</small>
+  </data>
+  <data value="23" data-variant="delta" style="--delta: 3">
+    <span>South lab 23 °C</span> <small>3 °C above target</small>
+  </data>
+</div>
+```
+
+The bar starts at the center mark and uses the text color. Negative values
+extend toward the start of the line. Positive values extend toward the end.
+These directions reverse in right-to-left text. At zero there is no fill.
+Values beyond the scale stop at the edge.
+
+In a table with `data-bars`, the delta replaces the amount bar for that cell.
+The text remains readable if print or forced colors hide the scale.
+
 ### Week
 
 Set `role="list"` and `data-variant="week"` on an `ol`. Give the list a name.
