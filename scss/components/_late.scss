@@ -7,10 +7,12 @@
 // motion. A keyframe wins over each normal declaration, so a page rule without a layer
 // cannot show the part.
 @mixin absent {
-  // visibility takes the part out of the accessibility tree and the Tab order. position
-  // takes it out of the flow, and the zero sizes keep it out of the scroll area.
+  // Hide the part and skip its contents, even if a child sets visibility: visible.
+  // position takes it out of the flow, and the zero sizes keep it out of the scroll area.
   // display: none is shorter, but Firefox 159 does not apply it in a keyframe.
   visibility: hidden;
+  content-visibility: hidden;
+  --_time-children: none;
   position: absolute;
   max-inline-size: 0;
   max-block-size: 0;
@@ -25,6 +27,16 @@
   }
   [data-show="early"] {
     animation: show-early 0s var(--late, 0s) forwards;
+  }
+  @supports not (content-visibility: hidden) {
+    :where([data-show="early"], [data-show="late"]) {
+      // WebKit needs an explicit value. Nested parts inherit the outer timer's state.
+      --_time-children: inherit;
+
+      > * {
+        display: var(--_time-children, revert-layer);
+      }
+    }
   }
   @keyframes show-late {
     from { @include absent; }

@@ -50,6 +50,23 @@ test('a form sees its edits but a fieldset sees only its own choices', async ({ 
   await expect(status).toHaveText(['Saved', 'Saved']);
 });
 
+test('a fieldset with a form attribute and its form both show edits to a child', async ({ page }) => {
+  const status = await show(page, `
+    <form id="a">
+      ${edits}
+      <fieldset form="a">
+        <label><input type="checkbox">Notify</label>
+        ${edits}
+      </fieldset>
+      <button type="reset">Reset</button>
+    </form>`);
+  await expect(status).toHaveText(['Saved', 'Saved']);
+  await page.getByLabel('Notify').check();
+  await expect(status).toHaveText(['Edited', 'Edited']);
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(status).toHaveText(['Saved', 'Saved']);
+});
+
 test('returning to an explicit or implicit option restores the saved state', async ({ page }) => {
   const status = await show(page, `
     <form>

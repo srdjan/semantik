@@ -57,6 +57,17 @@ test('a late part is absent until its time, and an early part is absent after it
   expect(new URL(page.url()).hash).toBe('#again');
 });
 
+test('Tab skips a nested button with explicit visibility until its late part appears', async ({ page, browserName }) => {
+  await open(page, `
+    <button id="before">Before</button>
+    <div id="late" data-show="late" style="--late: 3s"><span><button id="retry">Retry</button></span></div>
+    <button id="after">After</button>`);
+  await injectStyle(page, '#retry { visibility: visible }');
+  expect(await focusAfterTab(page, browserName)).toBe('after');
+  await expect(page.locator('#late')).toBeVisible();
+  expect(await focusAfterTab(page, browserName)).toBe('retry');
+});
+
 test('without --late the time is zero', async ({ page }) => {
   await open(page, parts(null));
   await expect(page.locator('#late')).toBeVisible();

@@ -60,7 +60,7 @@ $invalid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
         background-clip: content-box;
         mask: none;
       }
-      ~ li {
+      ~ li:not(:has(> details)) {
         color: var(--color-text-secondary);
 
         &::before {

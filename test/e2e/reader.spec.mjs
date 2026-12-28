@@ -3,6 +3,50 @@ import { blockRemote, exampleUrl, expect, openPage, pageOptions, pageUrl } from 
 
 test.use(pageOptions);
 
+test('a reader in a cluster fits its link and shrinks with the parent', async ({ page }) => {
+  await blockRemote(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPage(page, pageUrl('layout'));
+  await page.evaluate(() => {
+    document.body.innerHTML = `
+      <div class="cluster">
+        <div class="reader">
+          <nav><a href="#invoice">Read invoice</a></nav>
+          <article id="invoice" tabindex="-1">Invoice</article>
+        </div>
+      </div>`;
+  });
+  const overflow = (el) => el.scrollWidth - el.clientWidth;
+  const reader = page.locator('.reader');
+  expect((await reader.boundingBox()).width).toBeGreaterThan(0);
+  expect(await reader.evaluate(overflow)).toBe(0);
+  await page.setViewportSize({ width: 160, height: 812 });
+  expect(await reader.evaluate(overflow)).toBe(0);
+  expect(await page.locator('.cluster').evaluate(overflow)).toBe(0);
+  await page.getByRole('link', { name: 'Read invoice' }).click();
+  await expect(page.getByRole('article')).toBeFocused();
+  await expect(page.getByRole('navigation')).toBeHidden();
+});
+
+test('a reader in a padded stack does not overflow its cluster on a phone', async ({ page }) => {
+  await blockRemote(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openPage(page, pageUrl('layout'));
+  await page.evaluate(() => {
+    document.body.innerHTML = `
+      <div class="cluster">
+        <section class="stack" style="padding: 1rem; margin: 1rem">
+          <h2>Today</h2>
+          <div class="reader">
+            <nav><a href="#invoice">Read invoice</a></nav>
+            <article id="invoice" tabindex="-1">Invoice</article>
+          </div>
+        </section>
+      </div>`;
+  });
+  expect(await page.locator('.cluster').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+});
+
 test('on a phone a link to a heading keeps its article open', async ({ page }) => {
   await blockRemote(page);
   await page.setViewportSize({ width: 375, height: 812 });

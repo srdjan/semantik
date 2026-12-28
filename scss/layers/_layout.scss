@@ -52,6 +52,10 @@
   :where(.reader) {
     --gap: var(--space-4);
   }
+  // Inline containment leaves a flex item without a content width.
+  :where(.cluster > .reader) {
+    inline-size: 100%;
+  }
   .reader {
     container: alloy-reader / inline-size;
     display: block grid;

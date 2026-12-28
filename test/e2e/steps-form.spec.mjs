@@ -161,6 +161,16 @@ test('with the keyboard only, a person steps through the form, fixes a closed er
   ]]);
 });
 
+test('a static current step preserves the open dot and completed check on later steps', async ({ page }) => {
+  await mount(page, `
+    <ol class="steps" role="list" aria-label="Invoice steps">
+      <li aria-current="step">Client</li>
+      <li><details name="invoice-step" open><summary>Scope</summary></details></li>
+      <li><details name="invoice-step"><summary>Confirm</summary></details></li>
+    </ol>`);
+  expect(await stepMarkers(page)).toEqual(['open', 'open', 'complete']);
+});
+
 for (const forcedColors of ['none', 'active']) {
   test(`the markers show open, complete, incomplete and invalid shapes with forced colours ${forcedColors}`, async ({ page }) => {
     await page.emulateMedia({ forcedColors });

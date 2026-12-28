@@ -388,6 +388,9 @@
   :where(.reader) {
     --gap: var(--space-4);
   }
+  :where(.cluster > .reader) {
+    inline-size: 100%;
+  }
   .reader {
     container: alloy-reader/inline-size;
     display: block grid;
@@ -1352,7 +1355,7 @@
   :is(option, optgroup:not(:empty)):enabled ~ option:checked:not([selected]),
   :is(option, optgroup:not(:empty)):enabled ~ optgroup > option:checked:not([selected]),
   select:is([multiple], [size]:not([size="0"], [size="1"])) option:checked:not([selected]),
-  :is(input:not([type=checkbox], [type=radio]), textarea):is(:user-valid, :user-invalid)):not([form], [form] *)) {
+  :is(input:not([type=checkbox], [type=radio]), textarea):is(:user-valid, :user-invalid)):not([form], select[form] option)) {
     --_changed: initial;
     --_unchanged: none;
   }
@@ -1364,9 +1367,19 @@
   [data-show=early] {
     animation: show-early 0s var(--late, 0s) forwards;
   }
+  @supports not (content-visibility: hidden) {
+    :where([data-show=early], [data-show=late]) {
+      --_time-children: inherit;
+    }
+    :where([data-show=early], [data-show=late]) > * {
+      display: var(--_time-children, revert-layer);
+    }
+  }
   @keyframes show-late {
     from {
       visibility: hidden;
+      content-visibility: hidden;
+      --_time-children: none;
       position: absolute;
       max-inline-size: 0;
       max-block-size: 0;
@@ -1378,6 +1391,8 @@
   @keyframes show-early {
     to {
       visibility: hidden;
+      content-visibility: hidden;
+      --_time-children: none;
       position: absolute;
       max-inline-size: 0;
       max-block-size: 0;
@@ -2872,10 +2887,10 @@
     background-clip: content-box;
     mask: none;
   }
-  ol.steps > li[aria-current=step] ~ li {
+  ol.steps > li[aria-current=step] ~ li:not(:has(> details)) {
     color: var(--color-text-secondary);
   }
-  ol.steps > li[aria-current=step] ~ li::before {
+  ol.steps > li[aria-current=step] ~ li:not(:has(> details))::before {
     color: var(--color-border-strong);
     background-color: transparent;
     mask: none;

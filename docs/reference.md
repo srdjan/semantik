@@ -886,7 +886,11 @@ The server knows how long a statement is true: the age at which numbers are old,
 length of a job, the end of a session. Write that time in `--late`, in a `style` attribute on
 the part or on a parent. A part with `data-show="late"` is absent until that time. A part
 with `data-show="early"` is absent after it. An absent part has no place in the layout, the
-Tab order or the accessibility tree. Page CSS cannot show it.
+Tab order or the accessibility tree.
+
+In browsers without `content-visibility: hidden`, a direct child can still receive focus
+if page CSS sets both `display` and `visibility: visible` on it. Wrap such a control in
+an unstyled element.
 
 ```html
 <section class="card" aria-labelledby="open-title" style="--late: 300s">

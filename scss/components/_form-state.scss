@@ -49,7 +49,7 @@ $step: "ol.steps > li:has(> details)";
       :is(option, optgroup:not(:empty)):enabled ~ optgroup > option:checked:not([selected]),
       select:is([multiple], [size]:not([size="0"], [size="1"])) option:checked:not([selected]),
       :is(input:not([type="checkbox"], [type="radio"]), textarea):is(:user-valid, :user-invalid)
-    ):not([form], [form] *)) {
+    ):not([form], select[form] option)) {
       --_changed: initial;
       --_unchanged: none;
     }
