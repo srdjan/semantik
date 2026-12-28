@@ -1,0 +1,100 @@
+// Revision views. The server marks the difference of two versions with <ins> and <del>.
+// .revisions holds the document and a fieldset of radios. The radio with value="revised"
+// shows the new version, the radio with value="original" shows the old version, and each
+// other radio shows both with their marks.
+//
+// A table row or a list item cannot be inside <ins> or <del>. A row whose first cell has a
+// <del> child and no <ins> child is a removed row, and with an <ins> child and no <del>
+// child it is an added row. A list item with such a child is the same.
+//
+// Each :has() of a view sets private properties on .revisions, and the parts read them.
+@function view($value) {
+  @return ".revisions:has(> fieldset input[type='radio'][value='#{$value}']:checked)";
+}
+@function only($tag, $other, $child: "") {
+  @return ":has(> #{$child}#{$tag}):not(:has(> #{$child}#{$other}))";
+}
+$removed-row: "tr#{only(del, ins, ':first-child > ')}";
+$added-row: "tr#{only(ins, del, ':first-child > ')}";
+$removed: "#{$removed-row}, li#{only(del, ins)}";
+$added: "#{$added-row}, li#{only(ins, del)}";
+$stripe: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+
+@layer alloy.components {
+  // An underline and a line through the text: no mark depends on colour. The colour is in the
+  // line and not behind the text, so the text and its links keep their contrast.
+  .revisions {
+    --_stripe: #{$stripe};
+    --_link-line: none;
+
+    ins {
+      text-decoration: var(--_ins-line, underline) var(--ink-green-dark-2, var(--color-green-dark-2)) 2px;
+    }
+    del {
+      text-decoration: var(--_del-line, line-through) var(--ink-red-dark-1, var(--color-red-dark-1)) 2px;
+    }
+    // The underline of a link would cover the line of the change.
+    :is(ins, del) a {
+      text-decoration-line: var(--_link-line, revert-layer);
+    }
+  }
+  // The line of a removed or an added row goes through each of its cells.
+  .revisions :is(#{$removed}) {
+    text-decoration-line: var(--_del-line, line-through);
+  }
+  .revisions :is(#{$added}) {
+    text-decoration-line: var(--_ins-line, underline);
+  }
+  #{view(revised)} {
+    --_del: none;
+    --_ins-line: none;
+    --_link-line: initial;
+    --_stripe: initial;
+    --_stripe-revised: #{$stripe};
+  }
+  #{view(original)} {
+    --_ins: none;
+    --_del-line: none;
+    --_link-line: initial;
+    --_stripe: initial;
+    --_stripe-original: #{$stripe};
+  }
+
+  // Stripes count only the rows of the view. Each row takes the stripe of its place in each
+  // version, and only the stripe of the present view has a value. :where() keeps the row
+  // hover of the table above these rules.
+  :where(.revisions table[data-variant="striped"] > tbody > tr) {
+    --_changes: initial;
+    --_revised: initial;
+    --_original: initial;
+    --color-text-muted: var(--color-text-secondary);
+    background-color: var(--_changes, var(--_revised, var(--_original, transparent)));
+
+    &:nth-child(odd of tr:not([hidden])) {
+      --_changes: var(--_stripe);
+    }
+    &:nth-child(odd of tr:not([hidden], #{$removed-row})) {
+      --_revised: var(--_stripe-revised);
+    }
+    &:nth-child(odd of tr:not([hidden], #{$added-row})) {
+      --_original: var(--_stripe-original);
+    }
+  }
+}
+
+// Hiding rules live in the last layer and use !important, so a page rule without a layer
+// cannot show the other version. Without a value, revert-layer gives each part the display
+// of the kit. :where() lets hidden and data-hide win over these rules.
+@layer alloy.utilities {
+  :where(.revisions) :where(del, #{$removed}) {
+    display: var(--_del, revert-layer) !important;
+  }
+  :where(.revisions) :where(ins, #{$added}) {
+    display: var(--_ins, revert-layer) !important;
+  }
+  @media print {
+    .revisions > fieldset:has(input[type="radio"][value="revised"]) {
+      display: none !important;
+    }
+  }
+}

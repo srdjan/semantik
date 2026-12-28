@@ -2081,6 +2081,70 @@
   }
 }
 @layer alloy.components {
+  .revisions {
+    --_stripe: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+    --_link-line: none;
+  }
+  .revisions ins {
+    text-decoration: var(--_ins-line, underline) var(--ink-green-dark-2, var(--color-green-dark-2)) 2px;
+  }
+  .revisions del {
+    text-decoration: var(--_del-line, line-through) var(--ink-red-dark-1, var(--color-red-dark-1)) 2px;
+  }
+  .revisions :is(ins, del) a {
+    text-decoration-line: var(--_link-line, revert-layer);
+  }
+  .revisions :is(tr:has(> :first-child > del):not(:has(> :first-child > ins)), li:has(> del):not(:has(> ins))) {
+    text-decoration-line: var(--_del-line, line-through);
+  }
+  .revisions :is(tr:has(> :first-child > ins):not(:has(> :first-child > del)), li:has(> ins):not(:has(> del))) {
+    text-decoration-line: var(--_ins-line, underline);
+  }
+  .revisions:has(> fieldset input[type=radio][value=revised]:checked) {
+    --_del: none;
+    --_ins-line: none;
+    --_link-line: initial;
+    --_stripe: initial;
+    --_stripe-revised: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+  }
+  .revisions:has(> fieldset input[type=radio][value=original]:checked) {
+    --_ins: none;
+    --_del-line: none;
+    --_link-line: initial;
+    --_stripe: initial;
+    --_stripe-original: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+  }
+  :where(.revisions table[data-variant=striped] > tbody > tr) {
+    --_changes: initial;
+    --_revised: initial;
+    --_original: initial;
+    --color-text-muted: var(--color-text-secondary);
+    background-color: var(--_changes, var(--_revised, var(--_original, transparent)));
+  }
+  :where(.revisions table[data-variant=striped] > tbody > tr):nth-child(odd of tr:not([hidden])) {
+    --_changes: var(--_stripe);
+  }
+  :where(.revisions table[data-variant=striped] > tbody > tr):nth-child(odd of tr:not([hidden], tr:has(> :first-child > del):not(:has(> :first-child > ins)))) {
+    --_revised: var(--_stripe-revised);
+  }
+  :where(.revisions table[data-variant=striped] > tbody > tr):nth-child(odd of tr:not([hidden], tr:has(> :first-child > ins):not(:has(> :first-child > del)))) {
+    --_original: var(--_stripe-original);
+  }
+}
+@layer alloy.utilities {
+  :where(.revisions) :where(del, tr:has(> :first-child > del):not(:has(> :first-child > ins)), li:has(> del):not(:has(> ins))) {
+    display: var(--_del, revert-layer) !important;
+  }
+  :where(.revisions) :where(ins, tr:has(> :first-child > ins):not(:has(> :first-child > del)), li:has(> ins):not(:has(> del))) {
+    display: var(--_ins, revert-layer) !important;
+  }
+  @media print {
+    .revisions > fieldset:has(input[type=radio][value=revised]) {
+      display: none !important;
+    }
+  }
+}
+@layer alloy.components {
   .card {
     background-color: var(--color-bg-raised);
     border: var(--border-width) solid var(--color-border-subtle);

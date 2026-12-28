@@ -1,7 +1,7 @@
 # semantic vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 17 classes and 13 data attributes.
+Elements carry most of the look. The kit has 18 classes and 13 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -1291,6 +1291,75 @@ empty ring.
   <li>Sent</li>
 </ol>
 ```
+
+### Revision views
+
+The server marks the difference of two versions with `ins` and `del`. The class `.revisions`
+goes on the element that holds the text and a `fieldset` of radios as its child. The radio
+with `value="revised"` shows the new version: each `del` is absent and each `ins` loses its
+mark. The radio with `value="original"` shows the old version. A radio with another value
+shows both. An `ins` has a green underline and a `del` has a red line through it. The shape
+of the line differs, so no mark depends on colour. In each view, the text that a person
+copies and the accessibility tree hold only that version. In print the radios hide and the
+chosen view stays.
+
+```html
+<form id="view" action="/agreements/7" method="get"></form>
+<form action="/agreements/7/decision" method="post">
+  <article class="revisions stack">
+    <fieldset class="choices">
+      <legend>View</legend>
+      <label><input type="radio" name="view" value="changes" form="view" checked>Changes</label>
+      <label><input type="radio" name="view" value="revised" form="view">Draft 3</label>
+      <label><input type="radio" name="view" value="original" form="view">Draft 2</label>
+    </fieldset>
+    <p>The client pays each invoice in <del>30</del> <ins>45</ins> days.</p>
+    <ins><p>The supplier can stop the services after 60 days.</p></ins>
+    <ul>
+      <li>Travel at cost.</li>
+      <li><del>Software licences at cost plus 10%.</del></li>
+      <li><ins>Training at cost.</ins></li>
+    </ul>
+    <table data-variant="striped">
+      <thead>
+        <tr><th>Service</th><th>Fee</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bookkeeping</td><td><del>$900</del> <ins>$950</ins></td></tr>
+        <tr><td><del>Quarterly report</del></td><td>$300</td></tr>
+        <tr><td><ins>Monthly report</ins></td><td>$150</td></tr>
+      </tbody>
+    </table>
+  </article>
+  <button type="submit" data-variant="primary">Approve draft 3</button>
+</form>
+```
+
+The `form` attribute of the radios names another form, so the approval form does not send
+the view. Put a space between a `del` and the `ins` that replaces it. Without it, the two
+texts join in the view of the changes.
+
+A table row or a list item cannot be inside an `ins` or a `del`. A row whose first cell has a
+`del` child and no `ins` child is a removed row. A row whose first cell has an `ins` child and
+no `del` child is an added row. A list item with a `del` child and no `ins` child is a removed
+item, and the opposite is an added item. The line goes through the whole row, and the row is
+absent in the other version. A striped table counts only the rows of the view.
+
+Limits:
+
+- Keep form controls out of an `ins` and a `del`, and out of an added or a removed row. A
+  control that the view hides still submits. The checker reports the first case.
+- The kit does not read the other text of a row or an item. To delete only a part of a first
+  cell or of an item, put the `del` in a `span`. The row or the item then stays.
+- Page CSS cannot set `display` on an `ins`, a `del`, or an added or removed row or item in
+  `.revisions`.
+- A view change restyles the text in `.revisions`. With 2,000 changed paragraphs it took 10
+  to 24 ms in the three browsers. With a striped table of 1,004 rows more, it took 27 ms in
+  Chromium, 18 ms in Firefox and 143 ms in WebKit.
+- No screen reader was tested.
+
+All parts are in the oldest browsers that the kit supports. The kit tested Chromium 159,
+Firefox 159 and WebKit 27.2 only.
 
 ### Skeleton
 

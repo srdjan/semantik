@@ -576,6 +576,28 @@ function checkTabs(element, report, scopeData, complete) {
   for (const label of extra) report(label.line, 'tab in .tabs has no visible panel');
 }
 
+// .revisions: the two radio values that select a version, and no form control in the text
+// of one version, because a control that the view hides still submits.
+const REVISION_VALUES = ['revised', 'original'];
+const REVISION_CONTROLS = new Set(['input', 'select', 'textarea']);
+function checkRevisions(element, report, complete) {
+  if (REVISION_CONTROLS.has(element.tag)) {
+    const change = ancestorMatching(element, (up) => up.tag === 'ins' || up.tag === 'del');
+    if (change && ancestorMatching(change, (up) => hasClass(up, 'revisions'))) {
+      report(element.line, `<${element.tag}> in <${change.tag}> in .revisions still submits when the view hides it`);
+    }
+  }
+  if (!complete || !hasClass(element, 'revisions')) return;
+  const radios = element.children.filter((child) => child.tag === 'fieldset')
+    .flatMap((fieldset) => [...subtree(fieldset)])
+    .filter((input) => input.tag === 'input' && attrOf(input, 'type')?.value?.toLowerCase() === 'radio');
+  if (radios.some((input) => dynamic(input, 'value'))) return;
+  const values = new Set(radios.map((input) => attrOf(input, 'value')?.value));
+  for (const value of REVISION_VALUES) {
+    if (!values.has(value)) report(element.line, `.revisions has no radio with value="${value}" in a fieldset child`);
+  }
+}
+
 // What the markup rules say about one element.
 function markupRules(element, report, scopeData, complete) {
   const { tag, parent } = element;
@@ -720,6 +742,7 @@ function markupRules(element, report, scopeData, complete) {
   if (hasClass(element, 'toggle') && ancestorMatching(element, (up) => hasClass(up, 'toggle'))) {
     report(element.line, '.toggle cannot be nested inside .toggle');
   }
+  checkRevisions(element, report, complete);
 }
 
 function problemsIn(text, kit, kitNames, extension, rendered = false) {

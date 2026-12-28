@@ -2696,3 +2696,38 @@ ${row('form="a:b"', 'form="a&amp;colon;b"')}
   });
   assert.deepEqual(checkHtml(refs), [{ line: 4, message: msg }]);
 });
+
+test('.revisions needs the two radio values on a complete page, and no form control in ins or del', () => {
+  const radios = (values) => `<fieldset>${values.map((value) => `<label><input type="radio" name="view" value="${value}">${value}</label>`).join('')}</fieldset>`;
+  const page = `<!doctype html><html><body>
+<article class="revisions">${radios(['changes', 'revised', 'original'])}<p>Pay in <del>30</del> <ins>45</ins> days.</p></article>
+<article class="revisions">${radios(['changes', 'revised'])}<p>Text</p></article>
+<article class="revisions"><p>Text</p><div>${radios(['revised', 'original'])}</div></article>
+<article class="revisions">${radios(['revised', 'original'])}
+<p><del><input name="old"></del> <ins><select name="new"><option>1</option></select></ins></p>
+<del><p><textarea name="note"></textarea> <button type="button">Fine</button></p></del>
+<p><input name="kept"></p></article>
+<p><del><input name="outside"></del></p>
+</body></html>`;
+  // A part of a page: the server can add the radios, and it gives a radio its value.
+  const part = `<article class="revisions"><p>Text</p></article>
+<article class="revisions"><% if draft %><p><ins><input name="x"></ins></p><% end %></article>`;
+  const bound = `<!doctype html><html><body>
+<article class="revisions"><fieldset><label><input type="radio" name="view" :value="view">View</label></fieldset></article>
+</body></html>`;
+  const submits = (tag, change) => `<${tag}> in <${change}> in .revisions still submits when the view hides it`;
+  const missing = (value) => `.revisions has no radio with value="${value}" in a fieldset child`;
+  assert.deepEqual(checkDist({ 'a.html': page, 'b.erb': part, 'c.html': bound }), {
+    code: 1,
+    lines: [
+      `a.html:3  ${missing('original')}`,
+      `a.html:4  ${missing('revised')}`,
+      `a.html:4  ${missing('original')}`,
+      `a.html:6  ${submits('input', 'del')}`,
+      `a.html:6  ${submits('select', 'ins')}`,
+      `a.html:7  ${submits('textarea', 'del')}`,
+      `b.erb:2  ${submits('input', 'ins')}`,
+      ...P7,
+    ],
+  });
+});
