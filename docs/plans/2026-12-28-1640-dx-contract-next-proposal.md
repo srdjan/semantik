@@ -77,18 +77,63 @@ The kit nests its own reference samples in each other, keeps the pages that the 
 browsers. Each failure ends as a kit fix or as a new rule. Tests at the limits of the selectors belong here too. Astra
 found fault 4 in this way, at the limit of six parts for each card.
 
-- Evidence: Fable made 3,328 legal pages in 7.8 s in Chromium. The overflow test failed on 27 of them, and 26 have the
-  same sample, the stacked table at 320px. Nobody has examined these 27 pages yet.
+- Evidence: the experiment is done. See "Result of the C3 experiment" below. It found faults of the kit and one missing
+  rule.
 - Closest earlier work: [LayoutQuickCheck](https://pavpanchekha.com/blog/lqc.html) makes random pages to test
   browsers. Here the pages come from the legal vocabulary of the library.
 - Cost: one test script. No new part for the user.
+
+#### Result of the C3 experiment
+
+**Correction.** An earlier version of this proposal said that 27 of 3,328 legal pages failed. That number is not
+valid. The test linked the kit with a `file://` address, and the browsers did not load it. So the test measured pages
+without the kit. The corrected test loads the kit on each page and confirms it with a control. The scripts are in
+`reports/dx-contract/c3/`, and the kit commit is `204d459`.
+
+The corrected test puts 52 reference samples in 11 hosts, at 320px, 768px and 1280px, in Chromium 159, WebKit 27.2 and
+Firefox 159. It looks for cut text, a page that scrolls sideways, and text in a box with almost no width. The checker
+accepts all of these pages.
+
+| Hosts | Legal pages | Pages that fail |
+|---|---|---|
+| One level | 572 | 16 |
+| Two levels | 3,692 | 157 |
+
+The 173 pages have six causes:
+
+1. **A table region or a reader disappears (107 pages).** `[role=region]:has(> table)` and `.reader` use
+   `container: ... / inline-size`, so their content gives no width to the parent. In a `popover`, or in a `div` in
+   `.cluster`, they are 0px wide in all three browsers. Without the container, the three table samples that the
+   test measured are 212px to 1,266px wide. **Fault of the kit.** The `split` and `week` variants already prevent it with
+   `contain-intrinsic-inline-size`.
+2. **The same collapse from page CSS (15 pages).** The facts sample in the reference makes its own container. **Fault of
+   the sample.**
+3. **Old width after a resize (27 pages, only WebKit).** A table with `data-bars` keeps its width when the window goes
+   from 1280px to 320px, and the page then scrolls 366px sideways. The `timeline` variant does the same in `.cluster`.
+   Both are correct when the page opens at 320px, and the table is correct again after a new layout. **Probable cause:**
+   a WebKit fault with the percentage margins of the bars. A test without these margins can confirm it.
+4. **Actions wider than their card (11 pages).** An aligned grid in a table cell makes cards that are narrower than
+   their button at 320px. Two of these pages also have cause 1. **Small fault of the kit.**
+5. **The week is too wide (8 pages).** The `week` variant asks for 18rem. In `.cluster` in a card at 320px, the page
+   scrolls sideways by up to 34px. **Small fault of the kit.**
+6. **`.shell` in a card (5 pages).** The reference says that `.shell` is the frame of an app page, but the checker
+   accepts it in a card. **Missing rule.**
+
+The declaration from cause 1 is not a complete correction. The test added
+`contain-intrinsic-inline-size: 18rem` to the table region, in the test page only. In Chromium and WebKit, it corrected
+66 pages and broke 25 other pages, where the page now scrolls sideways by up to 51px at 320px. A correction needs a
+smaller width or a different method.
+
+**Recommendation:** correct causes 1 and 3 first, because the user loses content or gets a page that scrolls sideways.
+Then add the rule for cause 6. Keep this test as a development script: it found all six causes in about 50 seconds. The
+warranty is not honest yet, because legal pages fail.
 
 ### The big bet: a kit with a warranty
 
 C3 can become a public promise: a page that passes the check has a short list of properties in each supported browser.
 A failure is then a fault of the kit by definition. An agent that sees a broken legal page stops changing its markup
 and reports the kit. This is the clearest difference from other libraries. It is only honest after C3 runs without
-false alarms, so it is not a unit yet.
+a failure, so it is not a unit yet.
 
 ## Ideas that wait
 
@@ -118,15 +163,16 @@ semantik has a small vocabulary and HTML that belongs to the page, so a calculat
 
 1. **C1, step 1:** make the three ancestor rules answer "unknown" for a fragment. This corrects a present fault.
 2. **C1, step 2:** add the place, and the rule for a shared radio name.
-3. **C3 as an experiment:** examine the 27 pages. Stop if they show no fault of the kit and no missing rule.
+3. **C3 as an experiment:** done. The owner decides on the corrections of the kit.
 4. **C2**, after fault 2 is closed.
 
-Decide on the warranty after C3.
+Decide on the warranty after the corrections from C3.
 
 ## Limits of this research
 
-- The lead repeated Fable's tests of C1 (six fragments) and C2 (810 calls) with the same result, but not the test of
-  C3 (3,328 pages).
+- The lead repeated Fable's tests of C1 (six fragments) and C2 (810 calls) with the same result. The lead
+  replaced Fable's test of C3, because it did not load the kit.
+- The C3 test measures width only. It does not test focus, contrast, height or right-to-left text.
 - "Not found" is the result of a limited search. It does not prove that nobody else does it.
 - The lead checked 15 of the cited links. One, in Astra's appendix, gives an error (404). The lead read only parts of
   the two sources named in C1.
