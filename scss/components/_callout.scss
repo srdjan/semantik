@@ -13,13 +13,6 @@
     border-radius: var(--surface-radius);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
-
-    // The values of data-tone="neutral" (_tokens.scss).
-    &:not([data-tone]) {
-      --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-      --tone-fg: var(--color-text-secondary);
-      --tone-border: var(--color-border-subtle);
-    }
     > .material-icons {
       font-size: var(--icon-size-3);
     }

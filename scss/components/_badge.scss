@@ -15,13 +15,6 @@
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     font-weight: var(--font-weight-medium);
-
-    // The values of data-tone="neutral" (_tokens.scss).
-    &:not([data-tone]) {
-      --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-      --tone-fg: var(--color-text-secondary);
-      --tone-border: var(--color-border-subtle);
-    }
     > .material-icons {
       font-size: var(--icon-size-1);
       margin-inline-end: var(--space-1);

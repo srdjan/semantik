@@ -89,7 +89,18 @@ A button keeps your exact colour, with black or white text. Brand text has a con
 more. A dark brand can be hard to see as a button on a dark card. Give it a lighter
 second value for the dark themes, for example `--brand: light-dark(#1e1b4b, #a5b4fc)`.
 
-`--brand` needs Firefox 128 or Safari 18. An older browser keeps the violet of the kit.
+A tone works in the same way. `--tone` gives one badge, callout or avatar its own colour.
+On a name that you choose, it makes a new tone:
+
+```css
+[data-tone="warning"] {
+  --tone: #b45309;
+}
+```
+
+The section [Tones](docs/reference.md#tones) of the vocabulary reference tells you more.
+`--brand` and `--tone` need Firefox 128 or Safari 18. An older browser keeps the violet
+of the kit, and it shows a new tone as neutral.
 
 Each token that you set yourself wins over the value from `--brand`. Each default below
 is the value in `dist/alloy.css`.
@@ -229,7 +240,7 @@ These names can collide with the names in your app:
   `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-theme`,
   `data-tone`, `data-tooltip`, `data-variant` and `data-width`.
 - The custom properties that start with `--color-`, `--font-`, `--space-`,
-  `--radius-`, `--shadow-`, `--line-`, `--tone-`, `--tint-`, `--ink-`,
+  `--radius-`, `--shadow-`, `--line-`, `--tone`, `--tint-`, `--ink-`,
   `--brand`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,
   `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`,
   `--dash-`, `--choice-`, `--button-`, `--surface-`, `--item-`, `--border-`,
@@ -354,8 +365,8 @@ version. Three features need newer versions:
   dialog needs another way to open and close.
 - An accordion that opens one item at a time needs Firefox 130. In an older
   Firefox, each item opens on its own.
-- The colours from `--brand` need Firefox 128 or Safari 18. An older browser keeps the
-  violet of the kit.
+- The colours from `--brand` and `--tone` need Firefox 128 or Safari 18. An older browser
+  keeps the colours of the kit.
 
 Other features above the floor degrade to a working page. A menu at 769px and
 wider uses anchor positioning from Chrome and Edge 144, Firefox 148 and

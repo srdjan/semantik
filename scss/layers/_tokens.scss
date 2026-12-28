@@ -118,7 +118,14 @@
   // theme role variable first, as the 1.x utility of the same name does:
   // --tint-* for a background (.bg-*), --ink-* for text (.text-*) and
   // --tint-border-* for a border (.border-*). In light none of them exist,
-  // so each shows its palette value.
+  // so each shows its palette value. --tone on the element comes first (_brand.scss).
+  // Neutral is the base: a badge or a callout without data-tone has it, and so does
+  // a tone name that the kit does not have. The checker needs its name in the CSS.
+  :where([data-tone], [data-tone="neutral"], .badge, .callout) {
+    --tone-bg: var(--_tone-bg, var(--tint-neutral, var(--color-bg-sunken)));
+    --tone-fg: var(--_tone-fg, var(--color-text-secondary));
+    --tone-border: var(--_tone-border, var(--color-border-subtle));
+  }
   @each $tone, $bg, $fg, $border in (
     ("accent", "primary-light-1", "primary-dark-1", "primary-light-3"),
     ("info", "blue-light-1", "blue-dark-1", "blue-light-3"),
@@ -128,14 +135,9 @@
     // A danger button reads the danger tone, as a badge does (_button.scss).
     $also: if($tone == "danger", ', :where(button, a, span, input, label)[data-variant="danger"]', "");
     [data-tone="#{$tone}"]#{$also} {
-      --tone-bg: var(--tint-#{$bg}, var(--color-#{$bg}));
-      --tone-fg: var(--ink-#{$fg}, var(--color-#{$fg}));
-      --tone-border: var(--tint-border-#{$border}, var(--color-#{$border}));
+      --tone-bg: var(--_tone-bg, var(--tint-#{$bg}, var(--color-#{$bg})));
+      --tone-fg: var(--_tone-fg, var(--ink-#{$fg}, var(--color-#{$fg})));
+      --tone-border: var(--_tone-border, var(--tint-border-#{$border}, var(--color-#{$border})));
     }
-  }
-  [data-tone="neutral"] {
-    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-    --tone-fg: var(--color-text-secondary);
-    --tone-border: var(--color-border-subtle);
   }
 }

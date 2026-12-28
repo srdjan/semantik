@@ -11,8 +11,8 @@
     border-radius: 50%;
     padding: 0;
     border: 0;
-    background-color: var(--color-primary-1);
-    color: var(--color-on-primary, oklch(100% 0 0deg));
+    background-color: var(--_tone-bg, var(--color-primary-1));
+    color: var(--_tone-fg, var(--color-on-primary, oklch(100% 0 0deg)));
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     font-weight: var(--font-weight-bold);

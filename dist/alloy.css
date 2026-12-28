@@ -182,30 +182,30 @@
       --touch: var(--control-touch);
     }
   }
+  :where([data-tone], [data-tone=neutral], .badge, .callout) {
+    --tone-bg: var(--_tone-bg, var(--tint-neutral, var(--color-bg-sunken)));
+    --tone-fg: var(--_tone-fg, var(--color-text-secondary));
+    --tone-border: var(--_tone-border, var(--color-border-subtle));
+  }
   [data-tone=accent] {
-    --tone-bg: var(--tint-primary-light-1, var(--color-primary-light-1));
-    --tone-fg: var(--ink-primary-dark-1, var(--color-primary-dark-1));
-    --tone-border: var(--tint-border-primary-light-3, var(--color-primary-light-3));
+    --tone-bg: var(--_tone-bg, var(--tint-primary-light-1, var(--color-primary-light-1)));
+    --tone-fg: var(--_tone-fg, var(--ink-primary-dark-1, var(--color-primary-dark-1)));
+    --tone-border: var(--_tone-border, var(--tint-border-primary-light-3, var(--color-primary-light-3)));
   }
   [data-tone=info] {
-    --tone-bg: var(--tint-blue-light-1, var(--color-blue-light-1));
-    --tone-fg: var(--ink-blue-dark-1, var(--color-blue-dark-1));
-    --tone-border: var(--tint-border-blue-light-3, var(--color-blue-light-3));
+    --tone-bg: var(--_tone-bg, var(--tint-blue-light-1, var(--color-blue-light-1)));
+    --tone-fg: var(--_tone-fg, var(--ink-blue-dark-1, var(--color-blue-dark-1)));
+    --tone-border: var(--_tone-border, var(--tint-border-blue-light-3, var(--color-blue-light-3)));
   }
   [data-tone=success] {
-    --tone-bg: var(--tint-green-light-1, var(--color-green-light-1));
-    --tone-fg: var(--ink-green-dark-2, var(--color-green-dark-2));
-    --tone-border: var(--tint-border-green-light-3, var(--color-green-light-3));
+    --tone-bg: var(--_tone-bg, var(--tint-green-light-1, var(--color-green-light-1)));
+    --tone-fg: var(--_tone-fg, var(--ink-green-dark-2, var(--color-green-dark-2)));
+    --tone-border: var(--_tone-border, var(--tint-border-green-light-3, var(--color-green-light-3)));
   }
   [data-tone=danger], :where(button, a, span, input, label)[data-variant=danger] {
-    --tone-bg: var(--tint-red-light-1, var(--color-red-light-1));
-    --tone-fg: var(--ink-red-dark-1, var(--color-red-dark-1));
-    --tone-border: var(--tint-border-red-light-3, var(--color-red-light-3));
-  }
-  [data-tone=neutral] {
-    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-    --tone-fg: var(--color-text-secondary);
-    --tone-border: var(--color-border-subtle);
+    --tone-bg: var(--_tone-bg, var(--tint-red-light-1, var(--color-red-light-1)));
+    --tone-fg: var(--_tone-fg, var(--ink-red-dark-1, var(--color-red-dark-1)));
+    --tone-border: var(--_tone-border, var(--tint-border-red-light-3, var(--color-red-light-3)));
   }
 }
 @layer alloy.tokens {
@@ -236,10 +236,19 @@
       --brand-primary-dark-1: var(--_brand-ink);
       --brand-primary-dark-2: color-mix(in oklab, var(--_brand-ink), oklch(0% 0 0deg) 15%);
       --brand-primary-dark-3: color-mix(in oklab, var(--_brand-ink), oklch(0% 0 0deg) 30%);
-      --brand-primary-light-1: color-mix(in srgb-linear, var(--brand) 8%, oklch(100% 0 0deg));
-      --brand-primary-light-2: color-mix(in srgb-linear, var(--brand) 14%, oklch(100% 0 0deg));
-      --brand-primary-light-3: color-mix(in srgb-linear, var(--brand) 24%, oklch(100% 0 0deg));
+      --brand-primary-light-1: color-mix(in srgb, var(--brand) 5%, oklch(100% 0 0deg));
+      --brand-primary-light-2: color-mix(in srgb, var(--brand) 12%, oklch(100% 0 0deg));
+      --brand-primary-light-3: color-mix(in srgb, var(--brand) 20%, oklch(100% 0 0deg));
       --ink-primary-1: var(--_brand-ink);
+    }
+    @property --tone {
+      syntax: "*";
+      inherits: false;
+    }
+    :where([data-tone], [data-variant=danger], .badge, .callout, .avatar) {
+      --_tone-bg: light-dark(color-mix(in srgb, var(--tone) 5%, oklch(100% 0 0deg)), color-mix(in srgb, var(--tone) 14%, var(--color-bg-raised)));
+      --_tone-fg: light-dark(color(from var(--tone) srgb-linear calc(var(--_r) * var(--_down)) calc(var(--_g) * var(--_down)) calc(var(--_b) * var(--_down))), color(from oklch(from var(--tone) max(l, 0.78) min(c, 0.14) h) srgb-linear calc(var(--_r) + var(--_up-text) * (1 - var(--_r))) calc(var(--_g) + var(--_up-text) * (1 - var(--_g))) calc(var(--_b) + var(--_up-text) * (1 - var(--_b)))));
+      --_tone-border: light-dark(color-mix(in srgb, var(--tone) 20%, oklch(100% 0 0deg)), color-mix(in srgb, var(--tone) 40%, var(--color-bg-raised)));
     }
   }
 }
@@ -2052,11 +2061,6 @@
     line-height: var(--line-height-body-2);
     font-weight: var(--font-weight-medium);
   }
-  .badge:not([data-tone]) {
-    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-    --tone-fg: var(--color-text-secondary);
-    --tone-border: var(--color-border-subtle);
-  }
   .badge > .material-icons {
     font-size: var(--icon-size-1);
     margin-inline-end: var(--space-1);
@@ -2073,8 +2077,8 @@
     border-radius: 50%;
     padding: 0;
     border: 0;
-    background-color: var(--color-primary-1);
-    color: var(--color-on-primary, oklch(100% 0 0deg));
+    background-color: var(--_tone-bg, var(--color-primary-1));
+    color: var(--_tone-fg, var(--color-on-primary, oklch(100% 0 0deg)));
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     font-weight: var(--font-weight-bold);
@@ -2109,11 +2113,6 @@
     border-radius: var(--surface-radius);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
-  }
-  .callout:not([data-tone]) {
-    --tone-bg: var(--tint-neutral, var(--color-bg-sunken));
-    --tone-fg: var(--color-text-secondary);
-    --tone-border: var(--color-border-subtle);
   }
   .callout > .material-icons {
     font-size: var(--icon-size-3);

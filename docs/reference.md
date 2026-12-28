@@ -105,7 +105,7 @@ gives each brand colour of the light and the dark themes:
 | Hover and pressed | `--brand`, moved away from its text colour | text 4.5:1 or more |
 | Links, tabs, the current menu item, the text on a tint | `--brand`, darker in light and lighter in dark, only as much as necessary | 4.5:1 or more on each surface |
 | Picked boxes, switches, meters and the focus ring | the same as links | 3:1 or more on each surface |
-| Tints | 8% of `--brand` in white, or the tint of the dark theme | - |
+| Tints | 5% of `--brand` in white, or the tint of the dark theme | - |
 
 The contrast holds for each opaque colour. A button is not measured against the card
 behind it. For a dark brand, give the dark themes a second value:
@@ -231,8 +231,8 @@ Colour:
 | `--color-overlay` | the veil behind a dialog, a drawer and a panel on a phone |
 | `--skeleton-color` | the bars of a loading region |
 
-A tone has three tokens: `--tone-bg`, `--tone-fg` and `--tone-border`. To change
-a tone, set them on `[data-tone="info"]` and the other tones.
+A tone has three tokens: `--tone-bg`, `--tone-fg` and `--tone-border`. `--tone` gives
+all three from one colour. See [Tones](#tones).
 
 Type:
 
@@ -353,9 +353,40 @@ Use `h1` to `h6` for headings, `small` for a muted note, `time` for a date and
 `role="list"`, in a `nav` or in a `menu`. A `time` and a `data` element use
 tabular figures.
 
-The `data-tone` attribute sets the text colour of a text element. It takes five
-values: `data-tone="accent"`, `data-tone="info"`, `data-tone="success"`,
-`data-tone="danger"` and `data-tone="neutral"`. The kit has no warning tone.
+The `data-tone` attribute sets the text colour of a text element.
+
+### Tones
+
+A tone is the tint, the text colour and the border colour of a badge, a callout or an
+avatar, and the text colour of a text element. The kit has five: `data-tone="accent"`,
+`data-tone="info"`, `data-tone="success"`, `data-tone="danger"` and
+`data-tone="neutral"`.
+
+`--tone` makes a tone from one opaque colour, for the light and the dark themes. Set it
+in page CSS on a name that you choose, or on a name of the kit to change that tone:
+
+```css
+[data-tone="warning"] {
+  --tone: #b45309;
+}
+```
+
+For a colour that comes from data, set it in a `style` attribute:
+
+```html
+<span class="badge" style="--tone: #0f766e">Design</span>
+<div class="callout" style="--tone: #7c3aed">
+  <p>Your trial ends on Friday.</p>
+</div>
+```
+
+The text has a contrast of 4.5:1 or more on its tint and on each surface, for each
+opaque colour. A tone applies to its element only. A part with a different tone in it
+keeps its own colours.
+
+`--tone` needs Firefox 128 or Safari 18. In an older browser a tone of the kit keeps its
+colours, and a new tone is neutral. Give the checker your page CSS with `--css`, so
+that it knows the new names.
 
 ## Layout primitives
 
@@ -1038,7 +1069,7 @@ When a stacked table holds long translated labels or values at 200% text size or
 
 The class `.card` is a raised surface with padding. A heading that is a child of
 the card, or of its `header`, has the card title size. The class `.badge` is a
-short status label. A badge without `data-tone` is neutral. The class `.avatar`
+short status label. A badge without a [tone](#tones) is neutral. The class `.avatar`
 is a round picture or initials. The value `data-size="sm"` makes it smaller. A
 `button` can be an avatar.
 
@@ -1060,7 +1091,7 @@ is a round picture or initials. The value `data-size="sm"` makes it smaller. A
 
 ### Callout
 
-The class `.callout` is a notice in the page flow. It takes a tone. A part with
+The class `.callout` is a notice in the page flow. It takes a [tone](#tones). A part with
 `data-variant="secondary"` in a callout takes the text and border colours of the
 tone.
 

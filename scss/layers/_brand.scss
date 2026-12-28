@@ -1,6 +1,7 @@
-// The brand from one colour. --brand fills the --brand-* names that the tokens read, and
-// the private --_brand-* names below. Without --brand each of them is invalid, so
-// each token keeps its own default.
+// The brand and a tone, each from one colour. --brand fills the --brand-* names that the
+// tokens read, and the private --_brand-* names below. --tone fills the --_tone-* names
+// of its element. Without the colour each of them is invalid, so each token keeps its own
+// default.
 //
 // Contrast is a constant here, not a check. WCAG luminance is linear in the linear-light
 // RGB channels: c * k scales it by k, and c + t * (1 - c) moves it to white by t.
@@ -37,7 +38,7 @@ $black: oklch(0% 0 0deg);
   );
 }
 
-// A browser without these relative colours keeps the kit's violet.
+// A browser without these relative colours keeps the kit's violet and its own tones.
 $relative: "(color: color(from oklch(from red max(l, 0.5) c h) srgb-linear clamp(0, r * 2, 1) g b))";
 
 @layer alloy.tokens {
@@ -77,10 +78,22 @@ $relative: "(color: color(from oklch(from red max(l, 0.5) c h) srgb-linear clamp
       --brand-primary-dark-1: var(--_brand-ink);
       --brand-primary-dark-2: color-mix(in oklab, var(--_brand-ink), #{$black} 15%);
       --brand-primary-dark-3: color-mix(in oklab, var(--_brand-ink), #{$black} 30%);
-      --brand-primary-light-1: color-mix(in srgb-linear, var(--brand) 8%, #{$white});
-      --brand-primary-light-2: color-mix(in srgb-linear, var(--brand) 14%, #{$white});
-      --brand-primary-light-3: color-mix(in srgb-linear, var(--brand) 24%, #{$white});
+      // The shares that come closest to the light steps of the kit's own palette.
+      --brand-primary-light-1: color-mix(in srgb, var(--brand) 5%, #{$white});
+      --brand-primary-light-2: color-mix(in srgb, var(--brand) 12%, #{$white});
+      --brand-primary-light-3: color-mix(in srgb, var(--brand) 20%, #{$white});
       --ink-primary-1: var(--_brand-ink);
+    }
+
+    // --tone on an element that shows a tone. A tone does not reach the elements inside.
+    @property --tone {
+      syntax: "*";
+      inherits: false;
+    }
+    :where([data-tone], [data-variant="danger"], .badge, .callout, .avatar) {
+      --_tone-bg: light-dark(color-mix(in srgb, var(--tone) 5%, #{$white}), color-mix(in srgb, var(--tone) 14%, var(--color-bg-raised)));
+      --_tone-fg: light-dark(#{darken(var(--tone))}, #{lighten(var(--tone), "--_up-text")});
+      --_tone-border: light-dark(color-mix(in srgb, var(--tone) 20%, #{$white}), color-mix(in srgb, var(--tone) 40%, var(--color-bg-raised)));
     }
   }
 }
