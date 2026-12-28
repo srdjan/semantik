@@ -1,8 +1,8 @@
 # Aligned cards and busy button plan
 
 This plan builds F7 and F8 of the [feature proposal](2026-12-27-1900-modern-css-feature-proposal.md).
-The owner selected them on 2026-12-27. Status: done. Both units are committed on
-`main` and not released. The work record at the end gives each result.
+The owner selected them on 2026-12-27. Status: done. Both units are released
+in 0.11.0. The work record at the end gives each result.
 
 A failing public test comes first. Each unit is one commit on `main`, after `npm test` and the complete
 Playwright suite.

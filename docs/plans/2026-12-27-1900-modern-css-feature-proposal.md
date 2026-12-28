@@ -1,6 +1,6 @@
 # Modern CSS feature proposal
 
-**Status:** F1 to F8 are committed on `main` and not released. [Results](#results) gives their
+**Status:** F1 to F8 are released in 0.11.0. [Results](#results) gives their
 measurements and limits. F9 and F10 are proposals. The owner selects the units to build.
 
 ## How the evidence was made

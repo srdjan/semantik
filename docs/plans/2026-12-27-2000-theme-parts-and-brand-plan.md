@@ -2,7 +2,7 @@
 
 This plan builds F4, F2 and F3 of the [feature proposal](2026-12-27-1900-modern-css-feature-proposal.md).
 The owner selected them on 2026-12-27. Status: done. The three units are
-committed on `main` and not released. The work record at the end gives each result.
+released in 0.11.0. The work record at the end gives each result.
 
 ## Rules for each unit
 
