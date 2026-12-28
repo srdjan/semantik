@@ -5,6 +5,11 @@ One stylesheet for HTML that a server renders. The elements carry the look: a
 classes and 14 data attributes. Dialogs, menus, drawers, tabs, tooltips and
 toasts work with scripts off.
 
+semantik knows its own legal HTML. The [checker](#check-markup) tells you when a
+name does not exist, when an attribute does nothing, and when the structure is
+wrong. [A second stylesheet](#mark-faults-in-the-browser) marks faults in a live
+page.
+
 semantik is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The
 upstream project is at
 [github.com/alloyhtml/css](https://github.com/alloyhtml/css). The package is not
