@@ -2830,3 +2830,64 @@ test('.revisions needs the two radio values on a complete page, and no form cont
     ],
   });
 });
+
+test('details in ol.steps share a nonempty name, forbid aria-current="step" and scope form state parts', () => {
+  const page = `<!doctype html><html><body>
+<ol class="steps" role="list">
+  <li><details name="flow" open><summary>Client <span data-show="invalid">Fix</span></summary><input required></details></li>
+  <li data-show="incomplete"><details name="flow"><summary>Scope <output data-show="complete">Done</output></summary><input></details></li>
+</ol>
+<ol class="steps" role="list">
+  <li><details><summary>Missing name</summary></details></li>
+  <li><details name="flow"><summary>Named</summary></details></li>
+</ol>
+<ol class="steps" role="list">
+  <li><details name="a"><summary>One</summary></details></li>
+  <li><details name="b"><summary>Two</summary></details></li>
+</ol>
+<ol class="steps" role="list">
+  <li><details name=""><summary>Blank</summary></details></li>
+</ol>
+<ol class="steps" role="list">
+  <li aria-current="step"><details name="flow"><summary>Conflict</summary></details></li>
+  <li aria-current="false"><details name="flow"><summary>Not step</summary></details></li>
+</ol>
+<ol class="steps" role="list">
+  <li>Plain step <span data-show="invalid">No details here</span></li>
+</ol>
+<ol>
+  <li><details name="flow"><summary><span data-show="changed">Not ol.steps</span></summary></details></li>
+</ol>
+</body></html>`;
+  const erb = `<ol class="steps" role="list">
+  <% steps.each do |s| %>
+    <li <%= s.item_attrs %>><details <%= s.details_attrs %>><summary><%= s.title %> <span data-show="invalid">Fix</span></summary></details></li>
+  <% end %>
+</ol>
+<ol class="steps" role="list">
+  <% if full %><li><details name="full"><summary>Full</summary></details></li><% else %><li><details name="lite"><summary>Lite</summary></details></li><% end %>
+</ol>
+<ol class="steps" role="list">
+  <% steps.each do |s| %><li><details><summary><%= s.title %></summary></details></li><% end %>
+</ol>`;
+  const bound = `<!doctype html><html><body>
+<ol class="steps" role="list">
+  <li :aria-current="c"><details :name="group"><summary><span data-show="unchanged">Saved</span></summary></details></li>
+  <li><details name="&#102;low"><summary>Entity</summary></details></li>
+  <li><details name="flow"><summary>Literal</summary></details></li>
+</ol>
+</body></html>`;
+  assert.deepEqual(checkDist({ 'a.html': page, 'b.erb': erb, 'c.html': bound }), {
+    code: 1,
+    lines: [
+      'a.html:7  details in ol.steps must share a nonempty name',
+      'a.html:12  details in ol.steps must share a nonempty name',
+      'a.html:15  details in ol.steps must share a nonempty name',
+      'a.html:18  li with details in ol.steps cannot have aria-current="step"',
+      'a.html:22  data-show="invalid" is not inside a form or fieldset',
+      'a.html:25  data-show="changed" is not inside a form or fieldset',
+      'b.erb:10  details in ol.steps must share a nonempty name',
+      ...P7,
+    ],
+  });
+});

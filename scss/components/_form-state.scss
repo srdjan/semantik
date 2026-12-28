@@ -1,16 +1,18 @@
 @use "../mixin" as m;
 
-// Form state. A part shows by the state of the nearest form or fieldset, so a section can
-// have its own state. A form or a fieldset that is itself a part reads its own state.
+// Form state. A part shows by the state of the nearest form, fieldset or details step item,
+// so a section or a step can have its own state. A scope that is itself a part reads its own
+// state.
 //
 //   changed, unchanged     a control differs from the HTML that the server sent, or none does
 //   incomplete, complete   a control breaks a constraint, or none does
 //   invalid                the browser or the server marked a control
 //
-// Each state is a private property on the form: none hides the part, and initial shows it.
-// Only a form with a part gets the properties. A new value restyles everything in the form,
+// Each state is a private property on the scope: none hides the part, and initial shows it.
+// Only a scope with a part gets the properties. A new value restyles everything in the scope,
 // and in a form with 1,000 table rows that takes 30ms or more.
 $parts: '[data-show="changed"], [data-show="unchanged"], [data-show="complete"], [data-show="incomplete"], [data-show="invalid"]';
+$step: "ol.steps > li:has(> details)";
 
 @layer alloy.utilities {
   @each $state in changed, unchanged, complete, incomplete, invalid {
@@ -19,17 +21,16 @@ $parts: '[data-show="changed"], [data-show="unchanged"], [data-show="complete"],
     }
   }
 
-  :is(form, fieldset):is(#{$parts}, :has(#{$parts})) {
-    // A fieldset does not take the state of the form around it.
+  :is(form, fieldset, #{$step}):is(#{$parts}, :has(#{$parts})) {
+    // An inner scope does not take the state of the form around it. An li does not match
+    // :valid, so completion starts true and turns off when a constraint fails.
     --_changed: none;
     --_unchanged: initial;
+    --_complete: initial;
+    --_incomplete: none;
     --_invalid: none;
 
-    &:valid {
-      --_complete: initial;
-      --_incomplete: none;
-    }
-    &:invalid {
+    &:is(:invalid, li:has(:invalid)) {
       --_complete: none;
       --_incomplete: initial;
     }

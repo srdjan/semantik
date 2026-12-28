@@ -10,8 +10,14 @@
 //     <li>Sent</li>
 //   </ol>
 //
-// The shape of the marker shows the state, so it needs no colour: a disc with a
-// check, a ring with a dot, and an empty ring.
+// An item can also hold a <details> of a stepped form. Then the marker follows
+// its fields: a ring with a dot while open, an empty ring while a constraint
+// fails, a disc with a check when nothing is missing, and a disc with an
+// exclamation sign when a control is invalid.
+//
+// The shape of the marker shows the state, so it needs no colour.
+$invalid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='6.5' y='2' width='3' height='7' rx='1.5' fill='black'/%3E%3Ccircle cx='8' cy='12.2' r='1.6' fill='black'/%3E%3C/svg%3E");
+
 @layer alloy.components {
   ol.steps > li {
     position: relative;
@@ -64,11 +70,52 @@
         }
       }
     }
+
+    // A stepped form item: 2px of block padding makes the 20px summary line 24px
+    // tall, so its text and chevron sit level with the marker.
+    > details {
+      > summary {
+        flex-wrap: wrap;
+        // The state follows the title, and the chevron stays at the end.
+        justify-content: start;
+        padding-block: 0.125rem;
+
+        &::after {
+          margin-inline-start: auto;
+        }
+      }
+      > :not(summary) {
+        padding-block: var(--space-3) 0;
+      }
+    }
+    // :where() keeps the weight equal to the invalid rule below, so invalid wins on
+    // a closed step too.
+    &:has(> details:where(:not([open]))):has(:invalid)::before {
+      color: var(--color-border-strong);
+      background-color: transparent;
+      mask: none;
+    }
+    &:has(> details[open])::before {
+      padding: 3px;
+      background-clip: content-box;
+      mask: none;
+    }
+    &:has(> details):has(:user-invalid, [aria-invalid="true"])::before {
+      padding: 0;
+      color: var(--color-border-invalid);
+      background-color: currentcolor;
+      background-clip: border-box;
+      mask:
+        #{$invalid-icon} center / 0.875rem no-repeat exclude,
+        linear-gradient(oklch(0% 0 0deg), oklch(0% 0 0deg));
+    }
+
     // Forced colours would empty each marker. The system text colour keeps the shapes.
     @media (forced-colors: active) {
       &::before {
         --color-primary-1: CanvasText;
         --color-border-strong: CanvasText;
+        --color-border-invalid: CanvasText;
         forced-color-adjust: none;
       }
     }

@@ -640,9 +640,14 @@ function checkInterval(list, report) {
   if (names.size > 2) report(list.line, 'ol.interval has more than two radio names');
 }
 
+const isStepScope = (el) => el.tag === 'li' && el.parent?.tag === 'ol' && el.parent.scope === el.scope
+  && (hasClass(el.parent, 'steps') || dynamic(el.parent, 'class') || dynamic(el.parent, 'classname') || !showsAttributes(el.parent))
+  && el.children.some((child) => child.tag === 'details' && child.scope === el.scope);
+
 function checkFormState(element, state, report, scopeData, complete) {
   const form = ancestor(element, 'form');
-  if (!form && !ancestor(element, 'fieldset') && !element.unseenForm && showsAttributes(element)) {
+  const inStep = isStepScope(element) || Boolean(ancestorMatching(element, isStepScope));
+  if (!form && !ancestor(element, 'fieldset') && !inStep && !element.unseenForm && showsAttributes(element)) {
     report(element.line, `data-show="${state}" is not inside a form or fieldset`);
   }
   if (!complete || !form || element.scope || element.tag !== 'output' || !['complete', 'incomplete'].includes(state)) return;
@@ -659,8 +664,45 @@ function checkFormState(element, state, report, scopeData, complete) {
   }
 }
 
+function checkSteps(element, report, staticHtml, complete) {
+  const role = attrOf(element, 'role');
+  if (!ancestor(element, 'nav') && !isBound(element, 'role')
+    && (role ? !role.dynamic && role.value !== 'list' : showsAttributes(element))) {
+    report(element.line, 'ol.steps has no role="list"');
+  }
+  const stepDetails = [];
+  const staticSteps = [];
+  for (const item of element.children) {
+    if (item.tag !== 'li' || item.scope !== element.scope) continue;
+    const details = item.children.filter((c) => c.tag === 'details' && c.scope === item.scope);
+    if (details.length) {
+      stepDetails.push(...details);
+      if (showsAttributes(item) && !dynamic(item, 'aria-current') && attrOf(item, 'aria-current')?.value === 'step') {
+        report(item.line, 'li with details in ol.steps cannot have aria-current="step"');
+      }
+    } else if (attrOf(item, 'aria-current')?.value === 'step') {
+      staticSteps.push(item);
+    }
+  }
+  let shared;
+  for (const d of stepDetails) {
+    if (!showsAttributes(d) || dynamic(d, 'name') || attrOf(d, 'name')?.unresolvedReference) continue;
+    const name = attrOf(d, 'name')?.value;
+    if (!name || (staticHtml && shared !== undefined && name !== shared)) {
+      report(d.line, 'details in ol.steps must share a nonempty name');
+      break;
+    }
+    shared ??= name;
+  }
+  if (complete) {
+    for (const extra of staticSteps.slice(1)) {
+      report(extra.line, 'ol.steps has more than one aria-current="step"');
+    }
+  }
+}
+
 // What the markup rules say about one element.
-function markupRules(element, report, scopeData, complete) {
+function markupRules(element, report, scopeData, complete, staticHtml) {
   const { tag, parent } = element;
   const { byId, duplicates, reportedDuplicates } = scopeData;
   if (attrOf(element, 'data-tooltip') && !isBound(element, 'aria-label')) {
@@ -782,18 +824,7 @@ function markupRules(element, report, scopeData, complete) {
     checkFormState(element, state, report, scopeData, complete);
   }
   if (complete && hasClass(element, 'tabs')) checkTabs(element, report, scopeData, complete);
-  if (tag === 'ol' && hasClass(element, 'steps')) {
-    if (!ancestor(element, 'nav') && !isBound(element, 'role')
-      && (role ? !role.dynamic && role.value !== 'list' : showsAttributes(element))) {
-      report(element.line, 'ol.steps has no role="list"');
-    }
-    if (complete) {
-      const current = element.children.filter((c) => c.tag === 'li' && attrOf(c, 'aria-current')?.value === 'step');
-      for (const extra of current.slice(1)) {
-        report(extra.line, 'ol.steps has more than one aria-current="step"');
-      }
-    }
-  }
+  if (tag === 'ol' && hasClass(element, 'steps')) checkSteps(element, report, staticHtml, complete);
   if (hasClass(element, 'float-label')) {
     const kids = element.children;
     for (let i = 0; i < kids.length; i++) {
@@ -870,7 +901,7 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
       }
     }
     if (staticHtml && element.tag === 'ol' && hasClass(element, 'interval')) checkInterval(element, report);
-    markupRules(element, report, scopeData, complete);
+    markupRules(element, report, scopeData, complete, staticHtml);
   }
   return found.sort((a, b) => a.line - b.line);
 }

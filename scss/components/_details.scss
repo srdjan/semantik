@@ -1,8 +1,8 @@
 // Details and accordion (bfb1435:docs/plan.md section 7.14, change 16). A summary
 // draws its own chevron with a mask, and the chevron turns while the details
-// is open. A summary that holds data-show parts draws no chevron: the parts
-// say "Show" and "Hide" instead. A details with a name is an accordion item:
-// open one and the browser closes the other.
+// is open. A summary that holds open or closed parts draws no chevron: the
+// parts say "Show" and "Hide" instead. A details with a name is an accordion
+// item: open one and the browser closes the other.
 @layer alloy.components {
   summary {
     display: block flex;
@@ -20,9 +20,9 @@
     }
 
     // The chevron sits 12px after the text, in an --icon-size-3 box: the 1.x icon-20
-    // (example.html:505). A summary with data-show parts has no chevron and no
-    // gap: space-between spaces its parts, as in 1.x.
-    &:not(:has([data-show])) {
+    // (example.html:505). A summary with open or closed parts has no chevron and no
+    // gap: space-between spaces its parts, as in 1.x. Form state parts keep the chevron.
+    &:not(:has([data-show="open"], [data-show="closed"])) {
       gap: var(--space-3);
 
       &::after {

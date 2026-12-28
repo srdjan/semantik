@@ -566,9 +566,10 @@ the visitor leaves a `required` control empty and the browser rejects it.
 
 ### Form state parts
 
-The nearest `form` or `fieldset` around a part sets its state. Put the part
-inside a `fieldset` to report on one section. Put it outside the fieldsets
-but inside the form to report on the whole form.
+The nearest `form`, `fieldset` or `details` item of [`.steps`](#steps) around a
+part sets its state. Put the part inside a `fieldset` or a step item to report
+on one section. Put it outside them but inside the form to report on the whole
+form.
 
 ```html
 <form class="stack" method="post">
@@ -1380,6 +1381,87 @@ empty ring.
   <li>Sent</li>
 </ol>
 ```
+
+An item of `ol.steps` can also hold a `details` element to split one form into
+steps that submit in one request. Give each `details` in the list the same
+nonempty `name`. Do not put `aria-current="step"` on an item with a `details`.
+A link to the first field of another step opens that step, closes the current
+step and moves the focus.
+
+The marker follows the fields of its step: a ring with a dot while it is open,
+an empty ring while a constraint fails, a disc with a check when nothing is
+missing, and a disc with an exclamation sign when a control is invalid. The
+check means that nothing is missing, not that a person visited the step.
+
+Each step item is a scope for [form state parts](#form-state-parts). Put a
+`data-show="invalid"` part in each `summary` so the words state what the marker
+shows; the `summary` keeps its chevron. Put a callout with `data-show="invalid"`
+and links to the steps near the submit button, in a region with `role="alert"`
+that is always on the page. The browser cannot show a validation prompt inside a
+closed step, so without the callout nothing says why the form does not submit.
+
+```html
+<form class="stack" method="post" action="/invoices">
+  <ol class="steps" role="list">
+    <li>
+      <details name="invoice-step" open>
+        <summary>Client <span data-show="invalid" data-tone="danger">Needs correction</span></summary>
+        <div class="stack">
+          <div>
+            <label for="step-client">Client</label>
+            <input id="step-client" name="client" required>
+          </div>
+          <div>
+            <a href="#step-service" data-variant="secondary" data-size="sm">Next: Service</a>
+          </div>
+        </div>
+      </details>
+    </li>
+    <li>
+      <details name="invoice-step">
+        <summary>Service <span data-show="invalid" data-tone="danger">Needs correction</span></summary>
+        <div class="stack">
+          <div>
+            <label for="step-service">Service</label>
+            <input id="step-service" name="service" required>
+          </div>
+          <div>
+            <a href="#step-note" data-variant="secondary" data-size="sm">Next: Note</a>
+          </div>
+        </div>
+      </details>
+    </li>
+    <li>
+      <details name="invoice-step">
+        <summary>Note <span data-show="invalid" data-tone="danger">Needs correction</span></summary>
+        <div class="stack">
+          <div>
+            <label for="step-note">Note (optional)</label>
+            <input id="step-note" name="note">
+          </div>
+        </div>
+      </details>
+    </li>
+  </ol>
+  <div role="alert">
+    <div class="callout" data-tone="danger" data-show="invalid">
+      <p>Check the marked steps: <a href="#step-client">Client</a>, <a href="#step-service">Service</a>.</p>
+    </div>
+  </div>
+  <div>
+    <button type="submit" data-variant="primary">Send invoice</button>
+  </div>
+</form>
+```
+
+Closing one `details` when another opens needs Firefox 130; in Firefox 125 to
+129, earlier steps stay open. Opening a closed `details` from a fragment link
+works in Chrome 123 and in Chromium 159, Firefox 159 and WebKit 27.2. Older
+Firefox and Safari releases at the floor do not open a closed `details` from a
+link, but a person can always open the `summary`. In WebKit 27.2, a link to a
+text input focuses the field without placing a typing caret until focus moves
+by `Tab` or a click. The older supported versions and screen readers were not
+tested.
 
 ### Revision views
 

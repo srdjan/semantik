@@ -1058,10 +1058,10 @@
   summary::-webkit-details-marker {
     display: none;
   }
-  summary:not(:has([data-show])) {
+  summary:not(:has([data-show=open], [data-show=closed])) {
     gap: var(--space-3);
   }
-  summary:not(:has([data-show]))::after {
+  summary:not(:has([data-show=open], [data-show=closed]))::after {
     content: "";
     flex: none;
     inline-size: var(--icon-size-3);
@@ -1069,16 +1069,16 @@
     background-color: var(--color-text-secondary);
     mask: var(--field-arrow) center/var(--icon-size-3) no-repeat;
   }
-  details[open] > summary:not(:has([data-show]))::after {
+  details[open] > summary:not(:has([data-show=open], [data-show=closed]))::after {
     transform: rotate(180deg);
   }
   @media (prefers-reduced-motion: no-preference) {
-    summary:not(:has([data-show]))::after {
+    summary:not(:has([data-show=open], [data-show=closed]))::after {
       transition: transform var(--duration-2) ease;
     }
   }
   @media (forced-colors: active) {
-    summary:not(:has([data-show]))::after {
+    summary:not(:has([data-show=open], [data-show=closed]))::after {
       forced-color-adjust: none;
       background-color: CanvasText;
     }
@@ -1311,23 +1311,21 @@
       display: var(--_invalid, revert-layer) !important;
     }
   }
-  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])) {
+  :is(form, fieldset, ol.steps > li:has(> details)):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])) {
     --_changed: none;
     --_unchanged: initial;
-    --_invalid: none;
-  }
-  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):valid {
     --_complete: initial;
     --_incomplete: none;
+    --_invalid: none;
   }
-  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):invalid {
+  :is(form, fieldset, ol.steps > li:has(> details)):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):is(:invalid, li:has(:invalid)) {
     --_complete: none;
     --_incomplete: initial;
   }
-  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):has(:user-invalid, [aria-invalid=true]) {
+  :is(form, fieldset, ol.steps > li:has(> details)):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):has(:user-invalid, [aria-invalid=true]) {
     --_invalid: initial;
   }
-  :is(form, fieldset):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):has(:is(input[checked]:not(:checked),
+  :is(form, fieldset, ol.steps > li:has(> details)):is([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid], :has([data-show=changed], [data-show=unchanged], [data-show=complete], [data-show=incomplete], [data-show=invalid])):has(:is(input[checked]:not(:checked),
   input:checked:not([checked]),
   option[selected]:not(:checked),
   :is(option, optgroup:not(:empty)):enabled ~ option:checked:not([selected]),
@@ -2484,10 +2482,39 @@
     background-color: transparent;
     mask: none;
   }
+  ol.steps > li > details > summary {
+    flex-wrap: wrap;
+    justify-content: start;
+    padding-block: 0.125rem;
+  }
+  ol.steps > li > details > summary::after {
+    margin-inline-start: auto;
+  }
+  ol.steps > li > details > :not(summary) {
+    padding-block: var(--space-3) 0;
+  }
+  ol.steps > li:has(> details:where(:not([open]))):has(:invalid)::before {
+    color: var(--color-border-strong);
+    background-color: transparent;
+    mask: none;
+  }
+  ol.steps > li:has(> details[open])::before {
+    padding: 3px;
+    background-clip: content-box;
+    mask: none;
+  }
+  ol.steps > li:has(> details):has(:user-invalid, [aria-invalid=true])::before {
+    padding: 0;
+    color: var(--color-border-invalid);
+    background-color: currentcolor;
+    background-clip: border-box;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='6.5' y='2' width='3' height='7' rx='1.5' fill='black'/%3E%3Ccircle cx='8' cy='12.2' r='1.6' fill='black'/%3E%3C/svg%3E") center/0.875rem no-repeat exclude, linear-gradient(oklch(0% 0 0deg), oklch(0% 0 0deg));
+  }
   @media (forced-colors: active) {
     ol.steps > li::before {
       --color-primary-1: CanvasText;
       --color-border-strong: CanvasText;
+      --color-border-invalid: CanvasText;
       forced-color-adjust: none;
     }
   }
