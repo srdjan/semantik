@@ -851,6 +851,14 @@ test.describe('busy button', () => {
     });
   }
 
+  // The other tests set the time of the animation. This one lets it run.
+  test('a busy button shows the line without help', async ({ page }) => {
+    await show(page, buttons.text);
+    const idle = await look(page);
+    await page.evaluate(() => document.querySelector('#b').setAttribute('aria-busy', 'true'));
+    await expect.poll(async () => changed(idle, await look(page))).toBeGreaterThan(20);
+  });
+
   test('--busy-delay sets the delay', async ({ page }) => {
     await show(page, buttons.text.replace('id="b"', 'id="b" style="--busy-delay: 2s"'));
     const idle = await look(page);
@@ -861,7 +869,8 @@ test.describe('busy button', () => {
   test('a busy button shows in forced colours', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit has no forced colours');
     await page.emulateMedia({ forcedColors: 'active' });
-    for (const html of Object.values(buttons)) {
+    const borderless = '<button type="button" id="b" style="--border-width: 0px">Save</button>';
+    for (const html of [...Object.values(buttons), borderless]) {
       await show(page, html);
       const idle = await look(page);
       expect(changed(idle, await busyAt(page, 200)), html).toBe(0);

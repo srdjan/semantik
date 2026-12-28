@@ -467,7 +467,7 @@
   }
   @keyframes button-busy {
     from, to {
-      background-image: linear-gradient(currentcolor, currentcolor);
+      background-image: var(--_ink);
       background-repeat: no-repeat;
       background-size: var(--_line) 2px;
     }
@@ -476,11 +476,6 @@
     }
     to {
       background-position: 100% 100%;
-    }
-  }
-  @keyframes button-busy-edge {
-    from, to {
-      border-style: dashed;
     }
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])::before {
@@ -560,6 +555,7 @@
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[aria-busy=true]:where(:not(.avatar)), input:where([type=submit], [type=button], [type=reset])[aria-busy=true]:where(:not(.avatar)) {
     --_line: 100%;
+    --_ink: linear-gradient(currentcolor, currentcolor);
     animation: button-busy 0.8s ease-in-out var(--busy-delay) infinite alternate;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -568,8 +564,8 @@
     }
   }
   @media (forced-colors: active) {
-    :where(button, a[data-variant], span[data-variant], label[data-variant])[aria-busy=true]:where(:not(.avatar)), input:where([type=submit], [type=button], [type=reset])[aria-busy=true]:where(:not(.avatar)) {
-      animation-name: button-busy, button-busy-edge;
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[aria-busy=true]:where(:not(.avatar)):not([data-variant=primary]), input:where([type=submit], [type=button], [type=reset])[aria-busy=true]:where(:not(.avatar)):not([data-variant=primary]) {
+      --_ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='gray'/%3E%3C/svg%3E");
     }
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
@@ -2082,8 +2078,12 @@
     --_space: var(--gap);
     --_row: span 1;
     --_display: block grid;
+    --_template: subgrid / minmax(0, 1fr);
     --_align: start;
+    --_last: -1;
     row-gap: 0;
+  }
+  .grid[data-variant=aligned]:has(> :not([hidden])) {
     margin-block-end: calc(-1 * var(--gap));
   }
   .grid[data-variant=aligned]:has(> .card > :nth-child(2)) {
@@ -2105,7 +2105,9 @@
     --_space: initial;
     --_row: initial;
     --_display: initial;
+    --_template: initial;
     --_align: initial;
+    --_last: initial;
     row-gap: revert-layer;
     margin-block-end: revert-layer;
   }
@@ -2115,14 +2117,14 @@
   }
   .grid[data-variant=aligned] > .card {
     display: var(--_display, revert-layer);
-    grid-template: subgrid/minmax(0, 1fr);
+    grid-template: var(--_template, revert-layer);
     align-items: var(--_align, revert-layer);
   }
   .grid[data-variant=aligned] > .card:not(.stack) > :where(a, button, span, img) {
     justify-self: start;
   }
   .grid[data-variant=aligned] > .card > footer:last-child {
-    grid-row-end: -1;
+    grid-row-end: var(--_last, revert-layer);
   }
 }
 @layer alloy.components {

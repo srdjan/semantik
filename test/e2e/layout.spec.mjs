@@ -187,9 +187,9 @@ test.describe('aligned cards', () => {
   const foot = '<footer class="cluster"><button type="button">Choose</button></footer>';
   const card = (title, ...parts) => `<article class="card">${[`<h3>${title}</h3>`, ...parts].join('')}</article>`;
   const plans = [
-    card('Solo', '<span class="badge">One</span>', '<p>One seat.</p>', '<ul role="list"><li>Invoices</li></ul>', foot),
-    card('A team plan with a long name that wraps onto more lines', '<span class="badge">Ten</span>', '<p>Ten seats, shared clients, and a text that needs more than one line in a card.</p>', '<ul role="list"><li>Invoices</li><li>Reports</li></ul>', foot),
-    card('Firm', '<span class="badge">All</span>', '<p>Many seats.</p>', '<ul role="list"><li>Invoices</li><li>Reports</li><li>Audit log</li></ul>', foot),
+    card('Solo', '<span class="badge">One</span>', '<p>One seat.</p>', '<ul role="list"><li>Invoices</li></ul>', '<p>Billed monthly</p>', foot),
+    card('A team plan with a long name that wraps onto more lines', '<span class="badge">Ten</span>', '<p>Ten seats, shared clients, and a text that needs more than one line in a card.</p>', '<ul role="list"><li>Invoices</li><li>Reports</li></ul>', '<p>Billed monthly or each year</p>', foot),
+    card('Firm', '<span class="badge">All</span>', '<p>Many seats.</p>', '<ul role="list"><li>Invoices</li><li>Reports</li><li>Audit log</li></ul>', '<p>Billed each year</p>', foot),
   ];
   // Put a grid of `cards` in a stack of `width`, and give the box of each card, each part and the text below.
   const layOut = (page, cards, { width = 800, attributes = 'data-variant="aligned"' } = {}) =>
@@ -215,7 +215,7 @@ test.describe('aligned cards', () => {
   test('each part starts at the same height in all cards of a row', async ({ page }) => {
     const { cards, below } = await layOut(page, plans);
     expect(spread(cards.map(({ top }) => top))).toBeLessThan(1);
-    for (const part of [0, 1, 2, 3, 4]) {
+    for (const part of [0, 1, 2, 3, 4, 5]) {
       expect(spread(cards.map(({ parts }) => parts[part].top)), `part ${part + 1}`).toBeLessThan(1);
     }
     expect(overlap({ cards })).toBeLessThan(1);
@@ -246,10 +246,17 @@ test.describe('aligned cards', () => {
   });
 
   test('parts do not overlap when a card has more than six', async ({ page }) => {
-    const many = card('Many', ...Array.from({ length: 7 }, (_, i) => `<p>Line ${i}</p>`), foot);
-    const cards = [many, plans[0], plans[1].replace('"card"', '"card stack"')];
+    const seven = card('Seven', ...Array.from({ length: 5 }, (_, i) => `<p>Line ${i}</p>`), foot);
+    const cards = [seven, plans[0], plans[1].replace('"card"', '"card stack"'), seven.replace('"card"', '"card grid"')];
     const aligned = await layOut(page, cards);
     expect(overlap(aligned)).toBeLessThan(1);
     expect(aligned).toEqual(await layOut(page, cards, { attributes: '' }));
+  });
+
+  test('an aligned grid without a visible card takes no space', async ({ page }) => {
+    for (const cards of [[], ['<article class="card" hidden><h3>Solo</h3></article>']]) {
+      const { below } = await layOut(page, cards);
+      expect(below.top).toBe((await layOut(page, cards, { attributes: '' })).below.top);
+    }
   });
 });

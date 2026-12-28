@@ -62,15 +62,12 @@ $base: "#{$els}, #{$inputs}";
 
   @keyframes button-busy {
     from, to {
-      background-image: linear-gradient(currentcolor, currentcolor);
+      background-image: var(--_ink);
       background-repeat: no-repeat;
       background-size: var(--_line) 2px;
     }
     from { background-position: 0% 100%; }
     to { background-position: 100% 100%; }
-  }
-  @keyframes button-busy-edge {
-    from, to { border-style: dashed; }
   }
 
   // A strut one text line tall, so a button that holds only an icon is as tall
@@ -181,15 +178,19 @@ $base: "#{$els}, #{$inputs}";
     // avatar has no edge for it.
     &[aria-busy="true"]:where(:not(.avatar)) {
       --_line: 100%;
+      --_ink: linear-gradient(currentcolor, currentcolor);
       animation: button-busy 0.8s ease-in-out var(--busy-delay) infinite alternate;
 
       // Without the visitor's consent to motion, the line has the full width and holds still.
       @media (prefers-reduced-motion: no-preference) {
         --_line: 40%;
       }
-      // Forced colours remove a background image, so the border shows the state.
+      // Forced colours remove a gradient, but not an image. This grey has 3:1 on black
+      // and on white. The primary button keeps its own colours there.
       @media (forced-colors: active) {
-        animation-name: button-busy, button-busy-edge;
+        &:not([data-variant="primary"]) {
+          --_ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='gray'/%3E%3C/svg%3E");
+        }
       }
     }
 

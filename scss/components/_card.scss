@@ -43,10 +43,15 @@
     --_space: var(--gap);
     --_row: span 1;
     --_display: block grid;
+    --_template: subgrid / minmax(0, 1fr);
     --_align: start;
+    --_last: -1;
     row-gap: 0;
-    margin-block-end: calc(-1 * var(--gap));
 
+    // Take back the margin of the last cards. A grid without a visible card has none.
+    &:has(> :not([hidden])) {
+      margin-block-end: calc(-1 * var(--gap));
+    }
     @for $n from 2 through $max {
       &:has(> .card > :nth-child(#{$n})) { --_row: span #{$n}; }
     }
@@ -54,7 +59,9 @@
       --_space: initial;
       --_row: initial;
       --_display: initial;
+      --_template: initial;
       --_align: initial;
+      --_last: initial;
       row-gap: revert-layer;
       margin-block-end: revert-layer;
     }
@@ -64,7 +71,7 @@
     }
     > .card {
       display: var(--_display, revert-layer);
-      grid-template: subgrid / minmax(0, 1fr);
+      grid-template: var(--_template, revert-layer);
       align-items: var(--_align, revert-layer);
 
       // An inline part keeps its own width, except in a stack, which stretches it.
@@ -72,7 +79,7 @@
         justify-self: start;
       }
       > footer:last-child {
-        grid-row-end: -1;
+        grid-row-end: var(--_last, revert-layer);
       }
     }
   }

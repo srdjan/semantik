@@ -478,8 +478,8 @@ stays a link.
 
 Set `aria-busy="true"` on a button while its action runs, and remove it when the result
 is there. After `--busy-delay`, a line runs along the bottom edge of the button. An action
-that ends sooner shows nothing. The button keeps its size and its label. An `.avatar`
-button has no line.
+that ends sooner shows nothing. The button keeps its size and its label. The line takes the
+place of a background image that your page gives the button. An `.avatar` button has no line.
 
 ```html
 <button type="submit" data-variant="primary" aria-busy="true">Send invoice</button>
@@ -1103,9 +1103,13 @@ is a round picture or initials. The value `data-size="sm"` makes it smaller. A
 ```
 
 In a `.grid` with `data-variant="aligned"`, the parts of the cards in one row line up: the
-titles, then the texts, then the footers. A part is a direct child of a card. Give the
-cards the same parts in the same order, with six parts at most. If a card has more, the
-grid does not line them up. A `footer` at the end of a card goes on the last row.
+titles, then the texts, then the footers. A part is an element that is a direct child of a
+card. Do not put text in the card without an element, because it can cover another part.
+Give the cards the same classes, and the same parts in the same order. A card shows its
+parts in one column, also with the class `.cluster` or `.grid`.
+
+A card can have six parts at most. If a card has more, the grid does not line them up. A
+`footer` at the end of a card goes on the last row.
 
 ```html
 <div class="grid" data-variant="aligned" style="--grid-min: 14rem">
