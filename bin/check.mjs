@@ -598,6 +598,39 @@ function checkRevisions(element, report, complete) {
   }
 }
 
+function intervalAttr(radio, name, fallback) {
+  if (!showsAttributes(radio) || dynamic(radio, name)) return;
+  const attr = attrOf(radio, name);
+  if (attr?.unresolvedReference) return;
+  return attr ? attr.value ?? '' : fallback;
+}
+
+function checkInterval(list, report) {
+  const names = new Set();
+  for (const row of list.children) {
+    if (row.tag !== 'li') continue;
+    const inputs = row.children.flatMap((child) => child.tag === 'label' ? child.children : child)
+      .filter((child) => child.tag === 'input');
+    const radios = inputs.filter((input) => fixedAttr(input, 'type')?.value?.toLowerCase() === 'radio');
+    for (const radio of radios) {
+      const name = intervalAttr(radio, 'name');
+      if (name) names.add(name);
+    }
+    if (radios.length !== 2) {
+      if (radios.length > 2 || !inputs.some((input) => dynamic(input, 'type') || !showsAttributes(input))) {
+        report(row.line, 'li in .interval must have exactly two radios');
+      }
+      continue;
+    }
+    // A radio sends "on" without a value attribute and "" with a bare one.
+    const [a, b] = radios.map((radio) => intervalAttr(radio, 'value', 'on'));
+    if (a !== undefined && b !== undefined && a !== b) {
+      report(row.line, 'radios in the same .interval row must have the same value');
+    }
+  }
+  if (names.size > 2) report(list.line, 'ol.interval has more than two radio names');
+}
+
 // What the markup rules say about one element.
 function markupRules(element, report, scopeData, complete) {
   const { tag, parent } = element;
@@ -769,9 +802,9 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
     }
     if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }
+  const staticHtml = rendered || ((extension === '.html' || extension === '.htm') && !hasServerTags);
   // A complete static (or rendered) page shows each of its ids.
-  const complete = (rendered || ((extension === '.html' || extension === '.htm') && !hasServerTags))
-    && elements.some((element) => element.tag === 'html')
+  const complete = staticHtml && elements.some((element) => element.tag === 'html')
     && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
   const seen = new Set();
   for (const element of elements) {
@@ -804,6 +837,7 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
         }
       }
     }
+    if (staticHtml && element.tag === 'ol' && hasClass(element, 'interval')) checkInterval(element, report);
     markupRules(element, report, scopeData, complete);
   }
   return found.sort((a, b) => a.line - b.line);

@@ -2228,6 +2228,47 @@ test('label in .float-label must directly follow its field', () => {
   });
 });
 
+test('each .interval row needs two radios with the same value, with at most two names per list', () => {
+  const html = `<ol class="interval">
+<li><input type="radio" name="a" value="1"><input type="checkbox"></li>
+<li><input type="radio" name="a"><input type="radio" name="b"><input type="radio" name="b"></li>
+<li><label><input type="radio" name="a" value="2">A</label><label><input type="radio" name="b" value="3">B</label></li>
+<li><input type="radio" name="a" value="4"><input type="radio" name="c" value="4"></li>
+<li><input type="radio" name="a"><input type="radio" name="b" value="X"></li>
+<li><input type="radio" name="a" value><input type="radio" name="b" value="X"></li>
+</ol>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:1  ol.interval has more than two radio names',
+      'a.html:2  li in .interval must have exactly two radios',
+      'a.html:3  li in .interval must have exactly two radios',
+      'a.html:4  radios in the same .interval row must have the same value',
+      'a.html:6  radios in the same .interval row must have the same value',
+      'a.html:7  radios in the same .interval row must have the same value',
+      ...P6,
+    ],
+  });
+});
+
+test('.interval checks each list separately and leaves server tags and bound attributes to the renderer', () => {
+  const html = `<html><ol class="interval">
+<li><label><input type="RADIO" name="a" value="1">A</label><label><input type="radio" name="b" value="1">B</label>
+<span data-show="included">Included</span><ul><li><input type="radio" name="other"></li></ul></li>
+<li><input type="radio" name="a" :value="id"><input type="radio" :name="end" value="2"></li>
+<li><input type="radio" name="a"><input :type="kind" name="b"></li>
+<li><input type="radio" name="a"><input type="radio" name="b" value="on"></li>
+<li><input type="radio" name="a" value><input type="radio" name="b" value=""></li>
+<li><input type="radio" name="a" v-bind="attrs"><input type="radio" name="b" value="X"></li>
+</ol>
+<ol class="interval">
+<li><input type="radio" name="x:" value="3"><input type="radio" name="y" value="3"></li>
+<li><input type="radio" name="x&colon;" value="M&colon;2"><input type="radio" name="y" value="M:2"></li>
+</ol></html>`;
+  const server = '<html><ol class="interval"><li>{% include "radios.html" %}</li></ol></html>';
+  assert.deepEqual(checkDist({ 'a.html': html, 'server.html': server }), { code: 0, lines: NONE });
+});
+
 test('nested .toggle in the same scope is reported while sibling and template toggles pass', () => {
   const html = `<section class="toggle">
 <label class="toggle"><input type="checkbox"><span data-show="on">On</span></label>

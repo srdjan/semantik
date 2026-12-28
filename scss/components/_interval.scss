@@ -1,0 +1,32 @@
+// Record range. In ol.interval, two radios in each row choose the two ends of a range, in
+// either order. Each row from one end to the other shows its data-show="included" part. While
+// one end is missing, no row shows it.
+//
+// Read checked radios directly. WebKit can keep a stale :indeterminate
+// match when the page replaces a selected row.
+$radio: "input[type=radio][name]";
+$chosen: ":has(> label > #{$radio}:checked, > #{$radio}:checked)";
+$later: ":has(~ li > label > #{$radio}:checked, ~ li > #{$radio}:checked)";
+
+@layer alloy.utilities {
+  ol.interval > li {
+    --_included: none;
+
+    // Both ends here, the first end, the last end, or a row between them.
+    &#{$chosen}:not(:has(> label > #{$radio}:not(:checked), > #{$radio}:not(:checked))),
+    &#{$chosen}#{$later},
+    &#{$chosen} ~ li#{$chosen},
+    &#{$chosen} ~ li#{$later} {
+      --_included: initial;
+    }
+  }
+
+  // revert-rule keeps the page's display. Older browsers restore the kit's display.
+  :where(ol.interval > li) [data-show="included"] {
+    display: var(--_included, revert-rule) !important;
+
+    @supports not (display: revert-rule) {
+      display: var(--_included, revert-layer) !important;
+    }
+  }
+}

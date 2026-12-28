@@ -1,7 +1,7 @@
 # semantic vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 18 classes and 13 data attributes.
+Elements carry most of the look. The kit has 19 classes and 13 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -1360,6 +1360,72 @@ Limits:
 
 All parts are in the oldest browsers that the kit supports. The kit tested Chromium 159,
 Firefox 159 and WebKit 27.2 only.
+
+### Record range
+
+Use `ol.interval` for a short list of records in a fixed order. Select A and B
+in either order. Both ends and each row between them show the part with
+`data-show="included"`. If both ends are in one row, only that row shows the
+part. If either end is missing, no row shows it.
+
+```html
+<form action="/trace">
+  <p>Select scans <b id="end-a">A</b> and <b id="end-b">B</b> in either order.</p>
+  <ol class="interval" role="list" aria-label="Container scans">
+    <li class="cluster">
+      <span id="hold">Customs hold</span>
+      <label><input type="radio" name="a" value="H2" required checked aria-labelledby="end-a hold"> A</label>
+      <label><input type="radio" name="b" value="H2" required aria-labelledby="end-b hold"> B</label>
+      <span data-show="included">Included</span>
+    </li>
+    <li class="cluster">
+      <span id="release">Customs release</span>
+      <label><input type="radio" name="a" value="R9" required aria-labelledby="end-a release"> A</label>
+      <label><input type="radio" name="b" value="R9" required aria-labelledby="end-b release"> B</label>
+      <span data-show="included">Included</span>
+    </li>
+    <li class="cluster">
+      <span id="truck">Loaded on truck</span>
+      <label><input type="radio" name="a" value="T3" required aria-labelledby="end-a truck"> A</label>
+      <label><input type="radio" name="b" value="T3" required checked aria-labelledby="end-b truck"> B</label>
+      <span data-show="included">Included</span>
+    </li>
+  </ol>
+  <button type="submit">Trace scans</button>
+</form>
+```
+
+Reserve two different, nonempty radio names for this list in the form. Put one
+radio of each group in each `li`. Put each radio directly in the row or in a
+`label` directly in the row. Give both radios the same record ID as their
+`value`. Use a different ID for each record. The checker reports a row with
+fewer or more than two radios, a pair with different values, or a list with
+more than two radio names.
+
+The form sends only the two ends. Here it sends `a=H2&b=T3`. To find the range
+between those IDs, the server must use the same record order as the page.
+If the order can change, send the list revision too. If the list is empty,
+replace the form with a message. No radios remain to block submission.
+
+The CSS has no row limit. Longer lists take more time to update. The test
+kept A on the first row and moved B between the last and first rows. It read
+the list height after each click to include layout time. Each of three runs
+started with four warm-up clicks. The test then measured five sets of 20
+clicks per run. The table gives the median of the 15 averages in milliseconds
+per click. The times exclude paint and network time. The browsers shared a
+test server, so the times varied between runs.
+
+| Rows | Chromium 159 | Firefox 159 | WebKit 27.2 |
+| ---: | ---: | ---: | ---: |
+| 50 | 1.55 | 8.35 | 3.55 |
+| 200 | 10.25 | 19.85 | 27.90 |
+| 500 | 42.47 | 50.70 | 136.10 |
+
+The range should work in Chrome 123, Firefox 125 and Safari 17.5. The test
+did not run in those versions. Without `:has()`, the radios still submit but
+the marks stay hidden. With [`revert-rule`](https://web-platform-dx.github.io/web-features-explorer/features/revert-rule/)
+in Chrome 148, Firefox 150 and Safari 27 or later, a visible part keeps the
+page's `display` value. Earlier versions use the kit or browser value instead.
 
 ### Skeleton
 

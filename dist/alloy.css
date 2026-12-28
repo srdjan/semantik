@@ -2414,6 +2414,22 @@
     }
   }
 }
+@layer alloy.utilities {
+  ol.interval > li {
+    --_included: none;
+  }
+  ol.interval > li:has(> label > input[type=radio][name]:checked, > input[type=radio][name]:checked):not(:has(> label > input[type=radio][name]:not(:checked), > input[type=radio][name]:not(:checked))), ol.interval > li:has(> label > input[type=radio][name]:checked, > input[type=radio][name]:checked):has(~ li > label > input[type=radio][name]:checked, ~ li > input[type=radio][name]:checked), ol.interval > li:has(> label > input[type=radio][name]:checked, > input[type=radio][name]:checked) ~ li:has(> label > input[type=radio][name]:checked, > input[type=radio][name]:checked), ol.interval > li:has(> label > input[type=radio][name]:checked, > input[type=radio][name]:checked) ~ li:has(~ li > label > input[type=radio][name]:checked, ~ li > input[type=radio][name]:checked) {
+    --_included: initial;
+  }
+  :where(ol.interval > li) [data-show=included] {
+    display: var(--_included, revert-rule) !important;
+  }
+  @supports not (display: revert-rule) {
+    :where(ol.interval > li) [data-show=included] {
+      display: var(--_included, revert-layer) !important;
+    }
+  }
+}
 @layer alloy.components {
   :where([aria-busy=true][inert] :not([data-skeleton=none], [data-skeleton=none] *) > [data-skeleton=none]) {
     color: var(--color-text-primary);
