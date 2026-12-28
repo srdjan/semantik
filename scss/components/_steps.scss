@@ -40,7 +40,7 @@
       block-size: 1.25rem;
       border: 2px solid currentcolor;
       border-radius: 50%;
-      color: var(--color-primary-1);
+      color: v.$brand-mark;
       background-color: currentcolor;
       mask:
         #{v.$check-icon} center / 0.875rem no-repeat exclude,

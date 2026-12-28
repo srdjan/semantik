@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // Tabs (bfb1435:docs/plan.md section 7.10). Each tab is a <label> that holds a radio;
 // the radios share a name, so one is chosen at a time and the arrow keys move
 // between them. A server-rendered page uses links instead: a <nav> row of <a>
@@ -67,7 +69,7 @@ $active: tab(':has(> #{$picked})', '[aria-current="page"]');
   }
   #{$active} {
     color: var(--ink-primary-1, var(--color-primary-1));
-    border-block-end-color: var(--color-primary-1);
+    border-block-end-color: v.$brand-mark;
   }
   // The ring sits inside the tab: the row scrolls sideways, so it clips a ring
   // outside the tab.

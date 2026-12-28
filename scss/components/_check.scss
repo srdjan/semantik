@@ -58,9 +58,9 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   // Checked and indeterminate: the fill look. The box takes the brand colour,
   // and the mark takes the colour of text on a brand fill.
   #{$box}#{$picked} {
-    --check-bg: var(--color-primary-1);
-    --check-border: var(--color-primary-1);
-    --check-mark: var(--color-on-primary);
+    --check-bg: #{v.$brand-mark};
+    --check-border: #{v.$brand-mark};
+    --check-mark: #{v.$brand-mark-on};
   }
   input[type="checkbox"]:indeterminate::before {
     mask-image: var(--dash-icon);
@@ -69,7 +69,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
   // take the brand colour.
   #{$box}[data-variant="stroke"]#{$picked} {
     --check-bg: var(--field-bg, var(--color-bg-raised));
-    --check-mark: var(--color-primary-1);
+    --check-mark: #{v.$brand-mark};
   }
 
   // Invalid: aria-invalid="true" on a checkbox or a switch, or on the
@@ -119,7 +119,8 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       box-shadow: 0 1px 2px oklch(0% 0 0deg / 30%);
     }
     &:is(:checked, :indeterminate) {
-      --check-bg: var(--color-primary-1);
+      --check-bg: #{v.$brand-mark};
+      --check-mark: var(--_brand-ink-on, var(--color-white));
     }
     &:checked::before {
       inset-inline-start: calc(1.625rem - var(--switch-edge));
@@ -129,7 +130,7 @@ $picked: ":is(:checked, [type='checkbox']:indeterminate)";
       opacity: 0.5;
 
       &:checked {
-        --check-bg: var(--color-primary-1);
+        --check-bg: #{v.$brand-mark};
       }
     }
     // The track and the knob change at once, unless the visitor accepts motion.

@@ -1,4 +1,5 @@
 @use "../mixin" as m;
+@use "../variable" as v;
 
 // Base styles select elements at zero extra weight and use no !important.
 @layer alloy.base {
@@ -11,7 +12,7 @@
     background-color: var(--color-bg-base);
     color: var(--color-text-primary);
     // The controls that the browser draws, such as a range input, take the brand.
-    accent-color: var(--color-primary-1);
+    accent-color: #{v.$brand-mark};
   }
   body {
     font-family: var(--font-family-base);

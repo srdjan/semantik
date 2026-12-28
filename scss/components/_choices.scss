@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // One pick from a few: a colour, a size, a review filter (bfb1435:docs/plan.md
 // section 7.5). Each option is a <label> holding a radio, so picking one
 // unpicks the others with no script, the choice submits with a form, and
@@ -60,8 +62,8 @@
         }
       }
       &:has(input:checked) {
-        border-color: var(--choice-picked, var(--color-primary-1));
-        box-shadow: inset 0 0 0 var(--border-width) var(--choice-picked, var(--color-primary-1));
+        border-color: var(--choice-picked, #{v.$brand-mark});
+        box-shadow: inset 0 0 0 var(--border-width) var(--choice-picked, #{v.$brand-mark});
         font-weight: var(--font-weight-semibold);
 
         // Forced colours remove the shadow and give every border one colour, so the

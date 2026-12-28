@@ -90,7 +90,31 @@ not change the colours.
 ### Brand
 
 A brand sets the product colour, the fonts and the corners of fields and
-buttons. Link the brand file after alloy.css.
+buttons. Link the brand file after alloy.css. One opaque colour in `--brand` on `:root`
+gives each brand colour of the light and the dark themes:
+
+```css
+:root {
+  --brand: #0d9488;
+}
+```
+
+| Role | Colour | Contrast |
+| ---- | ------ | -------- |
+| A primary button and an avatar | `--brand` itself, with black or white text | text 4.5:1 or more |
+| Hover and pressed | `--brand`, moved away from its text colour | text 4.5:1 or more |
+| Links, tabs, the current menu item, the text on a tint | `--brand`, darker in light and lighter in dark, only as much as necessary | 4.5:1 or more on each surface |
+| Picked boxes, switches, meters and the focus ring | the same as links | 3:1 or more on each surface |
+| Tints | 8% of `--brand` in white, or the tint of the dark theme | - |
+
+The contrast holds for each opaque colour. A button is not measured against the card
+behind it. For a dark brand, give the dark themes a second value:
+`--brand: light-dark(#1e1b4b, #a5b4fc)`. `--brand` needs Firefox 128 or Safari 18, and
+an older browser keeps the violet of the kit. A token that you set yourself wins over the
+value from `--brand`.
+
+To choose each colour by hand, set the tokens below in place of `--brand`. Then you check
+the contrast.
 
 ```css
 /* my-brand.css */
@@ -201,7 +225,7 @@ Colour:
 | `--color-border-strong` | the edges of fields and checkboxes |
 | `--color-border-default` | table lines and `hr` |
 | `--color-border-invalid` | the edge of an invalid control |
-| `--color-primary-1`, `--color-on-primary` | a brand fill, and the text on it. Set the brand with the `--brand-*` tokens |
+| `--color-primary-1`, `--color-on-primary` | a brand fill, and the text on it. Set the brand with `--brand` |
 | `--color-link`, `--color-link-hover` | links |
 | `--color-focus-ring` | the keyboard focus ring |
 | `--color-overlay` | the veil behind a dialog, a drawer and a panel on a phone |

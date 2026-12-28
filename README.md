@@ -69,12 +69,34 @@ vocabulary.
 
 ## Make it yours
 
-Put your brand in one file that the page links after the kit. The kit reads
-these custom properties. Each value below is the default in `dist/alloy.css`.
+Put your brand in one file that the page links after the kit. One colour is enough.
+
+```css
+/* my-brand.css */
+:root {
+  --brand: #0d9488;
+  --font-family-base: 'Inter', system-ui, sans-serif;
+  --control-radius: 8px;
+}
+```
+
+You can write the colour in any CSS notation, but it must be opaque. The kit makes the
+fills with their hover and pressed colours, the links, the focus ring, the picked
+controls, the tabs and the tints from it, for the light and the dark themes.
+
+A button keeps your exact colour, with black or white text. Brand text has a contrast of
+4.5:1 or more on each surface of the kit, and a mark such as a picked box has 3:1 or
+more. A dark brand can be hard to see as a button on a dark card. Give it a lighter
+second value for the dark themes, for example `--brand: light-dark(#1e1b4b, #a5b4fc)`.
+
+`--brand` needs Firefox 128 or Safari 18. An older browser keeps the violet of the kit.
+
+Each token that you set yourself wins over the value from `--brand`. Each default below
+is the value in `dist/alloy.css`.
 
 | Custom property         | Default                                          | Sets                          |
 | ----------------------- | ------------------------------------------------ | ----------------------------- |
-| `--brand-primary-1`     | `oklch(54.14% 0.215 291.3deg)`                   | fills and brand text          |
+| `--brand-primary-1`     | `oklch(54.14% 0.215 291.3deg)`                   | fills                         |
 | `--brand-primary-2`     | `oklch(48.39% 0.242 286.03deg)`                  | hover                         |
 | `--brand-primary-3`     | `oklch(43.82% 0.2384 282.56deg)`                 | pressed                       |
 | `--font-family-base`    | `"Plus Jakarta Sans", system-ui, sans-serif`     | body text                     |
@@ -84,30 +106,13 @@ these custom properties. Each value below is the default in `dist/alloy.css`.
 | `--color-link-hover`    | `oklch(32.99% 0.1704 286.05deg)`                 | hovered links                 |
 | `--color-focus-ring`    | `oklch(32.99% 0.1704 286.05deg)`                 | the keyboard focus ring       |
 
-```css
-/* my-brand.css */
-:root {
-  --brand-primary-1: oklch(54.66% 0.1178 161.12deg);
-  --brand-primary-2: oklch(49.52% 0.1067 161.13deg);
-  --brand-primary-3: oklch(44.28% 0.0955 161.12deg);
-  --font-family-base: 'Inter', system-ui, sans-serif;
-  --control-radius: 8px;
-}
-```
-
-You can write a colour in any CSS notation.
-
 The dark themes set their own `--color-link`, `--color-link-hover` and
 `--color-focus-ring`, and an unlayered `:root` rule in your CSS wins over a
 theme. When you set these tokens alongside a dark theme, use
-`light-dark(light-value, dark-value)` so each colour follows the active theme's
-`color-scheme` rather than only the device preference. The section "Tokens and
-themes" of the [vocabulary reference](docs/reference.md#tokens-and-themes) shows
-an example.
+`light-dark(light-value, dark-value)`, so each colour follows the theme that shows.
 
-The kit does not load fonts. A full brand also sets tints and dark shades. The
-section "Tokens and themes" of the
-[vocabulary reference](docs/reference.md#tokens-and-themes) lists them.
+The kit does not load fonts. The section [Brand](docs/reference.md#brand) of the
+vocabulary reference lists the tokens of a brand that you set by hand.
 
 You can also change the type, the corners, the border width, the control heights,
 the icon sizes and the motion with tokens. See
@@ -225,7 +230,7 @@ These names can collide with the names in your app:
   `data-tone`, `data-tooltip`, `data-variant` and `data-width`.
 - The custom properties that start with `--color-`, `--font-`, `--space-`,
   `--radius-`, `--shadow-`, `--line-`, `--tone-`, `--tint-`, `--ink-`,
-  `--brand-`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,
+  `--brand`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,
   `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`,
   `--dash-`, `--choice-`, `--button-`, `--surface-`, `--item-`, `--border-`,
   `--icon-`, `--duration-` or `--touch`.
@@ -342,13 +347,15 @@ lists each change and tells you what to do.
 ## Browsers
 
 The floor is Chrome and Edge 123, Firefox 125 and Safari 17.5, and every newer
-version. Two features need newer versions:
+version. Three features need newer versions:
 
 - The buttons that open and close a dialog use `commandfor` and `command`. They
   need Chrome and Edge 135, Firefox 144 or Safari 26.2. In an older browser, a
   dialog needs another way to open and close.
 - An accordion that opens one item at a time needs Firefox 130. In an older
   Firefox, each item opens on its own.
+- The colours from `--brand` need Firefox 128 or Safari 18. An older browser keeps the
+  violet of the kit.
 
 Other features above the floor degrade to a working page. A menu at 769px and
 wider uses anchor positioning from Chrome and Edge 144, Firefox 148 and

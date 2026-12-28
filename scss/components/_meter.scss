@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // Share bars (bfb1435:docs/plan.md section 7.8): a `meter` is the track, and the
 // browser draws the fill in its own pseudo-element. The meter itself carries
 // the track colour (Firefox draws no bar element for it), and each engine has
@@ -24,11 +26,11 @@
     &::-webkit-meter-suboptimum-value,
     &::-webkit-meter-even-less-good-value {
       border-radius: var(--radius-4);
-      background: var(--color-primary-1);
+      background: v.$brand-mark;
     }
     &::-moz-meter-bar {
       border-radius: var(--radius-4);
-      background: var(--color-primary-1);
+      background: v.$brand-mark;
     }
 
     // Forced colours: Firefox draws the fill transparent, so the value would not

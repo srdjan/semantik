@@ -60,12 +60,12 @@
 
   // Focus ring, dark: the link colour below, which clears 3:1 on every dark
   // surface with room to spare. The contrast check enforces this line in dark.
-  "focus-ring": oklch(79.04% 0.0804 298.3deg),
+  "focus-ring": var(--_brand-ink, oklch(79.04% 0.0804 298.3deg)),
 
   // Link colour, dark. Lighter than primary-1 so body-size link text clears
   // 4.5:1 on every dark surface; hover goes lighter again.
-  "link": oklch(79.04% 0.0804 298.3deg),
-  "link-hover": oklch(84.93% 0.0601 297.3deg),
+  "link": var(--_brand-ink, oklch(79.04% 0.0804 298.3deg)),
+  "link-hover": var(--_brand-ink-hover, oklch(84.93% 0.0601 297.3deg)),
 ),
   // Skeleton bars (default in layers/_tokens.scss). Same relationship to the
   // surface as the light-mode bar, a little lighter than what it sits on,

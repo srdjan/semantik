@@ -103,10 +103,10 @@
     --color-text-secondary: oklch(47.23% 0.0311 269.5deg);
     --color-text-muted: oklch(53.04% 0.0358 258.4deg);
     --color-text-inverse: oklch(100% 0 0deg);
-    --color-focus-ring: oklch(32.99% 0.1704 286.05deg);
-    --color-link: oklch(37.46% 0.1876 286.92deg);
-    --color-link-hover: oklch(32.99% 0.1704 286.05deg);
-    --color-on-primary: oklch(100% 0 0deg);
+    --color-focus-ring: var(--_brand-ink, oklch(32.99% 0.1704 286.05deg));
+    --color-link: var(--_brand-ink, oklch(37.46% 0.1876 286.92deg));
+    --color-link-hover: var(--_brand-ink-hover, oklch(32.99% 0.1704 286.05deg));
+    --color-on-primary: var(--_brand-on, oklch(100% 0 0deg));
     --font-family-base: "Plus Jakarta Sans", system-ui, sans-serif;
     --font-family-heading: var(--font-family-base);
     --font-family-serif: "Merriweather", Georgia, serif;
@@ -208,11 +208,46 @@
     --tone-border: var(--color-border-subtle);
   }
 }
+@layer alloy.tokens {
+  @supports (color: color(from oklch(from red max(l, 0.5) c h) srgb-linear clamp(0, r * 2, 1) g b)) {
+    :root {
+      --_r: clamp(0, r, 1);
+      --_g: clamp(0, g, 1);
+      --_b: clamp(0, b, 1);
+      --_y: (0.2126 * var(--_r) + 0.7152 * var(--_g) + 0.0722 * var(--_b));
+      --_down: min(1, 0.1476 / var(--_y));
+      --_up: max(0, (0.5 - var(--_y)) / (1.000001 - var(--_y)));
+      --_up-text: max(0, (0.6 - var(--_y)) / (1.000001 - var(--_y)));
+      --_white: clamp(0, (0.17913 - var(--_y)) * 1000000, 1);
+      --_black: calc(1 - var(--_white));
+      --_brand-on: color(from var(--brand) srgb-linear var(--_white) var(--_white) var(--_white));
+      --_brand-away: color(from var(--brand) srgb-linear var(--_black) var(--_black) var(--_black));
+      --_brand-ink: light-dark(color(from var(--brand) srgb-linear calc(var(--_r) * var(--_down)) calc(var(--_g) * var(--_down)) calc(var(--_b) * var(--_down))), color(from oklch(from var(--brand) max(l, 0.78) min(c, 0.14) h) srgb-linear calc(var(--_r) + var(--_up) * (1 - var(--_r))) calc(var(--_g) + var(--_up) * (1 - var(--_g))) calc(var(--_b) + var(--_up) * (1 - var(--_b)))));
+      --_brand-ink-hover: light-dark(color-mix(in oklab, var(--_brand-ink), oklch(0% 0 0deg) 20%), color-mix(in oklab, var(--_brand-ink), oklch(100% 0 0deg) 30%));
+      --_brand-ink-on: light-dark(color(from var(--brand) srgb-linear 1 1 1), color(from var(--brand) srgb-linear 0 0 0));
+      --_brand-text: color(from oklch(from var(--brand) max(l, 0.78) min(c, 0.14) h) srgb-linear calc(var(--_r) + var(--_up-text) * (1 - var(--_r))) calc(var(--_g) + var(--_up-text) * (1 - var(--_g))) calc(var(--_b) + var(--_up-text) * (1 - var(--_b))));
+      --brand-primary-1: var(--brand);
+      --brand-primary-2: color-mix(in oklab, var(--brand), var(--_brand-away) 8%);
+      --brand-primary-3: color-mix(in oklab, var(--brand), var(--_brand-away) 16%);
+      --brand-dark-primary-1: var(--brand);
+      --brand-dark-primary-2: color-mix(in oklab, var(--brand), var(--_brand-away) 8%);
+      --brand-dark-primary-3: color-mix(in oklab, var(--brand), var(--_brand-away) 16%);
+      --brand-dark-on-primary: var(--_brand-on);
+      --brand-primary-dark-1: var(--_brand-ink);
+      --brand-primary-dark-2: color-mix(in oklab, var(--_brand-ink), oklch(0% 0 0deg) 15%);
+      --brand-primary-dark-3: color-mix(in oklab, var(--_brand-ink), oklch(0% 0 0deg) 30%);
+      --brand-primary-light-1: color-mix(in srgb-linear, var(--brand) 8%, oklch(100% 0 0deg));
+      --brand-primary-light-2: color-mix(in srgb-linear, var(--brand) 14%, oklch(100% 0 0deg));
+      --brand-primary-light-3: color-mix(in srgb-linear, var(--brand) 24%, oklch(100% 0 0deg));
+      --ink-primary-1: var(--_brand-ink);
+    }
+  }
+}
 @layer alloy.base {
   body, :is([data-theme=light], [data-theme=dark], [data-theme=auto]):not(html) {
     background-color: var(--color-bg-base);
     color: var(--color-text-primary);
-    accent-color: var(--color-primary-1);
+    accent-color: var(--_brand-ink, var(--color-primary-1));
   }
   body {
     font-family: var(--font-family-base);
@@ -707,16 +742,16 @@
     mask: none;
   }
   input:where([type=checkbox], [type=radio]):is(:checked, [type=checkbox]:indeterminate) {
-    --check-bg: var(--color-primary-1);
-    --check-border: var(--color-primary-1);
-    --check-mark: var(--color-on-primary);
+    --check-bg: var(--_brand-ink, var(--color-primary-1));
+    --check-border: var(--_brand-ink, var(--color-primary-1));
+    --check-mark: var(--_brand-ink-on, var(--color-on-primary));
   }
   input[type=checkbox]:indeterminate::before {
     mask-image: var(--dash-icon);
   }
   input:where([type=checkbox], [type=radio])[data-variant=stroke]:is(:checked, [type=checkbox]:indeterminate) {
     --check-bg: var(--field-bg, var(--color-bg-raised));
-    --check-mark: var(--color-primary-1);
+    --check-mark: var(--_brand-ink, var(--color-primary-1));
   }
   input:where([type=checkbox], [type=radio]):is([type=checkbox][aria-invalid=true], [role=radiogroup][aria-invalid=true] [type=radio], :user-invalid):not(:disabled, [aria-disabled=true]) {
     --check-border: var(--color-border-invalid);
@@ -755,7 +790,8 @@
     box-shadow: 0 1px 2px oklch(0% 0 0deg/30%);
   }
   input[type=checkbox]:is([role=switch], [switch]):is(:checked, :indeterminate) {
-    --check-bg: var(--color-primary-1);
+    --check-bg: var(--_brand-ink, var(--color-primary-1));
+    --check-mark: var(--_brand-ink-on, var(--color-white));
   }
   input[type=checkbox]:is([role=switch], [switch]):checked::before {
     inset-inline-start: calc(1.625rem - var(--switch-edge));
@@ -765,7 +801,7 @@
     opacity: 0.5;
   }
   input[type=checkbox]:is([role=switch], [switch]):is(:disabled, [aria-disabled=true]):checked {
-    --check-bg: var(--color-primary-1);
+    --check-bg: var(--_brand-ink, var(--color-primary-1));
   }
   @media (prefers-reduced-motion: no-preference) {
     input[type=checkbox]:is([role=switch], [switch]) {
@@ -876,8 +912,8 @@
     }
   }
   fieldset.choices > label:has(input:checked) {
-    border-color: var(--choice-picked, var(--color-primary-1));
-    box-shadow: inset 0 0 0 var(--border-width) var(--choice-picked, var(--color-primary-1));
+    border-color: var(--choice-picked, var(--_brand-ink, var(--color-primary-1)));
+    box-shadow: inset 0 0 0 var(--border-width) var(--choice-picked, var(--_brand-ink, var(--color-primary-1)));
     font-weight: var(--font-weight-semibold);
   }
   @media (forced-colors: active) {
@@ -956,11 +992,11 @@
   }
   meter::-webkit-meter-optimum-value, meter::-webkit-meter-suboptimum-value, meter::-webkit-meter-even-less-good-value {
     border-radius: var(--radius-4);
-    background: var(--color-primary-1);
+    background: var(--_brand-ink, var(--color-primary-1));
   }
   meter::-moz-meter-bar {
     border-radius: var(--radius-4);
-    background: var(--color-primary-1);
+    background: var(--_brand-ink, var(--color-primary-1));
   }
   @media (forced-colors: active) {
     meter::-moz-meter-bar {
@@ -1115,7 +1151,7 @@
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input[type=radio]:checked), .tabs > nav:first-child > a[aria-current=page], .tabs > :first-child nav > a[aria-current=page] {
     color: var(--ink-primary-1, var(--color-primary-1));
-    border-block-end-color: var(--color-primary-1);
+    border-block-end-color: var(--_brand-ink, var(--color-primary-1));
   }
   :is(.tabs > [role=radiogroup]:first-child, .tabs > :first-child [role=radiogroup]) > label:has(> input:focus-visible), .tabs > nav:first-child > a:focus-visible, .tabs > :first-child nav > a:focus-visible {
     outline: 2px solid var(--color-focus-ring);
@@ -2176,7 +2212,7 @@
     block-size: 1.25rem;
     border: 2px solid currentcolor;
     border-radius: 50%;
-    color: var(--color-primary-1);
+    color: var(--_brand-ink, var(--color-primary-1));
     background-color: currentcolor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/0.875rem no-repeat exclude, linear-gradient(oklch(0% 0 0deg), oklch(0% 0 0deg));
   }

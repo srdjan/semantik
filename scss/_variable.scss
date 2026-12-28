@@ -154,17 +154,22 @@ $light-tokens: map-merge(map-merge($light-tokens, $semantic-colors), (
   // take the ring under its contrast floor. A ring is chrome, so it uses the
   // darkest brand step: well past the 3:1 WCAG 2.1 SC 1.4.11 asks of a non-text
   // indicator, on every light surface. Enforced by the contrast check.
-  "focus-ring": map-get($colors, "primary-dark-3"),
+  "focus-ring": var(--_brand-ink, map-get($colors, "primary-dark-3")),
   // Link colour. Its own tokens, one step darker than primary-1, so a link
   // reads as brand but sits a little heavier than a filled button. Both
   // clear 4.5:1 on every light surface; enforced by the contrast check.
-  "link": map-get($colors, "primary-dark-2"),
-  "link-hover": map-get($colors, "primary-dark-3"),
+  "link": var(--_brand-ink, map-get($colors, "primary-dark-2")),
+  "link-hover": var(--_brand-ink-hover, map-get($colors, "primary-dark-3")),
   // Text on a brand fill, for example a primary button. White in light; the dark
   // themes set a dark colour, because their lifted brand is too light for
   // white text.
-  "on-primary": map-get($colors, "white"),
+  "on-primary": var(--_brand-on, map-get($colors, "white")),
 ));
+
+// The brand as a mark: a picked box, a switch, a meter, the line of a tab. With --brand
+// it has 3:1 on each surface, and the second value has 3:1 on it (layers/_brand.scss).
+$brand-mark: var(--_brand-ink, var(--color-primary-1));
+$brand-mark-on: var(--_brand-ink-on, var(--color-on-primary));
 
 // The light theme: the kit's built-in look, emitted on :root by
 // layers/_tokens.scss. Theme files in scss/themes/ replace these values.
@@ -220,11 +225,11 @@ $light-tokens: map-merge(map-merge($light-tokens, $semantic-colors), (
     @if $hue == "primary" {
       // The brand as text keeps 60%, so every brand clears 4.5:1 on every
       // dark surface; fills (buttons) keep the brand itself.
-      --ink-primary-#{$step}: light-dark(var(--color-primary-#{$step}), color-mix(in srgb, var(--color-primary-#{$step}) 60%, oklch(100% 0 0deg)));
+      --ink-primary-#{$step}: var(--_brand-ink, light-dark(var(--color-primary-#{$step}), color-mix(in srgb, var(--color-primary-#{$step}) 60%, oklch(100% 0 0deg))));
     } @else {
       --ink-#{$hue}-#{$step}: light-dark(var(--color-#{$hue}-#{$step}), #{ink($hue)});
     }
-    --ink-#{$hue}-dark-#{$step}: light-dark(var(--color-#{$hue}-dark-#{$step}), #{ink($hue)});
+    --ink-#{$hue}-dark-#{$step}: light-dark(var(--color-#{$hue}-dark-#{$step}), #{if($hue == "primary", var(--_brand-text, ink($hue)), ink($hue))});
   }
 }
 

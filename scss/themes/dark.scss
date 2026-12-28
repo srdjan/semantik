@@ -32,8 +32,8 @@
   // Text on a brand fill: dark, for the same reason as in the Midnight theme.
   "on-primary": var(--brand-dark-on-primary, oklch(14.52% 0.0021 286.1deg)),
 
-  "focus-ring": oklch(79.04% 0.0804 298.3deg),
-  "link": oklch(79.04% 0.0804 298.3deg),
-  "link-hover": oklch(84.93% 0.0601 297.3deg),
+  "focus-ring": var(--_brand-ink, oklch(79.04% 0.0804 298.3deg)),
+  "link": var(--_brand-ink, oklch(79.04% 0.0804 298.3deg)),
+  "link-hover": var(--_brand-ink-hover, oklch(84.93% 0.0601 297.3deg)),
 ),
   $skeleton: oklch(41.13% 0.0099 286deg));

@@ -1,0 +1,86 @@
+// The brand from one colour. --brand fills the --brand-* names that the tokens read, and
+// the private --_brand-* names below. Without --brand each of them is invalid, so
+// each token keeps its own default.
+//
+// Contrast is a constant here, not a check. WCAG luminance is linear in the linear-light
+// RGB channels: c * k scales it by k, and c + t * (1 - c) moves it to white by t.
+// Both stay inside sRGB. The limits hold for an opaque colour.
+//   0.1476  the brightest text with 4.5:1 on --color-bg-sunken, the darkest light surface
+//   0.5     text with 4.5:1 on a hovered card row of the Midnight theme, the lightest
+//           dark surface
+//   0.6     text with 4.5:1 on a dark surface with 14% of the same colour in it
+//   0.17913 black and white text both have 4.58:1 on this luminance
+$text-light: 0.1476;
+$mark-dark: 0.5;
+$text-dark: 0.6;
+$middle: 0.17913;
+
+$white: oklch(100% 0 0deg);
+$black: oklch(0% 0 0deg);
+
+// A colour from the linear-light channels of another colour.
+@function linear($from, $r, $g, $b) {
+  @return color(from #{$from} srgb-linear #{$r} #{$g} #{$b});
+}
+// The colour with a luminance of $text-light or less.
+@function darken($from) {
+  @return linear($from, calc(var(--_r) * var(--_down)), calc(var(--_g) * var(--_down)), calc(var(--_b) * var(--_down)));
+}
+// The colour with the luminance of --_up or --_up-text, or more. oklch() lifts it first,
+// because that keeps more chroma than a mix with white.
+@function lighten($from, $up) {
+  @return linear(
+    oklch(from #{$from} max(l, 0.78) min(c, 0.14) h),
+    calc(var(--_r) + var(#{$up}) * (1 - var(--_r))),
+    calc(var(--_g) + var(#{$up}) * (1 - var(--_g))),
+    calc(var(--_b) + var(#{$up}) * (1 - var(--_b)))
+  );
+}
+
+// A browser without these relative colours keeps the kit's violet.
+$relative: "(color: color(from oklch(from red max(l, 0.5) c h) srgb-linear clamp(0, r * 2, 1) g b))";
+
+@layer alloy.tokens {
+  @supports #{$relative} {
+    :root {
+      // The channels of a relative colour inside sRGB, its luminance, and the factors that
+      // move it to a limit.
+      --_r: clamp(0, r, 1);
+      --_g: clamp(0, g, 1);
+      --_b: clamp(0, b, 1);
+      --_y: (0.2126 * var(--_r) + 0.7152 * var(--_g) + 0.0722 * var(--_b));
+      --_down: min(1, #{$text-light} / var(--_y));
+      --_up: max(0, (#{$mark-dark} - var(--_y)) / (1.000001 - var(--_y)));
+      --_up-text: max(0, (#{$text-dark} - var(--_y)) / (1.000001 - var(--_y)));
+
+      // Text on the brand: white on a dark brand, black on a light one. The hover and the
+      // pressed fill move away from the text.
+      --_white: clamp(0, (#{$middle} - var(--_y)) * 1000000, 1);
+      --_black: calc(1 - var(--_white));
+      --_brand-on: #{linear(var(--brand), var(--_white), var(--_white), var(--_white))};
+      --_brand-away: #{linear(var(--brand), var(--_black), var(--_black), var(--_black))};
+
+      // Links, brand text, the ring and the marks of controls. A mark has the ink as its
+      // fill, and --_brand-ink-on is the sign on it.
+      --_brand-ink: light-dark(#{darken(var(--brand))}, #{lighten(var(--brand), "--_up")});
+      --_brand-ink-hover: light-dark(color-mix(in oklab, var(--_brand-ink), #{$black} 20%), color-mix(in oklab, var(--_brand-ink), #{$white} 30%));
+      --_brand-ink-on: light-dark(#{linear(var(--brand), 1, 1, 1)}, #{linear(var(--brand), 0, 0, 0)});
+      // The text of the accent tone in the dark themes (hue-roles).
+      --_brand-text: #{lighten(var(--brand), "--_up-text")};
+
+      @each $theme in ("", "dark-") {
+        --brand-#{$theme}primary-1: var(--brand);
+        --brand-#{$theme}primary-2: color-mix(in oklab, var(--brand), var(--_brand-away) 8%);
+        --brand-#{$theme}primary-3: color-mix(in oklab, var(--brand), var(--_brand-away) 16%);
+      }
+      --brand-dark-on-primary: var(--_brand-on);
+      --brand-primary-dark-1: var(--_brand-ink);
+      --brand-primary-dark-2: color-mix(in oklab, var(--_brand-ink), #{$black} 15%);
+      --brand-primary-dark-3: color-mix(in oklab, var(--_brand-ink), #{$black} 30%);
+      --brand-primary-light-1: color-mix(in srgb-linear, var(--brand) 8%, #{$white});
+      --brand-primary-light-2: color-mix(in srgb-linear, var(--brand) 14%, #{$white});
+      --brand-primary-light-3: color-mix(in srgb-linear, var(--brand) 24%, #{$white});
+      --ink-primary-1: var(--_brand-ink);
+    }
+  }
+}
