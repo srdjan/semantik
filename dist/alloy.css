@@ -1996,6 +1996,15 @@
   table {
     inline-size: 100%;
   }
+  .shortlist > table, .shortlist > [role=region] > table {
+    counter-reset: alloy-picked;
+  }
+  .shortlist > table > tbody > tr:has(> td:first-child > input[type=checkbox]:checked, > td:first-child > label > input[type=checkbox]:checked), .shortlist > [role=region] > table > tbody > tr:has(> td:first-child > input[type=checkbox]:checked, > td:first-child > label > input[type=checkbox]:checked) {
+    counter-increment: alloy-picked;
+  }
+  .shortlist > table + output[aria-hidden=true]:empty::before, .shortlist > [role=region] > table + output[aria-hidden=true]:empty::before {
+    content: counter(alloy-picked);
+  }
   th {
     font-weight: var(--font-weight-bold);
   }
@@ -2183,6 +2192,11 @@
   }
 }
 @layer alloy.utilities {
+  .shortlist:target > table > tbody > tr:not(:has(> td:first-child > input[type=checkbox]:checked, > td:first-child > label > input[type=checkbox]:checked)),
+  .shortlist:target > table > :is(thead, tbody) > tr > :is(th, td):first-child, .shortlist:target > [role=region] > table > tbody > tr:not(:has(> td:first-child > input[type=checkbox]:checked, > td:first-child > label > input[type=checkbox]:checked)),
+  .shortlist:target > [role=region] > table > :is(thead, tbody) > tr > :is(th, td):first-child {
+    display: none !important;
+  }
   @container alloy-table (inline-size <= max(768px, 48rem)) {
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
       display: none !important;

@@ -1,7 +1,7 @@
 # semantik
 
 One stylesheet for HTML that a server renders. The elements carry the look: a
-`button` is a button without a class. The kit adds a small vocabulary of 20
+`button` is a button without a class. The kit adds a small vocabulary of 21
 classes and 14 data attributes. Dialogs, menus, drawers, tabs, tooltips and
 toasts work with scripts off.
 
@@ -235,7 +235,7 @@ These names can collide with the names in your app:
 
 - The classes `.avatar`, `.badge`, `.callout`, `.card`, `.center`, `.choices`,
   `.cluster`, `.float-label`, `.grid`, `.interval`, `.material-icons`,
-  `.reader`, `.revisions`, `.shell`, `.stack`,
+  `.reader`, `.revisions`, `.shell`, `.shortlist`, `.stack`,
   `.stats`, `.steps`, `.tabs`, `.toggle` and `.visually-hidden`.
 - The data attributes `data-bars`, `data-fold`, `data-hide`, `data-label`, `data-placement`,
   `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-theme`,

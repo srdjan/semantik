@@ -1,7 +1,7 @@
 # semantik vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 20 classes and 14 data attributes.
+Elements carry most of the look. The kit has 21 classes and 14 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -1270,6 +1270,52 @@ When a stacked table holds long translated labels or values at 200% text size or
   </table>
 </div>
 ```
+
+### Shortlist
+
+Use `.shortlist` to review checked rows without a script or a server request.
+Give the wrapper an `id` and `tabindex="-1"`. Put the table directly inside it
+or inside a direct child with `role="region"`.
+
+```html
+<h2 id="all" tabindex="-1">Invoices</h2>
+<a href="#selected">Review selection</a>
+<section class="shortlist" id="selected" tabindex="-1" aria-label="Invoices">
+  <a href="#all">Edit selection</a>
+  <table>
+    <thead>
+      <tr><th scope="col">Select</th><th scope="col">Invoice</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="checkbox" aria-label="Select INV-0143"></td>
+        <td>INV-0143</td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" aria-label="Select INV-0149"></td>
+        <td>INV-0149</td>
+      </tr>
+    </tbody>
+  </table>
+  <output aria-hidden="true"></output>
+</section>
+```
+
+Reserve the first column for selection. In each `tbody` row, put one checkbox
+directly in the first cell (`td`). If you use a `label`, put it directly in
+that cell and put the checkbox directly in the label.
+
+While the wrapper matches `:target`, the selection is read-only. The table
+hides unchecked rows and the selection column, including its header. Other
+cells and links work as before. Keep the edit link outside the table so it
+works even when no rows are checked. Follow it to show all rows again.
+The checkboxes stay in the document and keep their state. The URL does
+not include the selection.
+
+For a visual count of checked rows, put an empty `output` with
+`aria-hidden="true"` immediately after the table. If you use a region, keep
+the output inside it. This optional CSS counter does not change form data.
+Do not rely on it for announcements.
 
 ### Card, badge and avatar
 

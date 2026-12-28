@@ -10,6 +10,8 @@ $stack: ':where(#{$region}) > table[data-stack]';
 $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
 // A row that a stacked table draws as a card.
 $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
+// Only the first cell selects a row. Ignore controls in nested tables.
+$picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-child > label > input[type="checkbox"]:checked)';
 
 @layer alloy.components {
   // Paper has no container and no scroll, so a table prints with all its columns.
@@ -23,6 +25,19 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 
   table {
     inline-size: 100%;
+  }
+  // The scroll region contains counters, so the count follows the table inside it.
+  .shortlist, .shortlist > [role="region"] {
+    > table {
+      counter-reset: alloy-picked;
+
+      > tbody > tr#{$picked} {
+        counter-increment: alloy-picked;
+      }
+    }
+    > table + output[aria-hidden="true"]:empty::before {
+      content: counter(alloy-picked);
+    }
   }
   th {
     font-weight: var(--font-weight-bold);
@@ -259,6 +274,16 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 // Hiding rules live in the last layer and use !important, so a page rule
 // without a layer cannot show the element (bfb1435:docs/plan.md section 5.1).
 @layer alloy.utilities {
+  // Review keeps the checked inputs in the form but hides the selection column.
+  .shortlist:target {
+    > table, > [role="region"] > table {
+      > tbody > tr:not(#{$picked}),
+      > :is(thead, tbody) > tr > :is(th, td):first-child {
+        display: none !important;
+      }
+    }
+  }
+
   // A cell or header for a wide table only.
   #{$row} {
     @container alloy-table (inline-size <= max(768px, 48rem)) {

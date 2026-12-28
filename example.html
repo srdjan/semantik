@@ -28,8 +28,7 @@
     <link rel="stylesheet" href="dist/themes/dark.css"
       media="(prefers-color-scheme: dark)">
 
-    <!-- Page CSS. It has no layer, so it wins over the kit. Every selector starts at
-         a data-page attribute that this page owns, so a rule reaches nothing else.
+    <!-- Page CSS. Only the review override shares the kit's tab visibility layer.
          The line numbers refer to the 1.x page (test/fixtures/1x/example.html). -->
     <style>
     [data-page-root] {
@@ -529,36 +528,40 @@
     [data-page-toolbar] > button {
       margin-inline-start: auto;
     }
-    /* 217: the bar has the light accent background. */
-    [data-page-bulk] {
-      background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
+    /* Keep the filter row's height when the selection replaces it. */
+    .shortlist:not(:target) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
-    /* The measured header height. */
+    [data-page-toolbar], [data-page-bulk-bar] {
+      grid-area: 1 / 1;
+    }
+    .shortlist:has(tbody :checked) > [data-page-toolbar] {
+      visibility: hidden;
+    }
+    [data-page-bulk], [data-page-invoice-tabs]:has(> .shortlist:target) {
+      color: white;
+      background-color: oklch(29% 0.047 200deg);
+    }
+    [data-page-bulk] a {
+      background-color: oklch(91% 0.105 167deg);
+      color: oklch(25% 0.03 205deg);
+      border-color: transparent;
+    }
+    /* Match the shell header, including text zoom. */
     [data-page-bulk-bar] {
+      display: grid;
       position: sticky;
-      inset-block-start: 65px;
+      inset-block-start: calc(var(--control-height) + 2 * var(--space-3) + var(--border-width));
       z-index: 1;
     }
-    /* 218: the count text is dark accent, and it takes the whole row up to 576px. */
     [data-page-bulk] > b {
       margin-inline-end: auto;
       font-size: var(--font-size-body-2);
       line-height: var(--line-height-body-2);
-      color: var(--ink-primary-dark-1, var(--color-primary-dark-1));
     }
-    /* The count row has the measured height of the filter field above it, so a
-       tick does not change the bar height and the rows do not move. */
-    @media (width <= 576px) {
-      [data-page-bulk] > b {
-        inline-size: 100%;
-        min-block-size: 32px;
-        align-content: center;
-      }
-    }
-    @media (width <= 576px) and (pointer: coarse) {
-      [data-page-bulk] > b {
-        min-block-size: 40px;
-      }
+    @container alloy-reader (inline-size < 30rem) {
+      [data-page-bulk] > b { inline-size: 100%; }
     }
     @container alloy-table (inline-size <= max(768px, 48rem)) {
       [data-page-table] tbody > tr {
@@ -578,6 +581,7 @@
       }
       [data-page-table] td:has(> data:only-child) {
         grid-area: amount;
+        justify-self: end;
         min-inline-size: 0;
       }
       [data-page-table] td[data-label="Client"] {
@@ -609,6 +613,113 @@
         grid-template: "select invoice" "client client" "amount amount" "status status" "date date" "actions actions"
           / max-content minmax(0, 1fr);
       }
+    }
+    /* Review the same rows without the dashboard or editing controls. */
+    [data-page-invoice-list]:has(.shortlist:target) > :not(.reader),
+    [data-page-invoice-tabs]:has(> .shortlist:target) > :not(.shortlist),
+    .shortlist:not(:target) [data-page-review],
+    .shortlist:target > :is([data-page-toolbar], [data-page-footer]),
+    .shortlist:target [data-page-bulk],
+    .shortlist:target [data-page-table] tr > :last-child,
+    .shortlist:target:not(:has(:checked)) :is([data-page-table], output[data-page-review]),
+    .shortlist:target [data-page-all] {
+      display: none;
+    }
+    [data-page-invoice-tabs]:has(> .shortlist:target) {
+      max-inline-size: 56rem;
+      inline-size: 100%;
+      margin-inline: auto;
+    }
+    /* History can restore review while another tab is checked. */
+    @layer alloy.utilities {
+      #selected-invoices:target { display: block !important; }
+    }
+    [data-page-invoice-tabs] > .shortlist:target {
+      border-radius: inherit;
+    }
+    [data-page-invoice-tabs] > .shortlist:target > [role="region"] {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      padding-block-start: var(--space-5);
+      gap: var(--space-5) var(--space-3);
+      border-radius: inherit;
+    }
+    .shortlist:target:not(:has(:checked)) > [role="region"] {
+      padding-block-end: var(--space-5);
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .shortlist:not(:has(:checked)) h1[data-page-review] { margin-inline-start: var(--space-5); }
+    output[data-page-review] {
+      grid-area: 1 / 1;
+      margin-inline-start: var(--space-5);
+      font-size: var(--font-size-h1);
+      font-weight: var(--font-weight-bold);
+      line-height: 1;
+      color: oklch(91% 0.105 167deg);
+    }
+    h1[data-page-review] {
+      font-size: min(var(--font-size-h4), 12cqi);
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+    a[data-page-review] {
+      margin-inline-end: var(--space-5);
+    }
+    .shortlist:target [data-page-table] {
+      grid-column: 1 / -1;
+      background-color: var(--color-bg-raised);
+      color: var(--color-text-primary);
+    }
+    .shortlist:target [data-page-table] tbody tr {
+      background-color: transparent;
+    }
+    .shortlist:target [data-page-table] data {
+      font-size: var(--font-size-body-1);
+    }
+    .shortlist:target [data-page-table] a {
+      padding-block: var(--space-2);
+      margin-block: calc(-1 * var(--space-2));
+    }
+    @container alloy-table (inline-size < 30rem) {
+      a[data-page-review] {
+        grid-column: 1 / -1;
+        justify-self: start;
+        margin-inline-start: var(--space-5);
+        white-space: normal;
+      }
+    }
+    @container alloy-table (inline-size < 14rem) {
+      a[data-page-review] i, output[data-page-review] {
+        display: none;
+      }
+      .shortlist:has(:checked) h1[data-page-review] {
+        grid-column: 1 / -1;
+        margin-inline: var(--space-5);
+      }
+    }
+    @container alloy-table (inline-size <= max(768px, 48rem)) {
+      .shortlist:target [data-page-table] tbody {
+        gap: 0;
+        padding: 0 var(--space-4);
+      }
+      .shortlist:target #invoices tbody > tr {
+        padding: var(--space-4) 0;
+        border: 0;
+        border-radius: 0;
+        grid-template: "client amount" "invoice amount" "status date" / 1fr auto;
+      }
+      .shortlist:target #invoices tr:has(:checked) ~ tr {
+        border-block-start: var(--border-width) solid var(--color-border-subtle);
+      }
+      .shortlist:target #invoices td[data-label="Due"] { text-align: end; text-wrap: balance; }
+    }
+    @container alloy-table (inline-size < 16rem) {
+      .shortlist:target #invoices tbody > tr {
+        grid-template: "client" "invoice" "amount" "status" "date" / minmax(0, 1fr);
+      }
+      .shortlist:target #invoices td[data-label="Due"] { text-align: start; }
+      .shortlist:target #invoices td:has(> data) { justify-self: start; text-align: start; }
     }
     /* 336, 381, 425: the foot of a panel. */
     [data-page-footer] {
@@ -895,8 +1006,8 @@
           </div>
 
           <!-- All. Ticking a row swaps the toolbar for the bulk actions. -->
-          <section class="toggle">
-            <div class="cluster" data-show="off" data-page-toolbar>
+          <section class="toggle shortlist" id="selected-invoices" tabindex="-1">
+            <div class="cluster" data-page-toolbar>
               <search>
                 <form action="#">
                   <input type="search" name="q" data-size="sm"
@@ -914,18 +1025,24 @@
               </menu>
             </div>
             <!-- role="status": screen readers announce the bar when it appears. -->
-            <div role="status" data-page-bulk-bar>
-              <div class="cluster" data-show="on" data-page-bulk>
+            <div role="status" data-show="on" data-page-bulk-bar>
+              <div class="cluster" data-page-bulk>
                 <b>Selected invoices</b>
                 <button type="button"
                   data-size="sm"><i class="material-icons" aria-hidden="true">download</i>Download</button>
+                <a href="#selected-invoices" data-variant="primary" data-size="sm">Review</a>
               </div>
             </div>
 
             <div role="region" aria-labelledby="inv-caption" tabindex="0">
-              <table id="invoices" role="table" data-stack data-bars="6400" data-page-table>
-                <caption id="inv-caption"
-                  class="visually-hidden">All invoices</caption>
+              <h1 data-page-review>
+                <span data-show="on">Selected invoices</span>
+                <span data-show="off">No invoices selected</span>
+              </h1>
+              <a href="#invoice-list" data-page-review data-variant="secondary"><i class="material-icons" aria-hidden="true">arrow_back</i>Edit selection</a>
+              <span id="inv-caption"
+                class="visually-hidden"><span data-page-all>All</span><span data-page-review>Selected</span> invoices</span>
+              <table id="invoices" role="table" aria-labelledby="inv-caption" data-stack data-bars="6400" data-page-table>
                 <thead role="rowgroup">
                   <tr role="row">
                     <th
@@ -1069,6 +1186,7 @@
                   </tr>
                 </tbody>
               </table>
+              <output aria-hidden="true" data-page-review></output>
             </div>
 
             <div class="cluster" data-page-footer>
