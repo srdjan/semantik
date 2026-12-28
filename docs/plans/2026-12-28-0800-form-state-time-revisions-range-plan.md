@@ -2,7 +2,7 @@
 
 This plan adds five capabilities. The owner asked Fable, Astra and Carbon on 2026-12-28 for more sophisticated and novel
 additions. Each model designed four ideas alone, with a page that runs and a probe in Chromium 159, Firefox 159 and
-WebKit 27.2. Opus ran the twelve probes again and selected these units. Status: in progress.
+WebKit 27.2. Opus ran the twelve probes again and selected these units. Status: done.
 
 The proposals, pages and probes are local, because Git ignores `reports/`. They are in `reports/novel-capabilities/`.
 
@@ -137,4 +137,38 @@ Acceptance: each pair of a five-row list includes exactly the rows between its e
 
 ## Work record
 
-Not started.
+Each unit passed `npm test` and the complete Playwright suite in 6 projects, on the tree that was committed. After the N4
+suite, one paragraph of the reference got new line breaks. `alloy.min.css` had 10,852 bytes with Brotli before N2.
+
+| Unit | Commit | Complete suite | `alloy.min.css`, Brotli |
+|---|---|---|---|
+| N2 | `5e8d486` | 4,822 passed, 14 skipped | 10,938 bytes |
+| N4 | `93d8105` | 4,912 passed, 14 skipped | 11,245 bytes |
+| N5 | `85f8077` | 4,930 passed, 14 skipped | 11,364 bytes |
+| N1 | `00b134a` | 4,968 passed, 18 skipped | 11,649 bytes |
+| N3 | `f6a5da0` | 4,998 passed, 18 skipped | 11,787 bytes |
+
+**N1.** Astra built it. The review found three faults. A view control in the form, for example a tab radio with
+`form=""`, counted as a change. A checkbox in a form with 1,000 rows took 33 ms in Chromium and 115 ms in WebKit at
+the first change, also without a state part. Five style queries served one rare case. Now a control with a `form` attribute does not count,
+only a form with a part has a state, and a form that is itself a part reads its own state. With a part, the first change in
+such a form still takes that time.
+
+**N2.** Fable built it. The review found no fault. The back-forward cache was not measurable, because the test browsers
+loaded the page again.
+
+**N3.** Carbon built it. The review put the callout of the example in a `role="alert"` region, and the state words next to the
+title of the step. In WebKit a link to a text field gives it the focus without a caret, until a Tab or a click.
+
+**N4.** Fable built it. The review found three faults: `data-hide` did not hide a change, links on the tinted background had
+3.75:1 in the dark themes, and the underline of a link covered the mark of an insertion. The marks are now coloured lines
+without a background.
+
+**N5.** Astra built it. The review found no fault. The times in the reference come from a shared test server.
+
+**Cost for a page without the new parts.** `node test/performance.mjs --rows 1000` shows two rises. A fold that opens in Chromium
+takes 6.4 to 7.5 ms, and 4.3 to 4.9 ms before: the stripe rule of N4 causes it. A tab switch in WebKit takes 17 to 19 ms, and 13 to
+15 ms before: the row rules of N5 cause most of it. No cheaper form was found.
+
+**Limits.** No test used a screen reader, the oldest supported browsers, real Windows high contrast or paper. No HTMX
+runtime ran: the tests replace parts of the page as a swap does.
