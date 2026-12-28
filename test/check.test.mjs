@@ -44,7 +44,7 @@ const P4 = ['', '4 problems.'];
 const P5 = ['', '5 problems.'];
 const P6 = ['', '6 problems.'];
 const P7 = ['', '7 problems.'];
-const USAGE = 'usage: semantik check [paths... | -] [--css your.css ...] [--allow name,name]';
+const USAGE = 'usage: semantik check [paths... | -] [--in page.html#id] [--css your.css ...] [--allow name,name]';
 
 const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap text-tabular a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
 const HINT_LINES = [
@@ -1143,9 +1143,18 @@ test('a rule about a missing ancestor needs a complete page', () => {
     assert.deepEqual(checkHtml(page(sample)), [{ line: 1, message }], sample);
     assert.deepEqual(checkHtml(page(`<${ancestor}>${sample}</${ancestor}>`)), [], sample);
     assert.deepEqual(checkHtml(page(`<template>${sample}</template>`)), [], sample);
+    const placedIn = (tag) => checkHtml(sample, { page: page(`<${tag} id="rows"></${tag}>`), target: 'rows' });
+    assert.deepEqual(placedIn('div'), [{ line: 1, message }], sample);
+    assert.deepEqual(placedIn(ancestor), [], sample);
+    // A page or a fragment with a server tag stays incomplete.
+    const at = (files) => run(files, () => ['rows.html', '--in', 'p.html#rows']).lines;
+    assert.deepEqual(at({ 'rows.html': sample, 'p.html': page('<div id="rows">{{ rows }}</div>') }), NONE, sample);
+    assert.deepEqual(at({ 'rows.html': `${sample}{{ more }}`, 'p.html': page('<div id="rows"></div>') }), NONE, sample);
+    assert.deepEqual(at({ 'rows.html': sample, 'p.html': page('<div id="rows"></div>') }), [`rows.html:1  ${message}`, ...P1], sample);
     // A server tag or a bound id makes the page incomplete.
     assert.deepEqual(checkDist({ 'a.html': sample }).lines, NONE, sample);
     assert.deepEqual(checkDist({ 'a.html': page(`${sample}{{ footer }}`) }).lines, NONE, sample);
+    assert.deepEqual(checkDist({ 'a.html': page(`{{ head }}<script></script>${sample}`) }).lines, NONE, sample);
     assert.deepEqual(checkDist({ 'a.html': page(`${sample}<p :id="x">x</p>`) }).lines, NONE, sample);
     assert.deepEqual(checkDist({ 'a.html': page(sample) }).lines, [`a.html:1  ${message}`, ...P1], sample);
   }
@@ -2206,7 +2215,9 @@ test('details[data-fold] inside td[data-hide="stacked"] in a stacked table is re
 });
 
 test('unreachable panels or tabs in .tabs are reported on complete pages while preserving nav and wrapped rows', () => {
-  const makeRadios = (n) => Array.from({ length: n }, (_, i) => `<label><input type="radio" name="t">T${i + 1} <span>${i}</span></label>`).join('');
+  // Each set has its own radio name, as two sets on one page must.
+  let sets = 0;
+  const makeRadios = (n, set = ++sets) => Array.from({ length: n }, (_, i) => `<label><input type="radio" name="t${set}">T${i + 1} <span>${i}</span></label>`).join('');
   const makeSections = (n) => Array.from({ length: n }, (_, i) => `<section>P${i + 1}</section>`).join('');
   const makeLinks = (n) => Array.from({ length: n }, (_, i) => `<a href="#${i}">L${i + 1}</a>`).join('');
 
@@ -2330,6 +2341,7 @@ test('ol.steps requires role="list" outside nav and at most one aria-current="st
       ...P4,
     ],
   });
+  assert.deepEqual(checkHtml(`<html><body><ol class="steps" :role="r"><li>One</li></ol></body></html>`), []);
 });
 
 test('label in .float-label must directly follow its field', () => {
@@ -2779,7 +2791,9 @@ test('form-owned invoker buttons require type="button"', () => {
 });
 
 test('radios in .tabs must share a form owner on complete pages', () => {
-  const row = (a, b) => `<div class="tabs"><div role="radiogroup"><label><input type="radio" name="t" ${a}>One</label><label><input type="radio" name="t" ${b}>Two</label></div><section>One</section><section>Two</section></div>`;
+  // Each set has its own radio name, as two sets on one page must.
+  let sets = 0;
+  const row = (a, b, name = `t${++sets}`) => `<div class="tabs"><div role="radiogroup"><label><input type="radio" name="${name}" ${a}>One</label><label><input type="radio" name="${name}" ${b}>Two</label></div><section>One</section><section>Two</section></div>`;
   const page = `<!doctype html><html><body>
 <form id="a"></form>
 <form id="b"></form>
@@ -3136,4 +3150,225 @@ test('a more specific message about an attribute is the only one', () => {
 
 test('check accepts data-theme on any element', () => {
   assert.deepEqual(checkHtml('<html data-theme="dark"><body></body></html>'), []);
+});
+
+const placed = (fragment, body, target = 'rows') => checkHtml(fragment, { page: page(body), target });
+const report = (line, message) => ({ line, message });
+const pageReport = (line, message) => ({ line, message, page: true });
+const unfocused = 'data-show="focus" is not inside search';
+const focus = '<p data-show="focus">x</p>';
+
+test('a fragment is read in the element that receives it', () => {
+  const rows = '<tr><td data-label="A">1</td><td data-hide="stacked">2</td></tr>';
+  const flat = '<table><tbody id="rows"></tbody></table>';
+  const stacked = '<div role="region" aria-label="x" tabindex="0"><table role="table" data-stack><tbody id="rows"></tbody></table></div>';
+  assert.deepEqual(checkHtml(rows), []);
+  assert.deepEqual(placed(rows, flat), [
+    report(1, 'data-label="A"  has no effect on <td> here'),
+    report(1, 'data-hide="stacked"  has no effect on <td> here'),
+  ]);
+  assert.deepEqual(placed(rows, stacked), []);
+  const menu = '<menu id="rows" popover><li>One</li></menu>';
+  assert.deepEqual(placed('<li>Two</li><a href="/copy">Copy</a>', menu), [report(1, '<a> in menu[popover] is not li')]);
+  // The style elements of the page and of the fragment both count.
+  assert.deepEqual(placed('<p class="mine">x</p>', '<style>.mine {}</style><div id="rows"></div>'), []);
+  assert.deepEqual(placed('<style>.fresh {}</style><p class="fresh">x</p>', '<div id="rows"></div>'), []);
+});
+
+test('a root element with an id of the page takes the place of that element', () => {
+  const table = (attributes) => `<table ${attributes} role="table" data-stack><tbody><tr><td>1</td></tr></tbody></table>`;
+  const region = `<div role="region" aria-label="x" tabindex="0">${table('id="rows"')}</div>`;
+  const nested = 'table[data-stack] is not directly inside role="region" with tabindex, so it never stacks';
+  assert.deepEqual(placed(table('id="rows"'), region), []);
+  assert.deepEqual(placed(table(''), region), [report(1, nested)]);
+  // A second root takes the place of another element. The first root still goes into the target.
+  const hinted = '<div id="rows"></div><search><p id="hint">x</p></search>';
+  assert.deepEqual(placed(`${focus}\n<p id="hint" data-show="focus">y</p>`, hinted), [report(1, unfocused)]);
+  // A root that replaces the target, or its wrapper, keeps the other roots next to it.
+  assert.deepEqual(placed(`<div id="rows">a</div>\n${focus}`, '<div id="rows"></div>'), [report(2, unfocused)]);
+  assert.deepEqual(placed(`<div id="rows">a</div>\n${focus}`, '<search><div id="rows"></div></search>'), []);
+  assert.deepEqual(placed(`<div id="panel">${focus}</div>\n${focus}`, '<div id="panel"><div id="rows"></div></div>'), [report(1, unfocused), report(2, unfocused)]);
+  assert.deepEqual(placed(`<div id="rows">${focus}</div>\n${focus}`, '<div id="rows"></div>'), [report(1, unfocused), report(2, unfocused)]);
+  // A root whose old element goes with another root is still in the report.
+  const card = '<div id="card"><div id="rows"><p id="hint">x</p></div></div>';
+  const hint = '<p id="hint" class="oops">y</p>';
+  for (const fragment of [`<div id="rows">a</div>\n${hint}`, `<div id="card">a</div>\n${hint}`]) {
+    assert.deepEqual(placed(fragment, card), [report(2, '.oops')], fragment);
+  }
+  assert.deepEqual(placed(`<div id="rows">a</div>\n<div id="card">b</div>\n${hint}\n${focus}`, card), [report(3, '.oops'), report(4, unfocused)]);
+  // The first element with the target id receives the fragment, as in a browser.
+  assert.deepEqual(placed(focus, '<search><div id="rows"></div></search><div id="rows"></div>'), []);
+  // A page that is only a part of a document also receives a fragment.
+  assert.deepEqual(checkHtml('<div id="rows" class="oops"></div>', { page: '<div id="rows"></div>', target: 'rows' }), [report(1, '.oops')]);
+});
+
+test('only the roots with an id of the page leave the content of the target', () => {
+  const invoker = '<button type="button" popovertarget="tip">?</button>';
+  const gone = '<button> names #tip in popovertarget, but the page has no such id';
+  const body = `<div id="rows">${invoker}</div><div id="box"><div id="tip" popover>a</div></div>`;
+  assert.deepEqual(placed('<div id="box">new</div>', body), [pageReport(1, gone)]);
+  // The same applies when each id is in the target: the other content stays.
+  const list = `${invoker}<ul id="rows"><li id="one">1</li><li id="tip" popover>2</li></ul>`;
+  assert.deepEqual(placed(`<li id="one">${focus}</li>`, list), [report(1, unfocused)]);
+  // All other roots, and a fragment with no element, replace the content.
+  assert.deepEqual(placed('<div id="box">new</div><p>x</p>', body), []);
+  assert.deepEqual(placed('Removed', `<div id="rows"><div id="tip" popover>a</div></div>${invoker}`), [pageReport(1, gone)]);
+});
+
+test('an id of the old content is new content, not a duplicate', () => {
+  const invoker = '<button type="button" popovertarget="tip">?</button>';
+  const tip = '<div id="tip" popover>a</div>';
+  const old = `${invoker}<div id="rows">${tip}</div>`;
+  assert.deepEqual(placed(`${tip}<p>new</p>`, old), []);
+  assert.deepEqual(placed(`<div>${tip}</div>`, old), []);
+  // A list reload sends the rows that the list has, and new rows.
+  const list = '<ul id="rows"><li id="one">1</li></ul>';
+  assert.deepEqual(placed(`<li id="one">${focus}</li><li>2</li>`, list), [report(1, unfocused)]);
+});
+
+test('a fragment reports its own lines, and names the file of each other line', () => {
+  const invoker = '<button type="button" popovertarget="tip">?</button>';
+  const tip = '<div id="tip" popover>a</div>';
+  const nested = `<div>\n${tip}</div>`;
+  const long = `<p>a</p>\r\n<p>b</p>\r<p>c</p>\n`.repeat(20);
+  assert.deepEqual(placed(`<p>a</p>\n<p class="made-up">b</p>`, `${long}<div id="rows"></div>`), [report(2, '.made-up')]);
+  // The first id is in the page.
+  assert.deepEqual(placed(nested, `${invoker}\n${tip}<div id="rows"></div>`), [report(2, 'duplicate id "tip" (first on line 2 of the page)')]);
+  // The first id is in the fragment.
+  assert.deepEqual(placed(nested, `${invoker}\n<div id="rows"></div>\n${tip}`), [pageReport(3, 'duplicate id "tip" (first on line 2 of the fragment)')]);
+  // Both are in the fragment, or both are in the page.
+  assert.deepEqual(placed(`<div>${tip}</div>\n<div>${tip}</div>`, `${invoker}<div id="rows"></div>`), [report(2, 'duplicate id "tip" (first on line 1)')]);
+  assert.deepEqual(placed(invoker, `<div id="rows"></div>\n${tip}\n${tip}`), [pageReport(3, 'duplicate id "tip" (first on line 2)')]);
+});
+
+test('only the problems of the page that a fragment causes are in the report', () => {
+  const invoker = (id) => `<button type="button" popovertarget="${id}">?</button>`;
+  const gone = (id) => `<button> names #${id} in popovertarget, but the page has no such id`;
+  const body = `<p class="made-up">x</p>${invoker('gone')}\n${invoker('tip')}\n<div id="rows"><div id="tip" popover>a</div></div>`;
+  assert.deepEqual(placed('<div id="tip" popover>b</div>', body), []);
+  assert.deepEqual(placed('<p>new</p>', body), [pageReport(2, gone('tip'))]);
+  // A page on one line can get a second problem with the text of an old one.
+  const minified = `<div id="rows"></div>${invoker('a')}<i id="a"></i><i id="a"></i>`;
+  assert.deepEqual(placed('<div><b id="a"></b></div>', minified), [pageReport(1, 'duplicate id "a" (first on line 1 of the fragment)')]);
+  // An old duplicate stays old when a fragment comes to hold the first id.
+  const twice = `<div id="rows"></div>${invoker('a')}${'\n'.repeat(9)}<i id="a"></i>\n<i id="a"></i>`;
+  assert.deepEqual(placed('<div><b id="a"></b></div>', twice), [pageReport(10, 'duplicate id "a" (first on line 1 of the fragment)')]);
+
+  const files = { 'rows.html': '<p class="oops">x</p>', 'p.html': `<!doctype html><html><body>\n${body}</body></html>` };
+  assert.deepEqual(run(files, () => ['rows.html', '--in', 'p.html#rows']), { code: 1, lines: [
+    `p.html:3  ${gone('tip')}`, 'rows.html:1  .oops', ...P2,
+  ] });
+});
+
+test('the page is read with its own extension, and the fragment with its own', () => {
+  const at = (fragment, pageName) => run(
+    { [fragment]: focus, [pageName]: page('<div id="rows"></div>') },
+    () => [fragment, '--in', `${pageName}#rows`],
+  ).lines;
+  assert.deepEqual(at('rows.html', 'p.html'), [`rows.html:1  ${unfocused}`, ...P1]);
+  assert.deepEqual(at('rows.erb', 'p.html'), NONE);
+  assert.deepEqual(at('rows.html', 'p.erb'), NONE);
+});
+
+test('--in applies to each path and to standard input', () => {
+  const files = { 'a.html': focus, 'b.html': `\n${focus}`, 'p.html': page('<div id="rows"></div>') };
+  assert.deepEqual(run(files, () => ['a.html', 'b.html', '--in', 'p.html#rows']).lines, [
+    `a.html:1  ${unfocused}`, `b.html:2  ${unfocused}`, ...P2,
+  ]);
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-in-'));
+  try {
+    writeFileSync(join(dir, 'p#1.html'), page('<div id="rows"></div><search><div id="found"></div></search>'));
+    const at = (target) => {
+      const out = [];
+      const code = checkFiles(['-', '--in', `${join(dir, 'p#1.html')}#${target}`], (line) => out.push(line), undefined, () => focus);
+      return [code, ...out.join('\n').split('\n')];
+    };
+    assert.deepEqual(at('rows'), [1, `-:1  ${unfocused}`, ...P1]);
+    assert.deepEqual(at('found'), [0, ...NONE]);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('a wrong --in is a usage error', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-in-'));
+  const cwd = process.cwd();
+  try {
+    process.chdir(dir);
+    writeFileSync('rows.html', '<p>x</p>');
+    writeFileSync('p.html', page('<div id="rows"></div><template><p id="cloned"></p></template><p id="{{ n }}"></p>'));
+    writeFileSync('full.html', page('<p>x</p>'));
+    const needs = '--in needs page.html#id';
+    for (const [args, reason] of [
+      [['--in'], needs],
+      [['--in', '--allow'], needs],
+      [['--in', 'p.html'], needs],
+      [['--in', 'p.html#'], needs],
+      [['--in', '#rows'], needs],
+      [['--in', 'p.html#rows', '--in', 'p.html#rows'], '--in may only be given once'],
+      [['--in', 'none.html#rows'], 'none.html does not exist'],
+      [['--in', '.#rows'], '. is a folder, not a page'],
+      [['--in', 'p.html#none'], 'p.html has no element with id "none"'],
+      [['--in', 'p.html#cloned'], 'p.html has no element with id "cloned"'],
+      [['--in', 'p.html#{{ n }}'], 'p.html has no element with id "{{ n }}"'],
+    ]) assert.deepEqual(resultOf(['rows.html', ...args]), { code: 2, stdout: '', stderr: [`semantik check: ${reason}`, USAGE] }, args.join(' '));
+    const complete = 'has an html element, so it is a complete page, not a fragment';
+    assert.deepEqual(resultOf(['full.html', '--in', 'p.html#rows']), {
+      code: 2, stdout: '', stderr: [`semantik check: full.html ${complete}`, USAGE],
+    });
+    const err = [];
+    assert.equal(checkFiles(['-', '--in', 'p.html#rows'], () => {}, (line) => err.push(line), () => page('<p>x</p>')), 2);
+    assert.deepEqual(err, [`semantik check: stdin ${complete}\n${USAGE}`]);
+  } finally {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true });
+  }
+  const rows = page('<div id="rows"></div>');
+  assert.throws(() => checkHtml('<p>x</p>', { page: rows, target: 'none' }), { message: 'the page has no element with id "none"' });
+  assert.throws(() => checkHtml(page('<p>x</p>'), { page: rows, target: 'rows' }), { message: 'the fragment has an html element, so it is a complete page, not a fragment' });
+  assert.throws(() => checkHtml('<p>x</p>', { page: rows }), { message: 'checkHtml needs both page and target' });
+  assert.throws(() => checkHtml('<p>x</p>', { target: 'rows' }), { message: 'checkHtml needs both page and target' });
+});
+
+const tabs = (name, attributes = '', rows = 1, panel = '') => {
+  const radio = `<label><input type="radio" name="${name}" ${attributes}>T</label>`;
+  const row = `<div role="radiogroup">${radio}${radio}</div>`;
+  return `<div class="tabs"><div>${row.repeat(rows)}</div><section>1${panel}</section><section>2</section></div>`;
+};
+const sharedName = (line, name = 't') => `radios in .tabs share the name "${name}" with the .tabs on line ${line}, so each set changes the other`;
+
+test('two .tabs on a complete page do not share a radio name and a form', () => {
+  const forms = '<form id="a"></form><form id="b"></form>';
+  for (const [body, ...lines] of [
+    [`${tabs('t')}\n${tabs('t')}`, 2],
+    [`${tabs('t')}\n${tabs('t')}\n${tabs('t')}`, 2, 3],
+    [`${tabs('t', '', 1, `\n${tabs('t')}`)}`, 2],
+    [`<form>${tabs('t')}\n${tabs('t')}</form>`, 2],
+    [`${forms}${tabs('t', 'form="a"')}\n${tabs('t', 'form="a"')}`, 2],
+    [`<template><form>${tabs('t')}\n${tabs('t')}</form></template>`, 2],
+    [`${tabs('t', '', 2)}`],
+    [`${tabs('t', '', 1, tabs('u'))}`],
+    [`${tabs('t')}\n${tabs('u')}`],
+    [`${tabs('t')}\n${tabs('T')}`],
+    [`<form>${tabs('t')}</form>\n${tabs('t')}`],
+    [`${forms}${tabs('t', 'form="a"')}\n${tabs('t', 'form="b"')}`],
+    [`${tabs('t', ':name="n"')}\n${tabs('t', ':name="n"')}`],
+    [`${tabs('t', ':form="f"')}\n${tabs('t', ':form="f"')}`],
+    [`<template>${tabs('t')}</template>\n${tabs('t')}`],
+    [`<form><template>${tabs('t')}</template>\n${tabs('t')}</form>`],
+  ]) assert.deepEqual(checkHtml(page(body)), lines.map((line) => report(line, sharedName(1))), body);
+  assert.deepEqual(checkHtml(`${tabs('t')}\n${tabs('t')}`), []);
+});
+
+test('a fragment with .tabs does not take the radio name of a set in the page', () => {
+  const after = `${tabs('t')}\n<div id="rows"></div>`;
+  const before = `<div id="rows"></div>\n${tabs('t')}`;
+  assert.deepEqual(placed(tabs('t'), after), [report(1, sharedName('1 of the page'))]);
+  assert.deepEqual(placed(tabs('t'), before), [pageReport(2, sharedName('1 of the fragment'))]);
+  assert.deepEqual(placed(tabs('u'), after), []);
+  // The old set of the target leaves with the content.
+  assert.deepEqual(placed(tabs('t'), `<div id="rows">${tabs('t')}</div>`), []);
+  assert.deepEqual(placed(`${tabs('t')}\n${tabs('t')}`, '<div id="rows"></div>'), [report(2, sharedName(1))]);
+  // An old report stays old when the set that it names moves into the fragment.
+  assert.deepEqual(placed(tabs('t'), `${before}\n${tabs('t')}`), [pageReport(2, sharedName('1 of the fragment'))]);
 });

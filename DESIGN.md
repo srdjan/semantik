@@ -76,11 +76,15 @@ to 768px on [data.html](test/fixtures/2x/data.html). A nested table keeps its co
 ## Checker
 
 [cli.mjs](bin/cli.mjs) dispatches `check` and `skill`. [check.mjs](bin/check.mjs) exports
-`check(args, print, error, readStdin)` (returning a status) and `checkHtml(html, { css, allow })`
-(taking CSS strings and returning `[{ line, message }]`). Both cache the parsed
+`check(args, print, error, readStdin)` (returning a status) and
+`checkHtml(html, { css, allow, page, target })` (taking CSS strings and returning
+`[{ line, message }]`). Both cache the parsed
 `dist/alloy.css` in the process. After a rebuild, use a new process.
 [vocabulary.mjs](bin/vocabulary.mjs) adds free text, flags, permitted lists and 1.x hints.
 The checker owns structure rules.
+With `--in page.html#id`, or `page` and `target`, the checker puts the root elements of a
+fragment in the tree of the page. The same rules then run, and only the problems that the
+fragment causes remain.
 [selectors.mjs](bin/selectors.mjs) reads the selectors that name a data attribute. It reports
 an effect unless it is certain that the attribute cannot change which selectors match.
 

@@ -2,12 +2,14 @@
 // pages that Alloy CSS does not allow, so a made-up one (an AI's or your own
 // typo) can't slip through.
 //
-//   semantik check [paths... | -] [--css your.css ...] [--allow name,name]
+//   semantik check [paths... | -] [--in page.html#id] [--css your.css ...] [--allow name,name]
 //
 // Paths are files or folders (default: the current folder), or - for rendered
 // HTML on standard input. The kit's vocabulary comes from dist/alloy.css, so
 // it grows with the kit. --css adds the classes and data values your own
 // stylesheets define. --allow names classes to skip, such as an icon font's.
+// --in reads each path or standard input as a fragment in the element that
+// receives it, and reports only what the fragment causes.
 // Rendered HTML (from - or checkHtml) parses attributes literally with no
 // template skipping. In template files, a value written with template syntax
 // (class="{{ x }}", <%= %>, <?= ?>, {expr}) is skipped, since only the
@@ -287,7 +289,7 @@ function impliedParent(current, tag) {
 
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
-function parse(text, extension, rendered) {
+function parse(text, extension, rendered, firstLine = 1) {
   // A HEEx <.component> is not read as a tag, but it can wrap a table.
   const hiddenTags = !rendered && /<\/[.:]/.test(text);
   const server = rendered ? null : extension === '.php' ? BLADE : SERVER;
@@ -296,7 +298,7 @@ function parse(text, extension, rendered) {
   const tagName = (name) => !html && COMPONENT.test(name) ? name : name.toLowerCase();
   const elements = [];
   let current = {};
-  let line = 1;
+  let line = firstLine;
   let counted = 0;
   let hasServerTags = false;
   let scanned = 0;
@@ -344,7 +346,7 @@ function parse(text, extension, rendered) {
     }
   }
   checkNonRaw(text.length);
-  return { elements, hasServerTags };
+  return { elements, staticHtml: rendered || ((extension === '.html' || extension === '.htm') && !hasServerTags) };
 }
 
 function decodeAttribute(value) {
@@ -552,6 +554,13 @@ function formOwner(element, scopeData, complete) {
   return complete && !element.scope ? { kind: 'none' } : { kind: 'unknown' };
 }
 
+// A message can name a second line. In a placed check, the lines after end are those of the fragment.
+function lineRef(named, from, end) {
+  const inFragment = named > end;
+  const side = inFragment === (from > end) ? '' : ` of the ${inFragment ? 'fragment' : 'page'}`;
+  return `line ${inFragment ? named - end : named}${side}`;
+}
+
 function checkTabs(element, report, scopeData, complete) {
   const first = element.children[0];
   if (!first) return;
@@ -560,6 +569,7 @@ function checkTabs(element, report, scopeData, complete) {
   // With no selection, the first panel shows.
   const reachable = new Set([0]);
   const extra = new Set();
+  const all = [];
   for (const row of subtree(first)) {
     const bound = dynamic(row, 'role');
     if (!bound && attrOf(row, 'role')?.value !== 'radiogroup') continue;
@@ -574,6 +584,7 @@ function checkTabs(element, report, scopeData, complete) {
         if (index < limit) reachable.add(index);
         if (bound || unknownType) continue;
         radios.push(input);
+        all.push(input);
         if (index >= limit) extra.add(label);
       }
     }
@@ -605,6 +616,21 @@ function checkTabs(element, report, scopeData, complete) {
     }
   }
   for (const label of extra) report(label.line, 'tab in .tabs has no visible panel');
+  // Radios with one name and one form owner are one group, also across two sets.
+  const own = [];
+  let taken;
+  for (const input of all) {
+    const name = attrOf(input, 'name')?.value;
+    const owner = formOwner(input, scopeData, complete);
+    if (!name || dynamic(input, 'name') || owner.kind === 'unknown') continue;
+    taken ??= scopeData.tabRadios.find((other) => other.name === name && other.form === owner.form);
+    own.push({ name, form: owner.form, line: element.line });
+  }
+  if (taken) {
+    const other = lineRef(taken.line, element.line, scopeData.end);
+    report(element.line, `radios in .tabs share the name "${taken.name}" with the .tabs on ${other}, so each set changes the other`);
+  }
+  scopeData.tabRadios.push(...own);
 }
 
 // .revisions: the two radio values that select a version, and no form control in the text
@@ -792,7 +818,9 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     if (extras && !reportedDuplicates.has(id.value)) {
       reportedDuplicates.add(id.value);
       const first = byId.get(id.value);
-      for (const dup of extras) report(dup.line, `duplicate id "${id.value}" (first on line ${first.line})`);
+      for (const dup of extras) {
+        report(dup.line, `duplicate id "${id.value}" (first on ${lineRef(first.line, dup.line, scopeData.end)})`);
+      }
     }
     if (name === 'popovertarget' && !extras) {
       const targetEl = byId.get(id.value);
@@ -864,14 +892,16 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
   checkRevisions(element, report, complete);
 }
 
-function problemsIn(text, kit, kitNames, extension, rendered = false) {
+function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
   const found = [];
   const report = (line, message) => found.push({ line, message });
-  const { elements, hasServerTags } = parse(text, extension, rendered);
   const scopes = new Map();
   for (const element of elements) {
     if (!scopes.has(element.scope)) {
-      scopes.set(element.scope, { page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(), hasUnresolvedFormId: false });
+      scopes.set(element.scope, {
+        page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(),
+        hasUnresolvedFormId: false, tabRadios: [], end,
+      });
     }
     const scopeData = scopes.get(element.scope);
     const { page, byId, duplicates } = scopeData;
@@ -888,7 +918,6 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
     }
     if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }
-  const staticHtml = rendered || ((extension === '.html' || extension === '.htm') && !hasServerTags);
   // A complete static (or rendered) page shows each of its ids.
   const complete = staticHtml && elements.some((element) => element.tag === 'html')
     && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
@@ -947,6 +976,75 @@ function problemsIn(text, kit, kitNames, extension, rendered = false) {
   return found.sort((a, b) => a.line - b.line);
 }
 
+const holds = (outer, inner) => outer === inner || Boolean(ancestorMatching(inner, (up) => up === outer));
+
+// Places the root elements of a fragment in a page, as a swap does, and returns the elements of the
+// result in document order. A root with the id of a page element takes the place of that element
+// (outerHTML, a morph, an out-of-band swap). All other roots replace the content of the target
+// (innerHTML), and an id in the old content then goes with them. Returns nothing without the target.
+function place(page, fragment, target) {
+  const byId = new Map();
+  for (const element of page) {
+    const id = fixedAttr(element, 'id')?.value;
+    if (id && !element.scope && !byId.has(id)) byId.set(id, element);
+  }
+  const goal = byId.get(target);
+  if (!goal) return;
+  const roots = fragment.filter((element) => !element.parent.tag);
+  const oldOf = (root) => byId.get(fixedAttr(root, 'id')?.value);
+  const content = roots.filter((root) => !oldOf(root) || holds(goal, oldOf(root)));
+  // Only replacements by id leave the content of the target.
+  const swaps = !roots.length || content.some((root) => !oldOf(root));
+  const replaced = new Set(roots.map(oldOf));
+  const places = new Map();
+  // If an ancestor is also replaced, the new element goes next to the replacement of that ancestor.
+  const put = (old, ...news) => {
+    for (let up = old.parent; up; up = up.parent) if (replaced.has(up)) old = up;
+    places.set(old, [...places.get(old) ?? [], ...news]);
+  };
+  for (const root of roots) if (!swaps || !content.includes(root)) put(oldOf(root), root);
+  if (swaps) {
+    if ([...replaced].some((old) => old && holds(old, goal))) put(goal, ...content);
+    else goal.children = content;
+  }
+  const elements = [];
+  const add = (element, parent) => {
+    element.parent = parent;
+    elements.push(element);
+    element.children = element.children.flatMap((child) => places.get(child) ?? child);
+    for (const child of element.children) add(child, element);
+  };
+  const top = {};
+  for (const element of page.filter((one) => !one.parent.tag).flatMap((one) => places.get(one) ?? one)) add(element, top);
+  return elements;
+}
+
+// Checks a fragment in the element of a page that receives it. Returns only the problems that the
+// fragment causes, or the reason for a usage error.
+function problemsInPlace(fragment, page, target, kit, kitNames) {
+  // The lines of the fragment count on from the last line of the page.
+  const end = page.text.split(/\r\n|[\r\n]/).length;
+  const base = parse(page.text, page.extension, page.rendered);
+  const added = parse(fragment.text, fragment.extension, fragment.rendered, end + 1);
+  if (added.elements.some((element) => element.tag === 'html')) {
+    return { error: `${fragment.name} has an html element, so it is a complete page, not a fragment` };
+  }
+  // An old problem stays old when the line that it names changes.
+  const key = ({ line, message }) => `${line} ${message.replace(/ line \d+( of the \w+)?/, '')}`;
+  // Read the page alone first, because place() changes its tree.
+  const before = problemsIn(base, kit, kitNames).map(key);
+  const elements = place(base.elements, added.elements, target);
+  if (!elements) return { error: `${page.name} has no element with id "${target}"` };
+  const joined = { elements, staticHtml: base.staticHtml && added.staticHtml };
+  const problems = [];
+  for (const problem of problemsIn(joined, kit, kitNames, end)) {
+    if (problem.line > end) problems.push({ ...problem, line: problem.line - end });
+    else if (before.includes(key(problem))) before.splice(before.indexOf(key(problem)), 1);
+    else problems.push({ ...problem, page: true });
+  }
+  return { problems };
+}
+
 // A file that the command names is checked whatever its extension. A folder
 // walk checks the markup extensions only.
 function* files(path, named, unresolved) {
@@ -986,20 +1084,29 @@ function prepareVocabulary(extraCss, extraAllowed) {
  * reading files beyond the cached kit stylesheet. Uses the checker's static
  * HTML parser and documented named character reference subset.
  *
+ * With page and target, html is a fragment in the element of the page with that
+ * id. A problem of the page then has page: true.
+ *
  * @param {string} html
- * @param {{ css?: string[], allow?: string[] }} [options]
- * @returns {{ line: number, message: string }[]}
+ * @param {{ css?: string[], allow?: string[], page?: string, target?: string }} [options]
+ * @returns {{ line: number, message: string, page?: true }[]}
  */
-export function checkHtml(html, { css = [], allow = [] } = {}) {
+export function checkHtml(html, { css = [], allow = [], page, target } = {}) {
+  if ((page === undefined) !== (target === undefined)) throw new Error('checkHtml needs both page and target');
   const { kit, kitNames } = prepareVocabulary(css, allow);
-  return problemsIn(html, kit, kitNames, '', true);
+  if (page === undefined) return problemsIn(parse(html, '', true), kit, kitNames);
+  const rendered = (name, text) => ({ name, text, extension: '', rendered: true });
+  const result = problemsInPlace(rendered('the fragment', html), rendered('the page', page), target, kit, kitNames);
+  if (result.error) throw new Error(result.error);
+  return result.problems;
 }
 
 export function check(args, print = console.log, error = console.error, readStdin = () => readFileSync(0, 'utf8')) {
   const paths = [];
   const extraSheets = [];
   const allowed = [];
-  const USAGE = 'usage: semantik check [paths... | -] [--css your.css ...] [--allow name,name]';
+  let receiver;
+  const USAGE = 'usage: semantik check [paths... | -] [--in page.html#id] [--css your.css ...] [--allow name,name]';
   // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
   function fail(reason) {
     error(`semantik check: ${reason}\n${USAGE}`);
@@ -1012,6 +1119,12 @@ export function check(args, print = console.log, error = console.error, readStdi
       if (!value || value.startsWith('--') || value === '-h') return fail(flag === '--css' ? '--css needs a file' : '--allow needs a list of class names');
       if (flag === '--css') extraSheets.push(value);
       else for (const name of value.split(',')) allowed.push(name.trim());
+    } else if (flag === '--in') {
+      if (receiver) return fail('--in may only be given once');
+      const value = flags.next().value ?? '';
+      const at = value.lastIndexOf('#');
+      if (at < 1 || at === value.length - 1) return fail('--in needs page.html#id');
+      receiver = { file: value.slice(0, at), target: value.slice(at + 1) };
     } else if (flag === '--help' || flag === '-h') {
       print(USAGE);
       return 0;
@@ -1022,11 +1135,33 @@ export function check(args, print = console.log, error = console.error, readStdi
   if (stdinCount > 1) return fail('- may only be given once');
   if (stdinCount === 1 && paths.length > 1) return fail('cannot combine - with file paths');
   const filePaths = paths.filter((path) => path !== '-');
-  for (const path of [KIT_SHEET, ...extraSheets, ...filePaths]) if (!existsSync(path)) return fail(`${path} does not exist`);
+  const pageFiles = receiver ? [receiver.file] : [];
+  for (const path of [KIT_SHEET, ...extraSheets, ...pageFiles, ...filePaths]) if (!existsSync(path)) return fail(`${path} does not exist`);
   for (const sheet of [KIT_SHEET, ...extraSheets]) if (statSync(sheet).isDirectory()) return fail(`${sheet} is a folder, not a stylesheet`);
+  for (const file of pageFiles) if (statSync(file).isDirectory()) return fail(`${file} is a folder, not a page`);
 
   const extraCss = extraSheets.map((sheet) => readFileSync(sheet, 'utf8'));
   const { kit, kitNames } = prepareVocabulary(extraCss, allowed);
+  const page = receiver && {
+    name: receiver.file,
+    text: readFileSync(receiver.file, 'utf8'),
+    extension: extname(receiver.file).toLowerCase(),
+  };
+  let problems = 0;
+  // Prints the problems of one input. Returns the reason for a usage error.
+  function printProblems(name, text, extension, rendered) {
+    let found;
+    if (page) {
+      const fragment = { name: name === '-' ? 'stdin' : name, text, extension, rendered };
+      const result = problemsInPlace(fragment, page, receiver.target, kit, kitNames);
+      if (result.error) return result.error;
+      found = result.problems;
+    } else found = problemsIn(parse(text, extension, rendered), kit, kitNames);
+    for (const problem of found) {
+      print(`${problem.page ? page.name : name}:${problem.line}  ${problem.message}`);
+      problems++;
+    }
+  }
 
   if (stdinCount === 1) {
     let text;
@@ -1039,16 +1174,12 @@ export function check(args, print = console.log, error = console.error, readStdi
       error('semantik check: stdin is empty.');
       return 2;
     }
-    let problems = 0;
-    for (const { line, message } of problemsIn(text, kit, kitNames, '', true)) {
-      print(`-:${line}  ${message}`);
-      problems++;
-    }
+    const reason = printProblems('-', text, '', true);
+    if (reason) return fail(reason);
     print(problems ? `\n${problems} problem${problems === 1 ? '' : 's'}.` : 'No problems found.');
     return problems ? 1 : 0;
   }
 
-  let problems = 0;
   let incomplete = false;
   let scanned = false;
   function unresolved(path) {
@@ -1059,10 +1190,8 @@ export function check(args, print = console.log, error = console.error, readStdi
     for (const file of files(path, true, unresolved)) {
       const extension = extname(file).toLowerCase();
       scanned = true;
-      for (const { line, message } of problemsIn(readFileSync(file, 'utf8'), kit, kitNames, extension)) {
-        print(`${file}:${line}  ${message}`);
-        problems++;
-      }
+      const reason = printProblems(file, readFileSync(file, 'utf8'), extension);
+      if (reason) return fail(reason);
     }
   }
 

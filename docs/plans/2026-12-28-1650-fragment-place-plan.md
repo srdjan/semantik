@@ -49,6 +49,12 @@ The checker parses the page and the fragment separately. Then it joins the trees
    `outerHTML`, a morph and an out-of-band swap.
 2. All other root elements replace the content of the target. This is `innerHTML`, the default of HTMX.
 
+The build changed these rules in two points, because elements were lost:
+
+- If rule 2 applies, a root with an `id` from the old content of the target is new content too. A list reload sends
+  such rows.
+- If an ancestor of the replaced element is also replaced, the root goes next to the replacement of that ancestor.
+
 If only rule 1 applies, the content of the target stays. The checker looks for ids outside a `template` only. A
 fragment with an `html` element is a complete page: report a usage error.
 
@@ -121,8 +127,9 @@ In `test/check.test.mjs`, through `checkHtml` and the file check, in the style o
 
 ## C3 experiment
 
-The lead examines the 27 pages of the overflow test, without a change to the kit, and writes the result in the
-proposal. Each page is one of three: a kit fault, a missing rule, or a wrong test.
+The lead examines the pages that fail the overflow test, without a change to the kit, and writes the result in the
+proposal. Each page is one of three: a kit fault, a missing rule, or a wrong test. The first count, 27 pages, was not
+valid. The proposal has the correct result.
 
 ## Order
 

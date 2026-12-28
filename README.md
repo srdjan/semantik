@@ -307,14 +307,15 @@ The checker reports these problems:
   `popovertarget` that targets a unique HTML element without `popover`, a dialog
   `command` on a `button` targeting an element that is not a `dialog`, an
   unreachable `.tabs` panel or tab (including past the 12-tab limit), a row of
-  tab radios without a shared nonempty `name` or with mismatched form owners, or
-  more than one `aria-current="step"` in `.steps`. Such a page is an HTML
+  tab radios without a shared nonempty `name` or with mismatched form owners, two
+  `.tabs` whose radios share a `name` and a form owner, or more than one
+  `aria-current="step"` in `.steps`. Such a page is an HTML
   document with an `html` element and no server tag outside raw text.
 - On a complete page, outside a `template`: a missing ancestor. An element with
   `data-show="focus"` is not in `search`. A form state part is not in a `form`,
   a `fieldset` or a step with `details`. An `ol` with `.steps` outside `nav`
   lacks `role="list"`. A fragment does not show its ancestors, so it gets no
-  report.
+  report without `--in`.
 - An empty static `popovertarget` on a `button` or `input`, or an empty static
   `commandfor` on a `button`. Because `checkHtml` and stdin inspect markup
   snapshots, they cannot detect JavaScript-assigned `popoverTargetElement` or
@@ -336,7 +337,7 @@ The checker reports these problems:
 - A kit `data-*` attribute that has no effect on its element, for example
   `data-size` on a link without `data-variant`. The CSS of the page counts.
   Give each external stylesheet with `--css`. A fragment has unknown ancestors,
-  so the checker reports less there.
+  so the checker reports less there without `--in`.
 
 A server tag inside a start tag (`<% %>`, `<? ?>`, `{{ }}` or `{% %}`) is one
 opaque part. In a PHP file, a Blade directive or `{!! !!}` is one too. If it
@@ -363,6 +364,46 @@ The reminder names the check command that works from your project folder. A new
 run replaces an earlier reminder. If a different `SKILL.md` exists there, the
 command stops without changing it.
 The kit's working markup is in [example.html](example.html).
+
+### Check a fragment in its page
+
+A server often sends a fragment, for example the response to an HTMX request.
+This button replaces the rows of a table:
+
+```html
+<button type="button" hx-get="/rows" hx-target="#rows">Refresh</button>
+<table><tbody id="rows"></tbody></table>
+```
+
+The fragment does not show the element that receives it. Give the page and the
+`id` of that element with `--in`:
+
+```
+curl -fsS http://localhost:8080/rows | node /path/to/semantik/bin/cli.mjs check - --in invoices.html#rows
+```
+
+The option `--in` applies to standard input and to each path. From Node, use
+`checkHtml(fragment, { page: pageHtml, target: 'rows' })`.
+
+A root element of the fragment with the `id` of a page element takes the place
+of that element, as with `outerHTML`, a morph or an out-of-band swap. All other
+root elements replace the content of the target, as with `innerHTML`. An element
+with an `id` from the old content is then part of the new content.
+
+The report shows each problem in the fragment with the line of the fragment. It
+also shows each page problem that the fragment causes, with the page file and
+line. For example, a button in the page names an `id` that the fragment removes.
+In `checkHtml`, such a page problem has `page: true`.
+
+The checker has these limits. It reads appended content as a replacement. If each
+root element has the `id` of a page element, the other content of the target
+stays. An out-of-band swap with a selector, and `hx-partial`, have a different
+target: check that part alone with its own `--in`.
+
+The target `id` must be static and outside a `template`. A server tag in the
+page or in the fragment hides ancestors, so the checker reports no missing
+ancestor. A fragment with an `html` element or an unknown target gives exit code
+2, and `checkHtml` throws an error.
 
 ### Mark faults in the browser
 
