@@ -326,16 +326,148 @@
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
-    [data-page-breakdown] dl > div {
-      justify-content: space-between;
-      font-size: var(--font-size-body-2);
+    @media screen {
+      body:has(> [data-page-breakdown]:popover-open) > :not([data-page-breakdown]) {
+        interactivity: inert;
+      }
+      @supports not (interactivity: inert) {
+        body:has(> [data-page-breakdown]:popover-open) > :not([data-page-breakdown]) {
+          visibility: hidden;
+        }
+      }
     }
-    [data-page-breakdown] small {
-      display: block flow;
+    [data-page-breakdown] {
+      --tone-fg: light-dark(#b74020, #ff9a79);
+      --span: 32;
+      container: breakdown / inline-size;
+      padding: 0;
     }
-    [data-page-breakdown] dd {
-      font-variant-numeric: tabular-nums;
+    @media (width >= 769px) {
+      [data-page-breakdown] {
+        position-area: none;
+        inset: 0;
+        margin: auto;
+      }
+      [data-page-breakdown]::backdrop {
+        background-color: var(--color-overlay);
+      }
+    }
+    [data-page-breakdown] > :is(header, div) {
+      padding: var(--space-4) min(var(--space-5), 5cqi);
+      font-size: var(--font-size-body-3);
+    }
+    [data-page-breakdown] header {
+      display: block grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: var(--space-1);
+      margin: 0;
+      background-color: oklch(29% 0.047 200deg);
+      color: white;
+    }
+    [data-page-breakdown] :is(h2, button, header small) {
+      color: inherit;
+    }
+    [data-page-breakdown] button {
+      --color-focus-ring: currentColor;
+      align-self: start;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      background-color: #ffffff17;
+    }
+    [data-page-breakdown] header p {
+      grid-column: 1 / -1;
+      align-items: baseline;
+      gap: var(--space-2);
+    }
+    [data-page-breakdown] header data {
+      color: oklch(81% 0.114 38deg);
+      font-size: min(1.875rem, 18cqi);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.04em;
+    }
+    @container breakdown (inline-size >= 20rem) {
+      [data-page-breakdown] button { grid-area: 1 / 2 / span 2; }
+      [data-page-breakdown] header p { grid-column: 1; }
+    }
+    [data-page-breakdown] > div > div {
+      padding-block-end: var(--space-2);
+      border-block-end: var(--border-width) solid var(--color-border-subtle);
+    }
+    [data-page-breakdown] span.cluster {
+      flex: 1 1 5rem;
+      gap: 0 var(--space-3);
+      line-height: var(--line-height-body-3);
+    }
+    [data-page-breakdown] b::before {
+      content: "";
+      display: inline-block;
+      vertical-align: middle;
+      margin-inline-end: var(--space-1);
+      inline-size: var(--space-4);
+      block-size: var(--space-1);
+      background-color: var(--color-link);
+    }
+    [data-page-breakdown] b + b::before {
+      block-size: var(--space-2);
+      background-color: var(--tone-fg);
+    }
+    @media (forced-colors: active) {
+      [data-page-breakdown] b::before,
+      [data-page-breakdown] b + b::before {
+        background-color: CanvasText;
+      }
+    }
+    [data-page-breakdown] label {
+      min-block-size: 44px;
+    }
+    [data-page-breakdown] > div > p {
+      margin-block: var(--space-3);
+      gap: var(--space-2);
+      color: var(--color-text-secondary);
+      font-weight: var(--font-weight-semibold);
+    }
+    [data-page-breakdown] p > span {
+      flex: auto;
+      border-block-start: 1px dashed var(--color-border-subtle);
+    }
+    [data-page-breakdown] dl {
+      gap: var(--space-5);
+      font-size: var(--font-size-body-1);
       font-weight: var(--font-weight-bold);
+    }
+    [data-page-breakdown] dl > div {
+      /* Each invoice has a 14-day term. */
+      --mark: calc(var(--span) - var(--late));
+      --start: calc(var(--mark) - 14);
+      row-gap: var(--space-2);
+      background: linear-gradient(var(--color-bg-sunken), var(--color-bg-sunken))
+        center bottom / 100% var(--space-2) no-repeat;
+    }
+    [data-page-breakdown] dt {
+      font-size: var(--font-size-body-2);
+      line-height: var(--line-height-body-2);
+    }
+    [data-page-breakdown] dt small {
+      display: block flow;
+      color: var(--tone-fg);
+      font-weight: var(--font-weight-semibold);
+    }
+    @container breakdown (inline-size >= 24rem) {
+      [data-page-breakdown] dt small {
+        display: inline;
+        margin-inline-start: var(--space-2);
+      }
+    }
+    [data-page-breakdown]:has(:checked) {
+      --span: 18;
+    }
+    [data-page-breakdown]:has(:checked) dl > div {
+      --start: var(--mark);
+    }
+    [data-page-breakdown]:has(:checked) :is(b:first-child, time:first-child),
+    [data-page-breakdown]:not(:has(:checked)) time + time {
+      display: none;
     }
     [data-page-payments] {
       margin-block-start: var(--space-5);
@@ -1564,27 +1696,40 @@
       </main>
     </div>
 
-    <section class="card" id="overdue-breakdown" popover data-page-breakdown
-      aria-labelledby="breakdown-title" style="--popover-width: 22rem">
+    <section class="card" id="overdue-breakdown" popover data-page-breakdown data-hide="print" autofocus tabindex="-1"
+      aria-labelledby="breakdown-title" style="--popover-width: min(30rem, 100vi - 24px)">
       <header>
         <h2 id="breakdown-title">Overdue by client</h2>
         <button type="button" data-variant="ghost" aria-label="Close overdue breakdown"
           popovertarget="overdue-breakdown" popovertargetaction="hide"><i class="material-icons" aria-hidden="true">close</i></button>
+        <p class="cluster"><data value="4860">$4,860</data> <small>3 invoices</small></p>
       </header>
-      <dl class="stack">
+      <div>
         <div class="cluster">
-          <dt>Harbor &amp; Pine <small>5 days late</small></dt>
-          <dd><data value="1980">$1,980</data></dd>
+          <span class="cluster"><b>Term</b> <b>Overdue</b></span>
+          <label><input type="checkbox" role="switch">Late days only</label>
         </div>
-        <div class="cluster">
-          <dt>Northfield Clinic <small>9 days late</small></dt>
-          <dd><data value="2150">$2,150</data></dd>
-        </div>
-        <div class="cluster">
-          <dt>Marlow Books <small>18 days late</small></dt>
-          <dd><data value="730">$730</data></dd>
-        </div>
-      </dl>
+        <p class="cluster">
+          <time datetime="2026-10-15">Oct 15</time>
+          <time datetime="2026-10-29">Oct 29</time>
+          <span></span>
+          <time datetime="2026-11-16">Nov 16</time>
+        </p>
+        <dl class="stats" data-variant="timeline">
+          <div style="--late: 5">
+            <dt>Harbor &amp; Pine <small>5 days late</small></dt>
+            <dd><data value="1980">$1,980</data></dd>
+          </div>
+          <div style="--late: 9">
+            <dt>Northfield Clinic <small>9 days late</small></dt>
+            <dd><data value="2150">$2,150</data></dd>
+          </div>
+          <div style="--late: 18">
+            <dt>Marlow Books <small>18 days late</small></dt>
+            <dd><data value="730">$730</data></dd>
+          </div>
+        </dl>
+      </div>
     </section>
 
     <!-- New invoice: a dialog. A form with method="dialog" closes it when sent.

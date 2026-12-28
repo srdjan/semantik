@@ -1443,6 +1443,35 @@ the bar can disappear. The labels and values stay visible.
 </dl>
 ```
 
+To compare intervals on one scale, set `data-variant="timeline"` on the `dl`.
+Set `--span` to a positive number (default 100). Use one direct child `div` per
+row. Put the label in `dt` and the actual values in `dd`. The text must make
+sense without lines or colour.
+
+On the server, set `--start` (default 0), `--end` (default `--span`) and optional
+`--mark` (default `--start`) on each row. Use numbers in the same unit as
+`--span`. semantik does not parse dates. No script is required.
+
+The line is thin from the start to the mark and thick from the mark to the end.
+If you omit the mark, the whole line is thick. The line stops at the scale
+limits. If the end precedes the start, the line has zero length. The mark
+stays within the visible interval.
+
+These room bookings use minutes after 09:00. The mark shows when setup ends.
+
+```html
+<dl class="stats" data-variant="timeline" style="--span: 120">
+  <div style="--start: 15; --mark: 30; --end: 75">
+    <dt>Room A</dt>
+    <dd>09:15 to 10:15, setup until 09:30</dd>
+  </div>
+  <div style="--start: 60; --end: 120">
+    <dt>Room B</dt>
+    <dd>10:00 to 11:00, no setup</dd>
+  </div>
+</dl>
+```
+
 For a list of names and values inside a card, use page CSS on a plain `dl` with
 `div` groups instead of `.stats`:
 

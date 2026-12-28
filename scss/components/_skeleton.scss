@@ -39,6 +39,13 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     }
   }
 
+  dl.stats[data-variant="timeline"] > div:is(#{$region}, #{$region} *)#{$masked} {
+    &::before,
+    &::after {
+      visibility: hidden;
+    }
+  }
+
   #{$region} {
     // Real text stays in the DOM and keeps its exact height and width. It is
     // only invisible, so no content swap is needed.
