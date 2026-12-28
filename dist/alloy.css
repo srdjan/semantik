@@ -2045,6 +2045,42 @@
     justify-content: space-between;
     gap: var(--space-3);
   }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) {
+    --_gap: var(--gap);
+    --_rows: 1;
+    row-gap: 0;
+    margin-block-end: calc(-1 * var(--gap));
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(2)) {
+    --_rows: 2;
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(3)) {
+    --_rows: 3;
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(4)) {
+    --_rows: 4;
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(5)) {
+    --_rows: 5;
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(6)) {
+    --_rows: 6;
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > * {
+    grid-row: span var(--_rows);
+    margin-block-end: var(--_gap);
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > .card {
+    display: block grid;
+    grid-template: subgrid/minmax(0, 1fr);
+    align-items: start;
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > .card:not(.stack) > :where(a, button, span, img) {
+    justify-self: start;
+  }
+  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > .card > footer:last-child {
+    grid-row-end: -1;
+  }
 }
 @layer alloy.components {
   .badge {

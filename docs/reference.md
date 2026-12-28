@@ -1089,6 +1089,26 @@ is a round picture or initials. The value `data-size="sm"` makes it smaller. A
 </section>
 ```
 
+In a `.grid` with `data-variant="aligned"`, the parts of the cards in one row line up: the
+titles, then the texts, then the footers. A part is a direct child of a card. Give the
+cards the same parts in the same order, with six parts at most. If a card has more, the
+grid does not line them up. A `footer` at the end of a card goes on the last row.
+
+```html
+<div class="grid" data-variant="aligned" style="--grid-min: 14rem">
+  <article class="card">
+    <h3>Solo</h3>
+    <p>One seat.</p>
+    <footer><a href="/solo" data-variant="secondary">Choose Solo</a></footer>
+  </article>
+  <article class="card">
+    <h3>Team, with shared clients and invoices</h3>
+    <p>Ten seats, and a monthly report for each client.</p>
+    <footer><a href="/team" data-variant="primary">Choose Team</a></footer>
+  </article>
+</div>
+```
+
 ### Callout
 
 The class `.callout` is a notice in the page flow. It takes a [tone](#tones). A part with

@@ -181,3 +181,75 @@ test('two panels in a grid are stacked at 375px', async ({ page }) => {
   expect(a.x).toBe(24);
   expect(b.x).toBe(24);
 });
+
+// data-variant="aligned" on a grid: the parts of the cards in one row line up.
+test.describe('aligned cards', () => {
+  const foot = '<footer class="cluster"><button type="button">Choose</button></footer>';
+  const card = (title, ...parts) => `<article class="card">${[`<h3>${title}</h3>`, ...parts].join('')}</article>`;
+  const plans = [
+    card('Solo', '<span class="badge">One</span>', '<p>One seat.</p>', '<ul role="list"><li>Invoices</li></ul>', foot),
+    card('A team plan with a long name that wraps onto more lines', '<span class="badge">Ten</span>', '<p>Ten seats, shared clients, and a text that needs more than one line in a card.</p>', '<ul role="list"><li>Invoices</li><li>Reports</li></ul>', foot),
+    card('Firm', '<span class="badge">All</span>', '<p>Many seats.</p>', '<ul role="list"><li>Invoices</li><li>Reports</li><li>Audit log</li></ul>', foot),
+  ];
+  // Put a grid of `cards` in a stack of `width`, and give the box of each card, each part and the text below.
+  const layOut = (page, cards, { width = 800, attributes = 'data-variant="aligned"' } = {}) =>
+    page.evaluate(({ cards, width, attributes }) => {
+      document.querySelector('#probe')?.remove();
+      document.querySelector('main').insertAdjacentHTML('afterbegin', `
+        <div id="probe" class="stack" style="inline-size: ${width}px">
+          <div class="grid" ${attributes} style="--grid-min: 14rem; --gap: 20px">${cards.join('')}</div>
+          <p>Below</p>
+        </div>`);
+      const box = (el) => {
+        const { top, bottom, width } = el.getBoundingClientRect();
+        return { top, bottom, width };
+      };
+      const [grid, below] = document.querySelector('#probe').children;
+      return { cards: [...grid.children].map((el) => ({ ...box(el), parts: [...el.children].map(box) })), below: box(below) };
+    }, { cards, width, attributes });
+  const spread = (values) => Math.max(...values) - Math.min(...values);
+  // How far two parts of one card cover each other.
+  const overlap = ({ cards }) =>
+    Math.max(...cards.flatMap(({ parts }) => parts.slice(1).map((part, i) => parts[i].bottom - part.top)));
+
+  test('each part starts at the same height in all cards of a row', async ({ page }) => {
+    const { cards, below } = await layOut(page, plans);
+    expect(spread(cards.map(({ top }) => top))).toBeLessThan(1);
+    for (const part of [0, 1, 2, 3, 4]) {
+      expect(spread(cards.map(({ parts }) => parts[part].top)), `part ${part + 1}`).toBeLessThan(1);
+    }
+    expect(overlap({ cards })).toBeLessThan(1);
+    expect(below.top - cards[0].bottom).toBeCloseTo(16, 0);
+  });
+
+  test('in one column the cards look the same as in a plain grid', async ({ page }) => {
+    const mixed = [...plans, card('Trial', foot), plans[0].replace('"card"', '"card stack"')];
+    const plain = await layOut(page, mixed, { width: 300, attributes: '' });
+    const aligned = await layOut(page, mixed, { width: 300 });
+    // Each card on its own: the space below it, its size, and each part from its top.
+    const shape = ({ cards, below }) => cards.map(({ top, bottom, width, parts }, i) => ({
+      space: (cards[i + 1] ?? below).top - bottom,
+      sizes: [width, bottom - top, ...parts.flatMap((part) => [part.top - top, part.bottom - top, part.width])],
+    }));
+    const expected = shape(plain);
+    shape(aligned).forEach(({ space, sizes }, i) => {
+      expect(space).toBeCloseTo(expected[i].space, 1);
+      // A plain card gives an inline badge a text line that is up to 1px taller.
+      expect(Math.max(...sizes.map((size, j) => Math.abs(size - expected[i].sizes[j])))).toBeLessThanOrEqual(1);
+    });
+  });
+
+  test('a card with fewer parts keeps its footer on the last row', async ({ page }) => {
+    const { cards } = await layOut(page, [plans[1], card('Trial', '<p>Free for 14 days.</p>', foot)]);
+    expect(spread(cards.map(({ parts }) => parts.at(-1).top))).toBeLessThan(1);
+    expect(spread(cards.map(({ bottom }) => bottom))).toBeLessThan(1);
+  });
+
+  test('parts do not overlap when a card has more than six', async ({ page }) => {
+    const many = card('Many', ...Array.from({ length: 7 }, (_, i) => `<p>Line ${i}</p>`), foot);
+    const cards = [many, plans[0]];
+    const aligned = await layOut(page, cards);
+    expect(overlap(aligned)).toBeLessThan(1);
+    expect(aligned).toEqual(await layOut(page, cards, { attributes: '' }));
+  });
+});
