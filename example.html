@@ -769,16 +769,6 @@
         padding-block: var(--space-2);
         padding-inline: var(--space-3);
       }
-      [data-page-toolbar] > search {
-        flex-basis: 8rem;
-        min-inline-size: 0;
-      }
-      [data-page-toolbar] > button > .material-icons { display: none; }
-    }
-    @container alloy-reader (inline-size < 20rem) {
-      [data-page-toolbar] form::before { content: none; }
-      [data-page-toolbar] input { padding-inline-start: var(--field-inline); }
-      [data-page-toolbar] input::placeholder { font-size: var(--font-size-body-2); }
     }
 
     time[data-variant="delta"] { max-inline-size: 10rem; }
@@ -809,17 +799,38 @@
     /* Keep the filter row's height when the selection replaces it. */
     .shortlist:not(:target) {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto;
     }
     [data-page-toolbar], [data-page-bulk-bar] {
       grid-area: 1 / 1;
     }
-    .shortlist:has(tbody :checked) > [data-page-toolbar] {
+    .shortlist > :is([role="region"], [data-page-footer]) { grid-column: 1 / -1; }
+    .compare {
+      grid-area: 1 / 2;
+      padding-inline-end: var(--space-4);
+      font-weight: 700;
+      font-size: var(--font-size-body-2);
+      color: var(--color-text-secondary);
+    }
+    .compare > input { margin-inline-end: var(--space-2); }
+    .compare:has(:checked) { color: var(--brand); }
+    .shortlist:has([name="invoice"]:checked) > [data-page-toolbar] {
       visibility: hidden;
     }
+    .shortlist:has([name="invoice"]:checked) .compare,
     [data-page-bulk], [data-page-invoice-tabs]:has(> .shortlist:target) {
       color: white;
       background-color: oklch(29% 0.047 200deg);
+    }
+    @media (forced-colors: none) {
+      .shortlist:has([name="invoice"]:checked) #compare:checked {
+        --check-bg: #78eaca;
+        --check-mark: #033335;
+      }
+      .compare:has(:checked) + [role="region"] #invoices tr:has(:checked) input {
+        --check-bg: #033335;
+        --check-mark: white;
+      }
     }
     [data-page-bulk] a {
       background-color: oklch(91% 0.105 167deg);
@@ -827,8 +838,9 @@
       border-color: transparent;
     }
     /* Match the shell header, including text zoom. */
-    [data-page-bulk-bar] {
-      display: grid;
+    [data-page-bulk-bar] { display: grid; }
+    [data-page-bulk-bar],
+    .shortlist:not(:target):where(:has([name="invoice"]:checked)) .compare {
       position: sticky;
       inset-block-start: calc(var(--control-height) + 2 * var(--space-3) + var(--border-width));
       z-index: 1;
@@ -838,116 +850,173 @@
       font-size: var(--font-size-body-2);
       line-height: var(--line-height-body-2);
     }
-    @container alloy-reader (inline-size < 30rem) {
-      [data-page-bulk] > b { inline-size: 100%; }
+    @container alloy-reader (inline-size < 34rem) {
+      .compare { padding-inline-end: .75rem; font-size: .8125rem; }
+      [data-page-toolbar], [data-page-bulk] {
+        --gap: .375rem;
+        padding-inline: .625rem;
+      }
+      [data-page-toolbar] > search { flex: 1 1 6.75rem; min-inline-size: 0; }
+      [data-page-toolbar] form::before { content: none; }
+      [data-page-toolbar] input { padding-inline: .5rem; }
+      [data-page-toolbar] input::placeholder { font-size: .8125rem; }
+      [data-page-toolbar] > button :is(i, span > span),
+      [data-page-bulk] span { display: none; }
+      [data-page-toolbar] > button { padding-inline: .375rem; font-size: .8125rem; }
+      [data-page-bulk] button { padding-inline: .625rem; }
+      [data-page-bulk] button > i { margin-inline-end: 0; }
+      [data-page-bulk] > b { font-size: .8125rem; }
     }
-    @container alloy-table (inline-size <= max(768px, 48rem)) {
-      [data-page-table] tbody > tr {
-        display: block grid;
-        grid-template: "invoice amount" "client client" "date actions" / minmax(0, 1fr) auto;
-        row-gap: var(--space-1);
-      }
-      #invoices tbody > tr {
-        padding: var(--space-2) var(--space-3);
-        grid-template: "select invoice invoice amount" "client client client actions" "status status date date"
-          / max-content auto minmax(0, 1fr) auto;
-      }
-      [data-page-table] td:has(> label) { grid-area: select; }
-      [data-page-table] td:has(> a > b) {
-        grid-area: invoice;
-        white-space: nowrap;
-      }
-      [data-page-table] td:has(> data:only-child) {
-        grid-area: amount;
-        justify-self: end;
-        min-inline-size: 0;
-      }
-      [data-page-table] td[data-label="Client"] {
-        grid-area: client;
-        overflow-wrap: anywhere;
-      }
-      [data-page-table] td:is([data-label="Due"], [data-label="Paid on"]) { grid-area: date; }
-      [data-page-table] td[data-label="Status"] { grid-area: status; }
-      [data-page-table] td[data-label="Actions"] {
-        grid-area: actions;
-        justify-self: end;
-      }
-      [data-page-table] td[data-label] {
-        display: block flow;
-        margin-block-start: 0;
-        text-align: start;
-      }
-      [data-page-table] td[data-label]::before { content: none; }
-      [data-page-table] td:is([data-label="Due"], [data-label="Paid on"]):not(:has(> time[data-variant="delta"]))::before {
-        content: attr(data-label) " ";
-      }
-      time[data-variant="delta"] > span::before { content: "Due "; }
+    @container alloy-reader (inline-size < 21rem) {
+      [data-page-bulk] > b { display: none; }
+      [data-page-bulk] { justify-content: space-between; }
     }
-    /* Reserve space for the widest status so the date scales align. */
-    @container alloy-table (16rem <= inline-size <= max(768px, 48rem)) {
-      #invoices td[data-label="Status"] { min-inline-size: 6rem; }
-    }
-    @container alloy-table (inline-size < 16rem) {
-      [data-page-table] td[data-label="Paid on"] time { white-space: normal; }
-      [data-page-table] tbody > tr {
-        grid-template: "invoice" "client" "amount" "date" "actions" / minmax(0, 1fr);
+    @container alloy-reader (17rem <= inline-size < 21rem) {
+      .shortlist:not(:target) .compare {
+        flex-direction: column-reverse;
+        justify-content: center;
+        line-height: 1.25;
+        gap: .125rem;
+        padding-inline-end: .625rem;
+        font-size: .75rem;
       }
-      #invoices tbody > tr {
-        grid-template: "select invoice" "client client" "amount amount" "status status" "date date" "actions actions"
-          / max-content minmax(0, 1fr);
+      .shortlist:not(:target) .compare > input { margin: 0; }
+    }
+    @container alloy-reader (inline-size < 17rem) {
+      .shortlist:not(:target) { grid-template-columns: minmax(0, 1fr); }
+      .shortlist:not(:target) .compare {
+        grid-area: 2 / 1;
+        justify-content: center;
+        min-block-size: 44px;
+        padding: 0;
+        position: static;
+      }
+    }
+    :where([role="region"]:not(.compare:has(:checked) + *)) {
+      @container alloy-table (inline-size <= max(768px, 48rem)) {
+        [data-page-table] tbody > tr {
+          display: block grid;
+          grid-template: "invoice amount" "client client" "date actions" / minmax(0, 1fr) auto;
+          row-gap: var(--space-1);
+        }
+        #invoices tbody > tr {
+          padding: var(--space-2) var(--space-3);
+          grid-template: "select invoice invoice amount" "client client client actions" "status status date date"
+            / max-content auto minmax(0, 1fr) auto;
+        }
+        [data-page-table] td:has(> label) { grid-area: select; }
+        [data-page-table] td:has(> a > b) {
+          grid-area: invoice;
+          white-space: nowrap;
+        }
+        [data-page-table] td:has(> data:only-child) {
+          grid-area: amount;
+          justify-self: end;
+          min-inline-size: 0;
+        }
+        [data-page-table] td[data-label="Client"] {
+          grid-area: client;
+          overflow-wrap: anywhere;
+        }
+        [data-page-table] td:is([data-label="Due"], [data-label="Paid on"]) { grid-area: date; }
+        [data-page-table] td[data-label="Status"] { grid-area: status; }
+        [data-page-table] td[data-label="Actions"] {
+          grid-area: actions;
+          justify-self: end;
+        }
+        [data-page-table] td[data-label] {
+          display: block flow;
+          margin-block-start: 0;
+          text-align: start;
+        }
+        [data-page-table] td[data-label]::before { content: none; }
+        [data-page-table] td:is([data-label="Due"], [data-label="Paid on"]):not(:has(> time[data-variant="delta"]))::before {
+          content: attr(data-label) " ";
+        }
+        time[data-variant="delta"] > span::before { content: "Due "; }
+      }
+      /* Reserve space for the widest status so the date scales align. */
+      @container alloy-table (16rem <= inline-size <= max(768px, 48rem)) {
+        #invoices td[data-label="Status"] { min-inline-size: 6rem; }
+      }
+      @container alloy-table (inline-size < 16rem) {
+        [data-page-table] td[data-label="Paid on"] time { white-space: normal; }
+        [data-page-table] tbody > tr {
+          grid-template: "invoice" "client" "amount" "date" "actions" / minmax(0, 1fr);
+        }
+        #invoices tbody > tr {
+          grid-template: "select invoice" "client client" "amount amount" "status status" "date date" "actions actions"
+            / max-content minmax(0, 1fr);
+        }
       }
     }
     /* Review the same rows without the dashboard or editing controls. */
     [data-page-invoice-list]:has(.shortlist:target) > :not(.reader),
     [data-page-invoice-tabs]:has(> .shortlist:target) > :not(.shortlist),
     .shortlist:not(:target) [data-page-review],
-    .shortlist:target > :is([data-page-toolbar], [data-page-footer]),
-    .shortlist:target [data-page-bulk],
+    .shortlist:not(:has([name="invoice"]:checked)) [data-show="on"],
+    .shortlist:has([name="invoice"]:checked) [data-show="off"],
+    .shortlist:target > :is([data-page-toolbar], [data-page-footer], [data-page-bulk-bar]),
     .shortlist:target [data-page-table] tr > :last-child,
-    .shortlist:target:not(:has(:checked)) :is([data-page-table], output[data-page-review]),
+    .shortlist:target:not(:has([name="invoice"]:checked)) :is(.compare, [data-page-table], output[data-page-review]),
     .shortlist:target [data-page-all] {
       display: none;
     }
     [data-page-invoice-tabs]:has(> .shortlist:target) {
-      max-inline-size: 56rem;
+      /* Four 13rem invoices and their 5.5rem field names. */
+      max-inline-size: calc(57.5rem + 2 * var(--border-width));
       inline-size: 100%;
       margin-inline: auto;
     }
     /* History can restore review while another tab is checked. */
     @layer alloy.utilities {
-      #selected-invoices:target { display: block !important; }
+      #selected-invoices:target { display: flex !important; }
     }
     [data-page-invoice-tabs] > .shortlist:target {
-      border-radius: inherit;
-    }
-    [data-page-invoice-tabs] > .shortlist:target > [role="region"] {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      flex-wrap: wrap;
       align-items: center;
-      padding-block-start: var(--space-5);
-      gap: var(--space-5) var(--space-3);
+      gap: var(--space-3);
+      padding-block-start: var(--space-4);
       border-radius: inherit;
     }
-    .shortlist:target:not(:has(:checked)) > [role="region"] {
-      padding-block-end: var(--space-5);
-      grid-template-columns: minmax(0, 1fr) auto;
+    .shortlist:target .compare { padding-inline-start: var(--space-4); }
+    [data-page-invoice-tabs] > .shortlist:target > [role="region"] {
+      inline-size: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: center;
+      row-gap: var(--space-4);
+      border-radius: inherit;
     }
-    .shortlist:not(:has(:checked)) h1[data-page-review] { margin-inline-start: var(--space-5); }
-    output[data-page-review] {
+    .shortlist:target:not(:has([name="invoice"]:checked)) > [role="region"] {
+      padding-block-end: var(--space-5);
+    }
+    /* The count follows the table in the DOM. Keep it beside the heading as invoices scroll. */
+    :is(h1, output)[data-page-review] {
       grid-area: 1 / 1;
-      margin-inline-start: var(--space-5);
+      justify-self: start;
+      position: sticky;
+      inset-inline-start: 0;
+      padding-inline: var(--space-4);
+    }
+    output[data-page-review] {
       font-size: var(--font-size-h1);
       font-weight: var(--font-weight-bold);
       line-height: 1;
       color: oklch(91% 0.105 167deg);
     }
     h1[data-page-review] {
+      inline-size: 100cqi;
       font-size: min(var(--font-size-h4), 12cqi);
       line-height: 1.2;
       letter-spacing: -0.03em;
     }
+    .shortlist:has([name="invoice"]:checked) h1[data-page-review] {
+      padding-inline-start: calc(var(--space-4) + 2.5rem);
+    }
     a[data-page-review] {
-      margin-inline-end: var(--space-5);
+      margin-inline: var(--space-4) auto;
+      white-space: normal;
     }
     .shortlist:target [data-page-table] {
       grid-column: 1 / -1;
@@ -964,45 +1033,112 @@
       padding-block: var(--space-2);
       margin-block: calc(-1 * var(--space-2));
     }
-    @container alloy-table (inline-size < 30rem) {
-      a[data-page-review] {
-        grid-column: 1 / -1;
-        justify-self: start;
-        margin-inline-start: var(--space-5);
-        white-space: normal;
+    @container alloy-reader (inline-size < 21rem) {
+      a[data-page-review] i { display: none; }
+      a[data-page-review] { padding-inline: var(--space-2); }
+    }
+    .shortlist:target:not(:has(#compare:checked)) {
+      @container alloy-table (inline-size <= max(768px, 48rem)) {
+        & [data-page-table] tbody {
+          gap: 0;
+          padding: 0 var(--space-4);
+        }
+        & #invoices tbody > tr {
+          padding: var(--space-4) 0;
+          border: 0;
+          border-radius: 0;
+          grid-template: "client amount" "invoice amount" "status date" / minmax(0, 1fr) min(10rem, 50%);
+        }
+        & #invoices tr:has(:checked) ~ tr {
+          border-block-start: var(--border-width) solid var(--color-border-subtle);
+        }
+        & #invoices td[data-label="Due"] { text-align: end; text-wrap: balance; }
+      }
+      @container alloy-table (inline-size < 16rem) {
+        & #invoices tbody > tr {
+          grid-template: "client" "invoice" "amount" "status" "date" / minmax(0, 1fr);
+        }
+        & #invoices td[data-label="Due"] { text-align: start; }
+        & #invoices td:has(> data) { justify-self: start; text-align: start; }
       }
     }
-    @container alloy-table (inline-size < 14rem) {
-      a[data-page-review] i, output[data-page-review] {
-        display: none;
+    /* Compare keeps one dark strip of field names beside the invoices. */
+    @media screen {
+      .shortlist:target > .compare:has(:checked) + [role="region"] {
+        /* WebKit omits the vertical table from a grid's intrinsic height. */
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        & output {
+          order: -1;
+          margin-block-end: calc(-1lh - var(--space-4));
+        }
+        & h1 {
+          display: flex;
+          align-items: center;
+          min-block-size: var(--font-size-h1);
+        }
       }
-      .shortlist:has(:checked) h1[data-page-review] {
-        grid-column: 1 / -1;
-        margin-inline: var(--space-5);
+      .compare:has(:checked) + [role="region"] {
+        isolation: isolate;
+        scrollbar-color: var(--brand) var(--color-bg-base);
+        & #invoices {
+          font-variant-numeric: tabular-nums;
+          & :is(th, td) { text-align: start; border-inline-end: 1px solid var(--color-border-subtle); }
+          & th {
+            --_column: 5.5rem;
+            background: #033335;
+            color: #ccede8;
+            font-size: .8125rem;
+            border-color: #235153;
+          }
+          & th .visually-hidden {
+            position: static;
+            inline-size: auto;
+            block-size: auto;
+            clip-path: none;
+            margin: 0;
+          }
+          & td:first-child { padding-block: 0; border-block-end: 0; }
+          & td label { min-block-size: 44px; justify-content: start; }
+          & td:nth-child(-n+2) { background: light-dark(#e4f3ee, #143c3c); }
+          & td:nth-child(2) { font-size: 1.0625rem; letter-spacing: -.025em; }
+          & td:nth-child(2) a { color: var(--brand); }
+          & td small { font-size: .75rem; letter-spacing: 0; }
+          & td[data-label="Client"] { font-weight: 700; }
+          & td data {
+            --_track: 8rem;
+            font-size: 1.25rem;
+            letter-spacing: -.04em;
+            font-weight: 800;
+            line-height: 1.3;
+          }
+          & td data::before, & td data::after { margin-inline-start: 0; block-size: .375rem; }
+          & tr:has(:checked) td { background: light-dark(#e1f8ef, #173a34); }
+          & tr:has(:checked) td:nth-child(-n+2) {
+            background: #78eaca;
+            color: #033335;
+            --color-text-muted: #18514a;
+            --brand: #033335;
+          }
+          & tr > :last-child { border-block-end: 0; padding-block: .25rem; }
+          @container alloy-table (inline-size < 32rem) {
+            & :is(th, td) { padding: .5rem; }
+            & th { --_column: 4rem; font-size: .75rem; padding-inline: .375rem; }
+            & td {
+              --_column: clamp(7rem, 50cqi - 2rem, 10rem);
+              font-size: .8125rem;
+              line-height: 1.35;
+            }
+            & td:nth-child(2) { font-size: .9375rem; }
+            & td data { --_track: 5.75rem; font-size: 1rem; }
+            & time small { flex-basis: 100%; }
+          }
+        }
       }
-    }
-    @container alloy-table (inline-size <= max(768px, 48rem)) {
-      .shortlist:target [data-page-table] tbody {
-        gap: 0;
-        padding: 0 var(--space-4);
+      .shortlist:not(:target) .compare:has(:checked) + [role="region"] #invoices td:nth-child(2) {
+        padding-block-start: 0;
       }
-      .shortlist:target #invoices tbody > tr {
-        padding: var(--space-4) 0;
-        border: 0;
-        border-radius: 0;
-        grid-template: "client amount" "invoice amount" "status date" / minmax(0, 1fr) min(10rem, 50%);
-      }
-      .shortlist:target #invoices tr:has(:checked) ~ tr {
-        border-block-start: var(--border-width) solid var(--color-border-subtle);
-      }
-      .shortlist:target #invoices td[data-label="Due"] { text-align: end; text-wrap: balance; }
-    }
-    @container alloy-table (inline-size < 16rem) {
-      .shortlist:target #invoices tbody > tr {
-        grid-template: "client" "invoice" "amount" "status" "date" / minmax(0, 1fr);
-      }
-      .shortlist:target #invoices td[data-label="Due"] { text-align: start; }
-      .shortlist:target #invoices td:has(> data) { justify-self: start; text-align: start; }
     }
     /* 336, 381, 425: the foot of a panel. */
     [data-page-footer] {
@@ -1317,7 +1453,7 @@
           </div>
 
           <!-- All. Ticking a row swaps the toolbar for the bulk actions. -->
-          <section class="toggle shortlist" id="selected-invoices" tabindex="-1">
+          <section class="shortlist" id="selected-invoices" tabindex="-1">
             <div class="cluster" data-page-toolbar>
               <search>
                 <form action="#">
@@ -1327,7 +1463,7 @@
                 </form>
               </search>
               <button type="button" data-size="sm"
-                popovertarget="range"><i class="material-icons" aria-hidden="true">calendar_today</i>Last 90 days<i class="material-icons" aria-hidden="true">expand_more</i></button>
+                popovertarget="range" aria-label="Last 90 days"><i class="material-icons" aria-hidden="true">calendar_today</i><span><span>Last </span>90 days</span><i class="material-icons" aria-hidden="true">expand_more</i></button>
               <menu id="range" popover data-placement="end">
                 <li><a href="#">This month</a></li>
                 <li><a href="#" aria-current="true"><span>Last 90 days</span><i class="material-icons" aria-hidden="true">check</i></a></li>
@@ -1338,19 +1474,20 @@
             <!-- role="status": screen readers announce the bar when it appears. -->
             <div role="status" data-show="on" data-page-bulk-bar>
               <div class="cluster" data-page-bulk>
-                <b>Selected invoices</b>
+                <b>Selected<span> invoices</span></b>
                 <button type="button"
-                  data-size="sm"><i class="material-icons" aria-hidden="true">download</i>Download</button>
+                  data-size="sm" aria-label="Download"><i class="material-icons" aria-hidden="true">download</i><span>Download</span></button>
                 <a href="#selected-invoices" data-variant="primary" data-size="sm">Review</a>
               </div>
             </div>
 
+            <a href="#invoice-list" data-page-review data-variant="secondary"><i class="material-icons" aria-hidden="true">arrow_back</i>Edit selection</a>
+            <label class="compare"><input id="compare" type="checkbox" role="switch" aria-controls="invoices">Compare</label>
             <div role="region" aria-labelledby="inv-caption" tabindex="0">
               <h1 data-page-review>
                 <span data-show="on">Selected invoices</span>
                 <span data-show="off">No invoices selected</span>
               </h1>
-              <a href="#invoice-list" data-page-review data-variant="secondary"><i class="material-icons" aria-hidden="true">arrow_back</i>Edit selection</a>
               <span id="inv-caption"
                 class="visually-hidden"><span data-page-all>All</span><span data-page-review>Selected</span> invoices</span>
               <table id="invoices" role="table" aria-labelledby="inv-caption" data-stack data-bars="6400" data-page-table>

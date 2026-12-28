@@ -6,7 +6,9 @@
 // when the viewport is narrow. The markup keeps explicit table roles, because
 // Safari can drop table semantics when display changes.
 $region: '[role="region"][tabindex]';
-$stack: ':where(#{$region}) > table[data-stack]';
+$compare: 'label.compare:has(> input[type="checkbox"][role="switch"]:checked)';
+// A wildcard after + makes Chromium restyle unrelated controls on each check.
+$stack: ':where(#{$region}:not(#{$compare} + [role="region"])) > table[data-stack]';
 $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
 // A row that a stacked table draws as a card.
 $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
@@ -199,6 +201,68 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
     }
   }
 
+  // Turn the table axes, but keep the contents of each cell horizontal.
+  // The header row now starts on the left (right in RTL).
+  @media screen {
+    #{$compare} + #{$region} {
+      // Tab must clear sticky headings and reveal partly visible controls at the far edge.
+      scroll-padding-inline: min(45%, 10rem) min(30%, 5rem);
+
+      > table {
+        writing-mode: vertical-lr;
+        direction: ltr;
+        inline-size: auto;
+        border-collapse: separate;
+
+        &:dir(rtl) {
+          writing-mode: vertical-rl;
+        }
+        // Separate row groups break WebKit cell sizing after zoom and RTL hit testing.
+        > :is(thead, tbody, tfoot) {
+          display: contents;
+        }
+        > caption, > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+          writing-mode: horizontal-tb;
+          overflow-wrap: anywhere;
+
+          &:dir(rtl) {
+            direction: rtl;
+          }
+        }
+        > thead > tr {
+          position: sticky;
+          inset-block-start: 0;
+          z-index: 1;
+          background-color: var(--color-bg-inverse);
+          color: var(--color-text-inverse);
+
+          // Let the heading scroll away if it would cover the last value.
+          @container alloy-table (inline-size < 11.75rem) {
+            position: static;
+          }
+        }
+        > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+          --_column: clamp(7.25rem, 37cqi, 13rem);
+          inline-size: var(--_column);
+          min-inline-size: var(--_column);
+          padding-block: var(--space-3);
+          padding-inline: var(--space-2);
+          vertical-align: middle;
+          white-space: normal;
+          border-block-end: var(--border-width) solid var(--color-border-subtle);
+          border-inline-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
+
+          > .cluster {
+            flex-wrap: wrap;
+          }
+        }
+        > thead > tr > :is(th, td) {
+          --_column: clamp(4.5rem, 26cqi, 7rem);
+        }
+      }
+    }
+  }
+
   // Stacked: in a narrow region each row becomes a card. The same tr and td,
   // laid out again.
   //   - A cell with data-label is a line of the card: the label at the start,
@@ -299,7 +363,12 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
     }
   }
   // The fold cell shows only in a stacked table.
-  #{$row} > td:has(> details[data-fold]) {
+  @media screen {
+    #{$compare} + #{$region} > table > :is(tbody, tfoot) > tr > td:has(> details[data-fold]) {
+      display: none !important;
+    }
+  }
+  :where(#{$region}) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]) {
     @container alloy-table (inline-size > max(768px, 48rem)) {
       display: none !important;
     }

@@ -1,7 +1,7 @@
 # Migrating from Alloy CSS 1.x to semantik
 
 This guide is for the author of a page that uses Alloy CSS 1.x. semantik
-replaces the utility classes with elements, 21 classes and 14 data attributes.
+replaces the utility classes with elements, 22 classes and 14 data attributes.
 semantik has no 1.x compatibility file. A 1.x page needs new markup.
 
 The [vocabulary reference](reference.md) lists the full semantik

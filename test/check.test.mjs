@@ -340,14 +340,18 @@ test('a kit class on an element that the kit does not style with it fails', () =
 <div class="stats">2</div><section class="stats">3</section>
 <fieldset class="choices"></fieldset>
 <dl class="stats"></dl>
-<div class="card toggle tabs avatar visually-hidden">4</div>`;
+<div class="card toggle tabs avatar visually-hidden">4</div>
+<label class="compare"><input type="checkbox" role="switch">Compare</label>
+<div role="region" tabindex="0" aria-label="Plans"><table><tr><td>Basic</td></tr></table></div>
+<div class="compare">Compare</div>`;
   assert.deepEqual(checkDist({ 'a.html': html }), {
     code: 1,
     lines: [
       'a.html:1  .choices  is not used on <div>',
       'a.html:2  .stats  is not used on <div>',
       'a.html:2  .stats  is not used on <section>',
-      ...P3,
+      'a.html:8  .compare  is not used on <div>',
+      ...P4,
     ],
   });
 });

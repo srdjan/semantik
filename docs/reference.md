@@ -1,7 +1,7 @@
 # semantik vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
-Elements carry most of the look. The kit has 21 classes and 14 data attributes.
+Elements carry most of the look. The kit has 22 classes and 14 data attributes.
 Each topic below shows markup that passes the checker and lists the values that
 the topic takes.
 
@@ -1270,6 +1270,37 @@ When a stacked table holds long translated labels or values at 200% text size or
   </table>
 </div>
 ```
+
+### Compare
+
+Use `.compare` to show records side by side. Put the switch immediately before
+a named, focusable region. Put one [table](#table) directly inside the region.
+Use one header row and one cell per field in each body row.
+
+```html
+<label class="compare"><input type="checkbox" role="switch" aria-controls="routes">Compare routes</label>
+<div role="region" aria-label="Walking routes" tabindex="0">
+  <table id="routes">
+    <thead>
+      <tr><th scope="col">Route</th><th scope="col">Length</th><th scope="col">Terrain</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lake</td><td>3 km</td><td>Flat</td></tr>
+      <tr><td>Ridge</td><td>5 km</td><td>Hilly</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
+When the switch is on, read each route down a column on screen. In regions
+at least `11.75rem` wide, field names stay at the inline start as you scroll
+horizontally. In narrower regions, they scroll with the records. The wide table cells
+stay visible and the fold cells stay hidden. Turn the switch off to restore
+the original layout, including any stacking and folds.
+
+The switch does not sort the rows. Screen readers, keyboard navigation and
+form submission keep the source order. Print uses the ordinary table layout.
+You need no script, second copy of the data or field count.
 
 ### Shortlist
 

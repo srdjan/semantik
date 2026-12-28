@@ -2132,11 +2132,64 @@
       --color-text-muted: var(--color-text-secondary);
     }
   }
+  @media screen {
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] {
+      scroll-padding-inline: min(45%, 10rem) min(30%, 5rem);
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table {
+      writing-mode: vertical-lr;
+      direction: ltr;
+      inline-size: auto;
+      border-collapse: separate;
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table:dir(rtl) {
+      writing-mode: vertical-rl;
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > :is(thead, tbody, tfoot) {
+      display: contents;
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > caption, label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+      writing-mode: horizontal-tb;
+      overflow-wrap: anywhere;
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > caption:dir(rtl), label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > :is(thead, tbody, tfoot) > tr > :is(th, td):dir(rtl) {
+      direction: rtl;
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > thead > tr {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background-color: var(--color-bg-inverse);
+      color: var(--color-text-inverse);
+    }
+    @container alloy-table (inline-size < 11.75rem) {
+      label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > thead > tr {
+        position: static;
+      }
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+      --_column: clamp(7.25rem, 37cqi, 13rem);
+      inline-size: var(--_column);
+      min-inline-size: var(--_column);
+      padding-block: var(--space-3);
+      padding-inline: var(--space-2);
+      vertical-align: middle;
+      white-space: normal;
+      border-block-end: var(--border-width) solid var(--color-border-subtle);
+      border-inline-end: var(--border-width) solid var(--color-border-default, var(--color-light-3));
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > :is(thead, tbody, tfoot) > tr > :is(th, td) > .cluster {
+      flex-wrap: wrap;
+    }
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > thead > tr > :is(th, td) {
+      --_column: clamp(4.5rem, 26cqi, 7rem);
+    }
+  }
   @container alloy-table (inline-size <= max(768px, 48rem)) {
-    :where([role=region][tabindex]) > table[data-stack] {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] {
       display: block flow;
     }
-    :where([role=region][tabindex]) > table[data-stack] > thead {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > thead {
       position: absolute;
       inline-size: 1px;
       block-size: 1px;
@@ -2144,13 +2197,13 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :is(tbody, tfoot) {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :is(tbody, tfoot) {
       display: block flex;
       flex-direction: column;
       gap: var(--space-3);
       padding: var(--space-3);
     }
-    :where([role=region][tabindex]) > table[data-stack] > :is(tbody, tfoot) > tr {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :is(tbody, tfoot) > tr {
       display: block flex;
       flex-wrap: wrap;
       align-items: center;
@@ -2160,14 +2213,14 @@
       border: var(--border-width) solid var(--color-border-default, var(--color-light-3));
       border-radius: var(--item-radius);
     }
-    :where([role=region][tabindex]) > table[data-stack] > tbody + tfoot {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > tbody + tfoot {
       padding-block-start: 0;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th) {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th) {
       display: block flow;
       padding: 0;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] {
       order: 1;
       flex-basis: 100%;
       display: block flex;
@@ -2177,16 +2230,16 @@
       margin-block-start: var(--space-2);
       text-align: end;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] > .cluster {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] > .cluster {
       flex-wrap: wrap;
       justify-content: end;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label]::before {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label]::before {
       content: attr(data-label);
       color: var(--color-text-muted);
       text-align: start;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th):not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th):not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
       flex: 1 0 0%;
     }
   }
@@ -2198,11 +2251,16 @@
     display: none !important;
   }
   @container alloy-table (inline-size <= max(768px, 48rem)) {
-    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
       display: none !important;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :is(td, th)[data-label]:has(~ td > details[data-fold]:not([open])),
-    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]:not([open])) ~ :is(td, th)[data-label] {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :is(td, th)[data-label]:has(~ td > details[data-fold]:not([open])),
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]:not([open])) ~ :is(td, th)[data-label] {
+      display: none !important;
+    }
+  }
+  @media screen {
+    label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region][tabindex] > table > :is(tbody, tfoot) > tr > td:has(> details[data-fold]) {
       display: none !important;
     }
   }
