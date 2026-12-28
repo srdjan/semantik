@@ -1514,6 +1514,37 @@ For a list of names and values inside a card, use page CSS on a plain `dl` with
 </dl>
 ```
 
+### Week
+
+Set `role="list"` and `data-variant="week"` on an `ol`. Give the list a name.
+Supply seven consecutive days in order, one direct `li` per day. Start each
+item with a `time` element with a `datetime` value. Put a link for each event
+directly after the date. semantik does not parse dates or sort events.
+
+If the list is narrower than 26rem, it shows only days with events. The
+links sit beside the date. At 26rem or wider, all seven days appear. Days
+with events get more space. A whole day can wrap onto the next line.
+If the week has no events, use a sentence in place of the list.
+
+```html
+<ol role="list" data-variant="week" aria-label="Classes, 23 to 29 November 2026">
+  <li><time datetime="2026-11-23">Mon 23</time></li>
+  <li>
+    <time datetime="2026-11-24">Tue 24</time>
+    <a href="/classes/drawing">09:00 Drawing</a>
+    <a href="/classes/painting">14:00 Painting</a>
+  </li>
+  <li><time datetime="2026-11-25">Wed 25</time></li>
+  <li>
+    <time datetime="2026-11-26">Thu 26</time>
+    <a href="/classes/printing">10:00 Printing</a>
+  </li>
+  <li><time datetime="2026-11-27">Fri 27</time></li>
+  <li><time datetime="2026-11-28">Sat 28</time></li>
+  <li><time datetime="2026-11-29">Sun 29</time></li>
+</ol>
+```
+
 ### Steps
 
 The class `.steps` goes on an `ol` with `role="list"`. It shows how far a process

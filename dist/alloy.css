@@ -2605,6 +2605,65 @@
   }
 }
 @layer alloy.components {
+  ol[data-variant=week] {
+    container: alloy-week/inline-size;
+    contain-intrinsic-inline-size: 18rem;
+    display: block flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+  ol[data-variant=week] > li {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+    display: block grid;
+    grid-template-columns: min(3.5rem, 30%) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+    font-size: var(--font-size-body-3);
+    line-height: var(--line-height-body-3);
+  }
+  ol[data-variant=week] > li:where(:has(> time:only-child)) {
+    display: none;
+  }
+  ol[data-variant=week] > li time, ol[data-variant=week] > li data {
+    white-space: normal;
+  }
+  ol[data-variant=week] > li > time {
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+  ol[data-variant=week] > li > a {
+    grid-column: 2;
+    display: block flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    min-block-size: 44px;
+    padding: var(--space-2);
+    background-color: var(--color-bg-sunken);
+    border-radius: var(--item-radius);
+  }
+  @container alloy-week (inline-size >= 26rem) {
+    ol[data-variant=week] > li {
+      display: block flex;
+      flex: 6 1 5.5rem;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    ol[data-variant=week] > li:has(> time:only-child) {
+      flex: 1 1 2.375rem;
+    }
+    ol[data-variant=week] > li > a {
+      flex: auto;
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+}
+@layer alloy.components {
   ol.steps > li {
     position: relative;
     padding-inline-start: 2rem;

@@ -253,15 +253,18 @@
     @media (width <= 576px) {
       [data-page-heading] {
         row-gap: var(--space-3);
-        margin-block-end: var(--space-4);
+        column-gap: var(--space-1);
+        margin-block-end: 10px;
       }
       [data-page-heading] h1 {
-        font-size: var(--font-size-h3);
+        font-size: 1.375rem;
         line-height: var(--line-height-h3);
       }
       [data-page-heading] button {
-        padding-inline: var(--space-3);
+        padding-inline: var(--space-2);
+        font-size: var(--font-size-body-2);
       }
+      [data-page-heading] button .material-icons { display: none; }
     }
 
     [data-page-outstanding] {
@@ -270,9 +273,9 @@
       color: var(--color-text-secondary);
       background-color: oklch(29% 0.047 200deg);
       border-radius: var(--surface-radius);
-      padding: var(--space-4);
-      margin-block-end: var(--space-5);
-      gap: var(--space-4);
+      padding: 10px var(--space-4);
+      margin-block-end: var(--space-2);
+      gap: 6px var(--space-4);
     }
     [data-page-outstanding] figcaption {
       flex: 1 1 max-content;
@@ -297,6 +300,9 @@
     [data-page-outstanding] dl {
       flex: 2 1 14rem;
       min-inline-size: 0;
+    }
+    @media (width <= 576px) {
+      [data-page-outstanding] dl::before { block-size: 2px; }
     }
     [data-page-outstanding] [data-tone="accent"] {
       --tone-fg: oklch(86% 0.13 166deg);
@@ -469,13 +475,118 @@
     [data-page-breakdown]:not(:has(:checked)) time + time {
       display: none;
     }
-    [data-page-payments] {
-      margin-block-start: var(--space-5);
-      align-items: center;
-      align-content: center;
+    [data-page-week], [data-page-payments] {
       background-color: var(--color-bg-raised);
       border: var(--border-width) solid var(--color-border-subtle);
       border-radius: var(--surface-radius);
+    }
+    [data-page-week] {
+      display: block flex;
+      flex-direction: column;
+      justify-content: center;
+      min-inline-size: 0;
+      padding: var(--space-4);
+      margin-block-end: var(--space-4);
+    }
+    [data-page-week] header {
+      justify-content: space-between;
+      gap: var(--space-1);
+      margin-block-end: var(--space-4);
+    }
+    [data-page-week] h2 {
+      font-size: 1.0625rem;
+      line-height: 1.35;
+      letter-spacing: -0.03em;
+    }
+    [data-page-week] small {
+      color: var(--color-text-secondary);
+    }
+    [data-page-week] data {
+      font-size: var(--font-size-h6);
+      line-height: 1.35;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    [data-page-week] header data {
+      font-size: 1.65rem;
+      letter-spacing: -0.04em;
+    }
+    [data-page-week] time b {
+      display: block;
+      font-size: var(--font-size-h5);
+      line-height: 1.35;
+      letter-spacing: -0.04em;
+      color: var(--color-text-primary);
+    }
+    [data-page-week] li:has(a) {
+      position: relative;
+      color: light-dark(#004c3f, #b0f8e0);
+    }
+    [data-page-week] li:has(a) :is(time, b, a) {
+      font-weight: 600;
+      color: inherit;
+    }
+    [data-page-week] a {
+      background-color: light-dark(#e0f3ea, #123e35);
+    }
+    /* Each date here has one invoice. Make the whole day a link. */
+    [data-page-week] a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-8);
+    }
+    [data-page-week] a:is(:hover, :focus-visible)::after {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+    @container alloy-week (inline-size >= 26rem) {
+      [data-page-week] li {
+        background-color: var(--color-bg-base);
+        border-radius: var(--radius-8);
+        padding-block-start: 10px;
+      }
+      [data-page-week] li:has(a) {
+        background-color: light-dark(#e0f3ea, #123e35);
+      }
+      [data-page-week] li:has(a) time {
+        text-align: start;
+        padding-inline-start: var(--space-2);
+      }
+      [data-page-week] a {
+        justify-content: end;
+        gap: 2px;
+      }
+      [data-page-week] a [aria-hidden] {
+        position: absolute;
+        inset-block-start: 10px;
+        inset-inline-end: var(--space-2);
+        font-size: 1rem;
+        line-height: 1;
+      }
+    }
+    @container alloy-week (inline-size < 26rem) {
+      [data-page-week] a [aria-hidden] { display: none; }
+    }
+    @media (width <= 576px) {
+      [data-page-week] {
+        padding: 10px var(--space-3);
+        margin-block-end: 10px;
+      }
+      [data-page-week] header { margin-block-end: 6px; }
+      [data-page-week] h2 {
+        display: inline;
+        margin-inline-end: var(--space-2);
+        font-size: var(--font-size-body-2);
+      }
+      [data-page-week] header data { font-size: var(--font-size-body-1); }
+      [data-page-week] li { grid-template-columns: 2.125rem minmax(0, 1fr); }
+      [data-page-week] time b, [data-page-week] a data { font-size: 0.9375rem; }
+    }
+    [data-page-payments] {
+      margin-block-start: var(--space-4);
+      align-items: center;
+      align-content: center;
       gap: var(--space-4) 0;
       padding-block: var(--space-4);
     }
@@ -486,17 +597,12 @@
       border-radius: 0;
       min-inline-size: 0;
     }
-    /* On wider screens both summaries precede the invoice list. */
+    /* Leave the payment metrics after the reader until both columns fit. */
     @media (width >= 577px) {
-      [data-page-invoice-list] {
-        display: block grid;
-        grid-template-columns: minmax(0, 1fr);
-        align-content: start;
-        column-gap: var(--space-4);
-      }
       [data-page-outstanding] {
         padding: var(--space-6);
         gap: var(--space-6);
+        margin-block-end: var(--space-4);
       }
       [data-page-outstanding] figcaption data {
         display: block flow;
@@ -504,17 +610,41 @@
         line-height: var(--line-height-h1);
         margin-inline-end: 0;
       }
-      [data-page-payments] {
-        grid-row: 3;
-        margin-block: 0 var(--space-5);
-      }
     }
     @media (width >= 1100px) {
       [data-page-invoice-list] {
-        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        display: block grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+        align-content: start;
+        column-gap: var(--space-4);
       }
-      [data-page-invoice-list] > :not([data-page-outstanding], [data-page-payments]) { grid-column: 1 / -1; }
-      [data-page-payments] { grid-area: 2 / 2; }
+      [data-page-invoice-list] > :not([data-page-outstanding], [data-page-payments], [data-page-week]) {
+        grid-column: 1 / -1;
+      }
+      [data-page-outstanding] {
+        margin-block-end: 0;
+        padding: var(--space-4);
+        gap: var(--space-3);
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+      }
+      [data-page-outstanding] figcaption { flex-basis: 8rem; }
+      [data-page-outstanding] figcaption data { font-size: 2.15rem; }
+      [data-page-outstanding] dl { flex-basis: 10rem; }
+      [data-page-payments] {
+        grid-area: 3 / 1;
+        margin-block: 0 var(--space-5);
+        padding-block: var(--space-3);
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+      }
+      [data-page-payments] > div + div {
+        border-inline-start: var(--border-width) solid var(--color-border-subtle);
+      }
+      [data-page-week] {
+        grid-area: 2 / 2 / 4 / 3;
+        margin-block-end: var(--space-5);
+      }
     }
     [data-page-invoice-tabs], [data-page-invoice] {
       scroll-margin-block-start: 1.5rem;
@@ -632,8 +762,10 @@
         padding-inline: var(--space-3);
       }
       [data-page-toolbar] > search {
-        inline-size: 100%;
+        flex-basis: 8rem;
+        min-inline-size: 0;
       }
+      [data-page-toolbar] > button > .material-icons { display: none; }
     }
 
     /* 301, 313, 361, 368, 375: the late note keeps 4px before it. */
@@ -1126,6 +1258,34 @@
             </div>
           </dl>
         </figure>
+
+        <section data-page-week aria-labelledby="due-soon">
+          <header class="cluster">
+            <div><h2 id="due-soon">Due Nov 23–29</h2><small>2 invoices</small></div>
+            <data value="7140">$7,140</data>
+          </header>
+          <ol role="list" data-variant="week" aria-label="Payment due dates">
+            <li><time datetime="2026-11-23">Mon <b>23</b></time></li>
+            <li>
+              <time id="due-0146" datetime="2026-11-24">Tue <b>24</b></time>
+              <a href="#inv-0146" aria-describedby="due-0146">
+                <span aria-hidden="true">↗</span>
+                <span>Brightline Studio</span> <data value="2340">$2,340</data>
+              </a>
+            </li>
+            <li><time datetime="2026-11-25">Wed <b>25</b></time></li>
+            <li>
+              <time id="due-0147" datetime="2026-11-26">Thu <b>26</b></time>
+              <a href="#inv-0147" aria-describedby="due-0147">
+                <span aria-hidden="true">↗</span>
+                <span>Lumen Architects</span> <data value="4800">$4,800</data>
+              </a>
+            </li>
+            <li><time datetime="2026-11-27">Fri <b>27</b></time></li>
+            <li><time datetime="2026-11-28">Sat <b>28</b></time></li>
+            <li><time datetime="2026-11-29">Sun <b>29</b></time></li>
+          </ol>
+        </section>
 
         <!-- The invoices: tabs over four lists. -->
         <div class="reader">

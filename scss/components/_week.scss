@@ -1,0 +1,63 @@
+@layer alloy.components {
+  ol[data-variant="week"] {
+    container: alloy-week / inline-size;
+    // Keep the list from collapsing in a shrink-to-fit parent.
+    contain-intrinsic-inline-size: 18rem;
+    display: block flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-inline-size: 0;
+
+    > li {
+      flex: 1 1 100%;
+      min-inline-size: 0;
+      display: block grid;
+      grid-template-columns: min(3.5rem, 30%) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2);
+      overflow-wrap: anywhere;
+      font-size: var(--font-size-body-3);
+      line-height: var(--line-height-body-3);
+
+      &:where(:has(> time:only-child)) {
+        display: none;
+      }
+      time, data {
+        white-space: normal;
+      }
+      > time {
+        text-align: center;
+        color: var(--color-text-secondary);
+      }
+      > a {
+        grid-column: 2;
+        display: block flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-1);
+        min-block-size: 44px;
+        padding: var(--space-2);
+        background-color: var(--color-bg-sunken);
+        border-radius: var(--item-radius);
+      }
+
+      // Wrap whole days. Leave most of the spare space for days with events.
+      @container alloy-week (inline-size >= 26rem) {
+        display: block flex;
+        flex: 6 1 5.5rem;
+        flex-direction: column;
+        align-items: stretch;
+
+        &:has(> time:only-child) {
+          flex: 1 1 2.375rem;
+        }
+        > a {
+          flex: auto;
+          flex-direction: column;
+          align-items: start;
+        }
+      }
+    }
+  }
+}
