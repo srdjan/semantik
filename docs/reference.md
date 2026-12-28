@@ -288,6 +288,7 @@ Motion:
 | `--duration-2` | 0.2s | dialogs, toasts and the chevron |
 | `--duration-3` | 0.25s | drawers |
 | `--duration-4` | 0.3s | switches |
+| `--busy-delay` | 0.25s | the time before a busy button shows its line |
 
 Some components read a token that the kit does not set. Without a value, the part
 follows the tokens above.
@@ -474,6 +475,18 @@ stays a link.
   <a href="#" data-variant="secondary" data-size="sm">Next</a>
 </nav>
 ```
+
+Set `aria-busy="true"` on a button while its action runs, and remove it when the result
+is there. After `--busy-delay`, a line runs along the bottom edge of the button. An action
+that ends sooner shows nothing. The button keeps its size and its label. An `.avatar`
+button has no line.
+
+```html
+<button type="submit" data-variant="primary" aria-busy="true">Send invoice</button>
+```
+
+The attribute does not stop a second click, and a screen reader does not have to announce
+it. Report the result in the page, for example with a [toast](#toast).
 
 Values of `data-variant` on a button, a link or a `span`:
 `data-variant="primary"`, `data-variant="secondary"`, `data-variant="ghost"` and

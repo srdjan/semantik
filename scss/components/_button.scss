@@ -60,6 +60,19 @@ $base: "#{$els}, #{$inputs}";
     font-weight: var(--font-weight-semibold);
   }
 
+  @keyframes button-busy {
+    from, to {
+      background-image: linear-gradient(currentcolor, currentcolor);
+      background-repeat: no-repeat;
+      background-size: var(--_line) 2px;
+    }
+    from { background-position: 0% 100%; }
+    to { background-position: 100% 100%; }
+  }
+  @keyframes button-busy-edge {
+    from, to { border-style: dashed; }
+  }
+
   // A strut one text line tall, so a button that holds only an icon is as tall
   // as one with a label. It is an item of the row too, so space an icon from
   // its label with a margin, not with a gap.
@@ -159,6 +172,24 @@ $base: "#{$els}, #{$inputs}";
       &[data-variant="primary"]:not(:disabled, [aria-disabled="true"]) {
         --color-focus-ring: CanvasText;
         forced-color-adjust: none;
+      }
+    }
+
+    // Busy: a line along the bottom edge, in the colour of the label, after
+    // --busy-delay. A fast answer thus shows nothing. The line is a background, so it
+    // moves no part of the button, and only the keyframes hold it. The circle of an
+    // avatar has no edge for it.
+    &[aria-busy="true"]:where(:not(.avatar)) {
+      --_line: 100%;
+      animation: button-busy 0.8s ease-in-out var(--busy-delay) infinite alternate;
+
+      // Without the visitor's consent to motion, the line has the full width and holds still.
+      @media (prefers-reduced-motion: no-preference) {
+        --_line: 40%;
+      }
+      // Forced colours remove a background image, so the border shows the state.
+      @media (forced-colors: active) {
+        animation-name: button-busy, button-busy-edge;
       }
     }
 

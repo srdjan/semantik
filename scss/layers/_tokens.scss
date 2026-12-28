@@ -56,6 +56,8 @@
     --duration-2: 0.2s;
     --duration-3: 0.25s;
     --duration-4: 0.3s;
+    // How long a button is busy before it shows that.
+    --busy-delay: 0.25s;
 
     // Shadow: the 1.x classes shadow-N.
     --shadow-1: 1px 1px 4px oklch(79.32% 0.0307 271deg / 20%);

@@ -795,3 +795,84 @@ test('a skeleton hides the meter fill and the switch knob', async ({ page }) => 
     'rgb(231, 231, 231)', 'rgb(231, 231, 231)', 'rgb(231, 231, 231)',
   ]);
 });
+
+// A busy button: aria-busy="true" shows a line after --busy-delay, and moves nothing.
+test.describe('busy button', () => {
+  const buttons = {
+    text: '<button type="button" id="b">Save</button>',
+    primary: '<button type="button" id="b" data-variant="primary">Save</button>',
+    link: '<a href="#" id="b" data-variant="secondary" data-size="sm">Open</a>',
+    icon: '<button type="button" id="b" aria-label="Refresh" data-tooltip><i class="material-icons" aria-hidden="true">refresh</i></button>',
+    input: '<input type="submit" id="b" value="Send">',
+  };
+  // Show the button on its own, not busy. openPage() stops all animations, so load the page again.
+  const show = async (page, html) => {
+    await page.goto(url);
+    await page.evaluate((html) => { document.body.innerHTML = `<main style="padding: 24px">${html}</main>`; }, html);
+  };
+  const look = async (page) => ({
+    box: await page.locator('#b').boundingBox(),
+    png: decodePng(await page.locator('#b').screenshot()),
+  });
+  // The look of the button, `ms` after it becomes busy.
+  const busyAt = async (page, ms) => {
+    await page.evaluate((ms) => {
+      const button = document.querySelector('#b');
+      button.setAttribute('aria-busy', 'true');
+      for (const animation of button.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = ms;
+      }
+    }, ms);
+    return look(page);
+  };
+  // How many pixels of two looks differ. A repaint can change a rounded corner by 1 of 255 levels.
+  const changed = (one, two) => {
+    expect(two.box).toEqual(one.box);
+    const channels = (look, x, y) => Object.values(parseColor(look.png.colorAt(x, y)));
+    let count = 0;
+    for (let y = 0; y < Math.floor(one.box.height); y++) {
+      for (let x = 0; x < Math.floor(one.box.width); x++) {
+        const from = channels(one, x, y);
+        if (channels(two, x, y).some((value, i) => Math.abs(value - from[i]) > 4)) count++;
+      }
+    }
+    return count;
+  };
+
+  for (const [name, html] of Object.entries(buttons)) {
+    test(`a busy ${name} button changes after the delay, keeps its size, and goes back at once`, async ({ page }) => {
+      await show(page, html);
+      const idle = await look(page);
+      expect(changed(idle, await busyAt(page, 200))).toBe(0);
+      expect(changed(idle, await busyAt(page, 400))).toBeGreaterThan(20);
+      await page.evaluate(() => document.querySelector('#b').setAttribute('aria-busy', 'false'));
+      expect(changed(idle, await look(page))).toBe(0);
+    });
+  }
+
+  test('--busy-delay sets the delay', async ({ page }) => {
+    await show(page, buttons.text.replace('id="b"', 'id="b" style="--busy-delay: 2s"'));
+    const idle = await look(page);
+    expect(changed(idle, await busyAt(page, 1900))).toBe(0);
+    expect(changed(idle, await busyAt(page, 2100))).toBeGreaterThan(20);
+  });
+
+  test('a busy button shows in forced colours', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no forced colours');
+    await page.emulateMedia({ forcedColors: 'active' });
+    for (const html of Object.values(buttons)) {
+      await show(page, html);
+      const idle = await look(page);
+      expect(changed(idle, await busyAt(page, 200)), html).toBe(0);
+      expect(changed(idle, await busyAt(page, 400)), html).toBeGreaterThan(20);
+    }
+  });
+
+  test('the line moves only without reduced motion', async ({ page }) => {
+    await show(page, buttons.text);
+    expect(changed(await busyAt(page, 300), await busyAt(page, 700))).toBe(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(changed(await busyAt(page, 300), await busyAt(page, 700))).toBeGreaterThan(20);
+  });
+});

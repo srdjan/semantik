@@ -143,6 +143,7 @@
     --duration-2: 0.2s;
     --duration-3: 0.25s;
     --duration-4: 0.3s;
+    --busy-delay: 0.25s;
     --shadow-1: 1px 1px 4px oklch(79.32% 0.0307 271deg / 20%);
     --shadow-2: 3px 3px 8px oklch(79.32% 0.0307 271deg / 40%);
     --shadow-3: 5px 5px 12px oklch(79.32% 0.0307 271deg / 60%);
@@ -464,6 +465,24 @@
     line-height: var(--control-lh);
     font-weight: var(--font-weight-semibold);
   }
+  @keyframes button-busy {
+    from, to {
+      background-image: linear-gradient(currentcolor, currentcolor);
+      background-repeat: no-repeat;
+      background-size: var(--_line) 2px;
+    }
+    from {
+      background-position: 0% 100%;
+    }
+    to {
+      background-position: 100% 100%;
+    }
+  }
+  @keyframes button-busy-edge {
+    from, to {
+      border-style: dashed;
+    }
+  }
   :where(button, a[data-variant], span[data-variant], label[data-variant])::before {
     content: "";
     block-size: var(--control-lh);
@@ -537,6 +556,20 @@
     :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary]:not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset])[data-variant=primary]:not(:disabled, [aria-disabled=true]) {
       --color-focus-ring: CanvasText;
       forced-color-adjust: none;
+    }
+  }
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[aria-busy=true]:where(:not(.avatar)), input:where([type=submit], [type=button], [type=reset])[aria-busy=true]:where(:not(.avatar)) {
+    --_line: 100%;
+    animation: button-busy 0.8s ease-in-out var(--busy-delay) infinite alternate;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[aria-busy=true]:where(:not(.avatar)), input:where([type=submit], [type=button], [type=reset])[aria-busy=true]:where(:not(.avatar)) {
+      --_line: 40%;
+    }
+  }
+  @media (forced-colors: active) {
+    :where(button, a[data-variant], span[data-variant], label[data-variant])[aria-busy=true]:where(:not(.avatar)), input:where([type=submit], [type=button], [type=reset])[aria-busy=true]:where(:not(.avatar)) {
+      animation-name: button-busy, button-busy-edge;
     }
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm], input:where([type=submit], [type=button], [type=reset])[data-size=sm] {
