@@ -301,8 +301,7 @@ The checker reports these problems:
 - A broken markup rule. Examples include `data-tooltip` without `aria-label`,
   a child of `menu[popover]` that is not an `li`, a skeleton region without
   `inert`, a `style` attribute that sets more than a custom property, a nested
-  `.toggle`, a `.float-label` whose `label` does not directly follow its field,
-  and an `ol` with `.steps` outside `nav` that lacks `role="list"`.
+  `.toggle`, and a `.float-label` whose `label` does not directly follow its field.
 - On a complete static or rendered page: a `popovertarget` or `commandfor` that
   names no `id` or targets a duplicate `id` in the same scope, a
   `popovertarget` that targets a unique HTML element without `popover`, a dialog
@@ -311,6 +310,11 @@ The checker reports these problems:
   tab radios without a shared nonempty `name` or with mismatched form owners, or
   more than one `aria-current="step"` in `.steps`. Such a page is an HTML
   document with an `html` element and no server tag outside raw text.
+- On a complete page, outside a `template`: a missing ancestor. An element with
+  `data-show="focus"` is not in `search`. A form state part is not in a `form`,
+  a `fieldset` or a step with `details`. An `ol` with `.steps` outside `nav`
+  lacks `role="list"`. A fragment does not show its ancestors, so it gets no
+  report.
 - An empty static `popovertarget` on a `button` or `input`, or an empty static
   `commandfor` on a `button`. Because `checkHtml` and stdin inspect markup
   snapshots, they cannot detect JavaScript-assigned `popoverTargetElement` or

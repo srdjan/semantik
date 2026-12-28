@@ -1128,7 +1128,27 @@ test('data-show="focus" belongs in a search', () => {
 <search><button data-show="focus" aria-label="x">in search</button></search>
 <div data-show="hover">fine</div>`;
   const message = 'data-show="focus" is not inside search';
-  assert.deepEqual(check({ 'a.html': html }).lines, [`a.html:2  ${message}`, `a.html:5  ${message}`, ...P2]);
+  assert.deepEqual(check({ 'a.html': page(html) }).lines, [`a.html:2  ${message}`, `a.html:5  ${message}`, ...P2]);
+  assert.deepEqual(check({ 'a.html': html }).lines, NONE);
+});
+
+test('a rule about a missing ancestor needs a complete page', () => {
+  for (const [sample, ancestor, message] of [
+    ['<p data-show="focus">Press Enter</p>', 'search', 'data-show="focus" is not inside search'],
+    ['<p data-show="changed">Not saved</p>', 'form', 'data-show="changed" is not inside a form or fieldset'],
+    ['<p data-show="invalid">Fix</p>', 'fieldset', 'data-show="invalid" is not inside a form or fieldset'],
+    ['<ol class="steps"><li>Address</li></ol>', 'nav', 'ol.steps has no role="list"'],
+  ]) {
+    assert.deepEqual(checkHtml(sample), [], sample);
+    assert.deepEqual(checkHtml(page(sample)), [{ line: 1, message }], sample);
+    assert.deepEqual(checkHtml(page(`<${ancestor}>${sample}</${ancestor}>`)), [], sample);
+    assert.deepEqual(checkHtml(page(`<template>${sample}</template>`)), [], sample);
+    // A server tag or a bound id makes the page incomplete.
+    assert.deepEqual(checkDist({ 'a.html': sample }).lines, NONE, sample);
+    assert.deepEqual(checkDist({ 'a.html': page(`${sample}{{ footer }}`) }).lines, NONE, sample);
+    assert.deepEqual(checkDist({ 'a.html': page(`${sample}<p :id="x">x</p>`) }).lines, NONE, sample);
+    assert.deepEqual(checkDist({ 'a.html': page(sample) }).lines, [`a.html:1  ${message}`, ...P1], sample);
+  }
 });
 
 test('form state parts belong on or inside a form or fieldset', () => {
@@ -1143,14 +1163,16 @@ test('form state parts belong on or inside a form or fieldset', () => {
 <fieldset data-show="complete"></fieldset>`;
   const template = '<%= open_form %><div><output data-show="changed">Edited</output></div><%= close_form %>';
   const part = '<div><output data-show="changed">Edited</output></div>';
+  // Only a complete page shows each ancestor, so no other file gives a report.
+  assert.deepEqual(checkDist({ 'a.html': html }).lines, NONE);
   assert.deepEqual(checkDist({
-    'a.html': html,
+    'a.html': page(html),
     'b.erb': template,
     'c.tsx': `<Form>${part}</Form>`,
     'd.jsx': `<custom-form>${part}</custom-form>`,
     'e.vue': `<template><component :is="tag">${part}</component></template>`,
     'f.jsx': part,
-    'g.html': `<custom-form>${part}</custom-form>`,
+    'g.html': page(`<custom-form>${part}</custom-form>`),
     'h.blade.php': `<p>Use ops@example.org</p>${part}`,
     'i.blade.php': `<h1>List {5}</h1>${part}`,
     'j.blade.php': `@form($case)${part}@endform`,
@@ -1161,11 +1183,8 @@ test('form state parts belong on or inside a form or fieldset', () => {
     'a.html:3  data-show="complete" is not inside a form or fieldset',
     'a.html:4  data-show="incomplete" is not inside a form or fieldset',
     'a.html:5  data-show="invalid" is not inside a form or fieldset',
-    'f.jsx:1  data-show="changed" is not inside a form or fieldset',
     'g.html:1  data-show="changed" is not inside a form or fieldset',
-    'h.blade.php:1  data-show="changed" is not inside a form or fieldset',
-    'i.blade.php:1  data-show="changed" is not inside a form or fieldset',
-    '', '9 problems.',
+    '', '6 problems.',
   ] });
 });
 
@@ -1293,7 +1312,7 @@ test('source lines count CR, CRLF and LF once each', () => {
 });
 
 test('comments, doctypes and stray end tags do not change the tree', () => {
-  const html = `<!doctype html>
+  const html = `<!doctype html><html><body>
 <!-- <menu popover><p class="made-up">x</p></menu> -->
 </div><search></b><div data-show="focus">1</div></search>
 <search><div></search><div data-show="focus">2</div>
@@ -1303,6 +1322,7 @@ test('comments, doctypes and stray end tags do not change the tree', () => {
     'a.html:5  .other-up',
     ...P2,
   ]);
+  assert.deepEqual(check({ 'a.html': html.replace('<html><body>', '') }).lines, ['a.html:5  .other-up', ...P1]);
   assert.deepEqual(check({ 'a.html': '<p>x</p>\n<!-- never closed\n<div class="made-up">' }), { code: 0, lines: NONE });
   assert.deepEqual(check({ 'a.html': '<menu popover><!--<b--><li>x</li <b>y</b></menu>' }), { code: 0, lines: NONE });
 });
@@ -1804,10 +1824,8 @@ test('native templates have local styles and IDs in either document order', () =
 test('native templates keep inert descendants out of live markup rules', () => {
   const html = `<div aria-busy="true"><template><p data-skeleton="whole">Inert</p></template></div>
 <search><template><p data-show="focus">Inert</p></template></search>`;
-  assert.deepEqual(checkDist({ 'a.html': html }), {
-    code: 1,
-    lines: ['a.html:2  data-show="focus" is not inside search', ...P1],
-  });
+  // A template can go anywhere, so its ancestors are not known.
+  assert.deepEqual(checkDist({ 'a.html': page(html) }), { code: 0, lines: NONE });
 });
 
 test('a row template inside a table cell can use its local styles', () => {

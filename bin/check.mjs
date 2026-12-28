@@ -61,7 +61,6 @@ for (let depth = 1; depth < 8; depth++) PARENS = String.raw`\((?:${STRING}|[^()"
 const DIRECTIVE_NAME = String.raw`(?<![\w@])@[a-zA-Z]+(?![\w.:-]|\s*=)`;
 const DIRECTIVE = String.raw`${DIRECTIVE_NAME}(?:\s*${PARENS})?`;
 const BLADE = {
-  marker: new RegExp(String.raw`${SERVER_MARKER.source}|\{!!|${DIRECTIVE_NAME}`),
   tag: `${SERVER_TAG}|\\{!![^]*?!!\\}|${DIRECTIVE}`,
   value: /\{|<[%?]|@[a-zA-Z]/,
   wraps: /(?:[%?]>|[%}!]\}|\)|@\w+)$/,
@@ -300,10 +299,9 @@ function parse(text, extension, rendered) {
   let line = 1;
   let counted = 0;
   let hasServerTags = false;
-  const serverMarker = server?.marker ?? SERVER_MARKER;
   let scanned = 0;
   const checkNonRaw = (upto) => {
-    if (!hasServerTags && serverMarker.test(text.slice(scanned, upto))) hasServerTags = true;
+    if (!hasServerTags && SERVER_MARKER.test(text.slice(scanned, upto))) hasServerTags = true;
     scanned = upto;
   };
   const lineAt = (index) => {
@@ -331,11 +329,6 @@ function parse(text, extension, rendered) {
       const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope };
       // A table needs a direct wrapper. A form can start farther up the page.
       if (tag === 'table') element.unseenWrapper = hiddenTags || Boolean(server?.wraps.test(text.slice(0, start.index).trimEnd()));
-      if (server && attrOf(element, 'data-show')) {
-        checkNonRaw(start.index);
-        element.unseenForm = hiddenTags || hasServerTags
-          || (!html && Boolean(ancestorMatching(element, (up) => !HTML_NAME.test(up.tag) || up.tag === 'component')));
-      }
       current.children?.push(element);
       elements.push(element);
       if (selfClosing || VOID.has(tag)) continue;
@@ -451,6 +444,8 @@ function ancestorMatching(element, matches) {
   return undefined;
 }
 const ancestor = (element, tag) => ancestorMatching(element, (up) => up.tag === tag);
+// Only a complete page shows each ancestor. A template can go anywhere.
+const showsAncestors = (element, complete) => complete && !element.scope;
 
 // A link or a control that the reader needs. An input of an unknown type can be hidden.
 function isControl(element) {
@@ -675,7 +670,7 @@ function checkFormState(element, state, report, scopeData, complete) {
   if (element.tag === 'form' || element.tag === 'fieldset') return;
   const form = ancestor(element, 'form');
   const inStep = isStepScope(element) || Boolean(ancestorMatching(element, isStepScope));
-  if (!form && !ancestor(element, 'fieldset') && !inStep && !element.unseenForm && showsAttributes(element)) {
+  if (showsAncestors(element, complete) && !form && !ancestor(element, 'fieldset') && !inStep) {
     report(element.line, `data-show="${state}" is not inside a form or fieldset`);
   }
   if (!complete || !form || element.scope || element.tag !== 'output' || !['complete', 'incomplete'].includes(state)) return;
@@ -694,8 +689,8 @@ function checkFormState(element, state, report, scopeData, complete) {
 
 function checkSteps(element, report, staticHtml, complete) {
   const role = attrOf(element, 'role');
-  if (!ancestor(element, 'nav') && !isBound(element, 'role')
-    && (role ? !role.dynamic && role.value !== 'list' : showsAttributes(element))) {
+  if (showsAncestors(element, complete) && !ancestor(element, 'nav') && !isBound(element, 'role')
+    && !role?.dynamic && role?.value !== 'list') {
     report(element.line, 'ol.steps has no role="list"');
   }
   const stepDetails = [];
@@ -845,7 +840,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     report(element.line, `${tag}[data-hide="stacked"] hides a control when the table stacks`);
   }
   const state = attrOf(element, 'data-show')?.value;
-  if (state === 'focus' && !ancestor(element, 'search')) {
+  if (state === 'focus' && showsAncestors(element, complete) && !ancestor(element, 'search')) {
     report(element.line, 'data-show="focus" is not inside search');
   }
   if (['changed', 'unchanged', 'complete', 'incomplete', 'invalid'].includes(state) && !dynamic(element, 'data-show')) {
