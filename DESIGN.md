@@ -132,9 +132,11 @@ close the browser session you opened. Stop your server and watcher. Verify the p
 
 ## Release
 
-The owner commented out both workflows in v0.7.2: [Check](.github/workflows/check.yml)
-and [Publish](.github/workflows/publish.yml). No remote job runs for a pull request,
-a push or a tag. Do not enable them without a decision by the owner.
+The owner commented out both workflows in v0.7.2: [Check](.github/workflows/check.yml.off)
+and [Publish](.github/workflows/publish.yml.off). No remote job runs for a pull request,
+a push or a tag. The names end with `.off`, because GitHub reports a failed run for a
+workflow file that contains only comments. Do not enable them without a decision by the
+owner.
 
 Before a release, run these commands on macOS. The geometry baselines in
 [the fixtures](test/fixtures/baseline) use the macOS system font.
