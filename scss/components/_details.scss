@@ -60,6 +60,13 @@
     color: var(--color-text-secondary);
   }
 
+  // A reader cannot open a details on paper, so a closed one prints its content.
+  @media print {
+    details::details-content {
+      content-visibility: visible;
+    }
+  }
+
   // An accordion item: a subtle line separates it from the next one.
   details[name] > summary {
     padding-block: var(--space-3);

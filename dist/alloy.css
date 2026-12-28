@@ -1013,6 +1013,11 @@
     line-height: var(--line-height-body-2);
     color: var(--color-text-secondary);
   }
+  @media print {
+    details::details-content {
+      content-visibility: visible;
+    }
+  }
   details[name] > summary {
     padding-block: var(--space-3);
   }
@@ -1783,10 +1788,12 @@
   }
 }
 @layer alloy.components {
-  [role=region][tabindex]:has(> table) {
-    container: alloy-table/inline-size;
-    overflow-x: auto;
-    scrollbar-width: thin;
+  @media not print {
+    [role=region][tabindex]:has(> table) {
+      container: alloy-table/inline-size;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
   }
   table {
     inline-size: 100%;
@@ -1949,6 +1956,11 @@
     }
   }
   @container alloy-table (inline-size > 768px) {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]) {
+      display: none !important;
+    }
+  }
+  @media print {
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]) {
       display: none !important;
     }

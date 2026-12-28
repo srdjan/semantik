@@ -12,10 +12,13 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
 $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 
 @layer alloy.components {
-  #{$region}:has(> table) {
-    container: alloy-table / inline-size;
-    overflow-x: auto;
-    scrollbar-width: thin;
+  // Paper has no container and no scroll, so a table prints with all its columns.
+  @media not print {
+    #{$region}:has(> table) {
+      container: alloy-table / inline-size;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
   }
 
   table {
@@ -224,6 +227,9 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
   // The fold cell shows only in a stacked table.
   #{$row} > td:has(> details[data-fold]) {
     @container alloy-table (inline-size > 768px) {
+      display: none !important;
+    }
+    @media print {
       display: none !important;
     }
   }

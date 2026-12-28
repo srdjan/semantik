@@ -124,6 +124,27 @@ test.describe('table in a wide region', () => {
   });
 });
 
+// A4 paper with 14mm margins gives 688px of text width, which is narrower than the stacking width.
+test('a stacked table prints as a table, with its columns and without its fold cell', async ({ page }) => {
+  await open(page, 688);
+  expect(await style(page, firstRow, 'display')).toBe('flex');
+  await page.emulateMedia({ media: 'print' });
+  expect(await style(page, '#invoices thead', 'position')).toBe('static');
+  expect(await style(page, firstRow, 'display')).toBe('table-row');
+  await expect(page.locator(`${firstRow} td[data-hide="stacked"]`)).toHaveCSS('display', 'table-cell');
+  await expect(page.locator('#orders td[data-label="Total"]')).toHaveCSS('display', 'table-cell');
+  await expect(page.locator('#orders td:has(> [data-fold])')).toBeHidden();
+});
+
+test('a printed table that is wider than the paper is not cut at the edge of its region', async ({ page }) => {
+  await open(page, 688);
+  await setAttribute(page, '#invoices', 'style', 'inline-size: 900px');
+  await page.emulateMedia({ media: 'print' });
+  const region = page.locator('[role="region"]:has(> #invoices)');
+  await expect(region).toHaveCSS('overflow-x', 'visible');
+  await expect(region).toHaveCSS('overflow-y', 'visible');
+});
+
 // The 1.x values of scss/core/_table.scss, per variant, in a wide region.
 test.describe('table variants', () => {
   test('striped washes the odd rows', async ({ page }) => {

@@ -473,7 +473,8 @@ A `details` element without a `name` is a box, except the fold of a table row
 the items, and one item opens at a time. In the `summary`, a part with
 `data-show="open"` shows while the element is open. A part with
 `data-show="closed"` shows while it is closed. A summary with these parts draws
-no chevron.
+no chevron. In print, a closed element also shows its content, in a browser that has
+`::details-content`.
 
 ```html
 <details name="faq">
@@ -838,7 +839,8 @@ start, and swap the callout into it. A screen reader then reads the result.
 A `table` needs no class. For a wide or stacked table, use a scrollable `div`
 with `role="region"`, `aria-labelledby` and `tabindex="0"`. Put the table directly
 inside this region. The kit uses this parent to measure the available width.
-With `data-stack`, rows become cards at a region width of 768px or less.
+With `data-stack`, rows become cards at a region width of 768px or less. In print,
+a table does not stack: it keeps its columns and hides its fold cells.
 Keep the column headers in `thead`. When the table stacks, screen readers
 can still read the headers, but keyboard users cannot see the focus there.
 Put sort controls outside the table. Keep links, form controls and

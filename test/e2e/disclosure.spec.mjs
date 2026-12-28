@@ -337,6 +337,16 @@ test.describe('with forced colours', () => {
   });
 });
 
+test('a closed details prints its content', async ({ page }) => {
+  await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend',
+    '<details id="terms"><summary>Terms</summary><p>Pay in 30 days.</p></details>'));
+  const height = () => page.locator('#terms').evaluate((el) => el.getBoundingClientRect().height);
+  const closed = await height();
+  await page.emulateMedia({ media: 'print' });
+  expect(await height()).toBeGreaterThan(closed);
+  await expect(page.getByText('Pay in 30 days.')).toBeVisible();
+});
+
 // The header search as a popover (bfb1435:docs/ux-fix-plan.md, U8): the kit styles it, a page needs only markup.
 test.describe('search popover in the shell header', () => {
   const popoverUrl = pageUrl('search-popover');
