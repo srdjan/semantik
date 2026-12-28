@@ -2023,6 +2023,37 @@
     text-align: end;
     white-space: nowrap;
   }
+  @supports (width: calc(attr(value type(<number>), 0) * 1px)) {
+    @media screen and (forced-colors: none) {
+      table[data-bars] {
+        --_scale: attr(data-bars type(<number>), 0);
+      }
+      table[data-bars] > tbody > tr > td > data[value]:only-child {
+        --_track: 5rem;
+        display: block grid;
+        min-inline-size: var(--_track);
+        row-gap: var(--space-1);
+      }
+      table[data-bars] > tbody > tr > td > data[value]:only-child::before, table[data-bars] > tbody > tr > td > data[value]:only-child::after {
+        content: "";
+        grid-area: 2/1;
+        margin-inline-start: calc(100% - var(--_track));
+        block-size: var(--space-1);
+        border-radius: var(--radius-4);
+        background: var(--color-primary-1);
+      }
+      table[data-bars] > tbody > tr > td > data[value]:only-child::before {
+        opacity: 0.15;
+      }
+      table[data-bars] > tbody > tr > td > data[value]:only-child::after {
+        --_value: attr(value type(<number>), 0);
+        inline-size: clamp(0rem, var(--_value) * var(--_track) / var(--_scale), sign(var(--_scale)) * var(--_track));
+      }
+      table[data-bars] > tbody > tr > td > data[value]:only-child:where([aria-busy=true][inert], [aria-busy=true][inert] *)::before, table[data-bars] > tbody > tr > td > data[value]:only-child:where([aria-busy=true][inert], [aria-busy=true][inert] *)::after {
+        visibility: hidden;
+      }
+    }
+  }
   td > small {
     display: block flow;
   }
@@ -2071,7 +2102,7 @@
       --color-text-muted: var(--color-text-secondary);
     }
   }
-  @container alloy-table (inline-size <= 768px) {
+  @container alloy-table (inline-size <= max(768px, 48rem)) {
     :where([role=region][tabindex]) > table[data-stack] {
       display: block flow;
     }
@@ -2131,7 +2162,7 @@
   }
 }
 @layer alloy.utilities {
-  @container alloy-table (inline-size <= 768px) {
+  @container alloy-table (inline-size <= max(768px, 48rem)) {
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
       display: none !important;
     }
@@ -2140,7 +2171,7 @@
       display: none !important;
     }
   }
-  @container alloy-table (inline-size > 768px) {
+  @container alloy-table (inline-size > max(768px, 48rem)) {
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]) {
       display: none !important;
     }

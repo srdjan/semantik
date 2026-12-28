@@ -389,7 +389,10 @@
     [data-page-table] {
       position: relative;
     }
-    @container alloy-table (inline-size > 768px) {
+    [data-page-table] td[data-label="Client"] {
+      font-weight: 600;
+    }
+    @container alloy-table (inline-size > max(768px, 48rem)) {
       [data-page-table] th {
         background-color: var(--color-bg-base);
         padding-block: var(--space-3);
@@ -470,7 +473,7 @@
         min-block-size: 40px;
       }
     }
-    @container alloy-table (inline-size <= 768px) {
+    @container alloy-table (inline-size <= max(768px, 48rem)) {
       [data-page-table] tbody > tr {
         display: block grid;
         grid-template: "invoice amount" "client client" "date actions" / minmax(0, 1fr) auto;
@@ -486,7 +489,10 @@
         grid-area: invoice;
         white-space: nowrap;
       }
-      [data-page-table] td:has(> data:only-child) { grid-area: amount; }
+      [data-page-table] td:has(> data:only-child) {
+        grid-area: amount;
+        min-inline-size: 0;
+      }
       [data-page-table] td[data-label="Client"] {
         grid-area: client;
         overflow-wrap: anywhere;
@@ -503,6 +509,19 @@
         text-align: start;
       }
       [data-page-table] td[data-label]::before { content: none; }
+      [data-page-table] td:is([data-label="Due"], [data-label="Paid on"])::before {
+        content: attr(data-label) " ";
+      }
+    }
+    @container alloy-table (inline-size < 16rem) {
+      [data-page-table] td[data-label="Paid on"] time { white-space: normal; }
+      [data-page-table] tbody > tr {
+        grid-template: "invoice" "client" "amount" "date" "actions" / minmax(0, 1fr);
+      }
+      #invoices tbody > tr {
+        grid-template: "select invoice" "client client" "amount amount" "status status" "date date" "actions actions"
+          / max-content minmax(0, 1fr);
+      }
     }
     /* 336, 381, 425: the foot of a panel. */
     [data-page-footer] {
@@ -816,7 +835,7 @@
             </div>
 
             <div role="region" aria-labelledby="inv-caption" tabindex="0">
-              <table id="invoices" role="table" data-stack data-page-table>
+              <table id="invoices" role="table" data-stack data-bars="6400" data-page-table>
                 <caption id="inv-caption"
                   class="visually-hidden">All invoices</caption>
                 <thead role="rowgroup">
@@ -978,7 +997,7 @@
           <!-- Overdue -->
           <section>
             <div role="region" aria-labelledby="overdue-caption" tabindex="0">
-              <table role="table" data-stack data-page-table>
+              <table role="table" data-stack data-bars="6400" data-page-table>
                 <caption id="overdue-caption"
                   class="visually-hidden">Overdue invoices</caption>
                 <thead role="rowgroup">
@@ -1031,7 +1050,7 @@
           <!-- Paid -->
           <section>
             <div role="region" aria-labelledby="paid-caption" tabindex="0">
-              <table role="table" data-stack data-page-table>
+              <table role="table" data-stack data-bars="6400" data-page-table>
                 <caption id="paid-caption"
                   class="visually-hidden">Paid invoices</caption>
                 <thead role="rowgroup">

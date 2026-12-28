@@ -237,7 +237,7 @@ These names can collide with the names in your app:
   `.cluster`, `.float-label`, `.grid`, `.interval`, `.material-icons`,
   `.revisions`, `.shell`, `.stack`,
   `.stats`, `.steps`, `.tabs`, `.toggle` and `.visually-hidden`.
-- The data attributes `data-fold`, `data-hide`, `data-label`, `data-placement`,
+- The data attributes `data-bars`, `data-fold`, `data-hide`, `data-label`, `data-placement`,
   `data-show`, `data-size`, `data-skeleton`, `data-stack`, `data-theme`,
   `data-tone`, `data-tooltip`, `data-variant` and `data-width`.
 - The custom properties that start with `--color-`, `--font-`, `--space-`,

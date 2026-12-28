@@ -483,9 +483,16 @@ function hasTableAction(container) {
 }
 
 function checkValue(name, value, tag, kit, page) {
-  if (FREE_TEXT.includes(name) || BOOLEAN.includes(name)) {
+  if (FREE_TEXT.includes(name) || BOOLEAN.includes(name) || name === 'data-bars') {
     const styled = [kit, page].some((vocab) => vocab.types.get(name)?.has('*') || vocab.types.get(name)?.has(tag));
     if (!styled) return `${name}  is not used on <${tag}>`;
+    if (name === 'data-bars') {
+      const scale = Number(value);
+      const number = /^[\t\n\f\r ]*\+?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?[\t\n\f\r ]*$/i;
+      if (!number.test(value) || !Number.isFinite(scale) || scale <= 0) {
+        return `${name}="${value}"  requires a positive number`;
+      }
+    }
     return BOOLEAN.includes(name) && value ? `${name}="${value}"  takes no value` : undefined;
   }
   const known = kit.values.get(name);

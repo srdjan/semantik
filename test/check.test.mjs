@@ -527,6 +527,38 @@ test('boolean attributes take no value, free-text and value-less attributes take
   ]);
 });
 
+test('data-bars requires a positive numeric scale on a table', () => {
+  const html = `<table data-bars="6400"></table>
+<table data-bars=".5"></table>
+<table data-bars></table>
+<table data-bars="0"></table>
+<table data-bars="-1"></table>
+<table data-bars="12px"></table>
+<table data-bars="0x10"></table>
+<table data-bars="1e999"></table>
+<div data-bars="10"></div>
+<table data-bars="6400&nbsp;"></table>
+<table data-bars="&nbsp;6400"></table>
+<table data-bars=" \t\n\f&#13;+12.75e-10\t\n\f&#13; "></table>
+<table data-bars="1E2"></table>`;
+  assert.deepEqual(checkDist({ 'a.html': html }), {
+    code: 1,
+    lines: [
+      'a.html:3  data-bars=""  requires a positive number',
+      'a.html:4  data-bars="0"  requires a positive number',
+      'a.html:5  data-bars="-1"  requires a positive number',
+      'a.html:6  data-bars="12px"  requires a positive number',
+      'a.html:7  data-bars="0x10"  requires a positive number',
+      'a.html:8  data-bars="1e999"  requires a positive number',
+      'a.html:9  data-bars  is not used on <div>',
+      'a.html:10  data-bars="6400\u00a0"  requires a positive number',
+      'a.html:11  data-bars="\u00a06400"  requires a positive number',
+      '',
+      '9 problems.',
+    ],
+  });
+});
+
 test('quoted, bare and empty attributes preserve tag and line boundaries', () => {
   const html = `<div title="> <i class='ignored-quoted'>" data-tone = 'wrong-quoted'
 CLASS=wrong-bare></div>

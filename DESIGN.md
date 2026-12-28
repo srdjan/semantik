@@ -61,13 +61,13 @@ Use the linked reference for legal combinations.
 | [Controls](docs/reference.md#controls-and-forms) | `icon` bounds the glyph. `button` sizes actions. `field` styles inputs, selects and textareas. `float-label` moves the label. `check` draws boxes, radios and switches. `choices` groups radio labels. `form-state` shows a part by the state of its form. | `controls`, `form-state` |
 | [Disclosure](docs/reference.md#disclosure) | `details` styles summaries. `tabs` selects a panel by radio or marks a current link. `toggle` reads checkbox state. `search` expands header search. `show` reveals parts on hover or focus. `late` shows or hides a part at a time. | `disclosure`, `late` |
 | [Overlays](docs/reference.md#overlays), [shell](docs/reference.md#layout-primitives) | `dialog` presents a modal. `popover` anchors menus and panels. `drawer` docks shell navigation. `toast` presents manual status or alert popovers. `tooltip` shows a hint on hover or focus. | `overlays`, `example` |
-| [Tables](docs/reference.md#table), [loading](docs/reference.md#skeleton) | `table` stacks rows by region width. `skeleton` masks busy, inert content. | `data`, `controls` |
+| [Tables](docs/reference.md#table), [loading](docs/reference.md#skeleton) | `table` stacks rows by region width and draws bars below amounts. `skeleton` masks busy, inert content. | `data`, `bars`, `controls` |
 | [Data display](docs/reference.md#data-display) | `card` groups content. `badge` marks status. `avatar` clips identity graphics. `callout` styles a notice. `stats` shows a definition list as cards or a proportional bar with labels and values. `steps` marks the progress of a process or of a form in steps. `interval` marks the rows between two chosen rows. `revisions` shows a document with changes, or one version of it. `meter` draws a value against a track. | `data`, `controls`, `parity`, `split`, `interval`, `revisions`, `steps-form` |
 
 If a stacked table keeps columns, check the direct region wrapper first.
 The checker tests `role="table"` on `table[data-stack]`. The [CSS](scss/components/_table.scss)
-needs the parent query container. Measure its width. Expect cards at 768px or less and
-columns above it. The [data spec](test/e2e/data.spec.mjs) changes the region from 769px
+needs the parent query container. Measure its width. Expect cards at or below
+`max(768px, 48rem)` and columns above it. The [data spec](test/e2e/data.spec.mjs) changes the region from 769px
 to 768px on [data.html](test/fixtures/2x/data.html). A nested table keeps its columns.
 
 ## Checker

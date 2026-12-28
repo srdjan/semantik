@@ -85,6 +85,42 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
     text-align: end;
     white-space: nowrap;
   }
+  @supports (width: calc(#{'attr(value type(<number>), 0)'} * 1px)) {
+    @media screen and (forced-colors: none) {
+      table[data-bars] {
+        --_scale: attr(data-bars type(<number>), 0);
+
+        > tbody > tr > td > data[value]:only-child {
+          --_track: 5rem;
+          display: block grid;
+          min-inline-size: var(--_track);
+          row-gap: var(--space-1);
+
+          &::before, &::after {
+            content: "";
+            grid-area: 2 / 1;
+            margin-inline-start: calc(100% - var(--_track));
+            block-size: var(--space-1);
+            border-radius: var(--radius-4);
+            background: var(--color-primary-1);
+          }
+          &::before {
+            opacity: 0.15;
+          }
+          &::after {
+            // A nonpositive scale also caps the fill at zero.
+            --_value: attr(value type(<number>), 0);
+            inline-size: clamp(0rem, var(--_value) * var(--_track) / var(--_scale), sign(var(--_scale)) * var(--_track));
+          }
+          &:where([aria-busy="true"][inert], [aria-busy="true"][inert] *) {
+            &::before, &::after {
+              visibility: hidden;
+            }
+          }
+        }
+      }
+    }
+  }
   td > small {
     display: block flow;
   }
@@ -155,7 +191,7 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
   //   - A cell without one stays on the top line of the card. A cell that
   //     holds no control grows to fill the room (the 1.x equal).
   //   - The header row stays for screen readers and does not show.
-  @container alloy-table (inline-size <= 768px) {
+  @container alloy-table (inline-size <= max(768px, 48rem)) {
     #{$stack} {
       display: block flow;
 
@@ -225,7 +261,7 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 @layer alloy.utilities {
   // A cell or header for a wide table only.
   #{$row} {
-    @container alloy-table (inline-size <= 768px) {
+    @container alloy-table (inline-size <= max(768px, 48rem)) {
       > :where(td, th)[data-hide="stacked"] {
         display: none !important;
       }
@@ -239,7 +275,7 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
   }
   // The fold cell shows only in a stacked table.
   #{$row} > td:has(> details[data-fold]) {
-    @container alloy-table (inline-size > 768px) {
+    @container alloy-table (inline-size > max(768px, 48rem)) {
       display: none !important;
     }
     @media print {

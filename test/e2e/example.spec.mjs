@@ -55,6 +55,26 @@ test('the compact invoice list fits all four tabs and counts at 320px', async ({
   await expect(page.getByRole('table', { name: 'Overdue invoices' })).toBeVisible();
 });
 
+for (const width of [320, 1100]) {
+  test(`the invoice number and amount fit separately at ${width}px with 200% text`, async ({ page }) => {
+    await openExample(page, width, 812);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const region = page.getByRole('region', { name: 'All invoices' });
+    const row = region.getByRole('row').filter({ hasText: 'INV-0147' });
+    const invoice = await row.getByRole('link', { name: 'INV-0147', exact: true }).boundingBox();
+    const bounds = await region.boundingBox();
+    const text = await row.getByText('$4,800.00', { exact: true }).evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().toJSON();
+    });
+    expect(text.left >= bounds.x && text.right <= bounds.x + bounds.width && text.right <= width).toBe(true);
+    expect(text.left >= invoice.x + invoice.width || text.top >= invoice.y + invoice.height).toBe(true);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '100%'; });
+    expect(await region.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  });
+}
+
 test('the compact invoice list keeps labels for assistive technology', async ({ page }) => {
   await openExample(page, 375, 812);
   const table = page.getByRole('table', { name: 'All invoices' });

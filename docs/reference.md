@@ -1084,8 +1084,10 @@ start, and swap the callout into it. A screen reader then reads the result.
 A `table` needs no class. For a wide or stacked table, use a scrollable `div`
 with `role="region"`, `aria-labelledby` and `tabindex="0"`. Put the table directly
 inside this region. The kit uses this parent to measure the available width.
-With `data-stack`, rows become cards at a region width of 768px or less. In print,
-a table does not stack: it keeps its columns and hides its fold cells.
+With `data-stack`, rows become cards when the region is no wider than
+`max(768px, 48rem)`. Larger root text can make the table stack in a wider
+region. The same limit applies to `data-hide="stacked"` and `data-fold`.
+In print, the table keeps its columns and hides its fold cells.
 Keep the column headers in `thead`. When the table stacks, screen readers
 can still read the headers, but keyboard users cannot see the focus there.
 Put sort controls outside the table. Keep links, form controls and
@@ -1144,6 +1146,26 @@ A `tfoot` stacks as the body does, so each of its rows is a card. A `th` with
 A cell that holds only a `data` element is a number. It is bold and lines up at
 the end. A header that holds only a `visually-hidden` span shrinks to its
 content. A row that holds a link, a button or a control highlights on hover.
+
+To compare amounts, set `data-bars` on the table to a positive maximum.
+All bars use this scale and appear below the amounts in both columns and
+cards. In a `tbody` cell, put a single `data` element directly inside the `td`.
+Put the raw number in `value` and the formatted amount in the text.
+
+```html
+<table data-bars="6400">
+  <caption>Invoice amounts</caption>
+  <tbody>
+    <tr><th scope="row">INV-0149</th><td><data value="950">$950.00</data></td></tr>
+    <tr><th scope="row">INV-0148</th><td><data value="1250">$1,250.00</data></td></tr>
+  </tbody>
+</table>
+```
+
+A negative, empty or nonnumeric value leaves the bar empty. A value above
+the maximum fills the bar. If the `value` attribute is absent, no bar appears.
+In print, in forced colors and in browsers without typed CSS `attr()` support,
+the amounts stay visible without bars.
 
 Values of `data-variant` on a table: `data-variant="striped"`,
 `data-variant="bordered"` and `data-variant="plain"`. The value `data-size="sm"`

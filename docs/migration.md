@@ -308,9 +308,9 @@ section 9 of the archived [conversion plan](https://github.com/srdjan/semantic/b
 4. Link colour by default. In 1.x, a link inherits the text colour, and the `a`
    class gives the link colour. In semantic, a link has the link colour. Remove the
    `a` and `a-color-reset` classes. Check links inside coloured blocks.
-5. Table stacking. In semantic, a table with `data-stack` stacks when its region is
-   narrower than 769px, not when the viewport is. A table in a narrow column
-   stacks on a wide screen. Check these tables.
+5. Table stacking. In semantic, a table with `data-stack` stacks when its region
+   is no wider than `max(768px, 48rem)`. Check tables in narrow columns on wide
+   screens. Check them again with larger root text.
 6. List markers. In semantic, a `ul` or `ol` keeps its markers unless it has
    `role="list"` or sits in `nav`. A `menu` has no markers. Add `role="list"` to
    a list that must have no markers.
