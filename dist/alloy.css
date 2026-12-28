@@ -1481,6 +1481,11 @@
   }
 }
 @layer alloy.components {
+  @position-try --alloy-panel-center {
+    position-area: none;
+    inset: 0;
+    margin: auto;
+  }
   :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside))) {
     padding: 0;
     color: var(--color-text-primary);
@@ -1533,7 +1538,7 @@
         margin: 0;
         margin-block-start: var(--space-1);
         position-area: block-end span-inline-end;
-        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --alloy-panel-center;
         min-inline-size: max(220px, anchor-size(width));
       }
       :where([popover]:not([popover=manual], [role=status], [role=alert], search, .shell > :is(nav, aside)))[data-placement=end] {
@@ -2436,6 +2441,62 @@
   dl.stats dd > small[data-tone] {
     font-weight: var(--font-weight-semibold);
   }
+  dl.stats[data-variant=split] {
+    gap: 0 var(--space-1);
+    container: alloy-split/inline-size;
+    contain-intrinsic-inline-size: 14rem;
+  }
+  dl.stats[data-variant=split]::before, dl.stats[data-variant=split]::after {
+    content: "";
+    flex-basis: calc(100% + 1px);
+  }
+  dl.stats[data-variant=split]::before {
+    order: -1;
+    block-size: var(--space-3);
+  }
+  dl.stats[data-variant=split]::after {
+    order: 1;
+  }
+  dl.stats[data-variant=split] > div {
+    display: contents;
+  }
+  dl.stats[data-variant=split] > div::before,
+  dl.stats[data-variant=split] > div > dt::before {
+    content: "";
+    block-size: var(--space-2);
+    border-radius: var(--radius-4);
+    background-color: var(--tone-fg, var(--color-link));
+  }
+  dl.stats[data-variant=split] > div::before {
+    order: -2;
+    flex: max(0, var(--share, 0)) 0 0px;
+  }
+  dl.stats[data-variant=split] > div > dt,
+  dl.stats[data-variant=split] > div > dd {
+    flex: 1 1 0px;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  dl.stats[data-variant=split] > div > dt::before {
+    display: inline flow-root;
+    inline-size: var(--space-2);
+    margin-inline-end: var(--space-2);
+    vertical-align: middle;
+  }
+  dl.stats[data-variant=split] > div > dd {
+    order: 2;
+    font-variant-numeric: tabular-nums;
+  }
+  @container alloy-split (inline-size < 14rem) {
+    dl.stats[data-variant=split] > div > dt,
+    dl.stats[data-variant=split] > div > dd {
+      flex-basis: 100%;
+      order: 0;
+    }
+    dl.stats[data-variant=split] > div + div > dt {
+      margin-block-start: var(--space-3);
+    }
+  }
 }
 @layer alloy.components {
   ol.steps > li {
@@ -2567,7 +2628,8 @@
   }
   [aria-busy=true][inert]:not(:has(*)),
   [aria-busy=true][inert] *:not(:has(*)):not([data-skeleton=none]):not([data-skeleton=none] *),
-  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar):not([data-skeleton=none], [data-skeleton=none] *), [aria-busy=true][inert][data-skeleton=whole],
+  [aria-busy=true][inert] :is(button, :is(a, span, label)[data-variant], input, select, textarea, meter, .avatar):not([data-skeleton=none], [data-skeleton=none] *),
+  [aria-busy=true][inert] :is(dl.stats[data-variant=split] > div, dl.stats[data-variant=split] > div > dt):not([data-skeleton=none], [data-skeleton=none] *)::before, [aria-busy=true][inert][data-skeleton=whole],
   [aria-busy=true][inert] [data-skeleton=whole]:not([data-skeleton=none], [data-skeleton=none] *) {
     background-color: var(--skeleton-color) !important;
     background-image: none !important;

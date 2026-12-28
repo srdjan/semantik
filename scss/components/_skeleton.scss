@@ -72,6 +72,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
     &:not(:has(*)),
     *:not(:has(*)):not(#{$none}):not(#{$none} *),
     :is(#{$block})#{$masked},
+    :is(dl.stats[data-variant="split"] > div, dl.stats[data-variant="split"] > div > dt)#{$masked}::before,
     &#{$whole},
     #{$whole}#{$masked} {
       background-color: var(--skeleton-color) !important;

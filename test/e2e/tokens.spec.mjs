@@ -269,8 +269,8 @@ test('at a 200% font size the example page has no cut text at 1280px', async ({ 
 
 // A card can cover its neighbour's value without causing scroll overflow.
 for (const [width, dir, url, style] of [
-  [375, 'ltr', exampleUrl, ':root { font-size: 200%; }'],
-  [375, 'rtl', exampleUrl, ':root { font-size: 200%; }'],
+  [375, 'ltr', pageUrl('example'), ':root { font-size: 200%; }'],
+  [375, 'rtl', pageUrl('example'), ':root { font-size: 200%; }'],
   [1280, 'ltr', pageUrl('data'), 'main { inline-size: 320px; padding: 0; }'],
   [1280, 'rtl', pageUrl('data'), ':root { font-size: 200%; } main { inline-size: 220px; padding: 0; }'],
 ]) {
@@ -305,6 +305,30 @@ for (const [width, dir, url, style] of [
       { value: '$32,410', contained: true, overlaps: false },
       { value: '11 days', contained: true, overlaps: false },
     ]);
+  });
+}
+
+for (const dir of ['ltr', 'rtl']) {
+  test(`the invoice summary keeps all five values readable at 375px and 200% text in ${dir}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await openAtDoubleSize(page, exampleUrl);
+    await page.evaluate((dir) => { document.documentElement.dir = dir; }, dir);
+    const readable = await page.locator('figcaption data:visible, dl.stats data:visible').evaluateAll((values) =>
+      values.filter((value) => {
+        const box = value.closest('figcaption, dd').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const text = range.getBoundingClientRect();
+        return text.width > 0 && text.height > 0 && box.left >= 0 && box.right <= innerWidth &&
+          box.left <= text.left && text.right <= box.right && box.top <= text.top && text.bottom <= box.bottom &&
+          !values.some((other) => {
+            const rect = other.getBoundingClientRect();
+            return other !== value && text.right > rect.left && rect.right > text.left &&
+              text.bottom > rect.top && rect.bottom > text.top;
+          });
+      }).map((value) => value.innerText)
+    );
+    expect(readable).toEqual(['$18,240', '$13,380', '$4,860', '$32,410', '11 days']);
   });
 }
 

@@ -922,7 +922,8 @@ A `menu` with `popover` is a menu. Each child is an `li`. A `div` with `popover`
 is a panel with no list styles. A button opens either with `popovertarget`. The
 value `data-placement="end"` aligns the panel to the end edge of the button. The
 custom property `--popover-width` sets the width of a panel. A link with
-`aria-current` shows the picked item.
+`aria-current` shows the picked item. From 769px, if no position around the
+button fits, the browser centres the panel in the viewport.
 
 ```html
 <button type="button" data-size="sm" popovertarget="range">Last 90 days</button>
@@ -1302,8 +1303,8 @@ no `role="status"`.
 
 ### Stats and meter
 
-The class `.stats` goes on a `dl`. Each `div` in it holds a `dt` and a `dd`, and
-it is one stat card. A row holds up to two cards, or four from 993px.
+The class `.stats` goes on a `dl`. Each `div` in it holds a `dt` and a `dd`.
+By default, each `div` is one stat card. A row holds up to two cards, or four from 993px.
 If the values need more space, cards move to the next row.
 A `meter` is a share bar. Give it a name with
 `aria-labelledby`.
@@ -1322,6 +1323,30 @@ A `meter` is a share bar. Give it a name with
 <span id="client-1">Lumen Architects</span>
 <meter min="0" max="14200" value="14200"
   aria-labelledby="client-1">$14,200</meter>
+```
+
+To show how a few parts make up a whole, set `data-variant="split"` on the
+`dl`. Put each part in a direct child `div`. Set `--share` to a whole number
+of zero or more. Use the same unit for all parts. CSS divides the bar in
+proportion to these numbers. You need no total or script.
+
+Give each part a different `data-tone`. Put its name in one `dt` and its exact
+value in one `dd`. Each part gets the same space for text, even if its share
+is small. Below 14rem of available width, each name sits above its value in
+a single column. A zero share leaves a gap but has no bar segment. In forced colours,
+the bar can disappear. The labels and values stay visible.
+
+```html
+<dl class="stats" data-variant="split">
+  <div data-tone="accent" style="--share: 13380">
+    <dt>Current</dt>
+    <dd><data value="13380">$13,380</data></dd>
+  </div>
+  <div data-tone="danger" style="--share: 4860">
+    <dt>Overdue</dt>
+    <dd><data value="4860">$4,860</data></dd>
+  </div>
+</dl>
 ```
 
 For a list of names and values inside a card, use page CSS on a plain `dl` with

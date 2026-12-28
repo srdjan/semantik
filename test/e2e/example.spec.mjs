@@ -146,6 +146,45 @@ const scrollToRow7 = (page) => page.getByRole('row').filter({ has: page.getByRol
   .evaluate((row) => scrollBy(0, row.getBoundingClientRect().top - 127));
 const tabKey = { chromium: 'Tab', firefox: 'Tab', webkit: 'Alt+Tab' };
 
+test('the overdue breakdown lists the three amounts and returns keyboard focus on Escape', async ({ page, browserName }) => {
+  await openExample(page, 375);
+  const opener = page.getByRole('button', { name: 'View overdue breakdown' });
+  const breakdown = page.getByRole('region', { name: 'Overdue by client' });
+  await opener.press('Enter');
+  await expect(breakdown.getByRole('term')).toHaveText(['Harbor & Pine 5 days late', 'Northfield Clinic 9 days late', 'Marlow Books 18 days late']);
+  await expect(breakdown.getByRole('definition')).toHaveText(['$1,980', '$2,150', '$730']);
+  await page.keyboard.press(tabKey[browserName]);
+  await expect(breakdown.getByRole('button', { name: 'Close overdue breakdown' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(breakdown).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test('the overdue panel stays in view at 200% text when neither side fits', async ({ page }) => {
+  await openExample(page, 800, 520);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.locator('.tabs label', { hasText: 'Overdue' }).click();
+  const opener = page.getByRole('button', { name: 'View overdue breakdown' });
+  await opener.evaluate((button) => button.scrollIntoView({ block: 'center' }));
+  await opener.press('Enter');
+  const panel = page.getByRole('region', { name: 'Overdue by client' });
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  const last = panel.getByText('$730', { exact: true });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+});
+
+test('the overdue label stays on one line at 320px with 200% text', async ({ page }) => {
+  await openExample(page, 320);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const label = page.getByRole('button', { name: 'View overdue breakdown' }).getByText('Overdue', { exact: true });
+  expect(await label.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+  })).toBe(1);
+});
+
 test.describe('with a touch screen at 375px', () => {
   test.use({ hasTouch: true });
 
@@ -209,10 +248,10 @@ test('the Finish link looks like the secondary button that it replaces', async (
   await page.locator('.tabs label', { hasText: 'Drafts' }).click();
   const finish = page.getByRole('link', { name: 'Finish INV-0149' });
   await expect(finish).toHaveColor('background-color', 'rgb(255, 255, 255)');
-  await expect(finish).toHaveColor('color', 'rgb(58, 64, 95)');
+  await expect(finish).toHaveColor('color', 'rgb(14, 38, 40)');
   await expect(finish).toHaveCSS('border-top-width', '1px');
-  await expect(finish).toHaveColor('border-top-color', 'rgb(221, 227, 233)');
-  await expect(finish).toHaveCSS('border-top-left-radius', '4px');
+  await expect(finish).toHaveColor('border-top-color', 'rgb(216, 224, 222)');
+  await expect(finish).toHaveCSS('border-top-left-radius', '8px');
   await expect(finish).toHaveCSS('padding', '7px 16px');
   await expect(finish).toHaveCSS('height', '40px');
   await expect(finish).toHaveCSS('font-weight', '600');

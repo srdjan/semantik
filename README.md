@@ -245,7 +245,7 @@ These names can collide with the names in your app:
   `--brand`, `--control-`, `--field-`, `--check-`, `--switch-`, `--drawer-`,
   `--skeleton-`, `--search-`, `--popover-`, `--grid-`, `--gap`, `--dialog-`,
   `--dash-`, `--choice-`, `--button-`, `--surface-`, `--item-`, `--border-`,
-  `--icon-`, `--duration-`, `--busy-`, `--late` or `--touch`.
+  `--icon-`, `--duration-`, `--busy-`, `--late`, `--share` or `--touch`.
 - The keyframes `skeleton-pulse`, `button-busy`, `show-late` and `show-early`.
 
 ## Check markup

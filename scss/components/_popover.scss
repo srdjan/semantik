@@ -11,6 +11,13 @@
 $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"], search, .shell > :is(nav, aside)))';
 
 @layer alloy.components {
+  // If no side of the button has room, use the centre of the viewport.
+  @position-try --alloy-panel-center {
+    position-area: none;
+    inset: 0;
+    margin: auto;
+  }
+
   #{$panel} {
     padding: 0;
     color: var(--color-text-primary);
@@ -71,7 +78,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
         margin: 0;
         margin-block-start: var(--space-1);
         position-area: block-end span-inline-end;
-        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --alloy-panel-center;
         min-inline-size: max(220px, anchor-size(width));
 
         &[data-placement="end"] {

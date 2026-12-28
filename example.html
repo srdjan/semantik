@@ -30,11 +30,18 @@
 
     <!-- Page CSS. It has no layer, so it wins over the kit. Every selector starts at
          a data-page attribute that this page owns, so a rule reaches nothing else.
-         Each rule keeps a 1.x look that no kit element or component gives. The line
-         numbers name the 1.x page (test/fixtures/1x/example.html). -->
+         The line numbers refer to the 1.x page (test/fixtures/1x/example.html). -->
     <style>
-    /* 2: the page scrollbar is thin. */
     [data-page-root] {
+      --brand: light-dark(oklch(45% 0.088 177deg), oklch(84% 0.115 168deg));
+      --control-radius: var(--radius-8);
+      --color-bg-base: light-dark(oklch(97.5% 0.005 180deg), oklch(19% 0.012 205deg));
+      --color-bg-raised: light-dark(white, oklch(25% 0.014 205deg));
+      --color-bg-sunken: light-dark(oklch(96% 0.006 180deg), oklch(17% 0.012 205deg));
+      --color-border-subtle: light-dark(oklch(90% 0.009 180deg), oklch(37% 0.015 205deg));
+      --color-text-primary: light-dark(oklch(25% 0.03 205deg), oklch(97% 0.005 180deg));
+      --color-text-secondary: light-dark(oklch(39% 0.022 205deg), oklch(86% 0.01 180deg));
+      --color-text-muted: light-dark(oklch(48% 0.02 205deg), oklch(76% 0.012 180deg));
       scrollbar-width: thin;
     }
 
@@ -73,7 +80,14 @@
       font-size: var(--font-size-h5);
       line-height: var(--line-height-h5);
       font-weight: 800;
+      letter-spacing: -0.04em;
       color: var(--color-text-primary);
+    }
+    [data-page-drawer] {
+      background-color: color-mix(in oklab, var(--brand) 3%, var(--color-bg-raised));
+    }
+    [data-page-drawer] [aria-current="page"] {
+      background-color: color-mix(in oklab, var(--brand) 13%, var(--color-bg-raised));
     }
     /* 39, 46-50: the drawer icons are 20px. */
     [data-page-drawer] .material-icons {
@@ -224,22 +238,27 @@
       display: block flow;
     }
 
-    /* 131-135: the page heading lines up to the bottom, with the buttons at the end. */
+    /* Invoice actions and account statement. */
+    [data-page-invoice-list] {
+      font-variant-numeric: tabular-nums;
+    }
     [data-page-heading] {
       justify-content: space-between;
-      align-items: flex-end;
-      margin-block-end: var(--space-6);
+      margin-block-end: var(--space-5);
     }
-    /* 133: the title is 28px on 32px, and 24px on 28px up to 576px. */
     [data-page-heading] h1 {
-      font-size: 28px;
-      line-height: 32px;
-      font-weight: 700;
+      font-size: var(--font-size-h2);
+      line-height: var(--line-height-h2);
+      letter-spacing: -0.04em;
     }
     @media (width <= 576px) {
+      [data-page-heading] {
+        row-gap: var(--space-3);
+        margin-block-end: var(--space-4);
+      }
       [data-page-heading] h1 {
-        font-size: 24px;
-        line-height: 28px;
+        font-size: var(--font-size-h3);
+        line-height: var(--line-height-h3);
       }
       [data-page-heading] button {
         padding-inline: var(--space-3);
@@ -247,10 +266,94 @@
     }
 
     [data-page-outstanding] {
+      --color-text-secondary: oklch(95% 0.015 179deg);
+      --color-text-muted: oklch(84% 0.03 179deg);
+      color: var(--color-text-secondary);
+      background-color: oklch(29% 0.047 200deg);
+      border-radius: var(--surface-radius);
+      padding: var(--space-4);
       margin-block-end: var(--space-5);
+      gap: var(--space-4);
+    }
+    [data-page-outstanding] figcaption {
+      flex: 1 1 max-content;
+      min-inline-size: 0;
+      font-size: var(--font-size-body-2);
+      line-height: var(--line-height-body-2);
+    }
+    [data-page-outstanding] figcaption small {
+      white-space: nowrap;
+    }
+    [data-page-outstanding] figcaption > span {
+      display: block flow;
+    }
+    [data-page-outstanding] figcaption data {
+      margin-inline-end: var(--space-2);
+      color: white;
+      font-size: min(var(--font-size-h2), 1.5rem + 2vi);
+      line-height: var(--line-height-h2);
+      font-weight: var(--font-weight-bold);
+      letter-spacing: -0.04em;
+    }
+    [data-page-outstanding] dl {
+      flex: 2 1 14rem;
+      min-inline-size: 0;
+    }
+    [data-page-outstanding] [data-tone="accent"] {
+      --tone-fg: oklch(86% 0.13 166deg);
+    }
+    [data-page-outstanding] [data-tone="danger"] {
+      --tone-fg: oklch(81% 0.114 38deg);
+    }
+    [data-page-outstanding] dd > data {
+      font-size: var(--font-size-h6);
+      line-height: var(--line-height-h6);
+    }
+    [data-page-outstanding] dt {
+      display: block flex;
+      align-items: center;
+    }
+    [data-page-outstanding] button {
+      --color-focus-ring: currentColor;
+      color: inherit;
+      background-color: transparent;
+      border: 0;
+      padding: 0;
+      min-block-size: 44px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    [data-page-outstanding] button > span {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    [data-page-breakdown] dl > div {
+      justify-content: space-between;
+      font-size: var(--font-size-body-2);
+    }
+    [data-page-breakdown] small {
+      display: block flow;
+    }
+    [data-page-breakdown] dd {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--font-weight-bold);
     }
     [data-page-payments] {
       margin-block-start: var(--space-5);
+      align-items: center;
+      align-content: center;
+      background-color: var(--color-bg-raised);
+      border: var(--border-width) solid var(--color-border-subtle);
+      border-radius: var(--surface-radius);
+      gap: var(--space-4) 0;
+      padding-block: var(--space-4);
+    }
+    [data-page-payments] > div {
+      flex: 1 1 8rem;
+      padding: 0 var(--space-4);
+      border: 0;
+      border-radius: 0;
+      min-inline-size: 0;
     }
     /* On wider screens both summaries precede the invoice list. */
     @media (width >= 577px) {
@@ -258,22 +361,43 @@
         display: block grid;
         grid-template-columns: minmax(0, 1fr);
         align-content: start;
-        column-gap: var(--space-2);
+        column-gap: var(--space-4);
+      }
+      [data-page-outstanding] {
+        padding: var(--space-6);
+        gap: var(--space-6);
+      }
+      [data-page-outstanding] figcaption data {
+        display: block flow;
+        font-size: var(--font-size-h1);
+        line-height: var(--line-height-h1);
+        margin-inline-end: 0;
       }
       [data-page-payments] {
         grid-row: 3;
         margin-block: 0 var(--space-5);
       }
     }
-    [data-page-invoice-list] .stats > div {
-      flex: 1 1 0;
-    }
-    @media (width >= 993px) {
+    @media (width >= 1100px) {
       [data-page-invoice-list] {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
       }
-      [data-page-invoice-list] > :not(.stats) { grid-column: 1 / -1; }
+      [data-page-invoice-list] > :not([data-page-outstanding], [data-page-payments]) { grid-column: 1 / -1; }
       [data-page-payments] { grid-area: 2 / 2; }
+    }
+    /* Keep the hidden column headings inside the table's scroll region. */
+    [data-page-table] {
+      position: relative;
+    }
+    @container alloy-table (inline-size > 768px) {
+      [data-page-table] th {
+        background-color: var(--color-bg-base);
+        padding-block: var(--space-3);
+        color: var(--color-text-secondary);
+      }
+    }
+    [data-page-table] tbody tr:has(> td > label > input:checked) {
+      background-color: var(--tint-primary-light-1, var(--color-primary-light-1));
     }
     @media (width <= 576px) {
       [data-page-invoice-tabs] > [role="radiogroup"] {
@@ -522,8 +646,7 @@
 
     <!-- What this page is, and where to go next. It scrolls away with the page. -->
     <p data-tone="accent" data-page-banner>
-  Ledger is a made-up app, built to show <b>semantic</b>: one free stylesheet, no JavaScript.
-  <a href="README.md">Docs</a>
+      <b>semantic</b> demo · No JavaScript · <a href="README.md">Docs</a>
     </p>
 
     <div class="shell">
@@ -622,7 +745,7 @@
           <h1>Invoices</h1>
           <div class="cluster" style="--gap: var(--space-2)">
             <button type="button" data-variant="primary"
-              aria-haspopup="dialog" commandfor="new-invoice"
+              aria-haspopup="dialog" aria-controls="new-invoice" commandfor="new-invoice"
               command="show-modal"><i class="material-icons" aria-hidden="true">add</i>New invoice</button>
             <button type="button"
               popovertarget="export"><i class="material-icons" aria-hidden="true">download</i>Export</button>
@@ -633,17 +756,27 @@
           </div>
         </div>
 
-        <!-- Numbers -->
-        <dl class="stats" data-page-outstanding>
-          <div>
-            <dt>Outstanding</dt>
-            <dd><data value="18240">$18,240</data> <small>12 invoices</small></dd>
-          </div>
-          <div>
-            <dt>Overdue</dt>
-            <dd><data value="4860" data-tone="danger">$4,860</data> <small>3 invoices</small></dd>
-          </div>
-        </dl>
+        <figure class="cluster" data-page-outstanding>
+          <figcaption>
+            <span>Outstanding</span>
+            <data value="18240">$18,240</data> <small>12 invoices</small>
+          </figcaption>
+          <dl class="stats" data-variant="split">
+            <div data-tone="accent" style="--share: 13380">
+              <dt>Current</dt>
+              <dd><data value="13380">$13,380</data> <small>9 invoices</small></dd>
+            </div>
+            <div data-tone="danger" style="--share: 4860">
+              <dt>
+                <button type="button" data-size="sm" data-variant="ghost"
+                  aria-label="View overdue breakdown" popovertarget="overdue-breakdown">
+                  <span>Overdue</span><i class="material-icons" aria-hidden="true">expand_more</i>
+                </button>
+              </dt>
+              <dd><data value="4860">$4,860</data> <small>3 invoices</small></dd>
+            </div>
+          </dl>
+        </figure>
 
         <!-- The invoices: tabs over four lists. -->
         <div class="tabs" data-page-invoice-tabs>
@@ -1046,6 +1179,29 @@
     </p>
       </main>
     </div>
+
+    <section class="card" id="overdue-breakdown" popover data-page-breakdown
+      aria-labelledby="breakdown-title" style="--popover-width: 22rem">
+      <header>
+        <h2 id="breakdown-title">Overdue by client</h2>
+        <button type="button" data-variant="ghost" aria-label="Close overdue breakdown"
+          popovertarget="overdue-breakdown" popovertargetaction="hide"><i class="material-icons" aria-hidden="true">close</i></button>
+      </header>
+      <dl class="stack">
+        <div class="cluster">
+          <dt>Harbor &amp; Pine <small>5 days late</small></dt>
+          <dd><data value="1980">$1,980</data></dd>
+        </div>
+        <div class="cluster">
+          <dt>Northfield Clinic <small>9 days late</small></dt>
+          <dd><data value="2150">$2,150</data></dd>
+        </div>
+        <div class="cluster">
+          <dt>Marlow Books <small>18 days late</small></dt>
+          <dd><data value="730">$730</data></dd>
+        </div>
+      </dl>
+    </section>
 
     <!-- New invoice: a dialog. A form with method="dialog" closes it when sent.
          A real app posts the form. After the redirect the server names the
