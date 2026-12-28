@@ -12,8 +12,8 @@ const [command, ...rest] = process.argv.slice(2);
 
 const usage = [
   "usage:",
-  "  semantic skill [--to folder]   add the Claude skill to this project",
-  "  semantic check [paths...]      check classes, data attributes and markup rules",
+  "  semantik skill [--to folder]   add the Claude skill to this project",
+  "  semantik check [paths...]      check classes, data attributes and markup rules",
 ].join("\n");
 
 // A usage error goes to stderr with exit code 2.
@@ -28,12 +28,12 @@ if (command === "check") {
 } else if (command === "skill") {
   const [flag, folder, ...extra] = rest;
   if (flag !== undefined && flag !== "--to") {
-    fail(`semantic skill: unknown argument ${flag}`);
+    fail(`semantik skill: unknown argument ${flag}`);
   }
   if (flag === "--to" && (!folder || folder.startsWith("--"))) {
-    fail("semantic skill: --to needs a folder");
+    fail("semantik skill: --to needs a folder");
   }
-  if (extra.length) fail(`semantic skill: unknown argument ${extra[0]}`);
+  if (extra.length) fail(`semantik skill: unknown argument ${extra[0]}`);
   const target = folder ?? join(".claude", "skills", "alloy-css");
   const skill = join(target, "SKILL.md");
   const reminder = (run) =>
@@ -51,15 +51,15 @@ if (command === "check") {
   const cli = fileURLToPath(import.meta.url);
   const path = relative(process.cwd(), cli).split(sep).join("/");
   const run = cli.split(sep).includes("node_modules")
-    ? "npx @srdjan/semantic check"
+    ? "npx @srdjan/semantik check"
     : `node ${/\s/.test(path) ? `"${path}"` : path} check`;
   const installed = existsSync(skill) ? readFileSync(skill, "utf8") : undefined;
   // A SKILL.md is ours if only its command differs from what this file writes.
   const earlier = installed?.match(/run `([^`]*)`/)?.[1];
   const ours = installed === reminder(earlier) &&
-    /^(?:npx @srdjan\/semantic|node (?:(?:[^\s"]+\/)?bin\/cli\.mjs|"(?:[^"]+\/)?bin\/cli\.mjs")) check$/.test(earlier);
+    /^(?:npx @srdjan\/semanti[ck]|node (?:(?:[^\s"]+\/)?bin\/cli\.mjs|"(?:[^"]+\/)?bin\/cli\.mjs")) check$/.test(earlier);
   if (installed !== undefined && !ours) {
-    console.error(`semantic skill: refusing to replace an unfamiliar ${relative(process.cwd(), skill)}`);
+    console.error(`semantik skill: refusing to replace an unfamiliar ${relative(process.cwd(), skill)}`);
     process.exit(1);
   }
   const current = installed === reminder(run);
@@ -70,8 +70,8 @@ if (command === "check") {
   const shown = relative(process.cwd(), target) || ".";
   console.log(
     current
-      ? `The semantic skill in ${shown}/ is up to date.`
-      : `${installed === undefined ? "Added" : "Updated"} the semantic skill in ${shown}/`,
+      ? `The semantik skill in ${shown}/ is up to date.`
+      : `${installed === undefined ? "Added" : "Updated"} the semantik skill in ${shown}/`,
   );
   console.log("Claude Code uses it from your next session.");
   console.log(

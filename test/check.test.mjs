@@ -14,7 +14,7 @@ import { compileString } from 'sass';
 const kit = fileURLToPath(new URL('./fixtures/check/kit.css', import.meta.url));
 
 function run(files, makeArgs) {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-check-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-check-'));
   const cwd = process.cwd();
   const output = [];
   try {
@@ -44,133 +44,133 @@ const P4 = ['', '4 problems.'];
 const P5 = ['', '5 problems.'];
 const P6 = ['', '6 problems.'];
 const P7 = ['', '7 problems.'];
-const USAGE = 'usage: semantic check [paths... | -] [--css your.css ...] [--allow name,name]';
+const USAGE = 'usage: semantik check [paths... | -] [--css your.css ...] [--allow name,name]';
 
 const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap text-tabular a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
 const HINT_LINES = [
-  'hints.html:1  .text-muted  semantic: small, or the muted part of a component',
-  'hints.html:1  .text-secondary  semantic: the secondary part of a component, small, or page CSS',
-  'hints.html:1  .font-weight-600  semantic: b for weight, strong for importance, or the component',
-  'hints.html:1  .text-nowrap  semantic: time or data',
-  'hints.html:1  .text-tabular  semantic: time or data',
-  'hints.html:1  .a  semantic: no class: a has the link colour, and components reset it',
-  'hints.html:1  .a-color-reset  semantic: no class: a has the link colour, and components reset it',
-  'hints.html:1  .h1  semantic: the h1 to h6 elements',
-  'hints.html:1  .h6  semantic: the h1 to h6 elements',
-  'hints.html:1  .ul-unstyled  semantic: role="list" on the ul or ol',
-  'hints.html:1  .ul-square  semantic: page CSS',
-  'hints.html:1  .table-border-none  semantic: data-variant="plain"',
-  'hints.html:1  .table-striped  semantic: data-variant="striped"',
-  'hints.html:1  .table-bordered  semantic: data-variant="bordered"',
-  'hints.html:1  .table-compact  semantic: data-size="sm"',
-  'hints.html:1  .table-hovered  semantic: removed: a row with a link, button or control highlights on hover',
-  'hints.html:1  .table-stack-sm  semantic: data-stack and role="table" on the table, directly inside a div with role="region" and tabindex="0"',
-  'hints.html:1  .table  semantic: no class: the table element',
-  'hints.html:1  .th-shrink  semantic: no class: a th that holds only a visually-hidden span shrinks',
-  'hints.html:1  .error-message  semantic: a text element with data-tone="danger", linked by aria-describedby',
-  'hints.html:1  .hidden  semantic: the hidden attribute',
-  'hints.html:1  .hidden-print  semantic: data-hide="print"',
-  'hints.html:1  .hidden-xs  semantic: data-hide="xs"',
-  'hints.html:1  .hidden-md-greater  semantic: data-hide="md-up"',
-  'hints.html:1  .hidden-sm  semantic: data-hide="stacked" in a stacked table, page CSS elsewhere',
-  'hints.html:1  .hidden-sm-greater  semantic: the cell that holds details data-fold',
-  'hints.html:1  .expand-row  semantic: details data-fold in the fold cell',
-  'hints.html:1  .hidden-lg  semantic: page CSS',
-  'hints.html:1  .container-1320  semantic: center',
-  'hints.html:1  .container-960  semantic: center with data-width="narrow"',
-  'hints.html:1  .equal  semantic: grid',
-  'hints.html:1  .equal-md  semantic: grid',
-  'hints.html:1  .button  semantic: no class: the button element',
-  'hints.html:1  .button-sm  semantic: data-size="sm"',
-  'hints.html:1  .field-sm  semantic: data-size="sm"',
-  'hints.html:1  .button-lg  semantic: data-size="lg"',
-  'hints.html:1  .field-lg  semantic: data-size="lg"',
-  'hints.html:1  .field  semantic: no class: input, select or textarea',
-  'hints.html:1  .field-bare  semantic: data-variant="bare"',
-  'hints.html:1  .check-stroke  semantic: data-variant="stroke"',
-  'hints.html:1  .radio-stroke  semantic: data-variant="stroke"',
-  'hints.html:1  .check-fill  semantic: no class: fill is the default',
-  'hints.html:1  .radio-fill  semantic: no class: fill is the default',
-  'hints.html:1  .switch  semantic: input type="checkbox" with role="switch"',
-  'hints.html:1  .choice  semantic: choices on the fieldset',
-  'hints.html:1  .tab  semantic: tabs: radios in a radiogroup, and section panels',
-  'hints.html:1  .panel  semantic: tabs: radios in a radiogroup, and section panels',
-  'hints.html:1  .show-when-open  semantic: data-show="open"',
-  'hints.html:1  .show-when-closed  semantic: data-show="closed"',
-  'hints.html:1  .rotate-when-open  semantic: removed: the summary turns its own chevron',
-  'hints.html:1  .show-when-on  semantic: data-show="on"',
-  'hints.html:1  .show-when-off  semantic: data-show="off"',
-  'hints.html:1  .show-when-on-sm  semantic: data-show="on-narrow"',
-  'hints.html:1  .show-on-parent-hover  semantic: data-show="hover"',
-  'hints.html:1  .show-on-parent-focus  semantic: data-show="focus"',
-  'hints.html:1  .fullscreen-on-focus-sm  semantic: search in the shell header',
-  'hints.html:1  .close-fullscreen  semantic: button with popovertargetaction="hide", first in the header search',
-  'hints.html:1  .icon-until-focus-sm  semantic: removed',
-  'hints.html:1  .dialog  semantic: no class: the dialog element',
-  'hints.html:1  .dialog-end  semantic: data-placement="end"',
-  'hints.html:1  .drawer-end  semantic: data-placement="end"',
-  'hints.html:1  .menu-end  semantic: data-placement="end"',
-  'hints.html:1  .drawer  semantic: nav or aside with popover, as a child of .shell',
-  'hints.html:1  .menu  semantic: menu with popover',
-  'hints.html:1  .toast  semantic: popover with role="status" or role="alert"',
-  'hints.html:1  .tooltip  semantic: data-tooltip on a button or link with aria-label',
-  'hints.html:1  .tooltip-up  semantic: data-placement="up"',
-  'hints.html:1  .tooltip-end  semantic: data-placement="end"',
-  'hints.html:1  .tooltip-down  semantic: no class: below is the default',
-  'hints.html:1  .tip  semantic: removed: data-tooltip holds the text',
-  'hints.html:1  .skeleton  semantic: aria-busy="true" and inert on the region',
-  'hints.html:1  .skeleton-whole  semantic: data-skeleton="whole"',
-  'hints.html:1  .no-skeleton  semantic: data-skeleton="none"',
-  'hints.html:1  .circle  semantic: avatar for a round picture or initials',
-  'hints.html:1  .has-bg-img  semantic: removed: page CSS sets a background image',
-  'hints.html:1  .bg-img-fixed  semantic: removed: page CSS sets a background image',
-  'hints.html:1  .flex  semantic: stack, cluster or grid, with --gap',
-  'hints.html:1  .flex-gap-8  semantic: stack, cluster or grid, with --gap',
-  'hints.html:1  .margin-8  semantic: stack or cluster with --gap, or component rules',
-  'hints.html:1  .margin-x-auto  semantic: stack or cluster with --gap, or component rules',
-  'hints.html:1  .padding  semantic: stack or cluster with --gap, or component rules',
-  'hints.html:1  .padding-top-4  semantic: stack or cluster with --gap, or component rules',
-  'hints.html:1  .width-50  semantic: component rules, grid, or page CSS',
-  'hints.html:1  .height-100v  semantic: component rules, grid, or page CSS',
-  'hints.html:1  .min-width-0  semantic: component rules, grid, or page CSS',
-  'hints.html:1  .max-height-100  semantic: component rules, grid, or page CSS',
-  'hints.html:1  .size-16px  semantic: component rules, grid, or page CSS',
-  'hints.html:1  .rounded-8  semantic: component rules and tokens',
-  'hints.html:1  .shadow-2  semantic: component rules and tokens',
-  'hints.html:1  .opacity-04  semantic: component rules and tokens',
-  'hints.html:1  .bg-base  semantic: component rules and data-tone',
-  'hints.html:1  .border-top  semantic: component rules and data-tone',
-  'hints.html:1  .hover-bg-base  semantic: component rules and data-tone',
-  'hints.html:1  .active-bg-base  semantic: component rules and data-tone',
-  'hints.html:1  .text-center  semantic: a text-level element, data-tone, or the component',
-  'hints.html:1  .relative  semantic: component rules, or page CSS',
-  'hints.html:1  .absolute-md  semantic: component rules, or page CSS',
-  'hints.html:1  .top-0  semantic: component rules, or page CSS',
-  'hints.html:1  .left-auto  semantic: component rules, or page CSS',
-  'hints.html:1  .z-3  semantic: component rules, or page CSS',
-  'hints.html:1  .overflow-hidden  semantic: the table region and the drawer own their overflow, page CSS elsewhere',
-  'hints.html:1  .snap-start  semantic: removed: page CSS sets scroll snap',
-  'hints.html:1  .scroll-snap-x  semantic: removed: page CSS sets scroll snap',
-  'hints.html:1  .animate  semantic: removed: components animate themselves',
-  'hints.html:1  .animate-fade-in  semantic: removed: components animate themselves',
-  'hints.html:1  .h2-xs  semantic: the h1 to h6 elements',
-  'hints.html:1  .font-weight-700  semantic: b or strong, the component, or page CSS',
-  'hints.html:1  .font-family-mono  semantic: code, kbd or pre for mono, page CSS for other fonts',
-  'hints.html:1  .font-style-italic  semantic: em, i, or page CSS',
-  'hints.html:1  .letter-spacing-1  semantic: the text element or the component, or page CSS',
-  'hints.html:1  .line-height-1  semantic: the text element or the component, or page CSS',
-  'hints.html:1  .center-md  semantic: page CSS: the kit center class is a centred column',
-  'hints.html:1  .align-start  semantic: stack, cluster or grid, or page CSS',
-  'hints.html:1  .block  semantic: stack, cluster or grid, or component rules',
-  'hints.html:1  .inline  semantic: stack, cluster or grid, or component rules',
-  'hints.html:1  .inline-flex  semantic: stack, cluster or grid, or component rules',
-  'hints.html:1  .fill  semantic: component rules, or page CSS',
-  'hints.html:1  .grow-1  semantic: component rules, or page CSS',
-  'hints.html:1  .shrink-0  semantic: component rules, or page CSS',
-  'hints.html:1  .order-1  semantic: component rules, or page CSS',
-  'hints.html:1  .scrollbar-thin  semantic: removed: the table region sets a thin scrollbar',
-  'hints.html:1  .cursor-pointer  semantic: the component sets the cursor',
-  'hints.html:1  .icon-20  semantic: the component sets the icon size, or page CSS',
+  'hints.html:1  .text-muted  semantik: small, or the muted part of a component',
+  'hints.html:1  .text-secondary  semantik: the secondary part of a component, small, or page CSS',
+  'hints.html:1  .font-weight-600  semantik: b for weight, strong for importance, or the component',
+  'hints.html:1  .text-nowrap  semantik: time or data',
+  'hints.html:1  .text-tabular  semantik: time or data',
+  'hints.html:1  .a  semantik: no class: a has the link colour, and components reset it',
+  'hints.html:1  .a-color-reset  semantik: no class: a has the link colour, and components reset it',
+  'hints.html:1  .h1  semantik: the h1 to h6 elements',
+  'hints.html:1  .h6  semantik: the h1 to h6 elements',
+  'hints.html:1  .ul-unstyled  semantik: role="list" on the ul or ol',
+  'hints.html:1  .ul-square  semantik: page CSS',
+  'hints.html:1  .table-border-none  semantik: data-variant="plain"',
+  'hints.html:1  .table-striped  semantik: data-variant="striped"',
+  'hints.html:1  .table-bordered  semantik: data-variant="bordered"',
+  'hints.html:1  .table-compact  semantik: data-size="sm"',
+  'hints.html:1  .table-hovered  semantik: removed: a row with a link, button or control highlights on hover',
+  'hints.html:1  .table-stack-sm  semantik: data-stack and role="table" on the table, directly inside a div with role="region" and tabindex="0"',
+  'hints.html:1  .table  semantik: no class: the table element',
+  'hints.html:1  .th-shrink  semantik: no class: a th that holds only a visually-hidden span shrinks',
+  'hints.html:1  .error-message  semantik: a text element with data-tone="danger", linked by aria-describedby',
+  'hints.html:1  .hidden  semantik: the hidden attribute',
+  'hints.html:1  .hidden-print  semantik: data-hide="print"',
+  'hints.html:1  .hidden-xs  semantik: data-hide="xs"',
+  'hints.html:1  .hidden-md-greater  semantik: data-hide="md-up"',
+  'hints.html:1  .hidden-sm  semantik: data-hide="stacked" in a stacked table, page CSS elsewhere',
+  'hints.html:1  .hidden-sm-greater  semantik: the cell that holds details data-fold',
+  'hints.html:1  .expand-row  semantik: details data-fold in the fold cell',
+  'hints.html:1  .hidden-lg  semantik: page CSS',
+  'hints.html:1  .container-1320  semantik: center',
+  'hints.html:1  .container-960  semantik: center with data-width="narrow"',
+  'hints.html:1  .equal  semantik: grid',
+  'hints.html:1  .equal-md  semantik: grid',
+  'hints.html:1  .button  semantik: no class: the button element',
+  'hints.html:1  .button-sm  semantik: data-size="sm"',
+  'hints.html:1  .field-sm  semantik: data-size="sm"',
+  'hints.html:1  .button-lg  semantik: data-size="lg"',
+  'hints.html:1  .field-lg  semantik: data-size="lg"',
+  'hints.html:1  .field  semantik: no class: input, select or textarea',
+  'hints.html:1  .field-bare  semantik: data-variant="bare"',
+  'hints.html:1  .check-stroke  semantik: data-variant="stroke"',
+  'hints.html:1  .radio-stroke  semantik: data-variant="stroke"',
+  'hints.html:1  .check-fill  semantik: no class: fill is the default',
+  'hints.html:1  .radio-fill  semantik: no class: fill is the default',
+  'hints.html:1  .switch  semantik: input type="checkbox" with role="switch"',
+  'hints.html:1  .choice  semantik: choices on the fieldset',
+  'hints.html:1  .tab  semantik: tabs: radios in a radiogroup, and section panels',
+  'hints.html:1  .panel  semantik: tabs: radios in a radiogroup, and section panels',
+  'hints.html:1  .show-when-open  semantik: data-show="open"',
+  'hints.html:1  .show-when-closed  semantik: data-show="closed"',
+  'hints.html:1  .rotate-when-open  semantik: removed: the summary turns its own chevron',
+  'hints.html:1  .show-when-on  semantik: data-show="on"',
+  'hints.html:1  .show-when-off  semantik: data-show="off"',
+  'hints.html:1  .show-when-on-sm  semantik: data-show="on-narrow"',
+  'hints.html:1  .show-on-parent-hover  semantik: data-show="hover"',
+  'hints.html:1  .show-on-parent-focus  semantik: data-show="focus"',
+  'hints.html:1  .fullscreen-on-focus-sm  semantik: search in the shell header',
+  'hints.html:1  .close-fullscreen  semantik: button with popovertargetaction="hide", first in the header search',
+  'hints.html:1  .icon-until-focus-sm  semantik: removed',
+  'hints.html:1  .dialog  semantik: no class: the dialog element',
+  'hints.html:1  .dialog-end  semantik: data-placement="end"',
+  'hints.html:1  .drawer-end  semantik: data-placement="end"',
+  'hints.html:1  .menu-end  semantik: data-placement="end"',
+  'hints.html:1  .drawer  semantik: nav or aside with popover, as a child of .shell',
+  'hints.html:1  .menu  semantik: menu with popover',
+  'hints.html:1  .toast  semantik: popover with role="status" or role="alert"',
+  'hints.html:1  .tooltip  semantik: data-tooltip on a button or link with aria-label',
+  'hints.html:1  .tooltip-up  semantik: data-placement="up"',
+  'hints.html:1  .tooltip-end  semantik: data-placement="end"',
+  'hints.html:1  .tooltip-down  semantik: no class: below is the default',
+  'hints.html:1  .tip  semantik: removed: data-tooltip holds the text',
+  'hints.html:1  .skeleton  semantik: aria-busy="true" and inert on the region',
+  'hints.html:1  .skeleton-whole  semantik: data-skeleton="whole"',
+  'hints.html:1  .no-skeleton  semantik: data-skeleton="none"',
+  'hints.html:1  .circle  semantik: avatar for a round picture or initials',
+  'hints.html:1  .has-bg-img  semantik: removed: page CSS sets a background image',
+  'hints.html:1  .bg-img-fixed  semantik: removed: page CSS sets a background image',
+  'hints.html:1  .flex  semantik: stack, cluster or grid, with --gap',
+  'hints.html:1  .flex-gap-8  semantik: stack, cluster or grid, with --gap',
+  'hints.html:1  .margin-8  semantik: stack or cluster with --gap, or component rules',
+  'hints.html:1  .margin-x-auto  semantik: stack or cluster with --gap, or component rules',
+  'hints.html:1  .padding  semantik: stack or cluster with --gap, or component rules',
+  'hints.html:1  .padding-top-4  semantik: stack or cluster with --gap, or component rules',
+  'hints.html:1  .width-50  semantik: component rules, grid, or page CSS',
+  'hints.html:1  .height-100v  semantik: component rules, grid, or page CSS',
+  'hints.html:1  .min-width-0  semantik: component rules, grid, or page CSS',
+  'hints.html:1  .max-height-100  semantik: component rules, grid, or page CSS',
+  'hints.html:1  .size-16px  semantik: component rules, grid, or page CSS',
+  'hints.html:1  .rounded-8  semantik: component rules and tokens',
+  'hints.html:1  .shadow-2  semantik: component rules and tokens',
+  'hints.html:1  .opacity-04  semantik: component rules and tokens',
+  'hints.html:1  .bg-base  semantik: component rules and data-tone',
+  'hints.html:1  .border-top  semantik: component rules and data-tone',
+  'hints.html:1  .hover-bg-base  semantik: component rules and data-tone',
+  'hints.html:1  .active-bg-base  semantik: component rules and data-tone',
+  'hints.html:1  .text-center  semantik: a text-level element, data-tone, or the component',
+  'hints.html:1  .relative  semantik: component rules, or page CSS',
+  'hints.html:1  .absolute-md  semantik: component rules, or page CSS',
+  'hints.html:1  .top-0  semantik: component rules, or page CSS',
+  'hints.html:1  .left-auto  semantik: component rules, or page CSS',
+  'hints.html:1  .z-3  semantik: component rules, or page CSS',
+  'hints.html:1  .overflow-hidden  semantik: the table region and the drawer own their overflow, page CSS elsewhere',
+  'hints.html:1  .snap-start  semantik: removed: page CSS sets scroll snap',
+  'hints.html:1  .scroll-snap-x  semantik: removed: page CSS sets scroll snap',
+  'hints.html:1  .animate  semantik: removed: components animate themselves',
+  'hints.html:1  .animate-fade-in  semantik: removed: components animate themselves',
+  'hints.html:1  .h2-xs  semantik: the h1 to h6 elements',
+  'hints.html:1  .font-weight-700  semantik: b or strong, the component, or page CSS',
+  'hints.html:1  .font-family-mono  semantik: code, kbd or pre for mono, page CSS for other fonts',
+  'hints.html:1  .font-style-italic  semantik: em, i, or page CSS',
+  'hints.html:1  .letter-spacing-1  semantik: the text element or the component, or page CSS',
+  'hints.html:1  .line-height-1  semantik: the text element or the component, or page CSS',
+  'hints.html:1  .center-md  semantik: page CSS: the kit center class is a centred column',
+  'hints.html:1  .align-start  semantik: stack, cluster or grid, or page CSS',
+  'hints.html:1  .block  semantik: stack, cluster or grid, or component rules',
+  'hints.html:1  .inline  semantik: stack, cluster or grid, or component rules',
+  'hints.html:1  .inline-flex  semantik: stack, cluster or grid, or component rules',
+  'hints.html:1  .fill  semantik: component rules, or page CSS',
+  'hints.html:1  .grow-1  semantik: component rules, or page CSS',
+  'hints.html:1  .shrink-0  semantik: component rules, or page CSS',
+  'hints.html:1  .order-1  semantik: component rules, or page CSS',
+  'hints.html:1  .scrollbar-thin  semantik: removed: the table region sets a thin scrollbar',
+  'hints.html:1  .cursor-pointer  semantik: the component sets the cursor',
+  'hints.html:1  .icon-20  semantik: the component sets the icon size, or page CSS',
 ];
 
 // Classes
@@ -1461,11 +1461,11 @@ test('walks skip directory links, check linked files and continue after broken l
     assert.deepEqual(resultOf(['pages']), {
       code: 2,
       stdout: 'pages/file.html:1  .made-up\npages/z.html:1  .unknown-last\n\n2 problems.',
-      stderr: ['semantic check: cannot resolve pages/broken'],
+      stderr: ['semantik check: cannot resolve pages/broken'],
     });
     mkdirSync('loop');
     symlinkSync('self', 'loop/self', 'file');
-    assert.deepEqual(resultOf(['loop']), { code: 2, stdout: '', stderr: ['semantic check: cannot resolve loop/self'] });
+    assert.deepEqual(resultOf(['loop']), { code: 2, stdout: '', stderr: ['semantik check: cannot resolve loop/self'] });
     return ['pages/directory.html'];
   });
   assert.deepEqual(named, { code: 1, lines: ['pages/directory.html/page.html:1  .made-up', ...P1] });
@@ -1905,7 +1905,7 @@ test('a folder with no eligible files fails unless another input supplies a file
     assert.deepEqual(resultOf(['notes']), {
       code: 2,
       stdout: '',
-      stderr: ['semantic check: no markup files found. Name a file or a folder with markup.'],
+      stderr: ['semantik check: no markup files found. Name a file or a folder with markup.'],
     });
     assert.deepEqual(resultOf(['notes', 'pages']), { code: 0, stdout: 'No problems found.', stderr: [''] });
     return ['notes/readme.txt'];
@@ -1914,17 +1914,17 @@ test('a folder with no eligible files fails unless another input supplies a file
 });
 
 test('a usage error prints the reason and the usage to stderr and exits with code 2', () => {
-  assert.deepEqual(resultOf(['missing.html']), { code: 2, stdout: '', stderr: ['semantic check: missing.html does not exist', USAGE] });
-  assert.deepEqual(resultOf(['--css']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
-  assert.deepEqual(resultOf(['--css', 'missing.css']), { code: 2, stdout: '', stderr: ['semantic check: missing.css does not exist', USAGE] });
-  assert.deepEqual(resultOf(['--css', '.']), { code: 2, stdout: '', stderr: ['semantic check: . is a folder, not a stylesheet', USAGE] });
-  assert.deepEqual(resultOf(['--allow']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
+  assert.deepEqual(resultOf(['missing.html']), { code: 2, stdout: '', stderr: ['semantik check: missing.html does not exist', USAGE] });
+  assert.deepEqual(resultOf(['--css']), { code: 2, stdout: '', stderr: ['semantik check: --css needs a file', USAGE] });
+  assert.deepEqual(resultOf(['--css', 'missing.css']), { code: 2, stdout: '', stderr: ['semantik check: missing.css does not exist', USAGE] });
+  assert.deepEqual(resultOf(['--css', '.']), { code: 2, stdout: '', stderr: ['semantik check: . is a folder, not a stylesheet', USAGE] });
+  assert.deepEqual(resultOf(['--allow']), { code: 2, stdout: '', stderr: ['semantik check: --allow needs a list of class names', USAGE] });
 });
 
 test('a second option cannot supply the value of the first', () => {
-  assert.deepEqual(resultOf(['--allow', '--help']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
-  assert.deepEqual(resultOf(['--css', '--allow', 'icon']), { code: 2, stdout: '', stderr: ['semantic check: --css needs a file', USAGE] });
-  assert.deepEqual(resultOf(['--allow', '-h']), { code: 2, stdout: '', stderr: ['semantic check: --allow needs a list of class names', USAGE] });
+  assert.deepEqual(resultOf(['--allow', '--help']), { code: 2, stdout: '', stderr: ['semantik check: --allow needs a list of class names', USAGE] });
+  assert.deepEqual(resultOf(['--css', '--allow', 'icon']), { code: 2, stdout: '', stderr: ['semantik check: --css needs a file', USAGE] });
+  assert.deepEqual(resultOf(['--allow', '-h']), { code: 2, stdout: '', stderr: ['semantik check: --allow needs a list of class names', USAGE] });
 });
 
 test('native HTML tag names ignore case and raw text ends only at the matching end tag', () => {
@@ -1968,7 +1968,7 @@ test('allowed classes and extra styles stay local to each check', () => {
 
 test('the checker script scans the current folder when run directly without paths', () => {
   const script = fileURLToPath(new URL('../bin/check.mjs', import.meta.url));
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-check-script-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-check-script-'));
   try {
     writeFileSync(join(dir, 'page.html'), '<p class="made-up">Text</p>');
     const result = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' });
@@ -2112,7 +2112,7 @@ test('check reads rendered HTML from stdin with - and rejects empty, mixed, repe
     err: [],
   });
 
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-stdin-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-stdin-'));
   try {
     const cssFile = join(dir, 'app.css');
     writeFileSync(cssFile, '.app-tag {}');
@@ -2128,7 +2128,7 @@ test('check reads rendered HTML from stdin with - and rejects empty, mixed, repe
   assert.deepEqual(runStdin(['-'], () => '   \n\t '), {
     code: 2,
     out: [],
-    err: ['semantic check: stdin is empty.'],
+    err: ['semantik check: stdin is empty.'],
   });
 
   let called = false;

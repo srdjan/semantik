@@ -1,4 +1,4 @@
-# Composite components for Semantic
+# Composite components for semantik
 
 **Design proposal for v0.7.2.** This document records the options and the proposed
 pilot. The [reference](../reference.md) still defines public markup. The

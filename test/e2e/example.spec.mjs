@@ -325,9 +325,9 @@ test('Save draft bypasses validation only when enabled', async ({ page }) => {
   expect(await page.locator('#new-invoice').evaluate(el => el.returnValue)).toBe('draft');
 });
 
-test('the page title names Ledger as a semantic example', async ({ page }) => {
+test('the page title names Ledger as a semantik example', async ({ page }) => {
   await openExample(page, 1280);
-  await expect(page).toHaveTitle('Invoices | Ledger, a semantic example');
+  await expect(page).toHaveTitle('Invoices | Ledger, a semantik example');
 });
 
 const menuButton = (page) => page.getByRole('button', { name: 'Menu', exact: true });

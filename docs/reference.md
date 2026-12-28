@@ -1,4 +1,4 @@
-# semantic vocabulary reference
+# semantik vocabulary reference
 
 This file describes `dist/alloy.css`, the semantic conversion of Alloy CSS 1.3.0.
 Elements carry most of the look. The kit has 19 classes and 13 data attributes.

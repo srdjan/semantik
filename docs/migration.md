@@ -1,10 +1,10 @@
-# Migrating from Alloy CSS 1.x to semantic
+# Migrating from Alloy CSS 1.x to semantik
 
-This guide is for the author of a page that uses Alloy CSS 1.x. semantic
+This guide is for the author of a page that uses Alloy CSS 1.x. semantik
 replaces the utility classes with elements, 17 classes and 13 data attributes.
-semantic has no 1.x compatibility file. A 1.x page needs new markup.
+semantik has no 1.x compatibility file. A 1.x page needs new markup.
 
-The [vocabulary reference](reference.md) lists the full semantic
+The [vocabulary reference](reference.md) lists the full semantik
 vocabulary. This guide does not repeat it.
 
 A 1.x class appears in this guide as a code span without a dot, for example
@@ -13,7 +13,7 @@ A 1.x class appears in this guide as a code span without a dot, for example
 ## Warning: the center classes
 
 In 1.x, the classes `center`, `center-x` and `center-y` centre an element with
-absolute position. semantic has a `.center` class with another meaning: a centred
+absolute position. semantik has a `.center` class with another meaning: a centred
 column with a maximum width. The checker accepts `center`, so a 1.x page changes
 without a report.
 
@@ -38,12 +38,12 @@ CSS:
 
 ## Steps
 
-1. Link the semantic sheet. Replace the 1.x link with `dist/alloy.css`, and link a
+1. Link the semantik sheet. Replace the 1.x link with `dist/alloy.css`, and link a
    theme after it if you use one.
 2. Import the icon sheet into `layer(icons)`, before the kit link. The sample is
    below.
-3. Run `node /path/to/semantic/bin/cli.mjs check templates/` from your project.
-   Replace `/path/to/semantic` with the path to your clone. The checker lists
+3. Run `node /path/to/semantik/bin/cli.mjs check templates/` from your project.
+   Replace `/path/to/semantik` with the path to your clone. The checker lists
    each 1.x class with its semantic replacement.
 4. Replace each class that the checker lists. Use the tables below to choose
    between an element, a class and a data attribute.
@@ -96,7 +96,7 @@ A 1.x card with a button:
 </div>
 ```
 
-The same card in semantic:
+The same card in semantik:
 
 ```html
 <section class="card stack" aria-labelledby="settings-title">
@@ -111,7 +111,7 @@ The same card in semantic:
 The first column names a file of the Alloy CSS 1.x Sass source. The second column names
 the semantic replacement.
 
-| 1.x file                                                                              | semantic                                                                                                                                                                                                   |
+| 1.x file                                                                              | semantik                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `_tokens.scss`, `_variable.scss`, `_mixin.scss`                                       | Custom properties in the `alloy.tokens` layer, in three tiers and a tone tier. The mixins are internal. Use the tokens in page CSS.                                                                        |
 | `_reset.scss`                                                                         | The `alloy.reset` layer resets margins by element type, not on every element. The `alloy.base` layer holds the body and the focus ring.                                                                    |
@@ -123,7 +123,7 @@ the semantic replacement.
 | `_container.scss`                                                                     | `.center`. Add `data-width="narrow"` for the 960px column.                                                                                                                                                 |
 | `_flex.scss`                                                                          | `.stack`, `.cluster` and `.grid`. Set the gap with the custom property `--gap`.                                                                                                                            |
 | `_spacing.scss`, `_size.scss`, `_border-radius.scss`, `_shadow.scss`, `_opacity.scss` | Component rules and tokens. There are no classes. Write a one-off in page CSS.                                                                                                                             |
-| `_positioning.scss`                                                                   | Component rules for the sticky header and the sticky drawer column. There are no classes. semantic has no sticky table header.                                                                             |
+| `_positioning.scss`                                                                   | Component rules for the sticky header and the sticky drawer column. There are no classes. semantik has no sticky table header.                                                                             |
 | `_overflow.scss`                                                                      | A table region owns its overflow and has a thin scrollbar. The tab row of `.tabs` hides its scrollbar. The class `scrollbar-thin` is removed.                                                              |
 | `_scroll-snap.scss`                                                                   | Removed. Page CSS sets scroll snap where a page needs it.                                                                                                                                                  |
 | `_animate.scss`                                                                       | Removed. Dialogs, popovers, menus, drawers and toasts animate themselves with `@starting-style`.                                                                                                           |
@@ -159,7 +159,7 @@ row:
 </details>
 ```
 
-The semantic disclosure row:
+The semantik disclosure row:
 
 ```html
 <details open>
@@ -180,7 +180,7 @@ The 1.x toggle button:
 </label>
 ```
 
-The semantic toggle button:
+The semantik toggle button:
 
 ```html
 <label class="toggle">
@@ -216,7 +216,7 @@ The 1.x orders table:
 </table>
 ```
 
-The semantic orders table:
+The semantik orders table:
 
 ```html
 <div role="region" aria-label="Orders" tabindex="0">
@@ -248,7 +248,7 @@ The semantic orders table:
 
 These 1.x classes need a mapping by use, not by file.
 
-| 1.x class                                                                                                         | semantic                                                                                                                                   |
+| 1.x class                                                                                                         | semantik                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `text-muted` on `span`, `p` or `div`                                                                              | `small`, or the muted part of a component, for example the head row of a table or the count in a tab label.                                                |
 | `text-muted` on `a`, `button` or `i`                                                                              | Nothing. A ghost button, a nav link and an icon inherit their colour from the component rule.                                              |
@@ -270,18 +270,18 @@ These 1.x classes need a mapping by use, not by file.
 | `hidden-xs`, `hidden-md-greater`                                                                                  | `data-hide="xs"`. `data-hide="md-up"`.                                                                                                     |
 | The other `hidden-*` classes: `hidden-screen`, `hidden-md`, `hidden-lg`, `hidden-xs-greater`, `hidden-lg-greater` | Page CSS.                                                                                                                                  |
 
-The element rules in semantic give `small` the muted colour and the 12px size. They
+The element rules in semantik give `small` the muted colour and the 12px size. They
 give `b` and `strong` the weight 600. They give `time` and `data` no wrapping
 and tabular figures. A `code`, a `kbd` and a `pre` keep the 1.x rules.
 
-## What semantic does not have
+## What semantik does not have
 
-| 1.x feature                                              | semantic                                                                                                                                                                                                                         |
+| 1.x feature                                              | semantik                                                                                                                                                                                                                         |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `visually-hidden`                                        | Stays as the class `.visually-hidden`. No element means hidden on screen and read by assistive technology.                                                                                                                       |
 | Viewport hide classes                                    | Two stay: `data-hide="xs"` and `data-hide="md-up"`. The drawer button must hide where the drawer docks, and a dialog footer button hides on phones. In a table, `data-hide="stacked"` follows the table state, not the viewport. |
 | The loading look of `skeleton`                           | The skeleton rules keep `!important`. A loading region must hide text and colours from all page styles.                                                                                                                          |
-| One-off sizes, for example a width or an offset          | Page CSS, or a component token. semantic has no general size classes. A share bar is a `meter`.                                                                                                                                  |
+| One-off sizes, for example a width or an offset          | Page CSS, or a component token. semantik has no general size classes. A share bar is a `meter`.                                                                                                                                  |
 | Entrance animations (`animate-*`)                        | Removed. Dialogs, popovers, menus, drawers and toasts animate themselves and keep the reduced-motion rules. Write another entrance in page CSS.                                                                                  |
 | Scroll snap classes                                      | Removed. Page CSS sets snap.                                                                                                                                                                                                     |
 | `icon-until-focus-sm`                                    | Removed. Write it in page CSS with a `:focus-within` rule.                                                                                                                                                                       |
@@ -291,56 +291,56 @@ and tabular figures. A `code`, a `kbd` and a `pre` keep the 1.x rules.
 ## Deliberate changes
 
 Each change below differs from 1.x on purpose. The number is the number in
-section 9 of the archived [conversion plan](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/plan.md#9-deliberate-behavior-changes).
+section 9 of the archived [conversion plan](https://github.com/srdjan/semantik/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/plan.md#9-deliberate-behavior-changes).
 
 1. Menu without anchor positioning. In Alloy CSS 1.x, a browser without anchor positioning
-   shows an open menu at the top-left corner of the page. In semantic, a menu is a
+   shows an open menu at the top-left corner of the page. In semantik, a menu is a
    bottom sheet below 769px. At 769px and wider, it is below its button, or
    centred in the viewport when the browser has no anchor positioning. You do
    not need to act.
 2. Reveal on hover. In 1.x, a `show-on-parent-hover` part is hidden on a touch
    device. A tap on the parent link shows the part and also follows the link. In
-   semantic, a `data-show="hover"` part is hidden only where hover exists. On a touch
+   semantik, a `data-show="hover"` part is hidden only where hover exists. On a touch
    device it stays visible. Check each page that uses it.
 3. Focus ring colour. In 1.x, tabs and label toggles draw the focus ring in the
-   primary colour. In semantic, every part uses `--color-focus-ring`. To follow your
+   primary colour. In semantik, every part uses `--color-focus-ring`. To follow your
    brand, set that token.
 4. Link colour by default. In 1.x, a link inherits the text colour, and the `a`
-   class gives the link colour. In semantic, a link has the link colour. Remove the
+   class gives the link colour. In semantik, a link has the link colour. Remove the
    `a` and `a-color-reset` classes. Check links inside coloured blocks.
-5. Table stacking. In semantic, a table with `data-stack` stacks when its region
+5. Table stacking. In semantik, a table with `data-stack` stacks when its region
    is no wider than `max(768px, 48rem)`. Check tables in narrow columns on wide
    screens. Check them again with larger root text.
-6. List markers. In semantic, a `ul` or `ol` keeps its markers unless it has
+6. List markers. In semantik, a `ul` or `ol` keeps its markers unless it has
    `role="list"` or sits in `nav`. A `menu` has no markers. Add `role="list"` to
    a list that must have no markers.
-7. One tooltip look. In semantic, every tooltip has the raised look. The 1.x example
+7. One tooltip look. In semantik, every tooltip has the raised look. The 1.x example
    had 3 inverse tips: 2 in the header and 1 on the dialog close button. They now
    match the other tips. Use page CSS if you need another look.
-8. Row hover. In semantic, a table row that holds a link, a button or a form control
+8. Row hover. In semantik, a table row that holds a link, a button or a form control
    highlights on hover. 1.x needed `table-hovered`. Remove that class.
 9. Coarse-pointer labels. With a coarse pointer, a `label` around a checkbox or
    a radio is at least 44px tall. You do not need to act.
 10. Hidden beats page CSS. In 1.x, a page rule that sets `display` shows an
-    element that has `hidden`. In semantic, `hidden` and every kit hiding rule win
+    element that has `hidden`. In semantik, `hidden` and every kit hiding rule win
     over page CSS. To show the element, remove the attribute.
 11. Link tips in old browsers. A browser without the alt-text form of `content`
     shows no tooltip on a link: Firefox 125 to 127. 1.x shows the tip there.
     Keep an `aria-label` on each link with a tip, because the label is the name
     of the link.
-12. Icon button box. semantic draws the header icon buttons, the dialog close button
+12. Icon button box. semantik draws the header icon buttons, the dialog close button
     and the toast close button with the button rules. Most of the change is not
     visible. Two parts are visible. The dialog close button has the ghost button
     colour (the primary text colour), not the secondary text colour. The search
     close button is a 40px square. It is 8px shorter than the 1.x button. Its
     icon is level with the centre of the search field. A ghost button or link in
     a table cell stays muted and turns primary on hover, as in 1.x.
-13. Button labels do not wrap. A semantic button keeps its label on one line. Shorten
+13. Button labels do not wrap. A semantik button keeps its label on one line. Shorten
     a long label, or write a page rule.
 14. One disabled look. Every disabled button has the same look: no fill, a
     subtle border and muted text. 1.x kept the variant colours under a wash.
     Check disabled primary and danger buttons.
-15. File input. semantic does not give `input` of type file the field look. The
+15. File input. semantik does not give `input` of type file the field look. The
     browser draws it.
 16. Summary text. Put the text directly in `summary`. The `summary` carries the
     font (14px on 20px, weight 600). The `data-show` parts inherit this font. A
@@ -356,7 +356,7 @@ section 9 of the archived [conversion plan](https://github.com/srdjan/semantic/b
 21. Tabular figures. `time` and `data` use tabular figures. A column of dates or
     amounts can change width by up to 1.8px at 1280px.
 22. Recent searches panel. In 1.x, a `show-on-parent-focus` part is a raised
-    panel that covers the content below the field. In semantic, a
+    panel that covers the content below the field. In semantik, a
     `data-show="focus"` part has no position and no surface, so it shows in the
     flow. From 769px, the kit hides the part in the shell header search, because
     Esc cannot hide it. You do not need to act.

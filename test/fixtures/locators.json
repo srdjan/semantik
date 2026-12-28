@@ -51,8 +51,8 @@
       "role": "link",
       "name": "Docs",
       "geometrySkip": {
-        "x": "The 2.0 banner names semantic and has no page templates link, so the centred Docs link sits 50.8px further right (decision 9).",
-        "width": "In Firefox at 375px the Docs width differs by 2^-16 px, one float32 step at the new x of 247px. Both widths round to 1786 Firefox app units (decision 10)."
+        "x": "The 2.0 banner names semantik and has no page templates link, so the centred Docs link sits further right (decision 9).",
+        "width": "In Firefox at 375px the original 2.0 banner shifted the Docs width by 2^-16 px, one float32 step at x of 247px. Both widths rounded to 1786 Firefox app units (decision 10)."
       }
     }
   },

@@ -18,7 +18,7 @@ function runIn(dir, args) {
 }
 
 function run(...args) {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
   const result = runIn(dir, args);
   rmSync(dir, { recursive: true });
   return result;
@@ -26,7 +26,7 @@ function run(...args) {
 
 // Runs the CLI twice in one folder and returns the second result.
 function runTwice(...args) {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
   runIn(dir, args);
   const result = runIn(dir, args);
   rmSync(dir, { recursive: true });
@@ -58,8 +58,8 @@ const FOUND = { code: 1, finding: 'page.html:1  .oops' };
 
 const USAGE = [
   'usage:',
-  '  semantic skill [--to folder]   add the Claude skill to this project',
-  '  semantic check [paths...]      check classes, data attributes and markup rules',
+  '  semantik skill [--to folder]   add the Claude skill to this project',
+  '  semantik check [paths...]      check classes, data attributes and markup rules',
 ];
 
 test('no command prints the usage to stdout and exits 0', () => {
@@ -71,26 +71,26 @@ test('an unknown command prints its name and the usage to stderr and exits 2', (
 });
 
 test('skill --to without a folder prints a usage error to stderr, exits 2 and copies nothing', () => {
-  assert.deepEqual(run('skill', '--to'), { code: 2, stdout: [''], stderr: ['semantic skill: --to needs a folder', ...USAGE], copied: false });
+  assert.deepEqual(run('skill', '--to'), { code: 2, stdout: [''], stderr: ['semantik skill: --to needs a folder', ...USAGE], copied: false });
 });
 
 test('skill --to followed by an option prints a usage error and copies nothing', () => {
-  assert.deepEqual(run('skill', '--to', '--force'), { code: 2, stdout: [''], stderr: ['semantic skill: --to needs a folder', ...USAGE], copied: false });
+  assert.deepEqual(run('skill', '--to', '--force'), { code: 2, stdout: [''], stderr: ['semantik skill: --to needs a folder', ...USAGE], copied: false });
 });
 
 test('skill with an unknown option prints a usage error and copies nothing', () => {
-  assert.deepEqual(run('skill', '--too', 'my-skills'), { code: 2, stdout: [''], stderr: ['semantic skill: unknown argument --too', ...USAGE], copied: false });
+  assert.deepEqual(run('skill', '--too', 'my-skills'), { code: 2, stdout: [''], stderr: ['semantik skill: unknown argument --too', ...USAGE], copied: false });
 });
 
 test('skill with an extra argument after the folder prints a usage error', () => {
-  assert.deepEqual(run('skill', '--to', 'my-skills', 'extra'), { code: 2, stdout: [''], stderr: ['semantic skill: unknown argument extra', ...USAGE], copied: false });
+  assert.deepEqual(run('skill', '--to', 'my-skills', 'extra'), { code: 2, stdout: [''], stderr: ['semantik skill: unknown argument extra', ...USAGE], copied: false });
 });
 
 test('skill writes the Claude skill to .claude/skills/alloy-css', () => {
   assert.deepEqual(run('skill'), {
     code: 0,
     stdout: [
-      'Added the semantic skill in .claude/skills/alloy-css/',
+      'Added the semantik skill in .claude/skills/alloy-css/',
       'Claude Code uses it from your next session.',
       'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
     ],
@@ -103,7 +103,7 @@ test('skill --to a folder writes the skill there', () => {
   assert.deepEqual(run('skill', '--to', 'my-skills'), {
     code: 0,
     stdout: [
-      'Added the semantic skill in my-skills/',
+      'Added the semantik skill in my-skills/',
       'Claude Code uses it from your next session.',
       'Other AI tools: point your AGENTS.md or rules file at my-skills/SKILL.md.',
     ],
@@ -118,7 +118,7 @@ for (const [folder, args] of [
   ['.', ['skill', '--to', '.']],
 ]) {
   test(`the command of the skill in ${folder} checks the project`, () => {
-    const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+    const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
     try {
       assert.equal(runIn(dir, args).code, 0);
       assert.deepEqual(runReminder(dir, folder), FOUND);
@@ -128,29 +128,37 @@ for (const [folder, args] of [
   });
 }
 
-test('a package in node_modules writes the package command', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
-  try {
-    const installed = join(dir, 'node_modules', '@srdjan', 'semantic', 'bin');
-    cpSync(dirname(cli), installed, { recursive: true });
-    assert.equal(spawnSync(process.execPath, [join(installed, 'cli.mjs'), 'skill'], { cwd: dir }).status, 0);
-    assert.equal(readFileSync(join(dir, '.claude', 'skills', 'alloy-css', 'SKILL.md'), 'utf8'), reminder('npx @srdjan/semantic check'));
-  } finally {
-    rmSync(dir, { recursive: true });
-  }
-});
+for (const [folder, command] of [
+  ['node_modules/@srdjan/semantik/bin', 'npx @srdjan/semantik check'],
+  ['bin', 'node bin/cli.mjs check'],
+  ['my clone/bin', 'node "my clone/bin/cli.mjs" check'],
+]) {
+  test(`skill writes the check command for ${folder}`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
+    try {
+      const installed = join(dir, folder);
+      cpSync(dirname(cli), installed, { recursive: true });
+      assert.equal(spawnSync(process.execPath, [join(installed, 'cli.mjs'), 'skill'], { cwd: dir }).status, 0);
+      assert.equal(readFileSync(join(dir, '.claude', 'skills', 'alloy-css', 'SKILL.md'), 'utf8'), reminder(command));
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+}
 
 test('skill replaces the reminder that an earlier run wrote', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
   try {
     for (const command of [
       'npx @srdjan/semantic check',
+      'npx @srdjan/semantik check',
       'node ../old-clone/bin/cli.mjs check',
       'node bin/cli.mjs check',
+      'node "bin/cli.mjs" check',
       'node "../old clone/bin/cli.mjs" check',
     ]) {
       writeFileSync(join(dir, 'SKILL.md'), reminder(command));
-      assert.equal(runIn(dir, ['skill', '--to', '.']).stdout[0], 'Updated the semantic skill in ./');
+      assert.equal(runIn(dir, ['skill', '--to', '.']).stdout[0], 'Updated the semantik skill in ./');
       assert.deepEqual(runReminder(dir, '.'), FOUND);
     }
   } finally {
@@ -159,13 +167,13 @@ test('skill replaces the reminder that an earlier run wrote', () => {
 });
 
 test('installing over a custom skill leaves the skill and its reference intact', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
   try {
     writeFileSync(join(dir, 'SKILL.md'), 'See docs/reference.md.\n');
     writeFileSync(join(dir, 'reference.md'), 'My own notes.\n');
     const result = runIn(dir, ['skill', '--to', '.']);
     assert.equal(result.code, 1);
-    assert.deepEqual(result.stderr, ['semantic skill: refusing to replace an unfamiliar SKILL.md']);
+    assert.deepEqual(result.stderr, ['semantik skill: refusing to replace an unfamiliar SKILL.md']);
     assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), 'See docs/reference.md.\n');
     assert.equal(readFileSync(join(dir, 'reference.md'), 'utf8'), 'My own notes.\n');
   } finally {
@@ -174,10 +182,12 @@ test('installing over a custom skill leaves the skill and its reference intact',
 });
 
 test('skill refuses a reminder-shaped file with a foreign command or edited prose', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
   try {
     for (const command of [
       'make check',
+      'env npx @srdjan/semantik check',
+      'npx @srdjan/semantik check templates/',
       'node ../foreign/notbin/cli.mjs check',
       'node --eval foo bin/cli.mjs check',
       'node "unclosed/bin/cli.mjs check',
@@ -186,14 +196,14 @@ test('skill refuses a reminder-shaped file with a foreign command or edited pros
       writeFileSync(join(dir, 'SKILL.md'), text);
       const result = runIn(dir, ['skill', '--to', '.']);
       assert.equal(result.code, 1, `expected refusal for ${command}`);
-      assert.deepEqual(result.stderr, ['semantic skill: refusing to replace an unfamiliar SKILL.md']);
+      assert.deepEqual(result.stderr, ['semantik skill: refusing to replace an unfamiliar SKILL.md']);
       assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), text);
     }
-    const edited = reminder('npx @srdjan/semantic check') + 'Keep this custom note.\n';
+    const edited = reminder('npx @srdjan/semantik check') + 'Keep this custom note.\n';
     writeFileSync(join(dir, 'SKILL.md'), edited);
     const result = runIn(dir, ['skill', '--to', '.']);
     assert.equal(result.code, 1);
-    assert.deepEqual(result.stderr, ['semantic skill: refusing to replace an unfamiliar SKILL.md']);
+    assert.deepEqual(result.stderr, ['semantik skill: refusing to replace an unfamiliar SKILL.md']);
     assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), edited);
   } finally {
     rmSync(dir, { recursive: true });
@@ -204,7 +214,7 @@ test('skill --to the current folder says ./ and Added, because the skill was not
   assert.deepEqual(run('skill', '--to', '.'), {
     code: 0,
     stdout: [
-      'Added the semantic skill in ./',
+      'Added the semantik skill in ./',
       'Claude Code uses it from your next session.',
       'Other AI tools: point your AGENTS.md or rules file at ./SKILL.md.',
     ],
@@ -217,7 +227,7 @@ test('a second skill run says that the skill is up to date', () => {
   assert.deepEqual(runTwice('skill'), {
     code: 0,
     stdout: [
-      'The semantic skill in .claude/skills/alloy-css/ is up to date.',
+      'The semantik skill in .claude/skills/alloy-css/ is up to date.',
       'Claude Code uses it from your next session.',
       'Other AI tools: point your AGENTS.md or rules file at .claude/skills/alloy-css/SKILL.md.',
     ],
@@ -234,7 +244,7 @@ test('check in an empty current folder prints only the diagnostic and exits 2', 
   assert.deepEqual(run('check'), {
     code: 2,
     stdout: [''],
-    stderr: ['semantic check: no markup files found. Name a file or a folder with markup.'],
+    stderr: ['semantik check: no markup files found. Name a file or a folder with markup.'],
     copied: false,
   });
 });
@@ -244,7 +254,7 @@ for (const [name, html, finding] of [
   ['a missing tooltip label', '<button data-tooltip="Save">S</button>', 'page.html:1  <button> has data-tooltip but no aria-label'],
 ]) {
   test(`check prints the file, line and summary for ${name}`, () => {
-    const dir = mkdtempSync(join(tmpdir(), 'semantic-cli-'));
+    const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
     try {
       writeFileSync(join(dir, 'page.html'), html);
       const result = runIn(dir, ['check', 'page.html']);
@@ -261,7 +271,7 @@ test('a missing checker option value goes to stderr with exit code 2', () => {
   assert.deepEqual(runAtRoot('check', '--css'), {
     code: 2,
     stdout: [''],
-    stderr: ['semantic check: --css needs a file', 'usage: semantic check [paths... | -] [--css your.css ...] [--allow name,name]'],
+    stderr: ['semantik check: --css needs a file', 'usage: semantik check [paths... | -] [--css your.css ...] [--allow name,name]'],
   });
 });
 
@@ -282,5 +292,5 @@ test('check - validates rendered HTML from stdin across pass, fail, and empty in
   const empty = pipe('   ');
   assert.equal(empty.status, 2);
   assert.equal(empty.stdout, '');
-  assert.equal(empty.stderr.trim(), 'semantic check: stdin is empty.');
+  assert.equal(empty.stderr.trim(), 'semantik check: stdin is empty.');
 });

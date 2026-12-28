@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Deliver the four approved zero-CSS-byte improvements for `@srdjan/semantic` (`v0.9.0`, planned at `78b20bb`): reference-brand AA contrast fix with component-state census (`U1 + T1`), `semantic skill` overwrite boundary fix (`T2`), hardened declarative-control and tab-ownership checker (`F1 + R1`), and Findings #11 with a tested Page CSS recipe for native command and POST menu items (`F2` Option B).
+**Goal:** Deliver the four approved zero-CSS-byte improvements for `@srdjan/semantik` (`v0.9.0`, planned at `78b20bb`): reference-brand AA contrast fix with component-state census (`U1 + T1`), `semantik skill` overwrite boundary fix (`T2`), hardened declarative-control and tab-ownership checker (`F1 + R1`), and Findings #11 with a tested Page CSS recipe for native command and POST menu items (`F2` Option B).
 
 **Architecture:** All four tasks preserve the shipped stylesheet (`dist/alloy.css` and `dist/alloy.min.css` remain byte-identical, 0 added CSS bytes, 0 new classes or data attributes). Each task is independently testable and follows TDD: write a failing public test first, apply the minimal implementation, verify with focused and full suites, and commit cleanly to local `main`.
 
@@ -89,8 +89,8 @@ git commit -m "fix(docs): keep reference brand text at WCAG AA contrast"
 
 Add two tests beside `installing over a custom skill leaves the skill and its reference intact`:
 1. `skill refuses a reminder-shaped file with a foreign command or edited prose`:
-   - For each command in `['make check', 'node ../foreign/notbin/cli.mjs check', 'node --eval foo bin/cli.mjs check', 'node "unclosed/bin/cli.mjs check']`, write `reminder(command)` to `SKILL.md`, run `skill --to .`, and assert `{ code: 1 }`, stderr `['semantic skill: refusing to replace an unfamiliar SKILL.md']`, and `SKILL.md` byte-identical.
-   - Write `reminder('npx @srdjan/semantic check') + 'Keep this custom note.\n'`, run `skill --to .`, and assert exit 1, the same refusal stderr, and `SKILL.md` byte-identical.
+   - For each command in `['make check', 'node ../foreign/notbin/cli.mjs check', 'node --eval foo bin/cli.mjs check', 'node "unclosed/bin/cli.mjs check']`, write `reminder(command)` to `SKILL.md`, run `skill --to .`, and assert `{ code: 1 }`, stderr `['semantik skill: refusing to replace an unfamiliar SKILL.md']`, and `SKILL.md` byte-identical.
+   - Write `reminder('npx @srdjan/semantik check') + 'Keep this custom note.\n'`, run `skill --to .`, and assert exit 1, the same refusal stderr, and `SKILL.md` byte-identical.
 2. Extend `skill replaces the reminder that an earlier run wrote` to also include `'node bin/cli.mjs check'` and `'node "../old clone/bin/cli.mjs" check'`.
 
 - [ ] **Step 2: Run CLI tests to verify failure on `notbin/cli.mjs` and multi-arg command**
@@ -103,7 +103,7 @@ Expected: FAIL because `node ../foreign/notbin/cli.mjs check` and `node --eval f
 Replace line 60 in [bin/cli.mjs](../../bin/cli.mjs):
 ```js
 const ours = installed === reminder(earlier) &&
-  /^(?:npx @srdjan\/semantic|node (?:(?:[^\s"]+\/)?bin\/cli\.mjs|"(?:[^"]+\/)?bin\/cli\.mjs")) check$/.test(earlier);
+  /^(?:npx @srdjan\/semantik|node (?:(?:[^\s"]+\/)?bin\/cli\.mjs|"(?:[^"]+\/)?bin\/cli\.mjs")) check$/.test(earlier);
 ```
 
 - [ ] **Step 4: Run CLI tests and full Node suite**

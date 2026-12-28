@@ -1,5 +1,5 @@
 {
-  "name": "@srdjan/semantic",
+  "name": "@srdjan/semantik",
   "version": "0.11.0",
   "description": "One stylesheet for server-rendered HTML: elements, a few component classes and data attributes. Dialogs, menus, tabs and toasts work with JavaScript off.",
   "style": "dist/alloy.css",
@@ -12,7 +12,7 @@
     "example.html"
   ],
   "bin": {
-    "semantic": "bin/cli.mjs"
+    "semantik": "bin/cli.mjs"
   },
   "scripts": {
     "build": "node build.mjs",
@@ -31,10 +31,10 @@
     "no-javascript",
     "html"
   ],
-  "homepage": "https://github.com/srdjan/semantic#readme",
+  "homepage": "https://github.com/srdjan/semantik#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/srdjan/semantic.git"
+    "url": "git+https://github.com/srdjan/semantik.git"
   },
   "author": "Srdjan Strbanovic",
   "contributors": [

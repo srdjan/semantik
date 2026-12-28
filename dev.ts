@@ -29,7 +29,7 @@ async function home(): Promise<Response> {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>semantic pages</title>
+  <title>semantik pages</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/dist/alloy.css">
   <link rel="stylesheet" href="/dist/themes/dark.css" media="(prefers-color-scheme: dark)">
@@ -37,7 +37,7 @@ async function home(): Promise<Response> {
 </head>
 <body>
   <main class="center stack" data-width="narrow">
-    <h1>semantic pages</h1>
+    <h1>semantik pages</h1>
     <ul>${links.join('')}
     </ul>
   </main>

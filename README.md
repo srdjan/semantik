@@ -1,16 +1,16 @@
-# semantic
+# semantik
 
 One stylesheet for HTML that a server renders. The elements carry the look: a
 `button` is a button without a class. The kit adds a small vocabulary of 19
 classes and 13 data attributes. Dialogs, menus, drawers, tabs, tooltips and
 toasts work with scripts off.
 
-semantic is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The
+semantik is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The
 upstream project is at
 [github.com/alloyhtml/css](https://github.com/alloyhtml/css). The package is not
 published yet.
 
-[![An invoicing app built with semantic: its menus, dialog, toast and tabs open with JavaScript turned off](https://raw.githubusercontent.com/srdjan/semantic/main/media/example.gif)](example.html)
+[![An invoicing app built with semantik: its menus, dialog, toast and tabs open with JavaScript turned off](https://raw.githubusercontent.com/srdjan/semantik/main/media/example.gif)](example.html)
 
 The page in the picture is [example.html](example.html): one HTML file, this
 stylesheet and no script.
@@ -250,12 +250,12 @@ These names can collide with the names in your app:
 
 ## Check markup
 
-Run the checker from your project. Replace `/path/to/semantic` with the path to
+Run the checker from your project. Replace `/path/to/semantik` with the path to
 your clone of this repository.
 
 ```
-node /path/to/semantic/bin/cli.mjs check templates/
-curl -fsS http://localhost:8080/invoices | node /path/to/semantic/bin/cli.mjs check -
+node /path/to/semantik/bin/cli.mjs check templates/
+curl -fsS http://localhost:8080/invoices | node /path/to/semantik/bin/cli.mjs check -
 ```
 
 The checker reads HTML and template files, or rendered HTML from standard input
@@ -266,7 +266,7 @@ file, line and problem and exits with code 1.
 From Node tests, import `checkHtml` from `bin/check.mjs`:
 
 ```js
-import { checkHtml } from '/path/to/semantic/bin/check.mjs';
+import { checkHtml } from '/path/to/semantik/bin/check.mjs';
 
 const problems = checkHtml(html, { css: [pageCss], allow: ['my-icon'] });
 ```
@@ -343,7 +343,8 @@ and elements for kit attributes. For application attributes such as
 The option `--allow name,name` skips the classes in a comma-separated list, such as the
 classes of an icon font.
 
-The `semantic skill` command installs a short check reminder in
+From your project folder, run `node /path/to/semantik/bin/cli.mjs skill`.
+This command installs a short check reminder in
 `.claude/skills/alloy-css/SKILL.md`. The option `--to folder` sets its folder.
 The reminder names the check command that works from your project folder. A new
 run replaces an earlier reminder. If a different `SKILL.md` exists there, the
@@ -352,7 +353,7 @@ The kit's working markup is in [example.html](example.html).
 
 ## Migrating from Alloy CSS 1.x
 
-semantic replaces the Alloy CSS 1.x utility classes with elements, a few
+semantik replaces the Alloy CSS 1.x utility classes with elements, a few
 classes and data attributes. A 1.x page needs new markup. [docs/migration.md](docs/migration.md)
 lists each change and tells you what to do.
 
@@ -384,10 +385,10 @@ rows, a full style update takes 2.3 to 2.9 times as long as in 1.x. In
 At the 8 rows of the example page, each measured update takes less than 3.4 ms.
 All times come from one shared machine.
 The archived verification report gives the method and the results.
-[Verification report](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/reports/verification.md)
+[Verification report](https://github.com/srdjan/semantik/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/reports/verification.md)
 
 The archived conversion plan records design decisions and open work.
-[Conversion plan](https://github.com/srdjan/semantic/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/plan.md#open-items)
+[Conversion plan](https://github.com/srdjan/semantik/blob/bfb1435b54cb42c925e4561672555dbeeeec81c1/docs/plan.md#open-items)
 
 ## Licence
 

@@ -1,8 +1,8 @@
-// semantic check: lists every class, data attribute and markup pattern in your
+// semantik check: lists every class, data attribute and markup pattern in your
 // pages that Alloy CSS does not allow, so a made-up one (an AI's or your own
 // typo) can't slip through.
 //
-//   semantic check [paths... | -] [--css your.css ...] [--allow name,name]
+//   semantik check [paths... | -] [--css your.css ...] [--allow name,name]
 //
 // Paths are files or folders (default: the current folder), or - for rendered
 // HTML on standard input. The kit's vocabulary comes from dist/alloy.css, so
@@ -511,7 +511,7 @@ function checkClass(name, tag, kit, page) {
   const hosts = [kit.classes.get(name), page.classes.get(name)].filter(Boolean);
   if (!hosts.length) {
     const hint = HINTS.find(([pattern]) => pattern.test(name))?.[1];
-    return hint ? `.${name}  semantic: ${hint}` : `.${name}`;
+    return hint ? `.${name}  semantik: ${hint}` : `.${name}`;
   }
   if (bundled.classes.has(name) && HTML_NAME.test(tag) && tag !== 'component'
     && !hosts.some((types) => types.has('*') || types.has(tag))) return `.${name}  is not used on <${tag}>`;
@@ -965,10 +965,10 @@ export function check(args, print = console.log, error = console.error, readStdi
   const paths = [];
   const extraSheets = [];
   const allowed = [];
-  const USAGE = 'usage: semantic check [paths... | -] [--css your.css ...] [--allow name,name]';
+  const USAGE = 'usage: semantik check [paths... | -] [--css your.css ...] [--allow name,name]';
   // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
   function fail(reason) {
-    error(`semantic check: ${reason}\n${USAGE}`);
+    error(`semantik check: ${reason}\n${USAGE}`);
     return 2;
   }
   const flags = args.values();
@@ -1002,7 +1002,7 @@ export function check(args, print = console.log, error = console.error, readStdi
       return fail(`cannot read stdin: ${err.message}`);
     }
     if (!text.trim()) {
-      error('semantic check: stdin is empty.');
+      error('semantik check: stdin is empty.');
       return 2;
     }
     let problems = 0;
@@ -1019,7 +1019,7 @@ export function check(args, print = console.log, error = console.error, readStdi
   let scanned = false;
   function unresolved(path) {
     incomplete = true;
-    error(`semantic check: cannot resolve ${path}`);
+    error(`semantik check: cannot resolve ${path}`);
   }
   for (const path of filePaths) {
     for (const file of files(path, true, unresolved)) {
@@ -1033,7 +1033,7 @@ export function check(args, print = console.log, error = console.error, readStdi
   }
 
   if (!incomplete && !scanned) {
-    error('semantic check: no markup files found. Name a file or a folder with markup.');
+    error('semantik check: no markup files found. Name a file or a folder with markup.');
     return 2;
   }
   if (problems) {

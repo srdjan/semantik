@@ -24,7 +24,7 @@ The files are `bin/check.mjs`, `test/check.test.mjs` and the named documents.
 | A4. Busy region | The rule for `data-skeleton` without `inert` includes the busy element itself. | `<section aria-busy="true" data-skeleton="whole">` exits 1. |
 | A5. Missing targets | On a complete static page, a `popovertarget` or `commandfor` that names no id in its scope reports. A complete static page is an `.html` or `.htm` file with an `html` element and no server tag. | A complete page exits 1. A fragment and a page with a server tag exit 0. |
 | A6. Blade | In a `.php` file, `@word` with optional spaces and balanced parentheses is an opaque server tag between attributes. A class value with `@` before a letter is dynamic. | `<p class="card @if ($x > 1) on @else off @endif">` reports nothing. `<span @class(['a' => $b]) data-tone="bogus">` reports the tone. |
-| A7. Reminder | `semantic skill` writes a command that works from where the CLI runs: `npx @srdjan/semantic check` inside `node_modules`, and `node <relative path>/bin/cli.mjs check` in a clone. It replaces its own earlier text. It keeps an unfamiliar file. | The command in the file runs from the project folder. A second run says that nothing changed. |
+| A7. Reminder | `semantik skill` writes a command that works from where the CLI runs: `npx @srdjan/semantik check` inside `node_modules`, and `node <relative path>/bin/cli.mjs check` in a clone. It replaces its own earlier text. It keeps an unfamiliar file. | The command in the file runs from the project folder. A second run says that nothing changed. |
 
 A2 also corrects the `table-stack-sm` hint and the two fold examples (`docs/reference.md` and
 `docs/migration.md`). It deletes the sentence "Without the region, the table keeps its columns.", the

@@ -50,7 +50,7 @@ Later rows affect the time and context needed to get a correct result.
 
 **C1. Empty scans.** Run `node --test test/check.test.mjs test/cli.test.mjs` for C1 and C2.
 An otherwise complete scan with zero files must leave stdout empty and report
-`semantic check: no markup files found. Name a file or a folder with markup.`
+`semantik check: no markup files found. Name a file or a folder with markup.`
 on stderr. Keep the [public instructions](../../README.md#check-markup) and
 [status table](../../DESIGN.md#checker) in sync. Skip empty sample lists in the
 [document tests](../../test/docs.test.mjs). Check every nonempty list.

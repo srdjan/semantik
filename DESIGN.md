@@ -1,8 +1,8 @@
-# Semantic system design
+# semantik system design
 
 ## Start here
 
-Semantic styles server-rendered HTML. Native controls own interaction. The kit works with
+semantik styles server-rendered HTML. Native controls own interaction. The kit works with
 scripts off. Sass produces both the CSS that browsers apply and the vocabulary that the
 checker reads. A source check alone cannot establish what users see or can operate.
 
@@ -93,7 +93,7 @@ Name a linked directory directly to scan it. Linked files are eligible.
 | 2 | Read stderr. If the scan found no markup files, name a file or a folder with markup. For other errors, correct the arguments or repair the path or link. Repeat the scan. Other files can still have findings on stdout. |
 
 Optional setup with `node bin/cli.mjs skill` creates `.claude/skills/alloy-css/SKILL.md`.
-The reminder names `npx @srdjan/semantic check` for a CLI in `node_modules`. For a clone,
+The reminder names `npx @srdjan/semantik check` for a CLI in `node_modules`. For a clone,
 it names `node` with the path of `cli.mjs` from the current folder. A new run replaces an
 earlier reminder. On refusal (1), preserve the file. Use `skill --to folder` for a separate
 destination.
