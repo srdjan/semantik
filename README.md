@@ -353,9 +353,9 @@ Safari 26. Without it, the browser centres the menu in the viewport.
 
 The kit uses `:has()` for tabs, toggles, folds and stacked tables. On a large
 page, this makes a full style update slower than in Alloy CSS 1.x. In a table of 1,000
-rows, a full style update takes 2.3 to 2.9 times as long as in 1.x. A checkbox
-change in that table takes 9 ms in Chromium, against 23 ms in 1.x. In Firefox it
-takes 6 ms against 3 ms, and in WebKit 13 ms against 8 ms.
+rows, a full style update takes 2.3 to 2.9 times as long as in 1.x. In
+`node test/performance.mjs --rows 1000`, a checkbox change takes 4 ms in Chromium,
+1 ms in Firefox and 2 ms in WebKit. A fold that opens takes 7 ms, 3 ms and 12 ms.
 
 At the 8 rows of the example page, each measured update takes less than 3.4 ms.
 All times come from one shared machine.

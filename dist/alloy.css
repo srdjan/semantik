@@ -1262,8 +1262,14 @@
   html:has(.shell > header search:popover-open) {
     overflow: hidden;
   }
-  .shell:has(> header search:popover-open) > :not(header),
-  .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
+  .shell:has(> header search:popover-open) {
+    --_behind-search: hidden;
+  }
+  .shell > :not(header) {
+    visibility: var(--_behind-search, inherit);
+  }
+  .shell > header > search:popover-open ~ *,
+  .shell > header > :has(~ search:popover-open):not(button:has(+ search)) {
     visibility: hidden;
   }
   @media (width >= 769px) {
@@ -1937,7 +1943,8 @@
     :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
       display: none !important;
     }
-    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr):has(> td > details[data-fold]:not([open])) > :is(td, th)[data-label] {
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :is(td, th)[data-label]:has(~ td > details[data-fold]:not([open])),
+    :where([role=region][tabindex]) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]:not([open])) ~ :is(td, th)[data-label] {
       display: none !important;
     }
   }

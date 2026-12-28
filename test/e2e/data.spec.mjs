@@ -75,6 +75,14 @@ test.describe('table in a narrow region', () => {
     expect(await style(page, '#orders td[data-label="Total"]', 'display')).toBe('flex');
   });
 
+  test('a closed fold hides the labelled cells after the fold cell too', async ({ page }) => {
+    await open(page, 375);
+    await page.evaluate(() => document.querySelector('#orders tbody tr').prepend(document.querySelector('#orders td:has(> [data-fold])')));
+    await expect(page.locator('#orders td[data-label="Total"]')).toBeHidden();
+    await page.locator('#orders summary').click();
+    await expect(page.locator('#orders td[data-label="Total"]')).toBeVisible();
+  });
+
   // #orders has the form of the fold example in docs/reference.md.
   test('a closed fold row shows its order number in a 768px region', async ({ page }) => {
     await open(page, 1280);

@@ -455,6 +455,20 @@ test.describe('search popover in the shell header', () => {
       - searchbox "Search invoices and clients"`);
   });
 
+  test('a search opened at 375px still hides a drawer and a skip link before the header at 1280px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.locator('.shell').evaluate((el) => el.insertAdjacentHTML('afterbegin', `
+      <a class="visually-hidden" href="#content">Skip to content</a>
+      <aside id="nav" popover><nav aria-label="Main"><a href="#">Invoices</a></nav></aside>`));
+    await opener(page).click();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.getByRole('link', { name: 'Invoices' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeHidden();
+    await closer(page).click();
+    await expect(page.getByRole('link', { name: 'Invoices' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeVisible();
+  });
+
   // Bundled WebKit, as Safari, does not Tab to buttons, so there the cycle comes back to the field.
   const tabBack = { chromium: 'Search', firefox: 'Search invoices and clients', webkit: 'Search invoices and clients' };
 

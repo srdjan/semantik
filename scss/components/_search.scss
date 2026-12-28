@@ -93,8 +93,16 @@
   }
   // While the search is open, the kit hides the rest of the shell from Tab
   // and assistive technology. The opener stays available for focus on Esc.
-  .shell:has(> header search:popover-open) > :not(header),
-  .shell > header:has(> search:popover-open) > :not(search, button:has(+ search)) {
+  // `.shell:has()` sets only a property on the shell: a `.shell:has() > *` rule
+  // makes Chromium restyle the page on each checkbox change.
+  .shell:has(> header search:popover-open) {
+    --_behind-search: hidden;
+  }
+  .shell > :not(header) {
+    visibility: var(--_behind-search, inherit);
+  }
+  .shell > header > search:popover-open ~ *,
+  .shell > header > :has(~ search:popover-open):not(button:has(+ search)) {
     visibility: hidden;
   }
   .shell > header search[popover]:not(:popover-open) {

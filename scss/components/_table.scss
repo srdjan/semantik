@@ -213,8 +213,10 @@ $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
       > :where(td, th)[data-hide="stacked"] {
         display: none !important;
       }
-      // A closed fold hides the labelled lines of its row.
-      &:has(> td > details[data-fold]:not([open])) > :is(td, th)[data-label] {
+      // A closed fold hides the labelled lines of its row, before and after it.
+      // A rule on `tr:has()` makes Chromium restyle the table on each checkbox change.
+      > :is(td, th)[data-label]:has(~ td > details[data-fold]:not([open])),
+      > td:has(> details[data-fold]:not([open])) ~ :is(td, th)[data-label] {
         display: none !important;
       }
     }
