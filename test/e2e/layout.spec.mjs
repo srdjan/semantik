@@ -247,7 +247,7 @@ test.describe('aligned cards', () => {
 
   test('parts do not overlap when a card has more than six', async ({ page }) => {
     const many = card('Many', ...Array.from({ length: 7 }, (_, i) => `<p>Line ${i}</p>`), foot);
-    const cards = [many, plans[0]];
+    const cards = [many, plans[0], plans[1].replace('"card"', '"card stack"')];
     const aligned = await layOut(page, cards);
     expect(overlap(aligned)).toBeLessThan(1);
     expect(aligned).toEqual(await layOut(page, cards, { attributes: '' }));

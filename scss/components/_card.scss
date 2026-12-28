@@ -31,28 +31,41 @@
 
   // Aligned: the first parts of all cards in a row share one grid row, then the second
   // parts, and so on. Each card takes as many rows as the card with the most parts.
-  // Above $max parts the grid stays plain, because a subgrid has no more rows and
-  // the last parts would overlap.
+  // Above $max parts the grid is plain, because a subgrid has no more rows and the last
+  // parts would overlap.
+  //
+  // Each :has() sets values on the grid, and the cards read them. A rule from a :has() to
+  // an element inside the grid makes Chromium restyle the page on each checkbox change.
   $max: 6;
-  .grid[data-variant="aligned"]:not(:has(> .card > :nth-child(#{$max + 1}))) {
+  .grid[data-variant="aligned"] {
     // The space between the cards is a margin. A row gap would also separate the rows
     // in a card, and a card with fewer parts would show an empty strip.
-    --_gap: var(--gap);
-    --_rows: 1;
+    --_space: var(--gap);
+    --_row: span 1;
+    --_display: block grid;
+    --_align: start;
     row-gap: 0;
     margin-block-end: calc(-1 * var(--gap));
 
     @for $n from 2 through $max {
-      &:has(> .card > :nth-child(#{$n})) { --_rows: #{$n}; }
+      &:has(> .card > :nth-child(#{$n})) { --_row: span #{$n}; }
+    }
+    &:has(> .card > :nth-child(#{$max + 1})) {
+      --_space: initial;
+      --_row: initial;
+      --_display: initial;
+      --_align: initial;
+      row-gap: revert-layer;
+      margin-block-end: revert-layer;
     }
     > * {
-      grid-row: span var(--_rows);
-      margin-block-end: var(--_gap);
+      grid-row: var(--_row, revert-layer);
+      margin-block-end: var(--_space, revert-layer);
     }
     > .card {
-      display: block grid;
+      display: var(--_display, revert-layer);
       grid-template: subgrid / minmax(0, 1fr);
-      align-items: start;
+      align-items: var(--_align, revert-layer);
 
       // An inline part keeps its own width, except in a stack, which stretches it.
       &:not(.stack) > :where(a, button, span, img) {

@@ -2078,40 +2078,50 @@
     justify-content: space-between;
     gap: var(--space-3);
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) {
-    --_gap: var(--gap);
-    --_rows: 1;
+  .grid[data-variant=aligned] {
+    --_space: var(--gap);
+    --_row: span 1;
+    --_display: block grid;
+    --_align: start;
     row-gap: 0;
     margin-block-end: calc(-1 * var(--gap));
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(2)) {
-    --_rows: 2;
+  .grid[data-variant=aligned]:has(> .card > :nth-child(2)) {
+    --_row: span 2;
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(3)) {
-    --_rows: 3;
+  .grid[data-variant=aligned]:has(> .card > :nth-child(3)) {
+    --_row: span 3;
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(4)) {
-    --_rows: 4;
+  .grid[data-variant=aligned]:has(> .card > :nth-child(4)) {
+    --_row: span 4;
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(5)) {
-    --_rows: 5;
+  .grid[data-variant=aligned]:has(> .card > :nth-child(5)) {
+    --_row: span 5;
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))):has(> .card > :nth-child(6)) {
-    --_rows: 6;
+  .grid[data-variant=aligned]:has(> .card > :nth-child(6)) {
+    --_row: span 6;
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > * {
-    grid-row: span var(--_rows);
-    margin-block-end: var(--_gap);
+  .grid[data-variant=aligned]:has(> .card > :nth-child(7)) {
+    --_space: initial;
+    --_row: initial;
+    --_display: initial;
+    --_align: initial;
+    row-gap: revert-layer;
+    margin-block-end: revert-layer;
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > .card {
-    display: block grid;
+  .grid[data-variant=aligned] > * {
+    grid-row: var(--_row, revert-layer);
+    margin-block-end: var(--_space, revert-layer);
+  }
+  .grid[data-variant=aligned] > .card {
+    display: var(--_display, revert-layer);
     grid-template: subgrid/minmax(0, 1fr);
-    align-items: start;
+    align-items: var(--_align, revert-layer);
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > .card:not(.stack) > :where(a, button, span, img) {
+  .grid[data-variant=aligned] > .card:not(.stack) > :where(a, button, span, img) {
     justify-self: start;
   }
-  .grid[data-variant=aligned]:not(:has(> .card > :nth-child(7))) > .card > footer:last-child {
+  .grid[data-variant=aligned] > .card > footer:last-child {
     grid-row-end: -1;
   }
 }
