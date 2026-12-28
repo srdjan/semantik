@@ -1,7 +1,7 @@
 # Modern CSS feature proposal
 
-**Status:** F1 to F6 are committed on `main` and not released. [Results](#results) gives their
-measurements and limits. F7 to F10 are proposals. The owner selects the units to build.
+**Status:** F1 to F8 are committed on `main` and not released. [Results](#results) gives their
+measurements and limits. F9 and F10 are proposals. The owner selects the units to build.
 
 ## How the evidence was made
 
@@ -138,11 +138,14 @@ and 30 ms in WebKit. A browser without alternative text in `content` shows no ar
 [plan](2026-12-27-2000-theme-parts-and-brand-plan.md#work-record) has their results and limits. The brand and the tone
 cost 586 bytes with Brotli in `alloy.min.css`. The estimate was 400, without separate limits for control marks.
 
+**F7 and F8**, commits `c76a123`, `25b857b`, `617db2e` and `ba46240` (repairs). The
+[plan](2026-12-27-2010-aligned-cards-and-busy-button-plan.md#work-record) has their results and limits.
+
 ## Proposed order
 
 1. Done: F1, F5 and F6. They repair the present kit and add no vocabulary.
 2. Done: F4, F2 and F3. They add one attribute and two tokens.
-3. F7 and F8.
+3. Done: F7 and F8. They add one value and one token.
 4. F9 and F10, after a decision about Sass.
 
 Each unit starts with a failing public test, as [DESIGN.md](../../DESIGN.md#changing-a-contract) requires.
