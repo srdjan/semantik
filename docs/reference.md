@@ -1113,7 +1113,8 @@ inside this region. The kit uses this parent to measure the available width.
 With `data-stack`, rows become cards when the region is no wider than
 `max(768px, 48rem)`. Larger root text can make the table stack in a wider
 region. The same limit applies to `data-hide="stacked"` and `data-fold`.
-In print, the table keeps its columns and hides its fold cells.
+Except in a [packet preview](#packet), the printed table keeps its columns
+and hides its fold cells.
 Keep the column headers in `thead`. When the table stacks, screen readers
 can still read the headers, but keyboard users cannot see the focus there.
 Put sort controls outside the table. Keep links, form controls and
@@ -1193,8 +1194,8 @@ the maximum fills the bar. If the `value` attribute is absent, no bar appears.
 In print, in forced colors and in browsers without typed CSS `attr()` support,
 the amounts stay visible without bars.
 
-Values of `data-variant` on a table: `data-variant="striped"`,
-`data-variant="bordered"` and `data-variant="plain"`. The value `data-size="sm"`
+On a table, use `data-variant="striped"`, `data-variant="bordered"`,
+`data-variant="plain"` or [`data-variant="packet"`](#packet). The value `data-size="sm"`
 makes the cells compact. The `data-label` attribute takes free text. The
 `data-stack` attribute takes no value. A striped table does not count a row with
 `hidden`, so a filter keeps the stripes alternate.
@@ -1347,6 +1348,62 @@ For a visual count of checked rows, put an empty `output` with
 `aria-hidden="true"` immediately after the table. If you use a region, keep
 the output inside it. This optional CSS counter does not change form data.
 Do not rely on it for announcements.
+
+### Packet
+
+To print one sheet per selected record, set `data-variant="packet"` on a
+[shortlist](#shortlist) table. When the link targets the shortlist, each
+checked row becomes a sheet with its fields in a single column. In print,
+each record starts on a new page. A long record can continue on more pages.
+Outside the preview, the table keeps its usual screen and print layout.
+
+Use one `tbody` with the same columns in each row. Omit the footer, folds
+and Compare switch. Keep the column headers and the table roles shown below.
+To show a field name on the sheet, add `data-label` to its cell.
+
+```html
+<h2 id="trips" tabindex="-1" data-hide="print">Field trips</h2>
+<a href="#sheets" data-hide="print">Preview trip sheets</a>
+<section class="shortlist" id="sheets" tabindex="-1" aria-label="Trip sheets">
+  <a href="#trips" data-hide="print">Edit selection</a>
+  <div role="region" aria-label="Field trips" tabindex="0">
+    <table role="table" data-stack data-variant="packet">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Select</th>
+          <th role="columnheader" scope="col">Trip</th>
+          <th role="columnheader" scope="col">Note</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <td role="cell"><input type="checkbox" aria-label="Select museum"></td>
+          <td role="cell" data-label="Trip">Museum</td>
+          <td role="cell" data-label="Note">
+            <div contenteditable="plaintext-only" role="textbox"
+              aria-multiline="true" aria-label="Museum note">Meet at the east gate.</div>
+          </td>
+        </tr>
+        <tr role="row">
+          <td role="cell"><input type="checkbox" aria-label="Select gardens"></td>
+          <td role="cell" data-label="Trip">Gardens</td>
+          <td role="cell" data-label="Note">Bring water.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+```
+
+Use `data-hide="print"` on controls and other page content to keep them
+off the printed sheets. Use your page CSS to hide fields in the list
+that you want to show only in the preview.
+
+In Ledger, open **Overdue**. Check the invoices. Select **Preview letters**.
+If necessary, edit a note before you use the browser's **Print** command.
+The optional plain text box grows as you type in the preview. Older browsers
+can show the default note as read-only. Edits stay on the page. semantik
+does not save, submit or send them.
 
 ### Card, badge and avatar
 

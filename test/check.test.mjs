@@ -399,6 +399,7 @@ test('data values from the CSS pass, quoted or not', () => {
 <input type="checkbox" data-variant="stroke">
 <input data-variant=bare>
 <table data-variant="striped" data-stack role="table"></table>
+<section class="shortlist"><table data-variant="packet"></table></section>
 <div class="center" data-width="narrow" data-placement="up end"></div>`;
   assert.deepEqual(check({ 'a.html': html }), { code: 0, lines: NONE });
 });

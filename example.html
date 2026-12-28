@@ -892,7 +892,7 @@
         position: static;
       }
     }
-    :where([role="region"]:not(.compare:has(:checked) + *)) {
+    :where([role="region"]:not(.compare:has(:checked) + *, #letters:target > *)) {
       @container alloy-table (inline-size <= max(768px, 48rem)) {
         [data-page-table] tbody > tr {
           display: block grid;
@@ -952,12 +952,12 @@
     }
     /* Review the same rows without the dashboard or editing controls. */
     [data-page-invoice-list]:has(.shortlist:target) > :not(.reader),
-    [data-page-invoice-tabs]:has(> .shortlist:target) > :not(.shortlist),
+    [data-page-invoice-tabs]:has(> .shortlist:target) > :not(:target),
     .shortlist:not(:target) [data-page-review],
     .shortlist:not(:has([name="invoice"]:checked)) [data-show="on"],
     .shortlist:has([name="invoice"]:checked) [data-show="off"],
     .shortlist:target > :is([data-page-toolbar], [data-page-footer], [data-page-bulk-bar]),
-    .shortlist:target [data-page-table] tr > :last-child,
+    #selected-invoices:target tr > :last-child,
     .shortlist:target:not(:has([name="invoice"]:checked)) :is(.compare, [data-page-table], output[data-page-review]),
     .shortlist:target [data-page-all] {
       display: none;
@@ -971,6 +971,7 @@
     /* History can restore review while another tab is checked. */
     @layer alloy.utilities {
       #selected-invoices:target { display: flex !important; }
+      #letters:target { display: block !important; }
     }
     [data-page-invoice-tabs] > .shortlist:target {
       flex-wrap: wrap;
@@ -980,7 +981,7 @@
       border-radius: inherit;
     }
     .shortlist:target .compare { padding-inline-start: var(--space-4); }
-    [data-page-invoice-tabs] > .shortlist:target > [role="region"] {
+    .shortlist:target:where(#selected-invoices) > [role="region"] {
       inline-size: 100%;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -1018,15 +1019,15 @@
       margin-inline: var(--space-4) auto;
       white-space: normal;
     }
-    .shortlist:target [data-page-table] {
+    #selected-invoices:target [data-page-table] {
       grid-column: 1 / -1;
       background-color: var(--color-bg-raised);
       color: var(--color-text-primary);
     }
-    .shortlist:target [data-page-table] tbody tr {
+    #selected-invoices:target [data-page-table] tbody tr {
       background-color: transparent;
     }
-    .shortlist:target [data-page-table] data {
+    #selected-invoices:target [data-page-table] data {
       font-size: var(--font-size-body-1);
     }
     .shortlist:target [data-page-table] a {
@@ -1037,7 +1038,7 @@
       a[data-page-review] i { display: none; }
       a[data-page-review] { padding-inline: var(--space-2); }
     }
-    .shortlist:target:not(:has(#compare:checked)) {
+    #selected-invoices:target:not(:has(#compare:checked)) {
       @container alloy-table (inline-size <= max(768px, 48rem)) {
         & [data-page-table] tbody {
           gap: 0;
@@ -1140,6 +1141,129 @@
         padding-block-start: 0;
       }
     }
+    /* Overdue keeps the same invoice fields in the list and the letters. */
+    #letters :is(label, button, a[data-variant]) {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+    }
+    #letters label { display: inline-grid; place-items: center; }
+    #letters a[data-variant] {
+      max-inline-size: 100%;
+      padding-inline: min(var(--space-4), 4cqi);
+      white-space: normal;
+    }
+    @container alloy-table (inline-size <= max(768px, 48rem)) {
+      #letters:not(:target) tbody > tr {
+        grid-template: "select invoice amount" "client client actions" "date date date"
+          / max-content minmax(0, 1fr) max-content;
+        align-items: center;
+        padding-inline: var(--space-2);
+        column-gap: var(--space-1);
+      }
+    }
+    @container alloy-table (inline-size < 18rem) {
+      #letters:not(:target) tbody > tr {
+        grid-template: "select invoice" "client client" "amount actions" "date date" / auto 1fr;
+      }
+    }
+    @container alloy-table (inline-size < 10rem) {
+      #letters:not(:target) tbody > tr {
+        grid-template: "select invoice" "client client" "amount amount" "date date" "actions actions"
+          / auto minmax(0, 1fr);
+      }
+    }
+    #letters:target {
+      padding: clamp(.5rem, 2cqi, 1.25rem);
+
+      & header { margin-block-end: var(--space-4); }
+      & header div { flex: 1 1 19rem; }
+      & h1 { font-size: var(--font-size-h4); line-height: 1.25; }
+      & p { font-size: var(--font-size-body-2); line-height: 1.45; margin: 0; }
+      & :is(button, small), & td::before, & :is(time, data)::before, & :is(time, data)::after {
+        display: none;
+      }
+      & tbody tr {
+        padding: min(5cqi, 2rem);
+        background: white;
+        color: #0d3031;
+        line-height: 1.5;
+      }
+      & td { margin-block-start: 0; }
+      & td > div:not([contenteditable]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        font-size: 1.125rem;
+        font-weight: 800;
+        letter-spacing: -.04em;
+        padding-block-end: 1rem;
+        margin-block-end: 1.5rem;
+        border-block-end: 3px solid #007566;
+
+        &::before {
+          content: "";
+          inline-size: .8rem;
+          block-size: 1rem;
+          border: .12rem solid;
+          border-inline-start: .3rem double;
+          border-radius: .13rem;
+        }
+        & span { margin-inline-start: auto; font-size: .8125rem; letter-spacing: 0; }
+      }
+      & :is(td a, time, time span) { color: inherit; }
+      & td[data-label="Client"] {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -.04em;
+        margin-block-end: 1.25rem;
+      }
+      & td[data-label="Due"], & td:has(> data) {
+        padding: .85rem min(1rem, 5cqi) 0;
+        background: #ebf6f2;
+      }
+      & time { padding: 0; }
+      & time > span::before { content: "Due "; }
+      & td:has(> data) { padding-block: 0 .85rem; margin-block-end: 1.35rem; }
+      & data { display: inline; font-size: min(2rem, 15cqi); letter-spacing: -.05em; color: #005c4e; }
+      & [contenteditable] {
+        margin-block-end: 1.25rem;
+        @media screen {
+          min-block-size: calc(3lh + 2 * var(--space-3));
+          border: 1px dashed #71918c;
+          background: #f8fbfa;
+          &:focus { outline: 2px solid #006657; outline-offset: 2px; }
+        }
+      }
+    }
+    @media print {
+      body:has(#letters:target) :is([data-page-banner], .shell > header, .shell > aside, .shell ~ *) {
+        display: none !important;
+      }
+      html:has(#letters:target), body:has(#letters:target),
+      body:has(#letters:target) :is(.shell, main, .reader, .tabs, #letters, #letters > [role="region"]) {
+        display: block;
+        container-type: normal;
+        max-inline-size: none;
+        inline-size: 100%;
+        block-size: auto;
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: white;
+      }
+      #letters:target {
+        & tbody tr { padding: 8% 6%; font-size: 12pt; }
+        & td > div:not([contenteditable]) { font-size: 18pt; margin-block-end: 2.5rem; }
+        & td[data-label="Client"] { font-size: 22pt; }
+        & td[data-label="Due"] { border-block-start: 1px solid; padding-block-start: 1.5rem; }
+        & td:has(> data) { border-block-end: 1px solid; padding-block-end: 1.5rem; margin-block-end: 2.25rem; }
+        & [contenteditable] { line-height: 1.7; margin-block-end: 2rem; }
+      }
+    }
+
     /* 336, 381, 425: the foot of a panel. */
     [data-page-footer] {
       justify-content: space-between;
@@ -1649,13 +1773,22 @@
           </section>
 
           <!-- Overdue -->
-          <section>
+          <section class="shortlist" id="letters" tabindex="-1">
+            <header class="cluster" data-page-review data-hide="print">
+              <a href="#invoice-list" data-variant="secondary">Edit selection</a>
+              <div>
+                <h1>Payment reminders</h1>
+                <p data-show="on">Edit each message, then print from your browser. Nothing is saved or sent.</p>
+                <p data-show="off">To preview letters, select invoices in the Overdue tab.</p>
+              </div>
+            </header>
             <div role="region" aria-labelledby="overdue-caption" tabindex="0">
-              <table role="table" data-stack data-bars="6400" data-page-table>
+              <table role="table" data-variant="packet" data-stack data-bars="6400" data-page-table>
                 <caption id="overdue-caption"
                   class="visually-hidden">Overdue invoices</caption>
                 <thead role="rowgroup">
                   <tr role="row">
+                    <th role="columnheader" scope="col"><span class="visually-hidden">Include</span></th>
                     <th role="columnheader" scope="col">Invoice</th>
                     <th role="columnheader" scope="col">Client</th>
                     <th role="columnheader" scope="col">Due</th>
@@ -1665,38 +1798,64 @@
                 </thead>
                 <tbody role="rowgroup">
                   <tr role="row">
-                    <td
-                      role="cell"><a href="#inv-0144"><b>INV-0144</b></a> <small>Oct 28</small></td>
+                    <td role="cell"><label><input type="checkbox" name="invoice" value="INV-0144" aria-label="Include INV-0144"></label></td>
+                    <td role="cell">
+                      <div data-page-review>Ledger <span>Payment reminder</span></div>
+                      <a href="#inv-0144"><b>INV-0144</b></a> <small>Oct 28</small>
+                    </td>
                     <td role="cell" data-label="Client">Harbor &amp; Pine</td>
                     <td role="cell"
-                      data-label="Due"><time datetime="2026-11-11" data-variant="delta" data-tone="danger" style="--delta: -5"><span data-tone="neutral">Nov 11</span> <small>5 days late</small></time></td>
+                      data-label="Due"><time datetime="2026-11-11" data-variant="delta" data-tone="danger" style="--delta: -5"><span data-tone="neutral">Nov 11<span data-page-review>, 2026</span></span> <small>5 days late</small></time></td>
                     <td role="cell"><data value="1980">$1,980.00</data></td>
-                    <td role="cell" data-label="Actions"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
+                    <td role="cell" data-label="Actions">
+                      <button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button>
+                      <div data-page-review role="textbox" aria-label="Message for INV-0144" aria-multiline="true"
+                        contenteditable="plaintext-only">Please let us know when to expect payment. If you have already paid, thank you.</div>
+                      <strong data-page-review>Ledger accounts</strong>
+                    </td>
                   </tr>
                   <tr role="row">
-                    <td
-                      role="cell"><a href="#inv-0143"><b>INV-0143</b></a> <small>Oct 24</small></td>
+                    <td role="cell"><label><input type="checkbox" name="invoice" value="INV-0143" aria-label="Include INV-0143"></label></td>
+                    <td role="cell">
+                      <div data-page-review>Ledger <span>Payment reminder</span></div>
+                      <a href="#inv-0143"><b>INV-0143</b></a> <small>Oct 24</small>
+                    </td>
                     <td role="cell" data-label="Client">Northfield Clinic</td>
                     <td role="cell"
-                      data-label="Due"><time datetime="2026-11-07" data-variant="delta" data-tone="danger" style="--delta: -9"><span data-tone="neutral">Nov 7</span> <small>9 days late</small></time></td>
+                      data-label="Due"><time datetime="2026-11-07" data-variant="delta" data-tone="danger" style="--delta: -9"><span data-tone="neutral">Nov 7<span data-page-review>, 2026</span></span> <small>9 days late</small></time></td>
                     <td role="cell"><data value="2150">$2,150.00</data></td>
-                    <td role="cell" data-label="Actions"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
+                    <td role="cell" data-label="Actions">
+                      <button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button>
+                      <div data-page-review role="textbox" aria-label="Message for INV-0143" aria-multiline="true"
+                        contenteditable="plaintext-only">Please let us know when to expect payment. If you have already paid, thank you.</div>
+                      <strong data-page-review>Ledger accounts</strong>
+                    </td>
                   </tr>
                   <tr role="row">
-                    <td
-                      role="cell"><a href="#inv-0141"><b>INV-0141</b></a> <small>Oct 15</small></td>
+                    <td role="cell"><label><input type="checkbox" name="invoice" value="INV-0141" aria-label="Include INV-0141"></label></td>
+                    <td role="cell">
+                      <div data-page-review>Ledger <span>Payment reminder</span></div>
+                      <a href="#inv-0141"><b>INV-0141</b></a> <small>Oct 15</small>
+                    </td>
                     <td role="cell" data-label="Client">Marlow Books</td>
                     <td role="cell"
-                      data-label="Due"><time datetime="2026-10-29" data-variant="delta" data-tone="danger" style="--delta: -18"><span data-tone="neutral">Oct 29</span> <small>18 days late</small></time></td>
+                      data-label="Due"><time datetime="2026-10-29" data-variant="delta" data-tone="danger" style="--delta: -18"><span data-tone="neutral">Oct 29<span data-page-review>, 2026</span></span> <small>18 days late</small></time></td>
                     <td role="cell"><data value="730">$730.00</data></td>
-                    <td role="cell" data-label="Actions"><button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button></td>
+                    <td role="cell" data-label="Actions">
+                      <button type="button" data-size="sm" popovertarget="sent" popovertargetaction="show">Remind</button>
+                      <div data-page-review role="textbox" aria-label="Message for INV-0141" aria-multiline="true"
+                        contenteditable="plaintext-only">Please let us know when to expect payment. If you have already paid, thank you.</div>
+                      <strong data-page-review>Ledger accounts</strong>
+                    </td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="cluster" data-page-footer>
+              <span data-show="off" data-hide="print">Select invoices to print reminders.</span>
+              <a href="#letters" data-show="on" data-hide="print" data-variant="primary">Preview letters</a>
               <span>3 overdue, $4,860.00 in total</span>
-              <button type="button" data-variant="primary" data-size="sm"
+              <button type="button" data-variant="secondary" data-size="sm"
                 popovertarget="sent" popovertargetaction="show">Remind all 3</button>
             </div>
           </section>

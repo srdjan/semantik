@@ -14,6 +14,18 @@ $row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
 $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 // Only the first cell selects a row. Ignore controls in nested tables.
 $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-child > label > input[type="checkbox"]:checked)';
+$review: ':is(.shortlist:target, .shortlist:target > [role="region"]) > table';
+
+@mixin visually-hidden-head {
+  > thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 @layer alloy.components {
   // Paper has no container and no scroll, so a table prints with all its columns.
@@ -274,14 +286,7 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
     #{$stack} {
       display: block flow;
 
-      > thead {
-        position: absolute;
-        inline-size: 1px;
-        block-size: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
+      @include visually-hidden-head;
       > :is(tbody, tfoot) {
         display: block flex;
         flex-direction: column;
@@ -333,18 +338,82 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
       }
     }
   }
+
+  // A packet uses the same selection as a shortlist. Only the preview is a grid.
+  #{$review}[data-variant="packet"] {
+    display: block flow;
+    @include visually-hidden-head;
+
+    > tbody {
+      display: block grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+      gap: var(--space-4);
+      padding: 0;
+
+      > tr {
+        display: block flow;
+        padding: var(--space-5);
+        background-color: var(--color-bg-raised);
+        border: var(--border-width) solid var(--color-border-subtle);
+        border-radius: var(--item-radius);
+
+        > :is(td, th) {
+          display: block flow;
+          padding: 0;
+          margin-block-start: 0;
+          text-align: start;
+          white-space: normal;
+          overflow-wrap: anywhere;
+
+          &:nth-child(n + 3) {
+            margin-block-start: var(--space-3);
+          }
+          &[data-label]::before {
+            display: block flow;
+            content: attr(data-label);
+            content: attr(data-label) / "";
+            color: var(--color-text-muted);
+            font-size: var(--font-size-body-3);
+          }
+          > [contenteditable="plaintext-only"] {
+            white-space: pre-wrap;
+
+            @media screen {
+              padding: var(--space-3);
+              border: var(--border-width) solid var(--color-border-strong);
+              border-radius: var(--control-radius, 4px);
+            }
+            @media print {
+              caret-color: transparent;
+              outline: none;
+            }
+          }
+        }
+      }
+      // Keep any cover and appendix separate. Long sheets may continue.
+      @media print {
+        display: block flow;
+
+        > tr {
+          break-before: page;
+          break-after: page;
+          padding: 0;
+          background: transparent;
+          border: 0;
+        }
+      }
+    }
+  }
 }
 
 // Hiding rules live in the last layer and use !important, so a page rule
 // without a layer cannot show the element (bfb1435:docs/plan.md section 5.1).
 @layer alloy.utilities {
   // Review keeps the checked inputs in the form but hides the selection column.
-  .shortlist:target {
-    > table, > [role="region"] > table {
-      > tbody > tr:not(#{$picked}),
-      > :is(thead, tbody) > tr > :is(th, td):first-child {
-        display: none !important;
-      }
+  #{$review} {
+    > tbody > tr:not(#{$picked}),
+    > :is(thead, tbody) > tr > :is(th, td):first-child {
+      display: none !important;
     }
   }
 
