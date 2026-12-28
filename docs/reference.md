@@ -724,6 +724,60 @@ device without hover, the part stays visible.
 </div>
 ```
 
+### Parts by time
+
+The server knows how long a statement is true: the age at which numbers are old, the usual
+length of a job, the end of a session. Write that time in `--late`, in a `style` attribute on
+the part or on a parent. A part with `data-show="late"` is absent until that time. A part
+with `data-show="early"` is absent after it. An absent part has no place in the layout, the
+Tab order or the accessibility tree. Page CSS cannot show it.
+
+```html
+<section class="card" aria-labelledby="open-title" style="--late: 300s">
+  <header>
+    <h2 id="open-title">Open invoices</h2>
+    <div role="status">
+      <small data-show="early">Updated at 14:05</small>
+      <span data-show="late"><small>Updated at 14:05. The numbers can be old.</small>
+        <a href="/invoices">Load again</a></span>
+    </div>
+  </header>
+</section>
+<div role="alert">
+  <div class="callout" data-tone="danger" data-show="late" style="--late: 1500s">
+    <p><b>Ledger signs you out at 14:35.</b> Save your work before that time.</p>
+    <a href="/session/extend" data-variant="secondary" data-size="sm">Stay signed in</a>
+  </div>
+</div>
+```
+
+The time starts when the browser renders the part, not when the server made the data. Use
+seconds (`300s`) or milliseconds. Without `--late` the time is zero: a late part shows at once
+and an early part is absent at once. Name the clock time in the text, and enforce the real
+limit on the server. Nothing moves, so a visitor who reduces motion gets the same behaviour.
+
+Limits:
+
+- New HTML that replaces the part starts the time again. A swap that keeps the element does
+  not. If such a swap sets a longer `--late`, the part follows the new value from the first
+  start.
+- A part that the browser does not render, for example in a closed `details`, differs by
+  browser. In Chromium and Firefox its time starts when the `details` opens. In WebKit it
+  starts at load.
+- A page that the visitor loads again starts the time again. A page from the back-forward
+  cache was not tested.
+- In print, the part shows the state of the moment.
+- The part takes the `animation` property. Do not put it on an element that has its own
+  animation, such as a button with `aria-busy="true"`.
+- No screen reader was tested. A part in a `role="status"` or `role="alert"` region appears
+  in the accessibility tree at its time. A screen reader does not have to announce it.
+
+The kit tested this in Chromium 159, Firefox 159 and WebKit 27.2. It did not test an older
+browser. A browser that does not apply `position` in a keyframe keeps the absent part
+invisible, with an empty place in the flow.
+
+Values: `data-show="late"` and `data-show="early"`.
+
 ## Overlays
 
 ### Dialog
