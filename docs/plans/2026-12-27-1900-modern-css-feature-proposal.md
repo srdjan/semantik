@@ -1,7 +1,7 @@
 # Modern CSS feature proposal
 
-**Status:** F1, F5 and F6 are committed on `main` and not released. [Results](#results) gives their
-measurements and limits. F2 to F4 and F7 to F10 are proposals. The owner selects the units to build.
+**Status:** F1 to F6 are committed on `main` and not released. [Results](#results) gives their
+measurements and limits. F7 to F10 are proposals. The owner selects the units to build.
 
 ## How the evidence was made
 
@@ -134,10 +134,14 @@ were not tested for that, because Playwright writes PDF files only in Chromium.
 first of 1,000 striped rows hides, the browser recolours the rows below it: 15 ms in Chromium, 17 ms in Firefox
 and 30 ms in WebKit. A browser without alternative text in `content` shows no arrow.
 
+**F4, F2 and F3**, commits `cb5c8c7`, `f1ab502` and `fba0c9a`. The
+[plan](2026-12-27-2000-theme-parts-and-brand-plan.md#work-record) has their results and limits. The brand and the tone
+cost 586 bytes with Brotli in `alloy.min.css`. The estimate was 400, without separate limits for control marks.
+
 ## Proposed order
 
 1. Done: F1, F5 and F6. They repair the present kit and add no vocabulary.
-2. F4, then F2 and F3. One token file must exist before the brand engine can serve both themes.
+2. Done: F4, F2 and F3. They add one attribute and two tokens.
 3. F7 and F8.
 4. F9 and F10, after a decision about Sass.
 
