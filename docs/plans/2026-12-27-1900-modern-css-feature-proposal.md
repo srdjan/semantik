@@ -1,6 +1,7 @@
 # Modern CSS feature proposal
 
-**Status:** proposal. Nothing here is implemented in the kit. The owner selects the units to build.
+**Status:** F1, F5 and F6 are committed on `main` and not released. [Results](#results) gives their
+measurements and limits. F2 to F4 and F7 to F10 are proposals. The owner selects the units to build.
 
 ## How the evidence was made
 
@@ -111,9 +112,31 @@ can solve this. Neither was tested.
 - No test used a screen reader, real Windows high contrast, or paper. Print tests used print emulation.
 - The timings come from one machine and a synthetic page. The first Firefox series was unstable and is not used.
 
+## Results
+
+The owner selected F1, F5 and F6 on 2026-12-27. Each unit passed `npm test` and the complete
+`npx playwright test` suite (16 spec files, 6 projects). The last run passed 214 and 4,548 tests.
+`alloy.min.css` went from 9,712 to 9,825 bytes with Brotli.
+
+**F1**, commit `00402a8`, in `_search.scss` and `_table.scss`. The final rules differ from the trial patch.
+`.shell:has()` now sets a private property, so shell parts before the header stay hidden. With
+`node test/performance.mjs --rows 1000` in Chromium, a checkbox change goes from 32 to 4 ms and a fold that
+opens from 41 to 6 ms. In WebKit, a fold that opens goes from 5 to 12 ms, and a row append from about 4 to 6 ms.
+The rule for labelled cells after the fold cell causes the fold cost. Six other forms were slower in one engine, or did
+not hide those cells.
+
+**F5**, commit `2095472`, in `_table.scss` and `_details.scss`. A stacked table prints as a table, and a
+closed `details` prints its content. A browser without `::details-content` still prints it closed. Chromium
+darkens the light text of the dark themes on white paper, so the themes did not change. Firefox and WebKit
+were not tested for that, because Playwright writes PDF files only in Chromium.
+
+**F6**, commit `a74f8e0`, in `_table.scss`. Stripes count only rows without `hidden`, and `aria-sort` shows an arrow. When the
+first of 1,000 striped rows hides, the browser recolours the rows below it: 15 ms in Chromium, 17 ms in Firefox
+and 30 ms in WebKit. A browser without alternative text in `content` shows no arrow.
+
 ## Proposed order
 
-1. F1, then F5 and F6. They repair the present kit and add no vocabulary.
+1. Done: F1, F5 and F6. They repair the present kit and add no vocabulary.
 2. F4, then F2 and F3. One token file must exist before the brand engine can serve both themes.
 3. F7 and F8.
 4. F9 and F10, after a decision about Sass.
