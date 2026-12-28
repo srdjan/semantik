@@ -28,6 +28,33 @@ async function previewPasses(page) {
   await page.getByRole('link', { name: 'Preview passes' }).click();
 }
 
+test('phone preview restores stacked fields on the pass and on paper', async ({ page }) => {
+  await page.setViewportSize({ width: 350, height: 812 });
+  await openPage(page, pageUrl('data'));
+  await page.evaluate(() => {
+    document.body.innerHTML = `
+      <a href="#passes">Preview passes</a>
+      <section class="shortlist" id="passes"><div role="region" tabindex="0" aria-label="Passes">
+        <table role="table" data-stack data-variant="packet">
+          <thead><tr><th>Include</th><th>Guest</th><th>Options</th><th data-hide="stacked">Workshop</th></tr></thead>
+          <tbody><tr><td><input type="checkbox" checked aria-label="Include Ada"></td><td>Ada</td>
+            <td data-label="Options"><div class="cluster">
+              <button style="min-inline-size:180px">View schedule</button>
+              <button style="min-inline-size:180px">More</button>
+            </div></td>
+            <td data-hide="stacked" data-label="Workshop">Pottery</td></tr></tbody>
+        </table>
+      </div></section>`;
+  });
+  const workshop = page.getByText('Pottery');
+  await expect(workshop).toBeHidden();
+  await page.getByRole('link', { name: 'Preview passes' }).click();
+  await expect(workshop).toBeVisible();
+  expect(await page.locator('tbody tr').evaluate((row) => row.scrollWidth - row.clientWidth)).toBe(0);
+  await page.emulateMedia({ media: 'print' });
+  await expect(workshop).toBeVisible();
+});
+
 test('selected workshop passes sit side by side and stack for print', async ({ page }) => {
   await previewPasses(page);
   await expect(page.getByText('Ben')).toBeHidden();

@@ -65,17 +65,40 @@ test('one selected booking counts as two seats and one shortlisted row', async (
   await openPage(page, pageUrl('data'));
   await page.evaluate(() => {
     document.body.innerHTML = `
-      <section class="shortlist"><div role="region" tabindex="0" aria-label="Bookings">
+      <a href="#bookings">Review</a>
+      <section class="shortlist" id="bookings"><div role="region" tabindex="0" aria-label="Bookings">
         <table class="tally" style="--tallies: seats">
           <thead><tr><th>Pick</th><th>Party</th></tr></thead>
           <tbody><tr><td><label><input type="checkbox" style="--tally: seats 2">Pick</label></td><td>Sam and Lee</td></tr></tbody>
-          <tfoot><tr><td></td><td>Seats <output style="--tally: seats"></output></td></tr></tfoot>
+          <tfoot>
+            <tr><td colspan="1" rowspan="2"></td><td>Capacity</td></tr>
+            <tr><td>Seats <output style="--tally: seats"></output></td></tr>
+            <tr><td colspan="2">Group booking</td></tr>
+          </tfoot>
         </table><output aria-hidden="true"></output>
-      </div></section>`;
+      </div></section>
+      <a href="#">Edit</a>`;
   });
-  await page.getByRole('checkbox', { name: 'Pick' }).check();
+  const pick = page.getByRole('checkbox', { name: 'Pick' });
+  await pick.check();
   await expectCount(page.getByRole('status'), '2');
   await expectCount(page.locator('output[aria-hidden="true"]'), '1');
+  await page.getByRole('link', { name: 'Review' }).click();
+  const bookings = page.getByRole('region', { name: 'Bookings' });
+  const input = bookings.locator('input');
+  await expect(input).toBeHidden();
+  await bookings.focus();
+  await input.focus();
+  await expect(bookings).toBeFocused();
+  await expect(page.getByText('Group booking')).toBeVisible();
+  await expect(page.getByText('Seats')).toBeVisible();
+  const party = await page.getByText('Sam and Lee').boundingBox();
+  const seats = await page.getByText('Seats').boundingBox();
+  expect.soft(seats.x - party.x, 'Seats lines up with the party').toBe(0);
+  await expectCount(page.getByRole('status'), '2');
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await expect(pick).toBeChecked();
+  await expectCount(page.getByRole('status'), '2');
 });
 
 test('Ledger keeps follow-ups after Escape until the user resets the plan', async ({ page }) => {

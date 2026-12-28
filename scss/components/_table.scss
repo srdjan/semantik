@@ -7,14 +7,15 @@
 // Safari can drop table semantics when display changes.
 $region: '[role="region"][tabindex]';
 $compare: 'label.compare:has(> input[type="checkbox"][role="switch"]:checked)';
+$review: ':is(.shortlist:target, .shortlist:target > [role="region"]) > table';
+$packet: '#{$review}[data-variant="packet"]';
 // A wildcard after + makes Chromium restyle unrelated controls on each check.
 $stack: ':where(#{$region}:not(#{$compare} + [role="region"])) > table[data-stack]';
-$row: '#{$stack} > :where(thead, tbody, tfoot) > :where(tr)';
+$row: '#{$stack}:where(:not(#{$packet})) > :where(thead, tbody, tfoot) > :where(tr)';
 // A row that a stacked table draws as a card.
 $card: '#{$stack} > :where(tbody, tfoot) > :where(tr)';
 // Only the first cell selects a row. Ignore controls in nested tables.
 $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-child > label > input[type="checkbox"]:checked)';
-$review: ':is(.shortlist:target, .shortlist:target > [role="region"]) > table';
 
 @mixin visually-hidden-head {
   > thead {
@@ -140,11 +141,6 @@ $review: ':is(.shortlist:target, .shortlist:target > [role="region"]) > table';
             // A nonpositive scale also caps the fill at zero.
             --_value: attr(value type(<number>), 0);
             inline-size: clamp(0rem, var(--_value) * var(--_track) / var(--_scale), sign(var(--_scale)) * var(--_track));
-          }
-          &:where([aria-busy="true"][inert], [aria-busy="true"][inert] *) {
-            &::before, &::after {
-              visibility: hidden;
-            }
           }
         }
       }
@@ -340,7 +336,7 @@ $review: ':is(.shortlist:target, .shortlist:target > [role="region"]) > table';
   }
 
   // A packet uses the same selection as a shortlist. Only the preview is a grid.
-  #{$review}[data-variant="packet"] {
+  #{$packet} {
     display: block flow;
     @include visually-hidden-head;
 
@@ -411,9 +407,34 @@ $review: ':is(.shortlist:target, .shortlist:target > [role="region"]) > table';
 @layer alloy.utilities {
   // Review keeps the checked inputs in the form but hides the selection column.
   #{$review} {
-    > tbody > tr:not(#{$picked}),
-    > :is(thead, tbody) > tr > :is(th, td):first-child {
+    > tbody > tr:not(#{$picked}) {
       display: none !important;
+    }
+    > :is(thead, tbody) > tr > :is(th, td):first-child,
+    > tfoot > tr > :is(th, td):first-child:empty:where(:not([colspan]), [colspan="1"]) {
+      &:not(:where(.tally *)) {
+        display: none !important;
+      }
+      // WebKit needs the cell to stay in the table for checked inputs to count.
+      &:where(.tally *) {
+        position: relative;
+        inline-size: 0;
+        block-size: 0;
+        padding: 0 !important;
+        border: 0;
+        font-size: 0;
+        overflow: hidden;
+        // Cancel the gap on a stacked card. Table cells ignore margins.
+        flex: none;
+        margin-inline-end: calc(-1 * var(--space-3));
+
+        &, * {
+          visibility: hidden !important;
+        }
+        > * {
+          position: absolute !important;
+        }
+      }
     }
   }
 

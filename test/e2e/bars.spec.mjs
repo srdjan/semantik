@@ -38,6 +38,24 @@ test('different labels share a scale and the fill stops at the maximum', async (
   expect([over(117), over(123), over(196)]).toEqual(['paper', 'fill', 'fill']);
 });
 
+test('loading masks both bar layers except on opted-out amounts and cells', async ({ page }) => {
+  await page.evaluate(() => {
+    const table = document.querySelector('table');
+    table.inert = true;
+    table.setAttribute('aria-busy', 'true');
+    table.querySelector('data').dataset.skeleton = 'none';
+    table.rows[1].cells[0].dataset.skeleton = 'none';
+  });
+  const layers = (amount) => amount.evaluate((el) => [
+    getComputedStyle(el, '::before').visibility,
+    getComputedStyle(el, '::after').visibility,
+  ]);
+  const values = page.locator('data');
+  expect(await layers(values.last())).toEqual(['hidden', 'hidden']);
+  expect.soft(await layers(values.first())).toEqual(['visible', 'visible']);
+  expect(await layers(values.nth(1))).toEqual(['visible', 'visible']);
+});
+
 test('in RTL a quarter fills the right end of the track', async ({ page }) => {
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
   const quarter = await bar(page.locator('data').first());

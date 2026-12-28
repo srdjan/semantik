@@ -2094,9 +2094,6 @@
         --_value: attr(value type(<number>), 0);
         inline-size: clamp(0rem, var(--_value) * var(--_track) / var(--_scale), sign(var(--_scale)) * var(--_track));
       }
-      table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta])):where([aria-busy=true][inert], [aria-busy=true][inert] *)::before, table[data-bars] > tbody > tr > td > data[value]:only-child:where(:not([data-variant=delta])):where([aria-busy=true][inert], [aria-busy=true][inert] *)::after {
-        visibility: hidden;
-      }
     }
   }
   td > small {
@@ -2330,16 +2327,40 @@
   }
 }
 @layer alloy.utilities {
-  :is(.shortlist:target, .shortlist:target > [role=region]) > table > tbody > tr:not(:has(> td:first-child > input[type=checkbox]:checked, > td:first-child > label > input[type=checkbox]:checked)),
-  :is(.shortlist:target, .shortlist:target > [role=region]) > table > :is(thead, tbody) > tr > :is(th, td):first-child {
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > tbody > tr:not(:has(> td:first-child > input[type=checkbox]:checked, > td:first-child > label > input[type=checkbox]:checked)) {
     display: none !important;
   }
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > :is(thead, tbody) > tr > :is(th, td):first-child:not(:where(.tally *)),
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > tfoot > tr > :is(th, td):first-child:empty:where(:not([colspan]), [colspan="1"]):not(:where(.tally *)) {
+    display: none !important;
+  }
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > :is(thead, tbody) > tr > :is(th, td):first-child:where(.tally *),
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > tfoot > tr > :is(th, td):first-child:empty:where(:not([colspan]), [colspan="1"]):where(.tally *) {
+    position: relative;
+    inline-size: 0;
+    block-size: 0;
+    padding: 0 !important;
+    border: 0;
+    font-size: 0;
+    overflow: hidden;
+    flex: none;
+    margin-inline-end: calc(-1 * var(--space-3));
+  }
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > :is(thead, tbody) > tr > :is(th, td):first-child:where(.tally *), :is(.shortlist:target, .shortlist:target > [role=region]) > table > :is(thead, tbody) > tr > :is(th, td):first-child:where(.tally *) *,
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > tfoot > tr > :is(th, td):first-child:empty:where(:not([colspan]), [colspan="1"]):where(.tally *),
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > tfoot > tr > :is(th, td):first-child:empty:where(:not([colspan]), [colspan="1"]):where(.tally *) * {
+    visibility: hidden !important;
+  }
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > :is(thead, tbody) > tr > :is(th, td):first-child:where(.tally *) > *,
+  :is(.shortlist:target, .shortlist:target > [role=region]) > table > tfoot > tr > :is(th, td):first-child:empty:where(:not([colspan]), [colspan="1"]):where(.tally *) > * {
+    position: absolute !important;
+  }
   @container alloy-table (inline-size <= max(768px, 48rem)) {
-    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack]:where(:not(:is(.shortlist:target, .shortlist:target > [role=region]) > table[data-variant=packet])) > :where(thead, tbody, tfoot) > :where(tr) > :where(td, th)[data-hide=stacked] {
       display: none !important;
     }
-    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > :is(td, th)[data-label]:has(~ td > details[data-fold]:not([open])),
-    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]:not([open])) ~ :is(td, th)[data-label] {
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack]:where(:not(:is(.shortlist:target, .shortlist:target > [role=region]) > table[data-variant=packet])) > :where(thead, tbody, tfoot) > :where(tr) > :is(td, th)[data-label]:has(~ td > details[data-fold]:not([open])),
+    :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack]:where(:not(:is(.shortlist:target, .shortlist:target > [role=region]) > table[data-variant=packet])) > :where(thead, tbody, tfoot) > :where(tr) > td:has(> details[data-fold]:not([open])) ~ :is(td, th)[data-label] {
       display: none !important;
     }
   }
@@ -2984,6 +3005,8 @@
     }
   }
   dl.stats[data-variant=timeline] > div:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::before, dl.stats[data-variant=timeline] > div:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::after,
+  table[data-bars] > tbody > tr > td > data[value]:only-child:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::before,
+  table[data-bars] > tbody > tr > td > data[value]:only-child:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::after,
   :is(time, data)[data-variant=delta]:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::before,
   :is(time, data)[data-variant=delta]:is([aria-busy=true][inert], [aria-busy=true][inert] *):not([data-skeleton=none], [data-skeleton=none] *)::after {
     visibility: hidden;

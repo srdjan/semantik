@@ -40,6 +40,7 @@ $block: "button, :is(a, span, label)[data-variant], input, select, textarea, met
   }
 
   dl.stats[data-variant="timeline"] > div:is(#{$region}, #{$region} *)#{$masked},
+  table[data-bars] > tbody > tr > td > data[value]:only-child:is(#{$region}, #{$region} *)#{$masked},
   :is(time, data)[data-variant="delta"]:is(#{$region}, #{$region} *)#{$masked} {
     &::before,
     &::after {
