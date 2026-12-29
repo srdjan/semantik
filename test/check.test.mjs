@@ -1242,6 +1242,13 @@ test('form state outputs on complete pages name controls of the same form', () =
   ] });
 });
 
+test('a form state output that names a missing or repeated id gives no report about its form', () => {
+  const output = (id) => `<form><output data-show="complete" for="${id}">Ready</output></form>`;
+  assert.deepEqual(checkHtml(page(`${output('none')}<input id="code">`)), []);
+  assert.deepEqual(checkHtml(page(`${output('code')}<input id="code"><input id="code">`)), []);
+  assert.deepEqual(checkHtml(page(`${output('code')}<input id="code">`)), [report(1, 'output[data-show="complete"] names #code outside its form')]);
+});
+
 test('a style attribute may set custom properties only', () => {
   const html = `<div style="--gap: 2rem">a</div>
 <div style="color: red; --gap: 1rem; margin:0">b</div>
@@ -2388,6 +2395,20 @@ test('label in .float-label must directly follow its field', () => {
   });
 });
 
+test('a step scopes form state parts only in an ol that is or can be .steps', () => {
+  const step = (list) => page(`<${list}><li><details name="s"><summary>One <span data-show="changed">Edited</span></summary></details></li></${list.split(' ')[0]}>`);
+  const orphan = report(1, 'data-show="changed" is not inside a form or fieldset');
+  assert.deepEqual(checkHtml(step('ol class="steps" role="list"')), []);
+  assert.deepEqual(checkHtml(step('ol :class="kind"')), []);
+  assert.deepEqual(checkHtml(step('ol')), [orphan]);
+  assert.deepEqual(checkHtml(step('ul class="steps"')), [report(1, '.steps  is not used on <ul>'), orphan]);
+});
+
+test('.interval has no rule for a child that is not an li', () => {
+  const row = '<li><input type="radio" name="a" value="1"><input type="radio" name="b" value="1"></li>';
+  assert.deepEqual(checkHtml(page(`<ol class="interval">${row}<script></script>${row}</ol>`)), []);
+});
+
 test('each .interval row needs two radios with the same value, with at most two names per list', () => {
   const html = `<ol class="interval">
 <li><input type="radio" name="a" value="1"><input type="checkbox"></li>
@@ -3462,6 +3483,8 @@ test('two .tabs on a complete page do not share a radio name and a form', () => 
     [`<form>${tabs('t')}\n${tabs('t')}</form>`, 2],
     [`${forms}${tabs('t', 'form="a"')}\n${tabs('t', 'form="a"')}`, 2],
     [`<template><form>${tabs('t')}\n${tabs('t')}</form></template>`, 2],
+    // The copies of a template can go into two forms.
+    [`<template>${tabs('t')}\n${tabs('t')}</template>`],
     [`${tabs('t', '', 2)}`],
     [`${tabs('t', '', 1, tabs('u'))}`],
     [`${tabs('t')}\n${tabs('u')}`],
@@ -3586,6 +3609,11 @@ test('--options reads standard input, a fragment in its page, and --css', () => 
   assert.equal(checkFiles(['--options', '-:1'], (line) => out.push(line), undefined, () => '<dialog></dialog>'), 0);
   assert.equal(out[0], '-:1  <dialog>');
   assert.ok(out.includes('  data-placement="end"'), out.join());
+  // Standard input is rendered HTML, so a brace is text.
+  assert.equal(checkFiles(['--options', '-:2'], (line) => out.push(line), undefined, () => '<p title={>x</p>\n<dialog></dialog>'), 0);
+  const err = [];
+  assert.equal(checkFiles(['--options', '-:2'], undefined, (line) => err.push(line), () => '<p>x</p>'), 2);
+  assert.deepEqual(err, [`semantik check: no element of stdin starts on line 2\n${USAGE}`]);
 });
 
 test('--options lists what the checker accepts and nothing else', () => {
