@@ -2408,6 +2408,12 @@
 }
 @layer alloy.components {
   .revisions {
+    --_del: initial;
+    --_ins: initial;
+    --_del-line: initial;
+    --_ins-line: initial;
+    --_stripe-revised: initial;
+    --_stripe-original: initial;
     --_stripe: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
     --_link-line: none;
   }

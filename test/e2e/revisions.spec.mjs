@@ -128,6 +128,32 @@ test('the stripes alternate on the rows that each view shows', async ({ page }) 
   }
 });
 
+test('a document in another document keeps its own view', async ({ page }) => {
+  await open(page);
+  const pick = (id, view) => page.locator(`#${id} > fieldset label:has([value="${view}"])`).click();
+  // What a reader sees: the text, the marks and the stripes.
+  const look = () => page.locator('#inner-text').evaluate((el) => ({
+    text: el.innerText,
+    marks: [...el.querySelectorAll('ins, del, tr')].map((part) => getComputedStyle(part).textDecorationLine),
+    fills: [...el.querySelectorAll('tbody tr')].map((row) => getComputedStyle(row).backgroundColor),
+  }));
+  const inner = doc.replace('id="doc"', 'id="inner"').replace('id="text"', 'id="inner-text"').replaceAll('name="view"', 'name="inner-view"');
+  await page.locator('#doc').evaluate((el, html) => el.insertAdjacentHTML('afterend', html), inner);
+  const beside = {};
+  for (const view of Object.keys(views)) {
+    await pick('inner', view);
+    beside[view] = await look();
+  }
+  await page.locator('#text').evaluate((el) => el.append(document.querySelector('#inner')));
+  for (const outer of Object.keys(views)) {
+    await pick('doc', outer);
+    for (const view of Object.keys(views)) {
+      await pick('inner', view);
+      expect(await look(), `${view} in ${outer}`).toEqual(beside[view]);
+    }
+  }
+});
+
 test('page CSS without a layer lays out a change, but does not show the other version', async ({ page }) => {
   await open(page);
   await injectStyle(page, '#text del, #text tr, #text li { display: block; }');

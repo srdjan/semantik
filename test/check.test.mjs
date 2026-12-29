@@ -2706,6 +2706,22 @@ test('empty popovertarget and commandfor attributes are reported on invoker elem
   });
 });
 
+test('a character reference that the checker does not decode names no known element', () => {
+  const invoker = (id) => `<button type="button" popovertarget="${id}">Open</button>`;
+  const panel = (id) => `<div popover id="${id}"></div>`;
+  for (const body of [
+    `${invoker('caf&eacute;')}${panel('caf\u00e9')}`,
+    `${invoker('caf\u00e9')}${panel('caf&eacute;')}`,
+    `${invoker('caf&eacute;')}${panel('caf&eacute;')}`,
+    `<button type="button" commandfor="caf&eacute;" command="show-modal">Open</button><dialog id="caf\u00e9" aria-label="Menu"></dialog>`,
+    // The text of the reference is the id of another element.
+    '<button type="button" commandfor="a&colon;b" command="show-modal">Open</button><div id="a&amp;colon;b"></div>',
+    `${invoker('a&colon;b')}<div popover="manual" role="status" id="a&amp;colon;b"></div>`,
+  ]) assert.deepEqual(checkHtml(page(body)), [], body);
+  assert.deepEqual(checkHtml(page(`${invoker('caf&#233;')}${panel('cafe')}`)),
+    [report(1, '<button> names #caf\u00e9 in popovertarget, but the page has no such id')]);
+});
+
 test('complete pages report popovertarget pointing at a unique HTML element without popover', () => {
   const page = `<!doctype html><html><body>
 <button type="button" popovertarget="box">1</button>
@@ -2901,12 +2917,12 @@ ${row('form="a:b"', 'form="a&amp;colon;b"')}
 });
 
 test('.revisions needs the two radio values on a complete page, and no form control in ins or del', () => {
-  const radios = (values) => `<fieldset>${values.map((value) => `<label><input type="radio" name="view" value="${value}">${value}</label>`).join('')}</fieldset>`;
+  const radios = (values, name = 'view') => `<fieldset>${values.map((value) => `<label><input type="radio" name="${name}" value="${value}">${value}</label>`).join('')}</fieldset>`;
   const page = `<!doctype html><html><body>
 <article class="revisions">${radios(['changes', 'revised', 'original'])}<p>Pay in <del>30</del> <ins>45</ins> days.</p></article>
-<article class="revisions">${radios(['changes', 'revised'])}<p>Text</p></article>
+<article class="revisions">${radios(['changes', 'revised'], 'view-2')}<p>Text</p></article>
 <article class="revisions"><p>Text</p><div>${radios(['revised', 'original'])}</div></article>
-<article class="revisions">${radios(['revised', 'original'])}
+<article class="revisions">${radios(['revised', 'original'], 'view-4')}
 <p><del><input name="old"></del> <ins><select name="new"><option>1</option></select></ins></p>
 <del><p><textarea name="note"></textarea> <button type="button">Fine</button></p></del>
 <p><input name="kept"></p></article>
@@ -3455,6 +3471,28 @@ test('two .tabs on a complete page do not share a radio name and a form', () => 
     [`<form><template>${tabs('t')}</template>\n${tabs('t')}</form>`],
   ]) assert.deepEqual(checkHtml(page(body)), lines.map((line) => report(line, sharedName(1))), body);
   assert.deepEqual(checkHtml(`${tabs('t')}\n${tabs('t')}`), []);
+});
+
+test('.revisions does not share a radio name and a form with another set of views', () => {
+  const doc = (name, attributes = '') => `<article class="revisions"><fieldset>${['revised', 'original']
+    .map((value) => `<label><input type="radio" name="${name}" value="${value}" ${attributes}>${value}</label>`).join('')}</fieldset><p>Text</p></article>`;
+  const shared = (kind, other, line = 1) => `radios in ${kind} share the name "t" with the ${other} on line ${line}, so each set changes the other`;
+  const forms = '<form id="a"></form><form id="b"></form>';
+  for (const [body, ...messages] of [
+    [`${doc('t')}\n${doc('t')}`, shared('.revisions', '.revisions')],
+    [`<form>${doc('t')}\n${doc('t')}</form>`, shared('.revisions', '.revisions')],
+    [`${forms}${doc('t', 'form="a"')}\n${doc('t', 'form="a"')}`, shared('.revisions', '.revisions')],
+    [`${tabs('t')}\n${doc('t')}`, shared('.revisions', '.tabs')],
+    [`${doc('t')}\n${tabs('t')}`, shared('.tabs', '.revisions')],
+    [`${doc('t')}\n${doc('u')}`],
+    [`${tabs('t')}\n${doc('u')}`],
+    [`<form>${doc('t')}</form>\n${doc('t')}`],
+    [`${forms}${doc('t', 'form="a"')}\n${doc('t', 'form="b"')}`],
+    [`${doc('t', ':name="n"')}\n${doc('t', ':name="n"')}`],
+    [`<template>${doc('t')}</template>\n${doc('t')}`],
+  ]) assert.deepEqual(checkHtml(page(body)), messages.map((message) => report(2, message)), body);
+  assert.deepEqual(checkHtml(`${doc('t')}\n${doc('t')}`), []);
+  assert.deepEqual(placed(doc('t'), `${doc('t')}\n<div id="rows"></div>`), [report(1, shared('.revisions', '.revisions', '1 of the page'))]);
 });
 
 test('a fragment with .tabs does not take the radio name of a set in the page', () => {

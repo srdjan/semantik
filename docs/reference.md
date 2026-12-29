@@ -1873,6 +1873,9 @@ absent in the other version. A striped table counts only the rows of the view.
 
 Limits:
 
+- Give the radios of each `.revisions` on a page their own `name`. If two documents share a
+  `name` in one form, or outside a form, a choice in one changes the other. The checker
+  reports it.
 - Keep form controls out of an `ins` and a `del`, and out of an added or a removed row. A
   control that the view hides still submits. The checker reports the first case.
 - The kit does not read the other text of a row or an item. To delete only a part of a first

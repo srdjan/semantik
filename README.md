@@ -309,8 +309,8 @@ The checker reports these problems:
   `command` on a `button` targeting an element that is not a `dialog`, an
   unreachable `.tabs` panel or tab (including past the 12-tab limit), a row of
   tab radios without a shared nonempty `name` or with mismatched form owners, two
-  `.tabs` whose radios share a `name` and a form owner, or more than one
-  `aria-current="step"` in `.steps`. Such a page is an HTML
+  `.tabs` or `.revisions` whose radios share a `name` and a form owner, or more
+  than one `aria-current="step"` in `.steps`. Such a page is an HTML
   document with an `html` element and no server tag outside raw text.
 - On a complete page, outside a `template`: a missing ancestor. An element with
   `data-show="focus"` is not in `search`. A form state part is not in a `form`,
@@ -351,7 +351,8 @@ the class names beside the tag.
 For static attribute values, the checker decodes decimal and hexadecimal
 character references. With a trailing semicolon, it also decodes
 `amp`, `AMP`, `apos`, `gt`, `GT`, `lt`, `LT`, `quot`, `QUOT`, `nbsp`,
-`NonBreakingSpace`, `Tab` and `NewLine`. Other names stay literal.
+`NonBreakingSpace`, `Tab` and `NewLine`. Other names stay literal. An `id`, or a
+reference to one, that contains another name gives no report about its target.
 
 Inline stylesheets and `--css your.css` can add classes and extend the values
 and elements for kit attributes. For application attributes such as

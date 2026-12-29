@@ -553,7 +553,7 @@ function formOwner(element, scopeData, complete) {
     if (!complete || element.scope) return { kind: 'unknown' };
     const target = scopeData.byId.get(formAttr.value);
     if (target) {
-      if (attrOf(target, 'id').unresolvedReference || dynamic(target, 'id')) return { kind: 'unknown' };
+      if (dynamic(target, 'id')) return { kind: 'unknown' };
       if (target.tag === 'form') return { kind: 'form', form: target };
       return scopeData.hasUnresolvedFormId || !HTML_NAME.test(target.tag) ? { kind: 'unknown' } : { kind: 'none' };
     }
@@ -626,28 +626,32 @@ function checkTabs(element, report, scopeData, complete) {
     }
   }
   for (const label of extra) report(label.line, 'tab in .tabs has no visible panel');
-  // Radios with one name and one form owner are one group, also across two sets.
+  checkSharedNames('.tabs', element, all, report, scopeData, complete);
+}
+
+// Radios with one name and one form owner are one group, also across two sets of views.
+function checkSharedNames(kind, element, radios, report, scopeData, complete) {
   const own = [];
   let taken;
-  for (const input of all) {
+  for (const input of radios) {
     const name = attrOf(input, 'name')?.value;
     const owner = formOwner(input, scopeData, complete);
     if (!name || dynamic(input, 'name') || owner.kind === 'unknown') continue;
-    taken ??= scopeData.tabRadios.find((other) => other.name === name && other.form === owner.form);
-    own.push({ name, form: owner.form, line: element.line });
+    taken ??= scopeData.viewRadios.find((other) => other.name === name && other.form === owner.form);
+    own.push({ kind, name, form: owner.form, line: element.line });
   }
   if (taken) {
     const other = lineRef(taken.line, element.line, scopeData.end);
-    report(element.line, `radios in .tabs share the name "${taken.name}" with the .tabs on ${other}, so each set changes the other`);
+    report(element.line, `radios in ${kind} share the name "${taken.name}" with the ${taken.kind} on ${other}, so each set changes the other`);
   }
-  scopeData.tabRadios.push(...own);
+  scopeData.viewRadios.push(...own);
 }
 
 // .revisions: the two radio values that select a version, and no form control in the text
 // of one version, because a control that the view hides still submits.
 const REVISION_VALUES = ['revised', 'original'];
 const REVISION_CONTROLS = new Set(['input', 'select', 'textarea']);
-function checkRevisions(element, report, complete) {
+function checkRevisions(element, report, scopeData, complete) {
   if (REVISION_CONTROLS.has(element.tag)) {
     const change = ancestorMatching(element, (up) => up.tag === 'ins' || up.tag === 'del');
     if (change && ancestorMatching(change, (up) => hasClass(up, 'revisions'))) {
@@ -663,6 +667,8 @@ function checkRevisions(element, report, complete) {
   for (const value of REVISION_VALUES) {
     if (!values.has(value)) report(element.line, `.revisions has no radio with value="${value}" in a fieldset child`);
   }
+  const views = radios.filter((input) => REVISION_VALUES.includes(attrOf(input, 'value')?.value));
+  checkSharedNames('.revisions', element, views, report, scopeData, complete);
 }
 
 function intervalAttr(radio, name, fallback) {
@@ -815,13 +821,13 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
   for (const name of ['popovertarget', 'commandfor']) {
     const applies = name === 'popovertarget' ? ['button', 'input'].includes(tag) : tag === 'button';
     const id = attrOf(element, name);
-    if (!applies || !id || dynamic(element, name)) continue;
+    if (!applies || !id || id.unresolvedReference || dynamic(element, name)) continue;
     if (!id.value?.trim()) {
       report(element.line, `<${tag}> has an empty ${name} attribute`);
       continue;
     }
     if (!complete) continue;
-    if (!element.scope && !byId.has(id.value)) {
+    if (!element.scope && !scopeData.hasUnresolvedId && !byId.has(id.value)) {
       report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
     }
     const extras = duplicates.get(id.value);
@@ -834,8 +840,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     }
     if (name === 'popovertarget' && !extras) {
       const targetEl = byId.get(id.value);
-      if (targetEl && !id.unresolvedReference && !attrOf(targetEl, 'id').unresolvedReference
-        && !dynamic(targetEl, 'id') && HTML_NAME.test(targetEl.tag)
+      if (targetEl && !dynamic(targetEl, 'id') && HTML_NAME.test(targetEl.tag)
         && showsAttributes(targetEl) && !mayHave(targetEl, 'popover')) {
         report(element.line, `<${tag}> targets #${id.value} in popovertarget, which has no popover attribute`);
       }
@@ -855,7 +860,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     const forId = attrOf(element, 'commandfor');
     if (cmd?.value && !dynamic(element, 'command')
       && DIALOG_COMMANDS.has(cmd.value.toLowerCase())
-      && forId?.value && !dynamic(element, 'commandfor')
+      && forId?.value && !forId.unresolvedReference && !dynamic(element, 'commandfor')
       && !duplicates.has(forId.value)) {
       const targetEl = byId.get(forId.value);
       if (targetEl && HTML_NAME.test(targetEl.tag) && targetEl.tag !== 'dialog') {
@@ -863,8 +868,8 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
       }
     }
   }
-  const target = attrOf(element, 'popovertarget');
-  const popover = target?.value != null && !dynamic(element, 'popovertarget') ? byId.get(target.value) : undefined;
+  const target = fixedAttr(element, 'popovertarget');
+  const popover = target && !target.unresolvedReference ? byId.get(target.value) : undefined;
   const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role');
   const action = attrOf(element, 'popovertargetaction');
   const toggles = !isBound(element, 'popovertargetaction')
@@ -903,7 +908,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     const outer = ancestorMatching(element, (up) => hasClass(up, 'card') || PAGE_PARTS.has(up.tag));
     if (outer) report(element.line, `.shell is inside ${hasClass(outer, 'card') ? '.card' : `<${outer.tag}>`}, but it is the frame of the page`);
   }
-  checkRevisions(element, report, complete);
+  checkRevisions(element, report, scopeData, complete);
 }
 
 function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
@@ -914,7 +919,7 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     if (!scopes.has(element.scope)) {
       scopes.set(element.scope, {
         page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(),
-        hasUnresolvedFormId: false, tabRadios: [], end,
+        hasUnresolvedId: false, hasUnresolvedFormId: false, viewRadios: [], end,
       });
     }
     const scopeData = scopes.get(element.scope);
@@ -923,7 +928,9 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     if (element.tag === 'form' && (id?.unresolvedReference || dynamic(element, 'id'))) {
       scopeData.hasUnresolvedFormId = true;
     }
-    if (id?.value && !id.dynamic) {
+    // An id with a character reference that the checker does not decode has no known value.
+    if (id?.unresolvedReference) scopeData.hasUnresolvedId = true;
+    else if (id?.value && !id.dynamic) {
       if (!byId.has(id.value)) byId.set(id.value, element);
       else {
         if (!duplicates.has(id.value)) duplicates.set(id.value, []);
