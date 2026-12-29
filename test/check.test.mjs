@@ -3493,6 +3493,11 @@ test('.revisions does not share a radio name and a form with another set of view
     [`<template>${doc('t')}</template>\n${doc('t')}`],
   ]) assert.deepEqual(checkHtml(page(body)), messages.map((message) => report(2, message)), body);
   assert.deepEqual(checkHtml(`${doc('t')}\n${doc('t')}`), []);
+  // One row of radios can select a panel and a version. It is one set.
+  const both = `<article class="revisions"><fieldset class="tabs"><div role="radiogroup">${['revised', 'original']
+    .map((value) => `<label><input type="radio" name="t" value="${value}">${value}</label>`).join('')}</div><section>1</section><section>2</section></fieldset></article>`;
+  assert.deepEqual(checkHtml(page(both)), []);
+  assert.deepEqual(checkHtml(page(`${tabs('t')}\n${both}`)), [report(2, sharedName(1, '.revisions', '.tabs'))]);
   assert.deepEqual(placed(doc('t'), `${doc('t')}\n<div id="rows"></div>`), [report(1, sharedName('1 of the page', '.revisions', '.revisions'))]);
   // An old report stays old when it names a .tabs of the fragment and not the .revisions of the page.
   assert.deepEqual(placed(tabs('t'), `<div id="rows"></div>\n${doc('t')}\n${doc('t')}`),

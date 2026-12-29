@@ -631,6 +631,8 @@ function checkTabs(element, report, scopeData, complete) {
 
 // Radios with one name and one form owner are one group, also across two sets of views.
 function checkSharedNames(kind, element, radios, report, scopeData, complete) {
+  // One row of radios can be a part of .tabs and of .revisions. It is one set.
+  if (scopeData.viewRadios.some((other) => radios.includes(other.input))) return;
   const own = [];
   let taken;
   for (const input of radios) {
@@ -638,7 +640,7 @@ function checkSharedNames(kind, element, radios, report, scopeData, complete) {
     const owner = formOwner(input, scopeData, complete);
     if (!name || owner.kind === 'unknown') continue;
     taken ??= scopeData.viewRadios.find((other) => other.name === name && other.form === owner.form);
-    own.push({ kind, name, form: owner.form, line: element.line });
+    own.push({ kind, input, name, form: owner.form, line: element.line });
   }
   if (taken) {
     const other = lineRef(taken.line, element.line, scopeData.end);
