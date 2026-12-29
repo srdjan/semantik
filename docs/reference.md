@@ -308,9 +308,9 @@ length too, not a factor.
 Text, controls and icons use `rem`, so they follow the font size that the visitor
 sets in the browser. The pixel values here are for a font size of 16px. Spaces,
 corners and borders stay in pixels. Do not set a font size in pixels on `html`.
-At 200%, long values in a stacked table can overlap on a 375px screen. Use the
-opt-in page CSS recipe under [Table](#table) when a stacked table holds long
-labels or values.
+At 200%, a long date, amount, badge or button in a stacked table can go out of its
+row on a 375px screen, because each stays on one line. Use the opt-in page CSS
+recipe under [Table](#table) when a stacked table holds long labels or values.
 
 ### Presets
 
@@ -416,6 +416,9 @@ class `.cluster` is a wrapping row of centred items, and its default gap is
 `--space-3`. The class `.grid` has auto-fit columns, and its default gap is
 `--space-2`. The custom property `--grid-min` sets the minimum column width of a
 grid. Its default is `24rem`.
+
+In a `.cluster`, a `.callout` and a stacked table, a word that is wider than its box
+breaks, for example a mail address. The label of a button or a badge stays on one line.
 
 The class `.center` is a centred column. Its maximum width is 1320px. The value
 `data-width="narrow"` makes the maximum 960px.

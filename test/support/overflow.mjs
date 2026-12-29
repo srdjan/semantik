@@ -50,3 +50,17 @@ export const findOverflow = (page) =>
     const se = document.scrollingElement;
     return { overflows, sideways: se.scrollWidth - se.clientWidth };
   });
+
+const address = 'maximiliane.oberhauser@architekturbuero.example';
+export const stackedRow = (cells) => `<div role="region" aria-label="Contacts" tabindex="0"><table role="table" data-stack>
+  <tbody role="rowgroup"><tr role="row">${cells}</tr></tbody></table></div>`;
+// Text that is longer than a phone screen, in each part that can hold it.
+export const longTexts = {
+  'a box in a cluster': `<div class="cluster"><div>${address}</div><p>Beside</p></div>`,
+  'a link in a cluster': `<div class="cluster"><a href="#">${address}</a><p>Beside</p></div>`,
+  'a callout': `<div class="callout" data-tone="info">${address}</div>`,
+  'a link in a callout': `<div class="callout" data-tone="info"><a href="#">${address}</a> <button type="button">Copy</button></div>`,
+  'the top line of a stacked row': stackedRow(`<td role="cell">${address}</td><td role="cell" data-label="Role">Owner</td>`),
+  'a labelled cell of a stacked row': stackedRow(`<td role="cell">Ada</td><td role="cell" data-label="Address">${address}</td>`),
+  'an amount with a long label': stackedRow('<td role="cell" data-label="Amount of the last reminder"><data value="1980">$1,980.00</data></td>'),
+};

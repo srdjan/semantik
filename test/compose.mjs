@@ -1,15 +1,15 @@
 // Legal means works: a page that the checker accepts does not break.
-// Puts each HTML sample of docs/reference.md in the other parts of the kit, one
-// and two levels deep, and keeps the pages without a checker report. Each page
-// opens at three widths. It must not cut text, scroll sideways or squeeze text
-// into a thin column.
+// Puts each HTML sample of docs/reference.md, and some long texts, in the other
+// parts of the kit, one and two levels deep, and keeps the pages without a
+// checker report. Each page opens at three widths. It must not cut text, scroll
+// sideways or squeeze text into a thin column.
 //
 //   node test/compose.mjs [--engines chromium,firefox,webkit]
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { chromium, firefox, webkit } from '@playwright/test';
 import { checkHtml } from '../bin/check.mjs';
-import { findOverflow } from './support/overflow.mjs';
+import { findOverflow, longTexts } from './support/overflow.mjs';
 
 const USAGE = 'Usage: node test/compose.mjs [--engines chromium,firefox,webkit]';
 const ENGINES = { chromium, firefox, webkit };
@@ -40,22 +40,24 @@ const page = (body) => `<!doctype html><html lang="en"><head><meta charset="utf-
 
 function samples() {
   const reference = readFileSync(new URL('../docs/reference.md', import.meta.url), 'utf8');
+  const long = Object.entries(longTexts).map(([name, html]) => ({ html, name, source: 'test/support/overflow.mjs' }));
   return [...reference.matchAll(/```html\n([^]*?)```/g)]
     .map(({ 1: html, index }) => ({
       html,
-      line: reference.slice(0, index).split('\n').length + 1,
+      source: `docs/reference.md:${reference.slice(0, index).split('\n').length + 1}`,
       // The first text of a sample is its name.
       name: html.replace(/<style>[^]*?<\/style>/, '').match(/>\s*([^<>\s][^<>]*?)\s*</)?.[1],
     }))
     // The other samples are complete pages or their head.
-    .filter(({ html }) => !/<html|<link|<body|<!doctype/i.test(html));
+    .filter(({ html }) => !/<html|<link|<body|<!doctype/i.test(html))
+    .concat(long);
 }
 
 function legalPages() {
   const pages = [];
   const add = (sample, main, path, html) => {
     const body = `${MAINS[main]}${html}</main>`;
-    if (!checkHtml(page(body)).length) pages.push({ name: `${main}${path}"${sample.name}"`, line: sample.line, body });
+    if (!checkHtml(page(body)).length) pages.push({ name: `${main}${path}"${sample.name}"`, source: sample.source, body });
   };
   for (const sample of samples()) {
     for (const main of Object.keys(MAINS)) {
@@ -96,7 +98,7 @@ async function failuresOf(engine, pages) {
       const view = await context.newPage();
       // One page keeps the kit loaded, and only its body changes. This is faster.
       await view.setContent(page(''));
-      for (const { name, line, body } of queue) {
+      for (const { name, source, body } of queue) {
         // Without this control, a page without the kit can pass.
         const styled = await view.evaluate((html) => {
           document.body.innerHTML = html;
@@ -109,7 +111,7 @@ async function failuresOf(engine, pages) {
           const { overflows, sideways } = await findOverflow(view);
           const faults = [...overflows, ...await findThinText(view)];
           if (sideways > 0) faults.push(`the page scrolls sideways by ${sideways}px`);
-          for (const fault of new Set(faults)) failures.push({ line, text: `${engine}  ${name} at ${width}px: ${fault}` });
+          for (const fault of new Set(faults)) failures.push({ source, text: `${engine}  ${name} at ${width}px: ${fault}` });
         }
       }
     }));
@@ -130,7 +132,7 @@ const failures = (await Promise.all(engines.map((engine) => failuresOf(engine, p
 const known = KNOWN.filter((text) => engines.includes(text.split(' ')[0]));
 const unexpected = failures.filter(({ text }) => !known.includes(text));
 const gone = known.filter((text) => !failures.some((failure) => failure.text === text));
-for (const { text, line } of unexpected) console.log(`${text}  (docs/reference.md:${line})`);
+for (const { text, source } of unexpected) console.log(`${text}  (${source})`);
 for (const text of gone) console.log(`${text}  is gone. Remove it from KNOWN.`);
 console.log(`${pages.length} legal pages in ${engines.join(', ')}: ${unexpected.length} failures, ${known.length - gone.length} known.`);
 process.exitCode = unexpected.length || gone.length ? 1 : 0;

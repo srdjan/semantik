@@ -376,6 +376,9 @@
     align-items: center;
     gap: var(--gap);
   }
+  :where(:is(.cluster, .callout) > :not(button, input, :is(a, span, label)[data-variant], .badge)) {
+    max-inline-size: 100%;
+  }
   :where(.grid) {
     --gap: var(--space-2);
     --grid-min: 24rem;
@@ -2235,6 +2238,7 @@
     }
     :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th) {
       display: block flow;
+      max-inline-size: 100%;
       padding: 0;
     }
     :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] {
@@ -2246,6 +2250,7 @@
       gap: var(--space-4);
       margin-block-start: var(--space-2);
       text-align: end;
+      overflow-wrap: anywhere;
     }
     :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] > .cluster {
       flex-wrap: wrap;
@@ -2255,6 +2260,9 @@
       content: attr(data-label);
       color: var(--color-text-muted);
       text-align: start;
+      white-space: normal;
+      overflow-wrap: normal;
+      flex-shrink: 99999;
     }
     @container alloy-table (inline-size < 16rem) {
       :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] {
@@ -2613,6 +2621,10 @@
     border-radius: var(--surface-radius);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
+    overflow-wrap: anywhere;
+  }
+  .callout > * {
+    overflow-wrap: break-word;
   }
   .callout > .material-icons {
     font-size: var(--icon-size-3);

@@ -25,6 +25,10 @@
     align-items: center;
     gap: var(--gap);
   }
+  // A long word breaks inside the row. The label of a button or a badge stays on one line.
+  :where(:is(.cluster, .callout) > :not(button, input, :is(a, span, label)[data-variant], .badge)) {
+    max-inline-size: 100%;
+  }
 
   // Auto-fit columns. Default gap 8px: both `flex-gutter-N` rows in the example
   // use flex-gutter-8 (2 of 2).

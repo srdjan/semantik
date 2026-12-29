@@ -314,6 +314,7 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
     }
     #{$card} > :is(td, th) {
       display: block flow;
+      max-inline-size: 100%;
       padding: 0;
 
       &[data-label] {
@@ -325,6 +326,7 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
         gap: var(--space-4);
         margin-block-start: var(--space-2);
         text-align: end;
+        overflow-wrap: anywhere;
 
         > .cluster {
           flex-wrap: wrap;
@@ -334,6 +336,10 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
           content: attr(data-label);
           color: var(--color-text-muted);
           text-align: start;
+          // The label takes a new line between its words before a word of the value breaks.
+          white-space: normal;
+          overflow-wrap: normal;
+          flex-shrink: 99999;
         }
         // Too narrow for a label beside an amount: a value that does not fit goes below its label.
         @container alloy-table (inline-size < 16rem) {
