@@ -1,6 +1,7 @@
 # What else the DX contract can be
 
-**Status:** proposal. Nothing is built. The owner selects the units to build.
+**Status:** C1 is built ([plan](2026-12-28-1650-fragment-place-plan.md)). The C3 experiment is done. C2 and the
+corrections from C3 are open. The owner selects the units to build.
 
 The DX contract is the definition of legal HTML that semantik ships with its styles. M1 (the effect check) and M2
 (`dist/contract.css`) are on main. This proposal answers the question: what else is possible?
@@ -161,8 +162,8 @@ semantik has a small vocabulary and HTML that belongs to the page, so a calculat
 
 ## Recommended order
 
-1. **C1, step 1:** make the three ancestor rules answer "unknown" for a fragment. This corrects a present fault.
-2. **C1, step 2:** add the place, and the rule for a shared radio name.
+1. **C1, step 1:** done. The three ancestor rules answer "unknown" for a fragment.
+2. **C1, step 2:** done. The checker has the place (`--in`) and the rule for a shared radio name.
 3. **C3 as an experiment:** done. The owner decides on the corrections of the kit.
 4. **C2**, after fault 2 is closed.
 
