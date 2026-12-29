@@ -2706,6 +2706,22 @@ test('empty popovertarget and commandfor attributes are reported on invoker elem
   });
 });
 
+test('a character reference that the checker does not decode names no known element', () => {
+  const invoker = (id) => `<button type="button" popovertarget="${id}">Open</button>`;
+  const panel = (id) => `<div popover id="${id}"></div>`;
+  for (const body of [
+    `${invoker('caf&eacute;')}${panel('caf\u00e9')}`,
+    `${invoker('caf\u00e9')}${panel('caf&eacute;')}`,
+    `${invoker('caf&eacute;')}${panel('caf&eacute;')}`,
+    `<button type="button" commandfor="caf&eacute;" command="show-modal">Open</button><dialog id="caf\u00e9" aria-label="Menu"></dialog>`,
+    // The text of the reference is the id of another element.
+    '<button type="button" commandfor="a&colon;b" command="show-modal">Open</button><div id="a&amp;colon;b"></div>',
+    `${invoker('a&colon;b')}<div popover="manual" role="status" id="a&amp;colon;b"></div>`,
+  ]) assert.deepEqual(checkHtml(page(body)), [], body);
+  assert.deepEqual(checkHtml(page(`${invoker('caf&#233;')}${panel('cafe')}`)),
+    [report(1, '<button> names #caf\u00e9 in popovertarget, but the page has no such id')]);
+});
+
 test('complete pages report popovertarget pointing at a unique HTML element without popover', () => {
   const page = `<!doctype html><html><body>
 <button type="button" popovertarget="box">1</button>

@@ -553,7 +553,7 @@ function formOwner(element, scopeData, complete) {
     if (!complete || element.scope) return { kind: 'unknown' };
     const target = scopeData.byId.get(formAttr.value);
     if (target) {
-      if (attrOf(target, 'id').unresolvedReference || dynamic(target, 'id')) return { kind: 'unknown' };
+      if (dynamic(target, 'id')) return { kind: 'unknown' };
       if (target.tag === 'form') return { kind: 'form', form: target };
       return scopeData.hasUnresolvedFormId || !HTML_NAME.test(target.tag) ? { kind: 'unknown' } : { kind: 'none' };
     }
@@ -821,13 +821,13 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
   for (const name of ['popovertarget', 'commandfor']) {
     const applies = name === 'popovertarget' ? ['button', 'input'].includes(tag) : tag === 'button';
     const id = attrOf(element, name);
-    if (!applies || !id || dynamic(element, name)) continue;
+    if (!applies || !id || id.unresolvedReference || dynamic(element, name)) continue;
     if (!id.value?.trim()) {
       report(element.line, `<${tag}> has an empty ${name} attribute`);
       continue;
     }
     if (!complete) continue;
-    if (!element.scope && !byId.has(id.value)) {
+    if (!element.scope && !scopeData.hasUnresolvedId && !byId.has(id.value)) {
       report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
     }
     const extras = duplicates.get(id.value);
@@ -840,8 +840,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     }
     if (name === 'popovertarget' && !extras) {
       const targetEl = byId.get(id.value);
-      if (targetEl && !id.unresolvedReference && !attrOf(targetEl, 'id').unresolvedReference
-        && !dynamic(targetEl, 'id') && HTML_NAME.test(targetEl.tag)
+      if (targetEl && !dynamic(targetEl, 'id') && HTML_NAME.test(targetEl.tag)
         && showsAttributes(targetEl) && !mayHave(targetEl, 'popover')) {
         report(element.line, `<${tag}> targets #${id.value} in popovertarget, which has no popover attribute`);
       }
@@ -861,7 +860,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     const forId = attrOf(element, 'commandfor');
     if (cmd?.value && !dynamic(element, 'command')
       && DIALOG_COMMANDS.has(cmd.value.toLowerCase())
-      && forId?.value && !dynamic(element, 'commandfor')
+      && forId?.value && !forId.unresolvedReference && !dynamic(element, 'commandfor')
       && !duplicates.has(forId.value)) {
       const targetEl = byId.get(forId.value);
       if (targetEl && HTML_NAME.test(targetEl.tag) && targetEl.tag !== 'dialog') {
@@ -870,7 +869,8 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     }
   }
   const target = attrOf(element, 'popovertarget');
-  const popover = target?.value != null && !dynamic(element, 'popovertarget') ? byId.get(target.value) : undefined;
+  const popover = target?.value != null && !target.unresolvedReference && !dynamic(element, 'popovertarget')
+    ? byId.get(target.value) : undefined;
   const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role');
   const action = attrOf(element, 'popovertargetaction');
   const toggles = !isBound(element, 'popovertargetaction')
@@ -920,7 +920,7 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     if (!scopes.has(element.scope)) {
       scopes.set(element.scope, {
         page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(),
-        hasUnresolvedFormId: false, viewRadios: [], end,
+        hasUnresolvedId: false, hasUnresolvedFormId: false, viewRadios: [], end,
       });
     }
     const scopeData = scopes.get(element.scope);
@@ -929,7 +929,9 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     if (element.tag === 'form' && (id?.unresolvedReference || dynamic(element, 'id'))) {
       scopeData.hasUnresolvedFormId = true;
     }
-    if (id?.value && !id.dynamic) {
+    // An id with a character reference that the checker does not decode has no known value.
+    if (id?.unresolvedReference) scopeData.hasUnresolvedId = true;
+    else if (id?.value && !id.dynamic) {
       if (!byId.has(id.value)) byId.set(id.value, element);
       else {
         if (!duplicates.has(id.value)) duplicates.set(id.value, []);
