@@ -3085,6 +3085,19 @@ test('check reports a value that no rule names for its element', () => {
   assert.deepEqual(checkDist({ 'a.vue': '<div :class="layout" data-variant="aligned"></div>' }).lines, NONE);
 });
 
+test('the danger variant is for a button', () => {
+  for (const html of ['<p data-variant="danger">x</p>', '<input data-variant="danger">', '<input type="checkbox" data-variant="danger">']) {
+    assert.equal(checkHtml(html).length, 1, html);
+  }
+  for (const html of [
+    '<button type="button" data-variant="danger">x</button>',
+    '<a href="#" data-variant="danger">x</a>',
+    '<label data-variant="danger">x</label>',
+    '<span data-variant="danger">x</span>',
+    '<input type="submit" data-variant="danger">',
+  ]) assert.deepEqual(checkHtml(html), [], html);
+});
+
 test('a page rule with an id counts only for the elements that it can match', () => {
   const css = '<style>#letters a[data-variant] { color: red }</style>';
   assert.deepEqual(checkHtml(page(`${css}<div id="letters"><a href="#" data-variant="aligned">A</a></div>`)), []);

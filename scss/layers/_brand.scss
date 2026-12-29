@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // The brand and a tone, each from one colour. --brand fills the --brand-* names that the
 // tokens read, and the private --_brand-* names below. --tone fills the --_tone-* names
 // of its element. Without the colour each of them is invalid, so each token keeps its own
@@ -90,7 +92,7 @@ $relative: "(color: color(from oklch(from red max(l, 0.5) c h) srgb-linear clamp
       syntax: "*";
       inherits: false;
     }
-    :where([data-tone], [data-variant="danger"], .badge, .callout, .avatar) {
+    :where([data-tone], #{v.$danger-button}, .badge, .callout, .avatar) {
       --_tone-bg: light-dark(color-mix(in srgb, var(--tone) 5%, #{$white}), color-mix(in srgb, var(--tone) 14%, var(--color-bg-raised)));
       --_tone-fg: light-dark(#{darken(var(--tone))}, #{lighten(var(--tone), "--_up-text")});
       --_tone-border: light-dark(color-mix(in srgb, var(--tone) 20%, #{$white}), color-mix(in srgb, var(--tone) 40%, var(--color-bg-raised)));

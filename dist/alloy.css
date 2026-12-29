@@ -203,7 +203,7 @@
     --tone-fg: var(--_tone-fg, var(--ink-green-dark-2, var(--color-green-dark-2)));
     --tone-border: var(--_tone-border, var(--tint-border-green-light-3, var(--color-green-light-3)));
   }
-  [data-tone=danger], :where(button, a, span, input, label)[data-variant=danger] {
+  [data-tone=danger], :where(button, a, span, label, input[type=submit], input[type=button], input[type=reset])[data-variant=danger] {
     --tone-bg: var(--_tone-bg, var(--tint-red-light-1, var(--color-red-light-1)));
     --tone-fg: var(--_tone-fg, var(--ink-red-dark-1, var(--color-red-dark-1)));
     --tone-border: var(--_tone-border, var(--tint-border-red-light-3, var(--color-red-light-3)));
@@ -246,7 +246,7 @@
       syntax: "*";
       inherits: false;
     }
-    :where([data-tone], [data-variant=danger], .badge, .callout, .avatar) {
+    :where([data-tone], :where(button, a, span, label, input[type=submit], input[type=button], input[type=reset])[data-variant=danger], .badge, .callout, .avatar) {
       --_tone-bg: light-dark(color-mix(in srgb, var(--tone) 5%, oklch(100% 0 0deg)), color-mix(in srgb, var(--tone) 14%, var(--color-bg-raised)));
       --_tone-fg: light-dark(color(from var(--tone) srgb-linear calc(var(--_r) * var(--_down)) calc(var(--_g) * var(--_down)) calc(var(--_b) * var(--_down))), color(from oklch(from var(--tone) max(l, 0.78) min(c, 0.14) h) srgb-linear calc(var(--_r) + var(--_up-text) * (1 - var(--_r))) calc(var(--_g) + var(--_up-text) * (1 - var(--_g))) calc(var(--_b) + var(--_up-text) * (1 - var(--_b)))));
       --_tone-border: light-dark(color-mix(in srgb, var(--tone) 20%, oklch(100% 0 0deg)), color-mix(in srgb, var(--tone) 40%, var(--color-bg-raised)));

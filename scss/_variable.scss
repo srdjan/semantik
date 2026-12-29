@@ -1,3 +1,6 @@
+// A danger button reads the danger tone, as a badge does (components/_button.scss).
+$danger-button: ':where(button, a, span, label, input[type="submit"], input[type="button"], input[type="reset"])[data-variant="danger"]';
+
 // Every value in this map is the oklch() form of a 1.x hsl() or hex value,
 // precise enough to render the same 8-bit colour.
 $colors: (
