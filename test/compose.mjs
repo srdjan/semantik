@@ -1,10 +1,8 @@
-// Looks for cut text, sideways scroll and thin text columns in pages that the checker accepts.
-// It measures only the width, and most texts are short, so it does not prove that each legal
-// page works.
 // Puts each HTML sample of docs/reference.md, and some long texts, in the other
 // parts of the kit, one and two levels deep, and keeps the pages without a
 // checker report. Each page opens at three widths. It must not cut text, scroll
-// sideways or squeeze text into a thin column.
+// sideways or squeeze text into a thin column. The test measures only the width,
+// and most texts are short, so it does not prove that each legal page works.
 //
 //   node test/compose.mjs [--engines chromium,firefox,webkit]
 import { readFileSync } from 'node:fs';
