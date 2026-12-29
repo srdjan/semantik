@@ -2720,6 +2720,9 @@ test('a character reference that the checker does not decode names no known elem
   ]) assert.deepEqual(checkHtml(page(body)), [], body);
   assert.deepEqual(checkHtml(page(`${invoker('caf&#233;')}${panel('cafe')}`)),
     [report(1, '<button> names #caf\u00e9 in popovertarget, but the page has no such id')]);
+  // Another element with such an id does not hide a wrong name.
+  assert.deepEqual(checkHtml(page(`${invoker('menuu')}${panel('menu')}<p id="caf&eacute;">Text</p>`)),
+    [report(1, '<button> names #menuu in popovertarget, but the page has no such id')]);
 });
 
 test('complete pages report popovertarget pointing at a unique HTML element without popover', () => {

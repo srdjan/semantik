@@ -766,6 +766,12 @@ function checkSteps(element, report, staticHtml, complete) {
   }
 }
 
+// An id with a character reference that the checker does not decode can be each id with the same start and end.
+function canBe(unresolved, id) {
+  const parts = unresolved.split(/&[a-z][a-z\d]*;/i);
+  return id.startsWith(parts[0]) && id.endsWith(parts.at(-1));
+}
+
 // What the markup rules say about one element.
 function markupRules(element, report, scopeData, complete, staticHtml) {
   const { tag, parent } = element;
@@ -827,7 +833,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
       continue;
     }
     if (!complete) continue;
-    if (!element.scope && !scopeData.hasUnresolvedId && !byId.has(id.value)) {
+    if (!element.scope && !byId.has(id.value) && !scopeData.unresolvedIds.some((other) => canBe(other, id.value))) {
       report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
     }
     const extras = duplicates.get(id.value);
@@ -919,7 +925,7 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     if (!scopes.has(element.scope)) {
       scopes.set(element.scope, {
         page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(),
-        hasUnresolvedId: false, hasUnresolvedFormId: false, viewRadios: [], end,
+        unresolvedIds: [], hasUnresolvedFormId: false, viewRadios: [], end,
       });
     }
     const scopeData = scopes.get(element.scope);
@@ -929,7 +935,7 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
       scopeData.hasUnresolvedFormId = true;
     }
     // An id with a character reference that the checker does not decode has no known value.
-    if (id?.unresolvedReference) scopeData.hasUnresolvedId = true;
+    if (id?.unresolvedReference) scopeData.unresolvedIds.push(id.value);
     else if (id?.value && !id.dynamic) {
       if (!byId.has(id.value)) byId.set(id.value, element);
       else {
