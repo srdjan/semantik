@@ -1,7 +1,7 @@
 # What else the DX contract can be
 
-**Status:** C1 is built ([plan](2026-12-28-1650-fragment-place-plan.md)). The C3 experiment is done. C2 and the
-corrections from C3 are open. The owner selects the units to build.
+**Status:** C1 is built ([plan](2026-12-28-1650-fragment-place-plan.md)). The C3 experiment is done,
+and causes 1, 3 and 6 from it are corrected. Causes 2, 4 and 5, and C2, are open. The owner selects the units to build.
 
 The DX contract is the definition of legal HTML that semantik ships with its styles. M1 (the effect check) and M2
 (`dist/contract.css`) are on main. This proposal answers the question: what else is possible?
@@ -111,8 +111,8 @@ The 173 pages have six causes:
    the sample.**
 3. **Old width after a resize (27 pages, only WebKit).** A table with `data-bars` keeps its width when the window goes
    from 1280px to 320px, and the page then scrolls 366px sideways. The `timeline` variant does the same in `.cluster`.
-   Both are correct when the page opens at 320px, and the table is correct again after a new layout. **Probable cause:**
-   a WebKit fault with the percentage margins of the bars. A test without these margins can confirm it.
+   Both are correct when the page opens at 320px, and the table is correct again after a new layout. **Cause:** a
+   WebKit fault with the percentage margins of the bars. A test without these margins confirmed it.
 4. **Actions wider than their card (11 pages).** An aligned grid in a table cell makes cards that are narrower than
    their button at 320px. Two of these pages also have cause 1. **Small fault of the kit.**
 5. **The week is too wide (8 pages).** The `week` variant asks for 18rem. In `.cluster` in a card at 320px, the page
@@ -125,9 +125,21 @@ The declaration from cause 1 is not a complete correction. The test added
 66 pages and broke 25 other pages, where the page now scrolls sideways by up to 51px at 320px. A correction needs a
 smaller width or a different method.
 
-**Recommendation:** correct causes 1 and 3 first, because the user loses content or gets a page that scrolls sideways.
-Then add the rule for cause 6. Keep this test as a development script: it found all six causes in about 50 seconds. The
-warranty is not honest yet, because legal pages fail.
+**What the owner chose, and the result.** Causes 1, 3 and 6 are corrected. Commits: `df595d0`, `7303973` and
+`939ad71`. The width is 14rem in place of 18rem, because it fits a card in a cluster at 320px. The bars get their place
+from an alignment and an inset, not from margins. The checker reports `.shell` in a card, a section or another `main`,
+so 79 pages of the test are now illegal.
+
+| Hosts | Legal pages | Pages that fail | Before |
+|---|---|---|---|
+| One level | 562 | 2 | 16 |
+| Two levels | 3,623 | 34 | 157 |
+
+No page is newly broken. The 36 pages that still fail have cause 2 (15 pages), cause 4 (11 pages), cause 5 (8 pages),
+and a small cut of the text "Oct 28" in a table in a card in a card at 320px, only in Firefox (2 pages).
+
+Keep this test as a development script: it takes about 50 seconds for each run. The warranty is not honest yet, because
+legal pages still fail.
 
 ### The big bet: a kit with a warranty
 
@@ -164,7 +176,7 @@ semantik has a small vocabulary and HTML that belongs to the page, so a calculat
 
 1. **C1, step 1:** done. The three ancestor rules answer "unknown" for a fragment.
 2. **C1, step 2:** done. The checker has the place (`--in`) and the rule for a shared radio name.
-3. **C3 as an experiment:** done. The owner decides on the corrections of the kit.
+3. **C3 as an experiment:** done, with the corrections of causes 1, 3 and 6.
 4. **C2**, after fault 2 is closed.
 
 Decide on the warranty after the corrections from C3.
