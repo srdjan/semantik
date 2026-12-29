@@ -80,6 +80,19 @@ test('the default range runs from zero to 100', async ({ page }) => {
   expect([a(6), a(74), a(86), a(314)]).toEqual([link, link, tone, tone]);
 });
 
+test('a timeline in a cluster follows a window that gets narrower', async ({ page }) => {
+  await schedule(page);
+  await page.locator('dl').evaluate((list) => {
+    list.style.removeProperty('inline-size');
+    list.outerHTML = `<div class="cluster"><div>${list.outerHTML}</div></div>`;
+  });
+  await page.locator('dd').first().evaluate((hours) => { hours.textContent = '09:15 to 10:15, setup until 09:30 and one more hour'; });
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 test('RTL mirrors the start, mark and end', async ({ page }) => {
   const rows = await schedule(page);
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });

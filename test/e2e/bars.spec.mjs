@@ -61,3 +61,11 @@ test('in RTL a quarter fills the right end of the track', async ({ page }) => {
   const quarter = await bar(page.locator('data').first());
   expect([quarter(3), quarter(57), quarter(62), quarter(83)]).toEqual(['track', 'track', 'fill', 'paper']);
 });
+
+test('a table with bars follows a window that gets narrower', async ({ page }) => {
+  await page.locator('table').evaluate((table) => { table.style.removeProperty('inline-size'); });
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
