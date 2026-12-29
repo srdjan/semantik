@@ -550,13 +550,13 @@ function checkClass(name, tag, kit, page) {
     && !hosts.some((types) => types.has('*') || types.has(tag))) return `.${name}  is not used on <${tag}>`;
 }
 
-function formOwner(element, scopeData, complete) {
+function formOwner(element, scopeData) {
   if (!showsAttributes(element) || dynamic(element, 'form')) return { kind: 'unknown' };
   const formAttr = attrOf(element, 'form');
   if (formAttr) {
     if (formAttr.unresolvedReference) return { kind: 'unknown' };
     if (!formAttr.value) return { kind: 'none' };
-    if (!complete || element.scope) return { kind: 'unknown' };
+    if (!scopeData.complete || element.scope) return { kind: 'unknown' };
     const target = scopeData.byId.get(formAttr.value)?.[0];
     if (target) {
       if (dynamic(target, 'id')) return { kind: 'unknown' };
@@ -567,7 +567,7 @@ function formOwner(element, scopeData, complete) {
   }
   const up = ancestor(element, 'form');
   if (up) return { kind: 'form', form: up };
-  return complete && !element.scope ? { kind: 'none' } : { kind: 'unknown' };
+  return scopeData.complete && !element.scope ? { kind: 'none' } : { kind: 'unknown' };
 }
 
 // A message can name a second line. In a placed check, the lines after end are those of the fragment.
@@ -577,7 +577,7 @@ function lineRef(named, from, end) {
   return `line ${inFragment ? named - end : named}${side}`;
 }
 
-function checkTabs(element, report, scopeData, complete) {
+function checkTabs(element, report, scopeData) {
   const first = element.children[0];
   if (!first) return;
   const panels = element.children.filter((c) => c.tag === 'section');
@@ -617,7 +617,7 @@ function checkTabs(element, report, scopeData, complete) {
     }
     let owner;
     for (const input of radios) {
-      const current = formOwner(input, scopeData, complete);
+      const current = formOwner(input, scopeData);
       if (current.kind === 'unknown') continue;
       owner ??= current;
       if (current.form !== owner.form) {
@@ -632,18 +632,18 @@ function checkTabs(element, report, scopeData, complete) {
     }
   }
   for (const label of extra) report(label.line, 'tab in .tabs has no visible panel');
-  checkSharedNames('.tabs', element, all, report, scopeData, complete);
+  checkSharedNames('.tabs', element, all, report, scopeData);
 }
 
 // Radios with one name and one form owner are one group, also across two sets of views.
-function checkSharedNames(kind, element, radios, report, scopeData, complete) {
+function checkSharedNames(kind, element, radios, report, scopeData) {
   // One row of radios can be a part of .tabs and of .revisions. It is one set.
   if (scopeData.viewRadios.some((other) => radios.includes(other.input))) return;
   const own = [];
   let taken;
   for (const input of radios) {
     const name = valueOf(input, 'name');
-    const owner = formOwner(input, scopeData, complete);
+    const owner = formOwner(input, scopeData);
     if (!name || owner.kind === 'unknown') continue;
     taken ??= scopeData.viewRadios.find((other) => other.name === name && other.form === owner.form);
     own.push({ kind, input, name, form: owner.form, line: element.line });
@@ -659,14 +659,14 @@ function checkSharedNames(kind, element, radios, report, scopeData, complete) {
 // of one version, because a control that the view hides still submits.
 const REVISION_VALUES = ['revised', 'original'];
 const REVISION_CONTROLS = new Set(['input', 'select', 'textarea']);
-function checkRevisions(element, report, scopeData, complete) {
+function checkRevisions(element, report, scopeData) {
   if (REVISION_CONTROLS.has(element.tag)) {
     const change = ancestorMatching(element, (up) => up.tag === 'ins' || up.tag === 'del');
     if (change && ancestorMatching(change, (up) => hasClass(up, 'revisions'))) {
       report(element.line, `<${element.tag}> in <${change.tag}> in .revisions still submits when the view hides it`);
     }
   }
-  if (!complete || !hasClass(element, 'revisions')) return;
+  if (!scopeData.complete || !hasClass(element, 'revisions')) return;
   const radios = element.children.filter((child) => child.tag === 'fieldset')
     .flatMap((fieldset) => [...subtree(fieldset)])
     .filter((input) => input.tag === 'input' && attrOf(input, 'type')?.value?.toLowerCase() === 'radio');
@@ -676,7 +676,7 @@ function checkRevisions(element, report, scopeData, complete) {
     if (!values.has(value)) report(element.line, `.revisions has no radio with value="${value}" in a fieldset child`);
   }
   const views = radios.filter((input) => REVISION_VALUES.includes(attrOf(input, 'value')?.value));
-  checkSharedNames('.revisions', element, views, report, scopeData, complete);
+  checkSharedNames('.revisions', element, views, report, scopeData);
 }
 
 function intervalAttr(radio, name, fallback) {
@@ -716,21 +716,21 @@ const isStepScope = (el) => el.tag === 'li' && el.parent?.tag === 'ol' && el.par
   && (hasClass(el.parent, 'steps') || dynamic(el.parent, 'class') || dynamic(el.parent, 'classname') || !showsAttributes(el.parent))
   && el.children.some((child) => child.tag === 'details' && child.scope === el.scope);
 
-function checkFormState(element, state, report, scopeData, complete) {
+function checkFormState(element, state, report, scopeData) {
   if (element.tag === 'form' || element.tag === 'fieldset') return;
   const form = ancestor(element, 'form');
   const inStep = isStepScope(element) || Boolean(ancestorMatching(element, isStepScope));
-  if (showsAncestors(element, complete) && !form && !ancestor(element, 'fieldset') && !inStep) {
+  if (showsAncestors(element, scopeData.complete) && !form && !ancestor(element, 'fieldset') && !inStep) {
     report(element.line, `data-show="${state}" is not inside a form or fieldset`);
   }
-  if (!complete || !form || element.scope || element.tag !== 'output' || !['complete', 'incomplete'].includes(state)) return;
+  if (!scopeData.complete || !form || element.scope || element.tag !== 'output' || !['complete', 'incomplete'].includes(state)) return;
   const refs = fixedAttr(element, 'for');
   if (!refs?.value || refs.unresolvedReference) return;
   for (const id of refs.value.split(/[\t\n\f\r ]+/)) {
     const [control, second] = scopeData.byId.get(id) ?? [];
     if (!control || second || dynamic(control, 'id')) continue;
     if (!['input', 'select', 'textarea', 'button'].includes(control.tag)) continue;
-    const owner = formOwner(control, scopeData, complete);
+    const owner = formOwner(control, scopeData);
     if (owner.kind !== 'unknown' && owner.form !== form) {
       report(element.line, `output[data-show="${state}"] names #${id} outside its form`);
     }
@@ -782,7 +782,7 @@ function canBe(unresolved, id) {
 
 // popovertarget and commandfor name an element by its id.
 const INVOKERS = { popovertarget: ['button', 'input'], commandfor: ['button'] };
-function checkInvokers(element, report, scopeData, complete) {
+function checkInvokers(element, report, scopeData) {
   const { tag, line } = element;
   const names = Object.keys(INVOKERS).filter((name) => INVOKERS[name].includes(tag));
   if (!names.length) return;
@@ -791,17 +791,17 @@ function checkInvokers(element, report, scopeData, complete) {
     const id = valueOf(element, name);
     if (id === undefined) continue;
     if (!id.trim()) report(line, `<${tag}> has an empty ${name} attribute`);
-    else if (complete) checkTarget(element, name, id, targetOf(name), report, scopeData);
+    else if (scopeData.complete) checkTarget(element, name, id, targetOf(name), report, scopeData);
   }
   if (tag === 'button') {
     if (names.some((name) => fixedAttr(element, name)?.value?.trim()) && showsAttributes(element)
       && !dynamic(element, 'type') && attrOf(element, 'type')?.value?.toLowerCase() !== 'button'
-      && formOwner(element, scopeData, complete).kind === 'form') {
+      && formOwner(element, scopeData).kind === 'form') {
       report(line, '<button> invokes a control inside a form: add type="button"');
     }
     const command = valueOf(element, 'command');
     const [target, second] = targetOf('commandfor');
-    if (complete && DIALOG_COMMANDS.has(command?.toLowerCase()) && target && !second
+    if (scopeData.complete && DIALOG_COMMANDS.has(command?.toLowerCase()) && target && !second
       && HTML_NAME.test(target.tag) && target.tag !== 'dialog') {
       report(line, `<button> uses command="${command}" on #${valueOf(element, 'commandfor')}, which is <${target.tag}>, not <dialog>`);
     }
@@ -836,8 +836,9 @@ function checkTarget({ tag, line, scope }, name, id, [target, ...extras], report
 }
 
 // What the markup rules say about one element.
-function markupRules(element, report, scopeData, complete, staticHtml) {
+function markupRules(element, report, scopeData, staticHtml) {
   const { tag, parent } = element;
+  const { complete } = scopeData;
   if (attrOf(element, 'data-tooltip') && !isBound(element, 'aria-label')) {
     const label = attrOf(element, 'aria-label');
     if (!label) {
@@ -885,7 +886,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     && (attrOf(element, 'data-skeleton') || someBelow(element, (inner) => attrOf(inner, 'data-skeleton')))) {
     report(element.line, 'aria-busy="true" region has data-skeleton but no inert');
   }
-  checkInvokers(element, report, scopeData, complete);
+  checkInvokers(element, report, scopeData);
   if (hidesStackedControl(element)) {
     report(element.line, `${tag}[data-hide="stacked"] hides a control when the table stacks`);
   }
@@ -894,9 +895,9 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     report(element.line, 'data-show="focus" is not inside search');
   }
   if (['changed', 'unchanged', 'complete', 'incomplete', 'invalid'].includes(state) && !dynamic(element, 'data-show')) {
-    checkFormState(element, state, report, scopeData, complete);
+    checkFormState(element, state, report, scopeData);
   }
-  if (complete && hasClass(element, 'tabs')) checkTabs(element, report, scopeData, complete);
+  if (complete && hasClass(element, 'tabs')) checkTabs(element, report, scopeData);
   if (tag === 'ol' && hasClass(element, 'steps')) checkSteps(element, report, staticHtml, complete);
   if (hasClass(element, 'float-label')) {
     const kids = element.children;
@@ -915,18 +916,21 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     const outer = ancestorMatching(element, (up) => hasClass(up, 'card') || PAGE_PARTS.has(up.tag));
     if (outer) report(element.line, `.shell is inside ${hasClass(outer, 'card') ? '.card' : `<${outer.tag}>`}, but it is the frame of the page`);
   }
-  checkRevisions(element, report, scopeData, complete);
+  checkRevisions(element, report, scopeData);
 }
 
 function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
   const found = [];
   const report = (line, message) => found.push({ line, message });
+  // A complete static (or rendered) page shows each of its ids.
+  const complete = staticHtml && elements.some((element) => element.tag === 'html')
+    && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
   const scopes = new Map();
   for (const element of elements) {
     if (!scopes.has(element.scope)) {
       scopes.set(element.scope, {
         page: newVocabulary(), byId: new Map(), reportedDuplicates: new Set(),
-        unresolvedIds: [], hasUnresolvedFormId: false, viewRadios: [], end,
+        unresolvedIds: [], hasUnresolvedFormId: false, viewRadios: [], complete, end,
       });
     }
     const scopeData = scopes.get(element.scope);
@@ -943,9 +947,6 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     }
     if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }
-  // A complete static (or rendered) page shows each of its ids.
-  const complete = staticHtml && elements.some((element) => element.tag === 'html')
-    && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
   const seen = new Set();
   for (const element of elements) {
     const scopeData = scopes.get(element.scope);
@@ -981,7 +982,7 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     }
     const ruled = found.length;
     if (staticHtml && element.tag === 'ol' && hasClass(element, 'interval')) checkInterval(element, report);
-    markupRules(element, report, scopeData, complete, staticHtml);
+    markupRules(element, report, scopeData, staticHtml);
     const specific = found.slice(ruled);
     for (const { name, value, line } of accepted) {
       if (!isElement(element) || ANY_ELEMENT.includes(name)) continue;
