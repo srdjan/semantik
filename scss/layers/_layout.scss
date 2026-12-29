@@ -129,6 +129,8 @@
       --_shell-header-inset: auto;
     }
     > main {
+      // Only the header reads this. Without the reset, a jump restyles all of main.
+      --_shell-header-inset: initial;
       grid-area: main;
       padding-block: var(--space-5);
     }

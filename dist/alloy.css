@@ -444,6 +444,7 @@
     --_shell-header-inset: auto;
   }
   .shell > main {
+    --_shell-header-inset: initial;
     grid-area: main;
     padding-block: var(--space-5);
   }
