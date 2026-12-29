@@ -111,7 +111,9 @@ about an `id` with an undecoded reference to the `name` of a radio.
 ## 7. Phases
 
 Each phase is one commit. The patches in `reports/rederive/` show the measured version and apply in this order to `634c5fe`.
-Use them as a reference: a later change of the id rules, such as a list in place of `hasUnresolvedId`, needs a merge by hand.
+Use them as a reference. Three fixes came after that commit (`4c16fe4` to `89132d4`): a list of undecoded ids in place of
+`hasUnresolvedId`, a new comparison in `newProblems`, and one row of radios for two parts. On `89132d4`, only
+`2-command.patch` applies. Merge the others by hand, and measure the branches again.
 
 | Phase | Change | Patch | Branches after |
 | --- | --- | --- | --- |
@@ -153,7 +155,7 @@ Two cases that the random pages missed do change in phase 1. I found them by rea
   did not measure its mutation score, and I have no shorter version.
 - Do not replace the rules with the selectors of `dist/contract.css`. In an earlier trial, 14 checker tests then failed.
 - Do not split `bin/check.mjs` into more files in this work. It removes no branch and adds modules.
-- Do not merge `hasUnresolvedId` and `hasUnresolvedFormId`. One committed test then loses its report.
+- Do not merge the facts about undecoded ids and undecoded form ids. One committed test then loses its report.
 - `problemsIn` (67 branches) has three parts in sequence. I did not try a new version.
 
 ## 10. Decisions for the owner
