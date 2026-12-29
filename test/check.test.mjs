@@ -3659,11 +3659,13 @@ test('a wrong --options is a usage error', () => {
       [['--options', '--css'], needs],
       [['--options', 'a.html'], needs],
       [['--options', 'a.html:0'], needs],
+      [['--options', 'a.html:1x'], needs],
       [['--options', 'a.html:1', '--options', 'a.html:1'], '--options may only be given once'],
       [['--options', 'a.html:1', 'a.html'], 'cannot combine --options with paths'],
       [['--options', 'none.html:1'], 'none.html does not exist'],
       [['--options', '.:1'], '. is a folder, not a page'],
       [['--options', 'a.html:2'], 'no element of a.html starts on line 2'],
+      [['--options', 'a.html:12'], 'no element of a.html starts on line 12'],
       [['--options', 'a.html:1', '--in', 'a.html#none'], 'a.html has an html element, so it is a complete page, not a fragment'],
     ]) assert.deepEqual(resultOf(args), { code: 2, stdout: '', stderr: [`semantik check: ${reason}`, USAGE] }, args.join(' '));
   } finally {

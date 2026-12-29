@@ -1170,136 +1170,128 @@ export function checkHtml(html, { css = [], allow = [], page, target } = {}) {
   return result.problems;
 }
 
-export function check(args, print = console.log, error = console.error, readStdin = () => readFileSync(0, 'utf8')) {
-  const paths = [];
-  const extraSheets = [];
-  const allowed = [];
-  let receiver;
-  let asked;
-  const USAGE = 'usage: semantik check [paths... | - | --options file:line] [--in page.html#id] [--css your.css ...] [--allow name,name]';
-  // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
-  function fail(reason) {
-    error(`semantik check: ${reason}\n${USAGE}`);
-    return 2;
-  }
+const USAGE = 'usage: semantik check [paths... | - | --options file:line] [--in page.html#id] [--css your.css ...] [--allow name,name]';
+
+// The options of a command line, or the reason for a usage error.
+function readArguments(args) {
+  const options = { paths: [], sheets: [], allowed: [] };
   const flags = args.values();
+  const next = () => flags.next().value ?? '';
   for (const flag of flags) {
     if (flag === '--css' || flag === '--allow') {
-      const value = flags.next().value;
-      if (!value || value.startsWith('--') || value === '-h') return fail(flag === '--css' ? '--css needs a file' : '--allow needs a list of class names');
-      if (flag === '--css') extraSheets.push(value);
-      else for (const name of value.split(',')) allowed.push(name.trim());
+      const value = next();
+      if (!value || value.startsWith('--') || value === '-h') return { error: flag === '--css' ? '--css needs a file' : '--allow needs a list of class names' };
+      if (flag === '--css') options.sheets.push(value);
+      else options.allowed.push(...value.split(',').map((name) => name.trim()));
     } else if (flag === '--in') {
-      if (receiver) return fail('--in may only be given once');
-      const value = flags.next().value ?? '';
-      const at = value.lastIndexOf('#');
-      if (at < 1 || at === value.length - 1) return fail('--in needs page.html#id');
-      receiver = { file: value.slice(0, at), target: value.slice(at + 1) };
+      if (options.receiver) return { error: '--in may only be given once' };
+      const [, file, target] = /^(.+)#([^#]+)$/s.exec(next()) ?? [];
+      if (!file) return { error: '--in needs page.html#id' };
+      options.receiver = { file, target };
     } else if (flag === '--options') {
-      if (asked) return fail('--options may only be given once');
-      const [, file, line] = /^(.+):([1-9]\d*)$/.exec(flags.next().value) ?? [];
-      if (!file) return fail('--options needs file:line');
-      asked = { file, line: Number(line) };
-    } else if (flag === '--help' || flag === '-h') {
-      print(USAGE);
-      return 0;
-    } else paths.push(flag);
+      if (options.asked) return { error: '--options may only be given once' };
+      const [, file, line] = /^(.+):([1-9]\d*)$/.exec(next()) ?? [];
+      if (!file) return { error: '--options needs file:line' };
+      options.asked = { file, line: Number(line) };
+    } else if (flag === '--help' || flag === '-h') return { help: true };
+    else options.paths.push(flag);
   }
-  if (asked && paths.length) return fail('cannot combine --options with paths');
+  const { paths, asked } = options;
+  if (asked && paths.length) return { error: 'cannot combine --options with paths' };
   if (!paths.length) paths.push(asked?.file ?? '.');
-  const stdinCount = paths.filter((path) => path === '-').length;
-  if (stdinCount > 1) return fail('- may only be given once');
-  if (stdinCount === 1 && paths.length > 1) return fail('cannot combine - with file paths');
-  const filePaths = paths.filter((path) => path !== '-');
-  const pageFiles = [...receiver ? [receiver.file] : [], ...asked ? filePaths : []];
-  for (const path of [KIT_SHEET, ...extraSheets, ...pageFiles, ...filePaths]) if (!existsSync(path)) return fail(`${path} does not exist`);
-  for (const sheet of [KIT_SHEET, ...extraSheets]) if (statSync(sheet).isDirectory()) return fail(`${sheet} is a folder, not a stylesheet`);
-  for (const file of pageFiles) if (statSync(file).isDirectory()) return fail(`${file} is a folder, not a page`);
+  if (paths.indexOf('-') !== paths.lastIndexOf('-')) return { error: '- may only be given once' };
+  if (paths.includes('-') && paths.length > 1) return { error: 'cannot combine - with file paths' };
+  return options;
+}
 
-  const extraCss = extraSheets.map((sheet) => readFileSync(sheet, 'utf8'));
-  const { kit, kitNames } = prepareVocabulary(extraCss, allowed);
-  const page = receiver && {
-    name: receiver.file,
-    text: readFileSync(receiver.file, 'utf8'),
-    extension: extname(receiver.file).toLowerCase(),
+// The reason why the command cannot read a file that it names.
+function unreadable({ paths, sheets, receiver, asked }) {
+  const styles = [KIT_SHEET, ...sheets];
+  const files = paths.filter((path) => path !== '-');
+  const pages = [...receiver ? [receiver.file] : [], ...asked ? files : []];
+  const isFolder = (path) => statSync(path).isDirectory();
+  const missing = [...styles, ...pages, ...files].find((path) => !existsSync(path));
+  if (missing) return `${missing} does not exist`;
+  const sheet = styles.find(isFolder);
+  if (sheet) return `${sheet} is a folder, not a stylesheet`;
+  const page = pages.find(isFolder);
+  if (page) return `${page} is a folder, not a page`;
+}
+
+const readInput = (path) => ({ name: path, label: path, text: readFileSync(path, 'utf8'), extension: extname(path).toLowerCase() });
+
+export function check(args, print = console.log, error = console.error, readStdin = () => readFileSync(0, 'utf8')) {
+  // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
+  const fail = (reason) => {
+    error(`semantik check: ${reason}\n${USAGE}`);
+    return 2;
   };
-  let problems = 0;
-  // Prints the problems of one input. Returns the reason for a usage error.
-  function printProblems(name, text, extension, rendered) {
-    let found;
-    if (page) {
-      const fragment = { name: name === '-' ? 'stdin' : name, text, extension, rendered };
-      const result = problemsInPlace(fragment, page, receiver.target, kit, kitNames);
-      if (result.error) return result.error;
-      found = result.problems;
-    } else found = problemsIn(parse(text, extension, rendered), kit, kitNames);
-    for (const problem of found) {
-      print(`${problem.page ? page.name : name}:${problem.line}  ${problem.message}`);
-      problems++;
-    }
+  const options = readArguments(args);
+  if (options.help) {
+    print(USAGE);
+    return 0;
   }
+  const wrong = options.error ?? unreadable(options);
+  if (wrong) return fail(wrong);
+  const { paths, sheets, allowed, receiver, asked } = options;
+  const { kit, kitNames } = prepareVocabulary(sheets.map((sheet) => readFileSync(sheet, 'utf8')), allowed);
+  const page = receiver && readInput(receiver.file);
 
-  let input;
-  if (stdinCount === 1) {
+  let incomplete = false;
+  const unresolved = (path) => {
+    incomplete = true;
+    error(`semantik check: cannot resolve ${path}`);
+  };
+  function* inputsOf(paths) {
+    for (const path of paths) for (const file of files(path, true, unresolved)) yield readInput(file);
+  }
+  let inputs = inputsOf(paths);
+  if (paths[0] === '-') {
+    let text;
     try {
-      input = readStdin();
+      text = readStdin();
     } catch (err) {
       return fail(`cannot read stdin: ${err.message}`);
     }
-    if (!input.trim()) {
+    if (!text.trim()) {
       error('semantik check: stdin is empty.');
       return 2;
     }
+    inputs = [{ name: 'stdin', label: '-', text, extension: '', rendered: true }];
   }
 
   if (asked) {
-    const { file, line } = asked;
-    const rendered = input !== undefined;
-    const name = rendered ? 'stdin' : file;
-    const text = input ?? readFileSync(file, 'utf8');
-    const extension = extname(file).toLowerCase();
+    const [input] = inputs;
     const tree = page
-      ? parseInPlace({ name, text, extension, rendered }, page, receiver.target)
-      : { ...parse(text, extension, rendered), end: 0 };
+      ? parseInPlace(input, page, receiver.target)
+      : { ...parse(input.text, input.extension, input.rendered), end: 0 };
     if (tree.error) return fail(tree.error);
-    const elements = tree.elements.filter((element) => element.line === tree.end + line);
-    if (!elements.length) return fail(`no element of ${name} starts on line ${line}`);
+    const elements = tree.elements.filter((element) => element.line === tree.end + asked.line);
+    if (!elements.length) return fail(`no element of ${input.name} starts on line ${asked.line}`);
     for (const element of elements) {
-      print(`${file}:${line}  <${element.tag}>`);
+      print(`${asked.file}:${asked.line}  <${element.tag}>`);
       for (const option of optionsOf(element, tree, kit, kitNames)) print(`  ${option}`);
     }
     return 0;
   }
 
-  if (input !== undefined) {
-    const reason = printProblems('-', input, '', true);
-    if (reason) return fail(reason);
-    print(problems ? `\n${problems} problem${problems === 1 ? '' : 's'}.` : 'No problems found.');
-    return problems ? 1 : 0;
-  }
-
-  let incomplete = false;
+  let problems = 0;
   let scanned = false;
-  function unresolved(path) {
-    incomplete = true;
-    error(`semantik check: cannot resolve ${path}`);
+  for (const input of inputs) {
+    scanned = true;
+    const result = page
+      ? problemsInPlace(input, page, receiver.target, kit, kitNames)
+      : { problems: problemsIn(parse(input.text, input.extension, input.rendered), kit, kitNames) };
+    if (result.error) return fail(result.error);
+    for (const { line, message, page: ofPage } of result.problems) print(`${ofPage ? page.name : input.label}:${line}  ${message}`);
+    problems += result.problems.length;
   }
-  for (const path of filePaths) {
-    for (const file of files(path, true, unresolved)) {
-      const extension = extname(file).toLowerCase();
-      scanned = true;
-      const reason = printProblems(file, readFileSync(file, 'utf8'), extension);
-      if (reason) return fail(reason);
-    }
-  }
-
   if (!incomplete && !scanned) {
     error('semantik check: no markup files found. Name a file or a folder with markup.');
     return 2;
   }
-  if (problems) {
-    print(`\n${problems} problem${problems === 1 ? '' : 's'}.`);
-  } else if (!incomplete) print('No problems found.');
+  if (problems) print(`\n${problems} problem${problems === 1 ? '' : 's'}.`);
+  else if (!incomplete) print('No problems found.');
   return incomplete ? 2 : problems ? 1 : 0;
 }
 
