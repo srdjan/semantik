@@ -1068,9 +1068,9 @@ function parseInPlace(fragment, page, target) {
   return { elements, staticHtml: base.staticHtml && added.staticHtml, end };
 }
 
-// A change to a line reference inside the message does not make it a new problem.
+// A change to the other element that a message names does not make it a new problem.
 function newProblems(before, after) {
-  const key = ({ line, message }) => `${line} ${message.replace(/ line \d+( of the \w+)?/, '')}`;
+  const key = ({ line, message }) => `${line} ${message.replace(/ (the \.\w+ on )?line \d+( of the \w+)?/, '')}`;
   const old = before.map(key);
   return after.filter((problem) => {
     const at = old.indexOf(key(problem));

@@ -3494,6 +3494,9 @@ test('.revisions does not share a radio name and a form with another set of view
   ]) assert.deepEqual(checkHtml(page(body)), messages.map((message) => report(2, message)), body);
   assert.deepEqual(checkHtml(`${doc('t')}\n${doc('t')}`), []);
   assert.deepEqual(placed(doc('t'), `${doc('t')}\n<div id="rows"></div>`), [report(1, sharedName('1 of the page', '.revisions', '.revisions'))]);
+  // An old report stays old when it names a .tabs of the fragment and not the .revisions of the page.
+  assert.deepEqual(placed(tabs('t'), `<div id="rows"></div>\n${doc('t')}\n${doc('t')}`),
+    [pageReport(2, sharedName('1 of the fragment', '.revisions', '.tabs'))]);
 });
 
 test('a fragment with .tabs does not take the radio name of a set in the page', () => {
