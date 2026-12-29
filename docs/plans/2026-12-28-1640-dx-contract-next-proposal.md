@@ -1,7 +1,8 @@
 # What else the DX contract can be
 
 **Status:** C1 is built ([plan](2026-12-28-1650-fragment-place-plan.md)). The C3 experiment is done,
-and its six causes are corrected. C2 and the warranty are open. The owner selects the units to build.
+and its six causes are corrected. Fault 2 is closed (`19488f5`), so C2 can start.
+C2 and the warranty are open. The owner selects the units to build.
 
 The DX contract is the definition of legal HTML that semantik ships with its styles. M1 (the effect check) and M2
 (`dist/contract.css`) are on main. This proposal answers the question: what else is possible?
@@ -26,7 +27,8 @@ The lead confirmed each of these with `checkHtml`, and the third and fourth in C
 1. **False alarms on fragments.** `<p data-show="changed">`, `<p data-show="focus">` and `<ol class="steps">` give a
    report alone and no report in `form`, `search` and `nav`. The rules are older than M1.
 2. **A value without effect passes.** `<a data-variant="aligned">` passes, because some selectors ask only if
-   `data-variant` is present. `aligned` works only on `.grid`.
+   `data-variant` is present. `aligned` works only on `.grid`. **Closed** (`19488f5`): the checker reports a value that
+   no rule names for its element.
 3. **Two tab sets can share a radio name.** Each set is legal alone. Together, a click in the second set changes the
    first set. The checker reports nothing.
 4. **A written duty has no check.** The reference says that a card in an aligned grid has six parts at most. A hidden
@@ -66,9 +68,10 @@ This is M1 in reverse, and it replaces the earlier unit M3 (`semantik describe`)
 does not read the full reference.
 
 - Evidence: Fable tried 54 values on 15 elements with the present checker: 810 calls in 91 ms.
-- Condition: fault 2 must be closed first, or the list offers values that do nothing. The lead tested a rule for it on
-  642 values. It found fault 2, and it gave 4 false reports for `data-tone="neutral"` on `.badge`. It needs an
-  exception for a value that repeats the default.
+- Condition, met in `19488f5`: fault 2 is closed, or the list would offer values that do nothing. A value is legal when
+  a selector that can match the element names it. Thus `data-tone="neutral"` on `.badge` stays legal without a list of
+  exceptions. The lead tried 28,152 combinations of a start tag and a kit value. The new rule reported three values,
+  all correctly: `aligned` outside a grid, and `bare` and `stroke` on `input type="submit"`.
 - Later step, from Astra: the author gives examples of the behavior, for example "hidden at 768px, visible at 769px",
   and the kit returns the values that fit. Do not build this before C2 is used.
 
@@ -180,7 +183,7 @@ semantik has a small vocabulary and HTML that belongs to the page, so a calculat
 1. **C1, step 1:** done. The three ancestor rules answer "unknown" for a fragment.
 2. **C1, step 2:** done. The checker has the place (`--in`) and the rule for a shared radio name.
 3. **C3 as an experiment:** done, with the corrections of all six causes.
-4. **C2**, after fault 2 is closed.
+4. **C2**. Its condition is met: fault 2 is closed.
 
 The corrections from C3 are on main, so the decision on the warranty is possible now.
 
