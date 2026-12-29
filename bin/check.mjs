@@ -472,6 +472,12 @@ const hidesStackedControl = (element) => TABLE_CELLS.has(element.tag)
 
 const fixedAttr = (el, name) => !dynamic(el, name) && attrOf(el, name);
 const mayHave = (el, name) => attrOf(el, name) || dynamic(el, name);
+// The value that the text shows, or undefined. A bare attribute has an empty value.
+const valueOf = (el, name) => {
+  const attr = fixedAttr(el, name);
+  return attr && !attr.unresolvedReference ? attr.value ?? '' : undefined;
+};
+const lacks = (el, name) => showsAttributes(el) && !mayHave(el, name);
 const isFold = (element) => element.tag === 'details' && fixedAttr(element, 'data-fold');
 
 const hasKnownWrapper = (table) => table.tag === 'table' && !table.unseenWrapper
@@ -551,7 +557,7 @@ function formOwner(element, scopeData, complete) {
     if (formAttr.unresolvedReference) return { kind: 'unknown' };
     if (!formAttr.value) return { kind: 'none' };
     if (!complete || element.scope) return { kind: 'unknown' };
-    const target = scopeData.byId.get(formAttr.value);
+    const target = scopeData.byId.get(formAttr.value)?.[0];
     if (target) {
       if (dynamic(target, 'id')) return { kind: 'unknown' };
       if (target.tag === 'form') return { kind: 'form', form: target };
@@ -721,8 +727,8 @@ function checkFormState(element, state, report, scopeData, complete) {
   const refs = fixedAttr(element, 'for');
   if (!refs?.value || refs.unresolvedReference) return;
   for (const id of refs.value.split(/[\t\n\f\r ]+/)) {
-    const control = scopeData.byId.get(id);
-    if (!control || scopeData.duplicates.has(id) || dynamic(control, 'id')) continue;
+    const [control, second] = scopeData.byId.get(id) ?? [];
+    if (!control || second || dynamic(control, 'id')) continue;
     if (!['input', 'select', 'textarea', 'button'].includes(control.tag)) continue;
     const owner = formOwner(control, scopeData, complete);
     if (owner.kind !== 'unknown' && owner.form !== form) {
@@ -774,10 +780,64 @@ function canBe(unresolved, id) {
   return id.startsWith(parts[0]) && id.endsWith(parts.at(-1));
 }
 
+// popovertarget and commandfor name an element by its id.
+const INVOKERS = { popovertarget: ['button', 'input'], commandfor: ['button'] };
+function checkInvokers(element, report, scopeData, complete) {
+  const { tag, line } = element;
+  const names = Object.keys(INVOKERS).filter((name) => INVOKERS[name].includes(tag));
+  if (!names.length) return;
+  const targetOf = (name) => scopeData.byId.get(valueOf(element, name)) ?? [];
+  for (const name of names) {
+    const id = valueOf(element, name);
+    if (id === undefined) continue;
+    if (!id.trim()) report(line, `<${tag}> has an empty ${name} attribute`);
+    else if (complete) checkTarget(element, name, id, targetOf(name), report, scopeData);
+  }
+  if (tag === 'button') {
+    if (names.some((name) => fixedAttr(element, name)?.value?.trim()) && showsAttributes(element)
+      && !dynamic(element, 'type') && attrOf(element, 'type')?.value?.toLowerCase() !== 'button'
+      && formOwner(element, scopeData, complete).kind === 'form') {
+      report(line, '<button> invokes a control inside a form: add type="button"');
+    }
+    const command = valueOf(element, 'command');
+    const [target, second] = targetOf('commandfor');
+    if (complete && DIALOG_COMMANDS.has(command?.toLowerCase()) && target && !second
+      && HTML_NAME.test(target.tag) && target.tag !== 'dialog') {
+      report(line, `<button> uses command="${command}" on #${valueOf(element, 'commandfor')}, which is <${target.tag}>, not <dialog>`);
+    }
+  }
+  const [popover] = targetOf('popovertarget');
+  if (popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role')
+    && attrOf(popover, 'popover')?.value === 'manual' && toggles(element) && !holds(popover, element)) {
+    report(line, `<${tag}> toggles the status popover #${valueOf(element, 'popovertarget')}: add popovertargetaction="show"`);
+  }
+}
+// Without popovertargetaction, or with an invalid value, the button toggles.
+function toggles(element) {
+  const action = attrOf(element, 'popovertargetaction');
+  if (action) return !dynamic(element, 'popovertargetaction') && !['show', 'hide'].includes(action.value);
+  return lacks(element, 'popovertargetaction');
+}
+function checkTarget({ tag, line, scope }, name, id, [target, ...extras], report, scopeData) {
+  // A button in a template can be cloned next to an id of the page.
+  if (!target && !scope && !scopeData.unresolvedIds.some((other) => canBe(other, id))) {
+    report(line, `<${tag}> names #${id} in ${name}, but the page has no such id`);
+  }
+  if (extras.length && !scopeData.reportedDuplicates.has(id)) {
+    scopeData.reportedDuplicates.add(id);
+    for (const extra of extras) {
+      report(extra.line, `duplicate id "${id}" (first on ${lineRef(target.line, extra.line, scopeData.end)})`);
+    }
+  }
+  if (name === 'popovertarget' && target && !extras.length && !dynamic(target, 'id')
+    && HTML_NAME.test(target.tag) && lacks(target, 'popover')) {
+    report(line, `<${tag}> targets #${id} in popovertarget, which has no popover attribute`);
+  }
+}
+
 // What the markup rules say about one element.
 function markupRules(element, report, scopeData, complete, staticHtml) {
   const { tag, parent } = element;
-  const { byId, duplicates, reportedDuplicates } = scopeData;
   if (attrOf(element, 'data-tooltip') && !isBound(element, 'aria-label')) {
     const label = attrOf(element, 'aria-label');
     if (!label) {
@@ -825,68 +885,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     && (attrOf(element, 'data-skeleton') || someBelow(element, (inner) => attrOf(inner, 'data-skeleton')))) {
     report(element.line, 'aria-busy="true" region has data-skeleton but no inert');
   }
-  // A button in a template can be cloned next to an id of the page.
-  for (const name of ['popovertarget', 'commandfor']) {
-    const applies = name === 'popovertarget' ? ['button', 'input'].includes(tag) : tag === 'button';
-    const id = fixedAttr(element, name);
-    if (!applies || !id || id.unresolvedReference) continue;
-    if (!id.value?.trim()) {
-      report(element.line, `<${tag}> has an empty ${name} attribute`);
-      continue;
-    }
-    if (!complete) continue;
-    if (!element.scope && !byId.has(id.value) && !scopeData.unresolvedIds.some((other) => canBe(other, id.value))) {
-      report(element.line, `<${tag}> names #${id.value} in ${name}, but the page has no such id`);
-    }
-    const extras = duplicates.get(id.value);
-    if (extras && !reportedDuplicates.has(id.value)) {
-      reportedDuplicates.add(id.value);
-      const first = byId.get(id.value);
-      for (const dup of extras) {
-        report(dup.line, `duplicate id "${id.value}" (first on ${lineRef(first.line, dup.line, scopeData.end)})`);
-      }
-    }
-    if (name === 'popovertarget' && !extras) {
-      const targetEl = byId.get(id.value);
-      if (targetEl && !dynamic(targetEl, 'id') && HTML_NAME.test(targetEl.tag)
-        && showsAttributes(targetEl) && !mayHave(targetEl, 'popover')) {
-        report(element.line, `<${tag}> targets #${id.value} in popovertarget, which has no popover attribute`);
-      }
-    }
-  }
-  const hasStaticInvoker = ['popovertarget', 'commandfor'].some((name) => {
-    const attr = attrOf(element, name);
-    return attr && !dynamic(element, name) && attr.value?.trim();
-  });
-  if (tag === 'button' && hasStaticInvoker && showsAttributes(element)
-    && !dynamic(element, 'type') && attrOf(element, 'type')?.value?.toLowerCase() !== 'button'
-    && formOwner(element, scopeData, complete).kind === 'form') {
-    report(element.line, '<button> invokes a control inside a form: add type="button"');
-  }
-  if (complete && tag === 'button') {
-    const cmd = attrOf(element, 'command');
-    const forId = fixedAttr(element, 'commandfor');
-    if (cmd?.value && !dynamic(element, 'command')
-      && DIALOG_COMMANDS.has(cmd.value.toLowerCase())
-      && forId?.value && !forId.unresolvedReference
-      && !duplicates.has(forId.value)) {
-      const targetEl = byId.get(forId.value);
-      if (targetEl && HTML_NAME.test(targetEl.tag) && targetEl.tag !== 'dialog') {
-        report(element.line, `<button> uses command="${cmd.value}" on #${forId.value}, which is <${targetEl.tag}>, not <dialog>`);
-      }
-    }
-  }
-  const target = fixedAttr(element, 'popovertarget');
-  const popover = target && !target.unresolvedReference ? byId.get(target.value) : undefined;
-  const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role');
-  const action = attrOf(element, 'popovertargetaction');
-  const toggles = !isBound(element, 'popovertargetaction')
-    && (action ? !action.dynamic && !['show', 'hide'].includes(action.value) : showsAttributes(element));
-  if (['button', 'input'].includes(tag) && popover && attrOf(popover, 'popover')?.value === 'manual' && status && toggles) {
-    let inside = false;
-    for (let up = element.parent; up; up = up.parent) inside ||= up === popover;
-    if (!inside) report(element.line, `<${tag}> toggles the status popover #${target.value}: add popovertargetaction="show"`);
-  }
+  checkInvokers(element, report, scopeData, complete);
   if (hidesStackedControl(element)) {
     report(element.line, `${tag}[data-hide="stacked"] hides a control when the table stacks`);
   }
@@ -926,12 +925,12 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
   for (const element of elements) {
     if (!scopes.has(element.scope)) {
       scopes.set(element.scope, {
-        page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(),
+        page: newVocabulary(), byId: new Map(), reportedDuplicates: new Set(),
         unresolvedIds: [], hasUnresolvedFormId: false, viewRadios: [], end,
       });
     }
     const scopeData = scopes.get(element.scope);
-    const { page, byId, duplicates } = scopeData;
+    const { page, byId } = scopeData;
     const id = attrOf(element, 'id');
     if (element.tag === 'form' && (id?.unresolvedReference || dynamic(element, 'id'))) {
       scopeData.hasUnresolvedFormId = true;
@@ -939,11 +938,8 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     // An id with a character reference that the checker does not decode has no known value.
     if (id?.unresolvedReference) scopeData.unresolvedIds.push(id.value);
     else if (id?.value && !id.dynamic) {
-      if (!byId.has(id.value)) byId.set(id.value, element);
-      else {
-        if (!duplicates.has(id.value)) duplicates.set(id.value, []);
-        duplicates.get(id.value).push(element);
-      }
+      if (!byId.has(id.value)) byId.set(id.value, []);
+      byId.get(id.value).push(element);
     }
     if (element.tag === 'style' && element.raw) readCss(element.raw, page);
   }

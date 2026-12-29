@@ -2696,6 +2696,7 @@ test('angular and attribute bindings silence popovertarget, commandfor and comma
 <button type="button" commandfor="box" command="show-modal" [attr.command]="cmd">4</button>
 <button type="button" popovertarget="note" [attr.popovertarget]="target">5</button>
 <button type="button" popovertarget="box" [popovertarget]="target">6</button>
+<button type="button" popovertarget="note" [popovertargetaction]="action">7</button>
 <div id="box"></div>
 <div id="note" popover="manual" role="status"></div>
 </body></html>`;
