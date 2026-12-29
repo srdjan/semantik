@@ -2487,7 +2487,7 @@
     --_space: var(--gap);
     --_row: span 1;
     --_display: block grid;
-    --_template: subgrid / minmax(0, 1fr);
+    --_template: subgrid / 100%;
     --_align: start;
     --_last: -1;
     row-gap: 0;

@@ -43,7 +43,9 @@
     --_space: var(--gap);
     --_row: span 1;
     --_display: block grid;
-    --_template: subgrid / minmax(0, 1fr);
+    // The column fills the card, and its content still counts for the width of a parent
+    // that fits its content, for example a table cell.
+    --_template: subgrid / 100%;
     --_align: start;
     --_last: -1;
     row-gap: 0;

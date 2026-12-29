@@ -253,6 +253,24 @@ test.describe('aligned cards', () => {
     expect(aligned).toEqual(await layOut(page, cards, { attributes: '' }));
   });
 
+  test('a table cell makes room for the actions of aligned cards on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.evaluate(() => {
+      document.body.innerHTML = `
+        <main class="center"><section class="card"><div role="region" aria-label="Plans" tabindex="0"><table><tbody><tr><td>Seats</td><td>
+          <div class="grid" data-variant="aligned" style="--grid-min: 14rem">
+            <article class="card"><h3>Solo</h3><footer><a href="#solo" data-variant="primary">Choose Solo</a></footer></article>
+            <article class="card"><h3>Team</h3><footer><a href="#team" data-variant="primary">Choose Team</a></footer></article>
+          </div>
+        </td></tr></tbody></table></div></section></main>`;
+    });
+    for (const name of ['Solo', 'Team']) {
+      const card = await page.getByRole('article').filter({ hasText: name }).boundingBox();
+      const action = await page.getByRole('link', { name }).boundingBox();
+      expect(action.x + action.width).toBeLessThanOrEqual(card.x + card.width);
+    }
+  });
+
   test('an aligned grid without a visible card takes no space', async ({ page }) => {
     for (const cards of [[], ['<article class="card" hidden><h3>Solo</h3></article>']]) {
       const { below } = await layOut(page, cards);
