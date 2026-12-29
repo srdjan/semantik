@@ -351,8 +351,9 @@ the class names beside the tag.
 For static attribute values, the checker decodes decimal and hexadecimal
 character references. With a trailing semicolon, it also decodes
 `amp`, `AMP`, `apos`, `gt`, `GT`, `lt`, `LT`, `quot`, `QUOT`, `nbsp`,
-`NonBreakingSpace`, `Tab` and `NewLine`. Other names stay literal. An `id`, or a
-reference to one, that contains another name gives no report about its target.
+`NonBreakingSpace`, `Tab` and `NewLine`. Other names stay literal. The checker
+does not compare an `id`, a reference to one, or a radio `name` that contains
+another name.
 
 Inline stylesheets and `--css your.css` can add classes and extend the values
 and elements for kit attributes. For application attributes such as

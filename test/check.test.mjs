@@ -3500,6 +3500,15 @@ test('two .tabs on a complete page do not share a radio name and a form', () => 
   assert.deepEqual(checkHtml(`${tabs('t')}\n${tabs('t')}`), []);
 });
 
+test('a radio name that the checker does not decode is not compared', () => {
+  const pair = (first, second) => page(tabs('t').replace('name="t"', `name="${first}"`).replace('name="t"', `name="${second}"`));
+  assert.deepEqual(checkHtml(pair('caf&eacute;', 'caf\u00e9')), []);
+  // The text of the reference is the name of another set.
+  assert.deepEqual(checkHtml(page(`${tabs('a&colon;b')}\n${tabs('a&amp;colon;b')}`)), []);
+  assert.deepEqual(checkHtml(pair('caf&#233;', 'caf\u00e9')), []);
+  assert.deepEqual(checkHtml(pair('cafe', 'caf\u00e9')), [report(1, 'radios in .tabs must share a nonempty name')]);
+});
+
 test('.revisions does not share a radio name and a form with another set of views', () => {
   const doc = (name, attributes = '') => `<article class="revisions"><fieldset>${['revised', 'original']
     .map((value) => `<label><input type="radio" name="${name}" value="${value}" ${attributes}>${value}</label>`).join('')}</fieldset><p>Text</p></article>`;

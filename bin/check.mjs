@@ -607,8 +607,8 @@ function checkTabs(element, report, scopeData, complete) {
     if (radios.length < 2) continue;
     let shared;
     for (const input of radios) {
-      if (dynamic(input, 'name')) continue;
-      const name = attrOf(input, 'name')?.value;
+      const name = valueOf(input, 'name');
+      if (name === undefined && mayHave(input, 'name')) continue;
       shared ??= name;
       if (!name || name !== shared) {
         report(input.line, 'radios in .tabs must share a nonempty name');
@@ -642,7 +642,7 @@ function checkSharedNames(kind, element, radios, report, scopeData, complete) {
   const own = [];
   let taken;
   for (const input of radios) {
-    const name = fixedAttr(input, 'name')?.value;
+    const name = valueOf(input, 'name');
     const owner = formOwner(input, scopeData, complete);
     if (!name || owner.kind === 'unknown') continue;
     taken ??= scopeData.viewRadios.find((other) => other.name === name && other.form === owner.form);
