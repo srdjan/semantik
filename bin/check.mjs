@@ -634,9 +634,9 @@ function checkSharedNames(kind, element, radios, report, scopeData, complete) {
   const own = [];
   let taken;
   for (const input of radios) {
-    const name = attrOf(input, 'name')?.value;
+    const name = fixedAttr(input, 'name')?.value;
     const owner = formOwner(input, scopeData, complete);
-    if (!name || dynamic(input, 'name') || owner.kind === 'unknown') continue;
+    if (!name || owner.kind === 'unknown') continue;
     taken ??= scopeData.viewRadios.find((other) => other.name === name && other.form === owner.form);
     own.push({ kind, name, form: owner.form, line: element.line });
   }
@@ -820,8 +820,8 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
   // A button in a template can be cloned next to an id of the page.
   for (const name of ['popovertarget', 'commandfor']) {
     const applies = name === 'popovertarget' ? ['button', 'input'].includes(tag) : tag === 'button';
-    const id = attrOf(element, name);
-    if (!applies || !id || id.unresolvedReference || dynamic(element, name)) continue;
+    const id = fixedAttr(element, name);
+    if (!applies || !id || id.unresolvedReference) continue;
     if (!id.value?.trim()) {
       report(element.line, `<${tag}> has an empty ${name} attribute`);
       continue;
@@ -857,10 +857,10 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
   }
   if (complete && tag === 'button') {
     const cmd = attrOf(element, 'command');
-    const forId = attrOf(element, 'commandfor');
+    const forId = fixedAttr(element, 'commandfor');
     if (cmd?.value && !dynamic(element, 'command')
       && DIALOG_COMMANDS.has(cmd.value.toLowerCase())
-      && forId?.value && !forId.unresolvedReference && !dynamic(element, 'commandfor')
+      && forId?.value && !forId.unresolvedReference
       && !duplicates.has(forId.value)) {
       const targetEl = byId.get(forId.value);
       if (targetEl && HTML_NAME.test(targetEl.tag) && targetEl.tag !== 'dialog') {
