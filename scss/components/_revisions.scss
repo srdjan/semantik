@@ -29,18 +29,18 @@ $stripe: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
     // A document in another document does not take the view of the outer one.
     --_del: initial;
     --_ins: initial;
-    --_del-line: initial;
-    --_ins-line: initial;
+    --_del-line: line-through;
+    --_ins-line: underline;
     --_stripe-revised: initial;
     --_stripe-original: initial;
     --_stripe: #{$stripe};
     --_link-line: none;
 
     ins {
-      text-decoration: var(--_ins-line, underline) var(--ink-green-dark-2, var(--color-green-dark-2)) 2px;
+      text-decoration: var(--_ins-line) var(--ink-green-dark-2, var(--color-green-dark-2)) 2px;
     }
     del {
-      text-decoration: var(--_del-line, line-through) var(--ink-red-dark-1, var(--color-red-dark-1)) 2px;
+      text-decoration: var(--_del-line) var(--ink-red-dark-1, var(--color-red-dark-1)) 2px;
     }
     // The underline of a link would cover the line of the change.
     :is(ins, del) a {
@@ -49,10 +49,10 @@ $stripe: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
   }
   // The line of a removed or an added row goes through each of its cells.
   .revisions :is(#{$removed}) {
-    text-decoration-line: var(--_del-line, line-through);
+    text-decoration-line: var(--_del-line);
   }
   .revisions :is(#{$added}) {
-    text-decoration-line: var(--_ins-line, underline);
+    text-decoration-line: var(--_ins-line);
   }
   #{view(revised)} {
     --_del: none;
