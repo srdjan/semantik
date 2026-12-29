@@ -73,6 +73,7 @@ function parse(source) {
     let match;
     if (eat(/\*/y)) return { kind: 'any' };
     if ((match = eat(/\.(-?\w[\w-]*)/y))) return { kind: 'class', name: match[1] };
+    if ((match = eat(/#(-?\w[\w-]*)/y))) return { kind: 'attribute', name: 'id', operator: '=', value: match[1] };
     if ((match = eat(ATTRIBUTE))) {
       const [, name, operator, double, single, bare, flag] = match;
       return { kind: 'attribute', name: name.toLowerCase(), operator, value: double ?? single ?? bare, ignoreCase: Boolean(flag) };

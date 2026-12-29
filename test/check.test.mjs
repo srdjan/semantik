@@ -3085,6 +3085,14 @@ test('check reports a value that no rule names for its element', () => {
   assert.deepEqual(checkDist({ 'a.vue': '<div :class="layout" data-variant="aligned"></div>' }).lines, NONE);
 });
 
+test('a page rule with an id counts only for the elements that it can match', () => {
+  const css = '<style>#letters a[data-variant] { color: red }</style>';
+  assert.deepEqual(checkHtml(page(`${css}<div id="letters"><a href="#" data-variant="aligned">A</a></div>`)), []);
+  assert.deepEqual(checkHtml(page(`${css}<p data-variant="aligned">x</p>`)), [
+    { line: 1, message: 'data-variant="aligned"  has no effect on <p> here' },
+  ]);
+});
+
 test('the CSS of the page and of --css counts for an attribute', () => {
   const sized = '<p class="card" data-size="sm">x</p>';
   const boxed = `<div class="stack">${sized}</div>`;
