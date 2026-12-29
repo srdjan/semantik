@@ -1,8 +1,8 @@
 # What else the DX contract can be
 
 **Status:** C1 is built ([plan](2026-12-28-1650-fragment-place-plan.md)). The C3 experiment is done,
-and its six causes are corrected. Fault 2 is closed (`19488f5`), so C2 can start.
-C2 and the warranty are open. The owner selects the units to build.
+and its six causes are corrected. Fault 2 is closed (`19488f5`). C2 is built
+([plan](2026-12-29-0950-legal-options-plan.md)). The warranty is open. The owner selects the units to build.
 
 The DX contract is the definition of legal HTML that semantik ships with its styles. M1 (the effect check) and M2
 (`dist/contract.css`) are on main. This proposal answers the question: what else is possible?
@@ -60,9 +60,15 @@ a table that never stacks. The page plus the fragment also shows conflicts betwe
 The kit lists what has an effect on one element in its place:
 
 ```
-node bin/cli.mjs check --options 'td' invoices.html
-td in table[data-stack]:  data-label="text"  data-hide="stacked"
+node bin/cli.mjs check --options invoices.html:12
+invoices.html:12  <td>
+  data-hide="stacked|xs|md-up|print"
+  data-label="text"
+  ...
 ```
+
+The first proposal named the element with a CSS selector. The build uses `file:line`, the address in each report of the
+checker, so it needs no second selector engine.
 
 This is M1 in reverse, and it replaces the earlier unit M3 (`semantik describe`). An agent asks before it writes and
 does not read the full reference.
@@ -183,7 +189,7 @@ semantik has a small vocabulary and HTML that belongs to the page, so a calculat
 1. **C1, step 1:** done. The three ancestor rules answer "unknown" for a fragment.
 2. **C1, step 2:** done. The checker has the place (`--in`) and the rule for a shared radio name.
 3. **C3 as an experiment:** done, with the corrections of all six causes.
-4. **C2**. Its condition is met: fault 2 is closed.
+4. **C2:** done. `--options file:line` lists what an element accepts.
 
 The corrections from C3 are on main, so the decision on the warranty is possible now.
 
