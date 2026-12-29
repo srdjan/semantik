@@ -141,8 +141,8 @@ smaller width or a different method.
 No page is newly broken. The two pages that still fail have a table in a card in a card at 320px. In Firefox only, the
 text "Oct 28" is cut.
 
-Keep this test as a development script: it takes about 50 seconds for each run. It measures 52 samples, two levels of
-hosts and only the width. So a warranty can cover "no cut text and no sideways scroll", and nothing more yet.
+The test is now in the repository: [compose.mjs](../../test/compose.mjs), with the command `npm run test:compose`. A run
+takes about one minute. It opens 4,233 legal pages: 52 samples, two levels of hosts, and only the width. So a warranty can cover "no cut text and no sideways scroll", and nothing more yet.
 
 ### The big bet: a kit with a warranty
 
