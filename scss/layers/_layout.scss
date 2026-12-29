@@ -83,8 +83,7 @@
     }
   }
 
-  // The sticky header covers the top of the page. A link to a place in the page
-  // and a move of the focus stop below it, not behind it.
+  // Leave room for a one-line header when the browser scrolls to a target.
   :root:has(.shell > header) {
     scroll-padding-block-start: calc(var(--control-height) + 2 * var(--space-3) + var(--border-width));
   }
@@ -109,12 +108,11 @@
     // The top bar: the look of the 1.x header and the padding and gap of its
     // inner row. The base rule is the phone value.
     > header {
-      // The header is a bar of fixed height, so its controls keep the height
-      // that they have with a mouse.
+      // The header controls keep their mouse height on touch screens.
       --touch: 0px;
       grid-area: header;
       position: sticky;
-      inset-block-start: 0;
+      inset-block-start: var(--_shell-header-inset, 0);
       z-index: 2;
       display: block flex;
       align-items: center;
@@ -124,6 +122,11 @@
       background-color: var(--color-bg-raised);
       border-color: var(--color-border-subtle);
       border-block-end: var(--border-width) solid var(--color-border-subtle);
+    }
+    // A wrapped header can exceed the scroll padding. Let it scroll away
+    // while a fragment target in main has keyboard focus.
+    &:has(> main:target:focus-visible, > main :target:focus-visible) {
+      --_shell-header-inset: auto;
     }
     > main {
       grid-area: main;

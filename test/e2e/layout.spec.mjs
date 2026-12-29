@@ -101,6 +101,37 @@ test('the shell header stays at the top of the viewport after a scroll', async (
   expect((await page.locator('.shell > header').boundingBox()).y).toBe(0);
 });
 
+for (const [name, title] of [
+  ['compact', 'Invoices'],
+  ['wrapped', 'Invoices and recurring payments for each team in the department and all of its current and former customers and their outstanding service requests'],
+]) {
+  test(`a keyboard jump keeps its target visible with a ${name} shell header`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.evaluate((text) => {
+      const header = document.querySelector('.shell > header');
+      header.innerHTML = '<span></span><a href="#retry">Jump to retry</a>';
+      header.firstElementChild.textContent = text;
+      document.querySelector('.shell > main').innerHTML = `
+        <h1>Invoices</h1>
+        ${'<p>Earlier invoice</p>'.repeat(45)}
+        <button type="button" id="retry">Retry</button>
+        ${'<p>Later invoice</p>'.repeat(45)}`;
+    }, title);
+
+    await expect(page.locator('.shell > header')).toHaveCSS('padding', '12px 16px');
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(page.getByRole('link', { name: 'Jump to retry' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    const target = page.getByRole('button', { name: 'Retry' });
+    await expect(target).toBeFocused();
+    await expect.poll(() => target.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    })).toBe(true);
+  });
+}
+
 // main: padding-y-32 padding-y-20-xs of the 1.x page container.
 const mainCases = [
   { width: 375, padding: '20px' },
