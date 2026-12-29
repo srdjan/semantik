@@ -2,7 +2,7 @@
   ol[data-variant="week"] {
     container: alloy-week / inline-size;
     // Keep the list from collapsing in a shrink-to-fit parent.
-    contain-intrinsic-inline-size: 18rem;
+    contain-intrinsic-inline-size: 14rem;
     display: block flex;
     flex-wrap: wrap;
     gap: var(--space-2);

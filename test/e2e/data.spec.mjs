@@ -719,6 +719,11 @@ for (const [name, sample] of Object.entries({
     <nav aria-label="Invoices"><a href="#open">INV-0149</a></nav>
     <article id="open" tabindex="-1">Okafor Legal</article>
   </div>`,
+  week: `<ol role="list" data-variant="week" aria-label="Due dates">
+    <li><time datetime="2026-11-24">Tue 24</time><a href="#open">INV-0149</a></li>
+  </ol>`,
+  'list of facts': `<style>${recipeCss('data-page-facts')}</style>
+    <dl data-page-facts><div><dt>Invoice</dt><dd><a href="#open">INV-0149</a></dd></div></dl>`,
 })) {
   test(`a ${name} stays readable in a popover or a cluster that fits its content`, async ({ page }) => {
     await blockRemote(page);
@@ -736,8 +741,12 @@ for (const [name, sample] of Object.entries({
         }, parent);
         expect(await findOverflow(page), `${width}px ${parent.slice(0, 60)}`).toEqual({ sideways: 0, overflows: [] });
         // The name is on one line, so the box is not a thin column.
-        const { height } = await page.getByRole('link', { name: 'INV-0149' }).boundingBox();
-        expect(height, `${width}px ${parent.slice(0, 60)}`).toBeLessThan(30);
+        const lines = await page.getByRole('link', { name: 'INV-0149' }).evaluate((link) => {
+          const name = document.createRange();
+          name.selectNodeContents(link);
+          return name.getClientRects().length;
+        });
+        expect(lines, `${width}px ${parent.slice(0, 60)}`).toBe(1);
       }
     }
   });

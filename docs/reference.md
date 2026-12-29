@@ -1619,6 +1619,8 @@ For a list of names and values inside a card, use page CSS on a plain `dl` with
   gap: var(--space-3);
   margin: 0;
   container-type: inline-size;
+  /* Keep a width in a parent that fits its content, for example a popover. */
+  contain-intrinsic-inline-size: 14rem;
 }
 [data-page-facts] > div {
   display: grid;
