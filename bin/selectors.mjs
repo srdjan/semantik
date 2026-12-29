@@ -73,7 +73,8 @@ function parse(source) {
     let match;
     if (eat(/\*/y)) return { kind: 'any' };
     if ((match = eat(/\.(-?\w[\w-]*)/y))) return { kind: 'class', name: match[1] };
-    if ((match = eat(/#(-?\w[\w-]*)/y))) return { kind: 'attribute', name: 'id', operator: '=', value: match[1] };
+    // An id can change after the load, as a state can.
+    if (eat(/#-?\w[\w-]*/y)) return { kind: 'state' };
     if ((match = eat(ATTRIBUTE))) {
       const [, name, operator, double, single, bare, flag] = match;
       return { kind: 'attribute', name: name.toLowerCase(), operator, value: double ?? single ?? bare, ignoreCase: Boolean(flag) };
@@ -128,7 +129,9 @@ function placesOf(selectors) {
   return places;
 }
 
-function read(selector, cache) {
+// The parsed selectors stay for the lifetime of the process, as the kit does.
+const cache = new Map();
+function read(selector) {
   if (!cache.has(selector)) {
     const selectors = parse(selector);
     cache.set(selector, selectors && placesOf(selectors));
@@ -269,13 +272,13 @@ function matcher(target, name, closed, byValue) {
 
 // Can the attribute change which of these selectors match the element? Only a
 // certain "no" is false. complete says that the text shows the whole page.
-export function hasEffect(element, name, selectors, complete, cache = new Map(), byValue = false) {
+export function hasEffect(element, name, selectors, complete, byValue = false) {
   const canMatter = matcher(element, name, complete && !element.scope, byValue);
   // An unreadable selector can ask for the attribute in any way.
-  return selectors.some((selector) => read(selector, cache)?.some(canMatter) ?? true);
+  return selectors.some((selector) => read(selector)?.some(canMatter) ?? true);
 }
 
 // Does a selector that can match the element name the value of the attribute?
 // A value can repeat the default of a component, so it needs no effect.
-export const namesValue = (element, name, selectors, complete, cache) =>
-  hasEffect(element, name, selectors, complete, cache, true);
+export const namesValue = (element, name, selectors, complete) =>
+  hasEffect(element, name, selectors, complete, true);

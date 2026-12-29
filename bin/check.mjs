@@ -930,7 +930,6 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
   // A complete static (or rendered) page shows each of its ids.
   const complete = staticHtml && elements.some((element) => element.tag === 'html')
     && elements.every((element) => showsAttributes(element) && !isBound(element, 'id') && !attrOf(element, 'id')?.dynamic);
-  const selectorCache = new Map();
   const seen = new Set();
   for (const element of elements) {
     const scopeData = scopes.get(element.scope);
@@ -978,14 +977,14 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
         selectors.push(...scopes.get(current.scope).page.selectors.get(name) ?? []);
       }
       const attribute = value === null ? name : `${name}="${value}"`;
-      if (!hasEffect(element, name, selectors, complete, selectorCache)) {
+      if (!hasEffect(element, name, selectors, complete)) {
         report(line, `${attribute}  has no effect on <${element.tag}> here`);
         continue;
       }
       if (FREE_TEXT.includes(name) || !bundled.values.has(name)) continue;
       // The kit names each value that it styles. An author can style the attribute alone, for any value.
       const own = selectors.filter((selector) => !bundled.selectors.get(name).has(selector));
-      if (!namesValue(element, name, selectors, complete, selectorCache) && !hasEffect(element, name, own, complete, selectorCache)) {
+      if (!namesValue(element, name, selectors, complete) && !hasEffect(element, name, own, complete)) {
         report(line, `${attribute}  is not used on <${element.tag}> here`);
       }
     }
