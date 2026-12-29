@@ -3254,6 +3254,15 @@ test('a fragment is read in the element that receives it', () => {
   assert.deepEqual(placed('<style>.fresh {}</style><p class="fresh">x</p>', '<div id="rows"></div>'), []);
 });
 
+test('a fragment swapped into a native template is checked in its scope', () => {
+  const template = (content) => `<template id="rows">${content}</template>`;
+  const fragment = `<div><button type="button" popovertarget="tip">Open</button>
+<p class="made-up">x</p></div>`;
+  const expected = [report(2, '.made-up')];
+  assert.deepEqual(checkHtml(page(template(fragment))), expected);
+  assert.deepEqual(placed(fragment, template('')), expected);
+});
+
 test('a root element with an id of the page takes the place of that element', () => {
   const table = (attributes) => `<table ${attributes} role="table" data-stack><tbody><tr><td>1</td></tr></tbody></table>`;
   const region = `<div role="region" aria-label="x" tabindex="0">${table('id="rows"')}</div>`;
@@ -3320,7 +3329,7 @@ test('a fragment reports its own lines, and names the file of each other line', 
   assert.deepEqual(placed(invoker, `<div id="rows"></div>\n${tip}\n${tip}`), [pageReport(3, 'duplicate id "tip" (first on line 2)')]);
 });
 
-test('only the problems of the page that a fragment causes are in the report', () => {
+test('a fragment report omits diagnostics already reported on the page', () => {
   const invoker = (id) => `<button type="button" popovertarget="${id}">?</button>`;
   const gone = (id) => `<button> names #${id} in popovertarget, but the page has no such id`;
   const body = `<p class="made-up">x</p>${invoker('gone')}\n${invoker('tip')}\n<div id="rows"><div id="tip" popover>a</div></div>`;
@@ -3337,6 +3346,15 @@ test('only the problems of the page that a fragment causes are in the report', (
   assert.deepEqual(run(files, () => ['rows.html', '--in', 'p.html#rows']), { code: 1, lines: [
     `p.html:3  ${gone('tip')}`, 'rows.html:1  .oops', ...P2,
   ] });
+});
+
+test('a fragment can expose a missing id by removing the last binding', () => {
+  const body = `<button type="button" popovertarget="tip">Open</button>
+<div id="rows"><div :id="name" popover></div></div>`;
+  assert.deepEqual(checkHtml(page(body)), []);
+  assert.deepEqual(placed('<p>new</p>', body), [
+    pageReport(1, '<button> names #tip in popovertarget, but the page has no such id'),
+  ]);
 });
 
 test('the page is read with its own extension, and the fragment with its own', () => {

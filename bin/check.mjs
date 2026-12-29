@@ -294,6 +294,8 @@ function impliedParent(current, tag) {
   return current;
 }
 
+const childScope = (parent) => parent.nativeTemplate ? parent : parent.scope;
+
 // The HTML tree, as far as the markup rules need it. Start tags carry their
 // attributes and line; a raw-text element keeps its text as raw.
 function parse(text, extension, rendered, firstLine = 1) {
@@ -334,8 +336,9 @@ function parse(text, extension, rendered, firstLine = 1) {
       const elementLine = lineAt(start.index);
       const { attrs, serverAttrs, selfClosing } = readAttributes(text, tags, lineAt, server);
       current = impliedParent(current, tag);
-      const scope = nativeTemplates && current.tag === 'template' ? current : current.scope;
-      const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope };
+      const scope = childScope(current);
+      const nativeTemplate = nativeTemplates && tag === 'template';
+      const element = { tag, attrs, serverAttrs, line: elementLine, parent: current, children: [], scope, nativeTemplate };
       // A table needs a direct wrapper. A form can start farther up the page.
       if (tag === 'table') element.unseenWrapper = hiddenTags || Boolean(server?.wraps.test(text.slice(0, start.index).trimEnd()));
       current.children?.push(element);
@@ -1028,6 +1031,7 @@ function place(page, fragment, target) {
   const elements = [];
   const add = (element, parent) => {
     element.parent = parent;
+    element.scope = childScope(parent);
     elements.push(element);
     element.children = element.children.flatMap((child) => places.get(child) ?? child);
     for (const child of element.children) add(child, element);
@@ -1051,7 +1055,7 @@ function parseInPlace(fragment, page, target) {
   return { elements, staticHtml: base.staticHtml && added.staticHtml, end };
 }
 
-// The problems that a change causes. An old problem stays old when the line that it names changes.
+// A change to a line reference inside the message does not make it a new problem.
 function newProblems(before, after) {
   const key = ({ line, message }) => `${line} ${message.replace(/ line \d+( of the \w+)?/, '')}`;
   const old = before.map(key);
@@ -1062,8 +1066,6 @@ function newProblems(before, after) {
   });
 }
 
-// Checks a fragment in its place. Returns only the problems that the fragment causes, or the reason
-// for a usage error.
 function problemsInPlace(fragment, page, target, kit, kitNames) {
   const joined = parseInPlace(fragment, page, target);
   if (joined.error) return joined;

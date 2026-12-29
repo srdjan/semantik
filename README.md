@@ -394,19 +394,22 @@ root elements replace the content of the target, as with `innerHTML`. An element
 with an `id` from the old content is then part of the new content.
 
 The report shows each problem in the fragment with the line of the fragment. It
-also shows each page problem that the fragment causes, with the page file and
-line. For example, a button in the page names an `id` that the fragment removes.
-In `checkHtml`, such a page problem has `page: true`.
+also shows page problems that appear after the swap, with the page file and line.
+For example, a button in the page may name an `id` that the fragment removes.
+Removing the last `:id` binding from an otherwise static page can also reveal an
+already broken reference. In `checkHtml`, these page problems have `page: true`.
 
 The checker has these limits. It reads appended content as a replacement. If each
 root element has the `id` of a page element, the other content of the target
 stays. An out-of-band swap with a selector, and `hx-partial`, have a different
 target: check that part alone with its own `--in`.
 
-The target `id` must be static and outside a `template`. A server tag in the
-page or in the fragment hides ancestors, so the checker reports no missing
-ancestor. A fragment with an `html` element or an unknown target gives exit code
-2, and `checkHtml` throws an error.
+The target `id` must be static and outside native `<template>` content. When a
+fragment replaces the contents of a native `<template>` target, the checker keeps
+the new content in that template's scope. A server tag in the page or in the
+fragment hides ancestors, so the checker reports no missing ancestor. A fragment
+with an `html` element or an unknown target gives exit code 2, and `checkHtml`
+throws an error.
 
 ### Ask what an element accepts
 
