@@ -1170,7 +1170,8 @@ Put sort controls outside the table. Keep links, form controls and
 `details` elements out of `thead`.
 
 A stacked table keeps its `role` attributes. In a stacked row, a `td` with
-`data-label` is a line of the card, with the label at the start. A `td` with
+`data-label` is a line of the card, with the label at the start. In a region
+narrower than 16rem, a value that does not fit beside its label goes below it. A `td` with
 `data-hide="stacked"` hides. Keep links and form controls out of these cells.
 Each other `td` stays on the top line, for example the checkbox, the title and
 the amount. A top-line cell grows to fill the room, unless it holds a form

@@ -2256,6 +2256,16 @@
       color: var(--color-text-muted);
       text-align: start;
     }
+    @container alloy-table (inline-size < 16rem) {
+      :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label] {
+        flex-wrap: wrap;
+        row-gap: 0;
+        justify-content: end;
+      }
+      :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th)[data-label]::before {
+        margin-inline-end: auto;
+      }
+    }
     :where([role=region][tabindex]:not(label.compare:has(> input[type=checkbox][role=switch]:checked) + [role=region])) > table[data-stack] > :where(tbody, tfoot) > :where(tr) > :is(td, th):not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
       flex: 1 0 0%;
     }

@@ -496,6 +496,41 @@ test('two actions wrap inside a stacked cell without horizontal scrolling', asyn
   expect(await page.locator('#actions').evaluate(el => el.scrollWidth)).toBe(340);
 });
 
+// In a card on a 320px phone, the region of the table is 230px wide. In two cards, it is 188px.
+for (const dir of ['ltr', 'rtl']) {
+  test(`a stacked row keeps each amount inside its border in a card at 320px, ${dir}`, async ({ page }) => {
+    await open(page, 320);
+    await page.evaluate((direction) => {
+      const table = `<div role="region" aria-label="Invoices" tabindex="0">
+        <table role="table" data-stack><tbody role="rowgroup"><tr role="row">
+          <td role="cell" data-label="Amount"><data value="1980">$1,980.00</data></td>
+          <td role="cell" data-label="Outstanding"><data value="118240">$118,240.00</data></td>
+          <td role="cell" data-label="Invoice"><a href="#"><b>INV-0144</b></a> <small>Oct 28</small></td>
+        </tr></tbody></table></div>`;
+      document.documentElement.dir = direction;
+      document.body.innerHTML = `<main class="center"><section class="card">${table}
+        <section class="card">${table}</section></section></main>`;
+    }, dir);
+    const tables = await page.evaluate(() => [...document.querySelectorAll('tr')].map((row) => {
+      const inner = row.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(row);
+      return [...row.cells].map((cell) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        const value = range.getBoundingClientRect();
+        return {
+          outside: Math.max(inner.left + parseFloat(paddingLeft) - value.left, value.right - inner.right + parseFloat(paddingRight)),
+          lines: Math.round(cell.getBoundingClientRect().height / 24),
+        };
+      });
+    }));
+    for (const cell of tables.flat()) expect(cell.outside).toBeLessThanOrEqual(1.5);
+    // A value that fits stays on the line of its label.
+    expect(tables[0][0].lines).toBe(1);
+    expect(tables[1][0].lines).toBe(2);
+  });
+}
+
 test('a skeleton keeps an opted-out subtree visible across whole blocks', async ({ page }) => {
   await open(page, 1280);
   await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', `

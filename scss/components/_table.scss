@@ -335,6 +335,16 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
           color: var(--color-text-muted);
           text-align: start;
         }
+        // Too narrow for a label beside an amount: a value that does not fit goes below its label.
+        @container alloy-table (inline-size < 16rem) {
+          flex-wrap: wrap;
+          row-gap: 0;
+          justify-content: end;
+
+          &::before {
+            margin-inline-end: auto;
+          }
+        }
       }
       &:not([data-label], :has(:is(input, select, textarea, button, details), > data:only-child)) {
         flex: 1 0 0%;

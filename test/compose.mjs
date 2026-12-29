@@ -20,10 +20,7 @@ const WIDTHS = [320, 768, 1280];
 const SHEET = 'http://kit.test/alloy.css';
 
 // Failures that the owner accepts. A failure that is gone must also go from this list.
-const KNOWN = [
-  'firefox  card > cards in a grid > "All invoices" at 320px: "Oct 28" out of table > tbody > tr',
-  'firefox  cards in a grid > card > "All invoices" at 320px: "Oct 28" out of table > tbody > tr',
-];
+const KNOWN = [];
 
 const MAINS = { '': '<main class="center">', 'a narrow page > ': '<main class="center" data-width="narrow">' };
 const PARTS = {
