@@ -429,7 +429,7 @@
     --touch: 0px;
     grid-area: header;
     position: sticky;
-    inset-block-start: var(--_shell-header-inset, 0);
+    inset-block-start: 0;
     z-index: 2;
     display: block flex;
     align-items: center;
@@ -440,11 +440,7 @@
     border-color: var(--color-border-subtle);
     border-block-end: var(--border-width) solid var(--color-border-subtle);
   }
-  .shell:has(> main:target:focus-visible, > main :target:focus-visible) {
-    --_shell-header-inset: auto;
-  }
   .shell > main {
-    --_shell-header-inset: initial;
     grid-area: main;
     padding-block: var(--space-5);
   }
