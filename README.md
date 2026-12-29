@@ -309,8 +309,8 @@ The checker reports these problems:
   `command` on a `button` targeting an element that is not a `dialog`, an
   unreachable `.tabs` panel or tab (including past the 12-tab limit), a row of
   tab radios without a shared nonempty `name` or with mismatched form owners, two
-  `.tabs` whose radios share a `name` and a form owner, or more than one
-  `aria-current="step"` in `.steps`. Such a page is an HTML
+  `.tabs` or `.revisions` whose radios share a `name` and a form owner, or more
+  than one `aria-current="step"` in `.steps`. Such a page is an HTML
   document with an `html` element and no server tag outside raw text.
 - On a complete page, outside a `template`: a missing ancestor. An element with
   `data-show="focus"` is not in `search`. A form state part is not in a `form`,

@@ -626,28 +626,32 @@ function checkTabs(element, report, scopeData, complete) {
     }
   }
   for (const label of extra) report(label.line, 'tab in .tabs has no visible panel');
-  // Radios with one name and one form owner are one group, also across two sets.
+  checkSharedNames('.tabs', element, all, report, scopeData, complete);
+}
+
+// Radios with one name and one form owner are one group, also across two sets of views.
+function checkSharedNames(kind, element, radios, report, scopeData, complete) {
   const own = [];
   let taken;
-  for (const input of all) {
+  for (const input of radios) {
     const name = attrOf(input, 'name')?.value;
     const owner = formOwner(input, scopeData, complete);
     if (!name || dynamic(input, 'name') || owner.kind === 'unknown') continue;
-    taken ??= scopeData.tabRadios.find((other) => other.name === name && other.form === owner.form);
-    own.push({ name, form: owner.form, line: element.line });
+    taken ??= scopeData.viewRadios.find((other) => other.name === name && other.form === owner.form);
+    own.push({ kind, name, form: owner.form, line: element.line });
   }
   if (taken) {
     const other = lineRef(taken.line, element.line, scopeData.end);
-    report(element.line, `radios in .tabs share the name "${taken.name}" with the .tabs on ${other}, so each set changes the other`);
+    report(element.line, `radios in ${kind} share the name "${taken.name}" with the ${taken.kind} on ${other}, so each set changes the other`);
   }
-  scopeData.tabRadios.push(...own);
+  scopeData.viewRadios.push(...own);
 }
 
 // .revisions: the two radio values that select a version, and no form control in the text
 // of one version, because a control that the view hides still submits.
 const REVISION_VALUES = ['revised', 'original'];
 const REVISION_CONTROLS = new Set(['input', 'select', 'textarea']);
-function checkRevisions(element, report, complete) {
+function checkRevisions(element, report, scopeData, complete) {
   if (REVISION_CONTROLS.has(element.tag)) {
     const change = ancestorMatching(element, (up) => up.tag === 'ins' || up.tag === 'del');
     if (change && ancestorMatching(change, (up) => hasClass(up, 'revisions'))) {
@@ -663,6 +667,8 @@ function checkRevisions(element, report, complete) {
   for (const value of REVISION_VALUES) {
     if (!values.has(value)) report(element.line, `.revisions has no radio with value="${value}" in a fieldset child`);
   }
+  const views = radios.filter((input) => REVISION_VALUES.includes(attrOf(input, 'value')?.value));
+  checkSharedNames('.revisions', element, views, report, scopeData, complete);
 }
 
 function intervalAttr(radio, name, fallback) {
@@ -903,7 +909,7 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
     const outer = ancestorMatching(element, (up) => hasClass(up, 'card') || PAGE_PARTS.has(up.tag));
     if (outer) report(element.line, `.shell is inside ${hasClass(outer, 'card') ? '.card' : `<${outer.tag}>`}, but it is the frame of the page`);
   }
-  checkRevisions(element, report, complete);
+  checkRevisions(element, report, scopeData, complete);
 }
 
 function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
@@ -914,7 +920,7 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
     if (!scopes.has(element.scope)) {
       scopes.set(element.scope, {
         page: newVocabulary(), byId: new Map(), duplicates: new Map(), reportedDuplicates: new Set(),
-        hasUnresolvedFormId: false, tabRadios: [], end,
+        hasUnresolvedFormId: false, viewRadios: [], end,
       });
     }
     const scopeData = scopes.get(element.scope);
