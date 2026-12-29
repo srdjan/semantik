@@ -868,9 +868,8 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
       }
     }
   }
-  const target = attrOf(element, 'popovertarget');
-  const popover = target?.value != null && !target.unresolvedReference && !dynamic(element, 'popovertarget')
-    ? byId.get(target.value) : undefined;
+  const target = fixedAttr(element, 'popovertarget');
+  const popover = target && !target.unresolvedReference ? byId.get(target.value) : undefined;
   const status = popover && ['status', 'alert'].includes(attrOf(popover, 'role')?.value) && !isBound(popover, 'role');
   const action = attrOf(element, 'popovertargetaction');
   const toggles = !isBound(element, 'popovertargetaction')
