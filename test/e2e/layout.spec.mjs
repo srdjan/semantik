@@ -10,6 +10,12 @@ test.beforeEach(async ({ page }) => {
   await openPage(page, pageUrl('layout'));
 });
 
+// Nothing covers the centre of the element.
+const isOnTop = (locator) => locator.evaluate((el) => {
+  const { x, y, width, height } = el.getBoundingClientRect();
+  return document.elementFromPoint(x + width / 2, y + height / 2) === el;
+});
+
 // Flow "Hidden": hidden beats an unlayered page rule, for every primitive.
 const hiddenIds = ['hidden-stack', 'hidden-grid', 'hidden-cluster', 'hidden-button'];
 for (const id of hiddenIds) {
@@ -125,10 +131,7 @@ for (const [name, title] of [
 
     const target = page.getByRole('button', { name: 'Retry' });
     await expect(target).toBeFocused();
-    await expect.poll(() => target.evaluate((button) => {
-      const box = button.getBoundingClientRect();
-      return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-    })).toBe(true);
+    await expect.poll(() => isOnTop(target)).toBe(true);
   });
 }
 
@@ -166,10 +169,7 @@ test('a visually-hidden link shows on focus and leads to the content below the h
   expect(box).toMatchObject({ x: 8, y: 8, height: 40 });
   expect(box.width).toBeGreaterThan(100);
   expect(await header.boundingBox()).toEqual(start);
-  expect(await link.evaluate((el) => {
-    const { x, y, width, height } = el.getBoundingClientRect();
-    return document.elementFromPoint(x + width / 2, y + height / 2) === el;
-  })).toBe(true);
+  expect(await isOnTop(link)).toBe(true);
 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#content$/);

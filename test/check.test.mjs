@@ -3448,10 +3448,10 @@ const tabs = (name, attributes = '', rows = 1, panel = '') => {
   const row = `<div role="radiogroup">${radio}${radio}</div>`;
   return `<div class="tabs"><div>${row.repeat(rows)}</div><section>1${panel}</section><section>2</section></div>`;
 };
-const sharedName = (line, name = 't') => `radios in .tabs share the name "${name}" with the .tabs on line ${line}, so each set changes the other`;
+const sharedName = (line, kind = '.tabs', other = '.tabs') => `radios in ${kind} share the name "t" with the ${other} on line ${line}, so each set changes the other`;
+const forms = '<form id="a"></form><form id="b"></form>';
 
 test('two .tabs on a complete page do not share a radio name and a form', () => {
-  const forms = '<form id="a"></form><form id="b"></form>';
   for (const [body, ...lines] of [
     [`${tabs('t')}\n${tabs('t')}`, 2],
     [`${tabs('t')}\n${tabs('t')}\n${tabs('t')}`, 2, 3],
@@ -3476,14 +3476,12 @@ test('two .tabs on a complete page do not share a radio name and a form', () => 
 test('.revisions does not share a radio name and a form with another set of views', () => {
   const doc = (name, attributes = '') => `<article class="revisions"><fieldset>${['revised', 'original']
     .map((value) => `<label><input type="radio" name="${name}" value="${value}" ${attributes}>${value}</label>`).join('')}</fieldset><p>Text</p></article>`;
-  const shared = (kind, other, line = 1) => `radios in ${kind} share the name "t" with the ${other} on line ${line}, so each set changes the other`;
-  const forms = '<form id="a"></form><form id="b"></form>';
   for (const [body, ...messages] of [
-    [`${doc('t')}\n${doc('t')}`, shared('.revisions', '.revisions')],
-    [`<form>${doc('t')}\n${doc('t')}</form>`, shared('.revisions', '.revisions')],
-    [`${forms}${doc('t', 'form="a"')}\n${doc('t', 'form="a"')}`, shared('.revisions', '.revisions')],
-    [`${tabs('t')}\n${doc('t')}`, shared('.revisions', '.tabs')],
-    [`${doc('t')}\n${tabs('t')}`, shared('.tabs', '.revisions')],
+    [`${doc('t')}\n${doc('t')}`, sharedName(1, '.revisions', '.revisions')],
+    [`<form>${doc('t')}\n${doc('t')}</form>`, sharedName(1, '.revisions', '.revisions')],
+    [`${forms}${doc('t', 'form="a"')}\n${doc('t', 'form="a"')}`, sharedName(1, '.revisions', '.revisions')],
+    [`${tabs('t')}\n${doc('t')}`, sharedName(1, '.revisions', '.tabs')],
+    [`${doc('t')}\n${tabs('t')}`, sharedName(1, '.tabs', '.revisions')],
     [`${doc('t')}\n${doc('u')}`],
     [`${tabs('t')}\n${doc('u')}`],
     [`<form>${doc('t')}</form>\n${doc('t')}`],
@@ -3492,7 +3490,7 @@ test('.revisions does not share a radio name and a form with another set of view
     [`<template>${doc('t')}</template>\n${doc('t')}`],
   ]) assert.deepEqual(checkHtml(page(body)), messages.map((message) => report(2, message)), body);
   assert.deepEqual(checkHtml(`${doc('t')}\n${doc('t')}`), []);
-  assert.deepEqual(placed(doc('t'), `${doc('t')}\n<div id="rows"></div>`), [report(1, shared('.revisions', '.revisions', '1 of the page'))]);
+  assert.deepEqual(placed(doc('t'), `${doc('t')}\n<div id="rows"></div>`), [report(1, sharedName('1 of the page', '.revisions', '.revisions'))]);
 });
 
 test('a fragment with .tabs does not take the radio name of a set in the page', () => {
