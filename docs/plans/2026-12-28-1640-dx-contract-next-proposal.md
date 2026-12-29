@@ -166,9 +166,9 @@ in Chromium before and after that correction. The mail address gives the same nu
 | Larger numbers | 15 | 13 |
 | A mail address with 47 characters | 484 | 122 |
 
-Most pages that still fail with doubled texts have a button label, which stays on one line on purpose. The other
-causes are the revision views, the shortlist, a card title with a late part, and an amount in a plain table. So a
-warranty needs a limit on the length of the content.
+Most pages that still fail with doubled texts have a button label, which stays on one line on purpose. A badge and a
+date also stay on one line. The other causes are the revision views, the shortlist, a card title with a late part, and
+an amount in a plain table. So a warranty needs a limit on the length of the content.
 
 ### The big bet: a kit with a warranty
 
