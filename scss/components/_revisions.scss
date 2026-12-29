@@ -26,6 +26,13 @@ $stripe: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
   // An underline and a line through the text: no mark depends on colour. The colour is in the
   // line and not behind the text, so the text and its links keep their contrast.
   .revisions {
+    // A document in another document does not take the view of the outer one.
+    --_del: initial;
+    --_ins: initial;
+    --_del-line: initial;
+    --_ins-line: initial;
+    --_stripe-revised: initial;
+    --_stripe-original: initial;
     --_stripe: #{$stripe};
     --_link-line: none;
 
