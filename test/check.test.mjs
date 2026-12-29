@@ -1119,6 +1119,29 @@ test('a busy element that has data-skeleton itself needs inert', () => {
   assert.deepEqual(check({ 'a.html': html }).lines, ['a.html:1  aria-busy="true" region has data-skeleton but no inert', ...P1]);
 });
 
+test('the page frame .shell is not a part of a card or a section', () => {
+  const shell = '<div class="shell"><header>Ledger</header><main>Invoices</main></div>';
+  const inside = (parent) => [{ line: 1, message: `.shell is inside ${parent}, but it is the frame of the page` }];
+  for (const [html, parent] of [
+    [`<section class="card">${shell}</section>`, '.card'],
+    [`<div class="card"><div>${shell}</div></div>`, '.card'],
+    [`<main>${shell}</main>`, '<main>'],
+    [`<dialog><div>${shell}</div></dialog>`, '<dialog>'],
+    [`<table><tr><td>${shell}</td></tr></table>`, '<td>'],
+  ]) {
+    assert.deepEqual(checkHtml(html), inside(parent), html);
+    assert.deepEqual(checkHtml(page(html)), inside(parent), html);
+  }
+  for (const html of [shell, `<div class="stack">${shell}</div>`, `<form>${shell}</form>`, `<my-app>${shell}</my-app>`, `<template>${shell}</template>`]) {
+    assert.deepEqual(checkHtml(html), [], html);
+    assert.deepEqual(checkHtml(page(html)), [], html);
+  }
+  assert.deepEqual(checkDist({ 'a.jsx': `<Layout>${shell}</Layout>`, 'b.vue': `<template>${shell}</template>`,
+    // A type argument can look like an open element.
+    'c.tsx': `const names: Map<string, number> = load();\nexport const Page = () => ${shell};` }).lines, NONE);
+  assert.deepEqual(checkHtml(shell, { page: page('<section id="rows"></section>'), target: 'rows' }), inside('<section>'));
+});
+
 test('data-show="focus" belongs in a search', () => {
   const html = `<header>
   <button type="button" data-show="focus" aria-label="Close search">x</button>

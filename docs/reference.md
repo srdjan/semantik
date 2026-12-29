@@ -426,11 +426,12 @@ The class `.center` is a centred column. Its maximum width is 1320px. The value
 </main>
 ```
 
-The class `.shell` is the frame of an app page. It holds a `header`, an optional
-drawer and a `main`. The drawer is a `nav` or an `aside` with `popover`, as a
-child of `.shell`. It docks beside `main` at 993px and wider. To change its width,
-set `--drawer-width` on `.shell` so the drawer and its column use the same width
-when you resize the page with the drawer open.
+The class `.shell` is the frame of an app page. Do not put it in a card, a
+section or another `main`. It holds a `header`, an optional drawer and a `main`.
+The drawer is a `nav` or an `aside` with `popover`, as a child of `.shell`. It
+docks beside `main` at 993px and wider. To change its width, set `--drawer-width`
+on `.shell` so the drawer and its column use the same width when you resize the
+page with the drawer open.
 
 ```html
 <div class="shell">

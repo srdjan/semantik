@@ -48,6 +48,11 @@ const TABLE_CELLS = new Set(['td', 'th']);
 const ROW_GROUPS = new Set(['tbody', 'thead', 'tfoot']);
 const DIALOG_COMMANDS = new Set(['show-modal', 'close', 'request-close']);
 const FLOAT_FIELDS = new Set(['input', 'select', 'textarea']);
+// The page frame holds main, and HTML does not permit main in these elements.
+const PAGE_PARTS = new Set([
+  'article', 'aside', 'dd', 'details', 'dialog', 'fieldset', 'figure', 'footer', 'header', 'li', 'main', 'nav',
+  'search', 'section', 'td', 'th',
+]);
 
 const TEMPLATE = /\{|<[%?]/;
 const SERVER_MARKER = /<[%?]|\{[{%]/;
@@ -888,6 +893,10 @@ function markupRules(element, report, scopeData, complete, staticHtml) {
   }
   if (hasClass(element, 'toggle') && ancestorMatching(element, (up) => hasClass(up, 'toggle'))) {
     report(element.line, '.toggle cannot be nested inside .toggle');
+  }
+  if (hasClass(element, 'shell')) {
+    const outer = ancestorMatching(element, (up) => hasClass(up, 'card') || PAGE_PARTS.has(up.tag));
+    if (outer) report(element.line, `.shell is inside ${hasClass(outer, 'card') ? '.card' : `<${outer.tag}>`}, but it is the frame of the page`);
   }
   checkRevisions(element, report, complete);
 }

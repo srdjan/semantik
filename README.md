@@ -301,7 +301,8 @@ The checker reports these problems:
 - A broken markup rule. Examples include `data-tooltip` without `aria-label`,
   a child of `menu[popover]` that is not an `li`, a skeleton region without
   `inert`, a `style` attribute that sets more than a custom property, a nested
-  `.toggle`, and a `.float-label` whose `label` does not directly follow its field.
+  `.toggle`, a `.float-label` whose `label` does not directly follow its field,
+  and the page frame `.shell` in a card, a section or another `main`.
 - On a complete static or rendered page: a `popovertarget` or `commandfor` that
   names no `id` or targets a duplicate `id` in the same scope, a
   `popovertarget` that targets a unique HTML element without `popover`, a dialog
