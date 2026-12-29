@@ -26,7 +26,7 @@ import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANY_ELEMENT, BOOLEAN, FREE_TEXT, HINTS, PERMITTED_LISTS } from './vocabulary.mjs';
 import {
-  HTML_NAME, TRANSPARENT, attrOf, dynamic, hasClass, hasEffect, isBound, isElement, showsAttributes, subtree,
+  HTML_NAME, TRANSPARENT, attrOf, dynamic, hasClass, hasEffect, isBound, isElement, namesValue, showsAttributes, subtree,
 } from './selectors.mjs';
 
 const MARKUP = new Set(['.html', '.htm', '.erb', '.php', '.twig', '.jinja', '.j2', '.njk', '.hbs', '.liquid', '.vue', '.svelte', '.jsx', '.tsx', '.astro', '.heex', '.templ']);
@@ -977,9 +977,17 @@ function problemsIn({ elements, staticHtml }, kit, kitNames, end = Infinity) {
       for (let current = element; current; current = current.scope) {
         selectors.push(...scopes.get(current.scope).page.selectors.get(name) ?? []);
       }
-      if (hasEffect(element, name, selectors, complete, selectorCache)) continue;
       const attribute = value === null ? name : `${name}="${value}"`;
-      report(line, `${attribute}  has no effect on <${element.tag}> here`);
+      if (!hasEffect(element, name, selectors, complete, selectorCache)) {
+        report(line, `${attribute}  has no effect on <${element.tag}> here`);
+        continue;
+      }
+      if (FREE_TEXT.includes(name) || !bundled.values.has(name)) continue;
+      // The kit names each value that it styles. An author can style the attribute alone, for any value.
+      const own = selectors.filter((selector) => !bundled.selectors.get(name).has(selector));
+      if (!namesValue(element, name, selectors, complete, selectorCache) && !hasEffect(element, name, own, complete, selectorCache)) {
+        report(line, `${attribute}  is not used on <${element.tag}> here`);
+      }
     }
   }
   return found.sort((a, b) => a.line - b.line);

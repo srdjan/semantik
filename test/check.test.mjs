@@ -1446,8 +1446,9 @@ p b[data-width=v] { color: red }`;
 <b data-width="v">4</b>`;
   assert.deepEqual(check({ 'a.html': html, 'own.css': css }, '--css', 'own.css').lines, [
     'a.html:1  data-variant="v"  is not used on <p>',
+    'a.html:2  data-tone="v"  is not used on <p> here',
     'a.html:3  data-size="v"  is not used on <i>',
-    ...P2,
+    ...P3,
   ]);
 });
 
@@ -3048,6 +3049,40 @@ test('check allows for a state and for content that can come later', () => {
     styled('<div class="card"><p data-size="sm">x</p></div>', '.card:has(img) > [data-size] { color: red }'),
     styled('<p data-size="sm">x</p>', 'h2 + [data-size] { color: red }'),
   ]) assert.deepEqual(checkHtml(sample), [], sample);
+});
+
+test('check reports a value that no rule names for its element', () => {
+  const link = '<a href="#" data-variant="aligned">x</a>';
+  const unused = (value, tag) => [{ line: 1, message: `data-variant="${value}"  is not used on <${tag}> here` }];
+  for (const [html, value, tag] of [
+    [link, 'aligned', 'a'],
+    ['<button type="button" data-variant="aligned">x</button>', 'aligned', 'button'],
+    ['<input type="submit" data-variant="bare">', 'bare', 'input'],
+    [`<div class="grid" data-variant="aligned">${link}</div>`, 'aligned', 'a'],
+  ]) {
+    assert.deepEqual(checkHtml(html), unused(value, tag), html);
+    assert.deepEqual(checkHtml(page(html)), unused(value, tag), html);
+  }
+  for (const html of [
+    '<div class="grid" data-variant="aligned"></div>',
+    '<a href="#" data-variant="secondary">x</a>',
+    '<input data-variant="bare">',
+    '<input type="checkbox" data-variant="stroke">',
+    // The badge is neutral without the attribute too.
+    '<span class="badge" data-tone="neutral">x</span>',
+    '<button type="button" aria-label="x" data-tooltip="Any text">x</button>',
+    '<button type="button" aria-label="x" data-tooltip="x" data-placement="up end">x</button>',
+    `<style>a[data-variant="aligned"] { color: red }</style>${link}`,
+    `<style>a[data-variant] { color: red }</style>${link}`,
+  ]) {
+    assert.deepEqual(checkHtml(html), [], html);
+    assert.deepEqual(checkHtml(page(html)), [], html);
+  }
+  for (const css of ['a[data-variant="aligned"] { color: red }', 'a[data-variant] { color: red }']) {
+    assert.deepEqual(checkHtml(link, { css: [css] }), [], css);
+  }
+  // The class of a template can be .grid.
+  assert.deepEqual(checkDist({ 'a.vue': '<div :class="layout" data-variant="aligned"></div>' }).lines, NONE);
 });
 
 test('the CSS of the page and of --css counts for an attribute', () => {

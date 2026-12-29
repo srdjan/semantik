@@ -105,13 +105,14 @@ function parse(source) {
 
 // Every place where a selector asks for a data attribute, with the compounds
 // that must be possible for its removal to matter. steps are about the element
-// itself, host about the element of an enclosing :has().
+// itself, host about the element of an enclosing :has(). named says that the
+// selector asks for a value, and not only for the attribute.
 function placesOf(selectors) {
   const places = [];
   function collect(parts, k, others, outer, host) {
     for (const test of parts[k].tests) {
       const steps = [...outer, { parts, k, others }];
-      if (test.kind === 'attribute' && test.name.startsWith('data-')) places.push({ name: test.name, steps, host });
+      if (test.kind === 'attribute' && test.name.startsWith('data-')) places.push({ name: test.name, named: Boolean(test.operator), steps, host });
       for (const argument of test.args ?? []) {
         argument.forEach((_, j) => {
           if (test.kind === 'has') collect(argument, j, [], [], steps);
@@ -158,7 +159,9 @@ function parentOf(element) {
 }
 
 // Matches selectors for one question: can this attribute of this element matter?
-function matcher(target, name, closed) {
+// With byValue: can a selector that names its value match, also if the element
+// matches without it?
+function matcher(target, name, closed, byValue) {
   // What an ancestor that the text does not show can match.
   const outside = closed ? NO : MAYBE;
 
@@ -250,11 +253,12 @@ function matcher(target, name, closed) {
   }
   // A step is possible if no other alternative is certain and its parts can match.
   function admits(element, { parts, k, others }, anchor) {
-    return others.every((alternative) => matches(element, alternative) < YES) && matches(element, parts, k, anchor) > NO;
+    return (byValue || others.every((alternative) => matches(element, alternative) < YES))
+      && matches(element, parts, k, anchor) > NO;
   }
 
   return (place) => {
-    if (place.name !== name) return false;
+    if (place.name !== name || (byValue && !place.named)) return false;
     const anchor = place.host && closed
       ? (host) => place.host.every((step) => admits(host, step)) ? YES : NO
       : undefined;
@@ -264,8 +268,13 @@ function matcher(target, name, closed) {
 
 // Can the attribute change which of these selectors match the element? Only a
 // certain "no" is false. complete says that the text shows the whole page.
-export function hasEffect(element, name, selectors, complete, cache = new Map()) {
-  const canMatter = matcher(element, name, complete && !element.scope);
+export function hasEffect(element, name, selectors, complete, cache = new Map(), byValue = false) {
+  const canMatter = matcher(element, name, complete && !element.scope, byValue);
   // An unreadable selector can ask for the attribute in any way.
   return selectors.some((selector) => read(selector, cache)?.some(canMatter) ?? true);
 }
+
+// Does a selector that can match the element name the value of the attribute?
+// A value can repeat the default of a component, so it needs no effect.
+export const namesValue = (element, name, selectors, complete, cache) =>
+  hasEffect(element, name, selectors, complete, cache, true);

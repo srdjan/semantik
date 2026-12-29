@@ -336,7 +336,9 @@ The checker reports these problems:
 - A page-owned data attribute whose name starts with the name of a kit
   attribute, for example `data-tones`.
 - A kit `data-*` attribute that has no effect on its element, for example
-  `data-size` on a link without `data-variant`. The CSS of the page counts.
+  `data-size` on a link without `data-variant`, or a value that no rule names
+  for its element, for example `data-variant="aligned"` on a link. A value that
+  repeats a default, such as `data-tone="neutral"`, is legal. The CSS of the page counts.
   Give each external stylesheet with `--css`. A fragment has unknown ancestors,
   so the checker reports less there without `--in`.
 
