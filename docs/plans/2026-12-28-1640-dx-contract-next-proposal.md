@@ -148,7 +148,8 @@ smaller width or a different method.
 | Two levels | 3,623 (3,692 at first) | 157 | 34 | 2 |
 
 No page is newly broken. The two pages that still fail have a table in a card in a card at 320px. In Firefox only, the
-text "Oct 28" is cut.
+text "Oct 28" is cut. Corrected
+in `2fa9369`: in a very narrow stacked table, a value that does not fit goes below its label. No page fails now.
 
 The test is now in the repository: [compose.mjs](../../test/compose.mjs), with the command `npm run test:compose`. A run
 takes about one minute. It opens 4,233 legal pages: 52 samples, two levels of hosts, and only the width. So a warranty can cover "no cut text and no sideways scroll", and nothing more yet.
