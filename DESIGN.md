@@ -85,6 +85,8 @@ The checker owns structure rules.
 With `--in page.html#id`, or `page` and `target`, the checker puts the root elements of a
 fragment in the tree of the page. The same rules then run, and only the problems that the
 fragment causes remain.
+With `--options file:line`, the checker puts each kit value on the element in the parsed tree
+and runs the same rules. The list has the values that cause no new problem.
 [selectors.mjs](bin/selectors.mjs) reads the selectors that name a data attribute. It reports
 an effect unless it is certain that the attribute cannot change which selectors match.
 

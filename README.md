@@ -408,6 +408,40 @@ page or in the fragment hides ancestors, so the checker reports no missing
 ancestor. A fragment with an `html` element or an unknown target gives exit code
 2, and `checkHtml` throws an error.
 
+### Ask what an element accepts
+
+Before you write an attribute, you can ask which kit attributes an element
+accepts. Give the file and the line on which the start tag begins:
+
+```
+node /path/to/semantik/bin/cli.mjs check --options invoices.html:12
+invoices.html:12  <td>
+  data-hide="stacked|xs|md-up|print"
+  data-label="text"
+  data-show="hover|late|early"
+  data-skeleton="none|whole"
+  data-theme="light|dark|auto"
+  data-tone="neutral|accent|info|success|danger"
+```
+
+This cell is in a stacked table. In a plain table, the list has no `data-label`
+and no `stacked`. A `|` stands between two values. The words `text` and `number`
+stand for a value that you write. If more than one element starts on the line,
+the command lists each of them.
+
+To ask before the markup exists, send a sample and name its place with `--in`:
+
+```
+echo '<td></td>' | node /path/to/semantik/bin/cli.mjs check --options -:1 --in invoices.html#row-1
+```
+
+The list has each attribute that causes no new problem on the element as it is
+now. So an attribute that needs a different change first is not in the list. For
+example, a button without `aria-label` does not get `data-tooltip`. A fragment
+without `--in` has unknown ancestors, so its list is longer. The checker compares
+selectors, not the cascade. So a different rule can win over a listed value, for
+example `data-tone` on a danger button. The list has no classes.
+
 ### Mark faults in the browser
 
 `dist/contract.css` shows illegal markup in a live page. Link it after the kit,

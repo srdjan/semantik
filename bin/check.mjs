@@ -2,7 +2,7 @@
 // pages that Alloy CSS does not allow, so a made-up one (an AI's or your own
 // typo) can't slip through.
 //
-//   semantik check [paths... | -] [--in page.html#id] [--css your.css ...] [--allow name,name]
+//   semantik check [paths... | - | --options file:line] [--in page.html#id] [--css your.css ...] [--allow name,name]
 //
 // Paths are files or folders (default: the current folder), or - for rendered
 // HTML on standard input. The kit's vocabulary comes from dist/alloy.css, so
@@ -10,6 +10,8 @@
 // stylesheets define. --allow names classes to skip, such as an icon font's.
 // --in reads each path or standard input as a fragment in the element that
 // receives it, and reports only what the fragment causes.
+// --options lists the kit attributes that the elements on one line accept, with
+// their values, and checks nothing.
 // Rendered HTML (from - or checkHtml) parses attributes literally with no
 // template skipping. In template files, a value written with template syntax
 // (class="{{ x }}", <%= %>, <?= ?>, {expr}) is skipped, since only the
@@ -1035,30 +1037,68 @@ function place(page, fragment, target) {
   return elements;
 }
 
-// Checks a fragment in the element of a page that receives it. Returns only the problems that the
-// fragment causes, or the reason for a usage error.
-function problemsInPlace(fragment, page, target, kit, kitNames) {
-  // The lines of the fragment count on from the last line of the page.
+// Reads a fragment in the element of a page that receives it, or returns the reason for a usage
+// error. The lines of the fragment count on from end, the last line of the page.
+function parseInPlace(fragment, page, target) {
   const end = page.text.split(/\r\n|[\r\n]/).length;
   const base = parse(page.text, page.extension, page.rendered);
   const added = parse(fragment.text, fragment.extension, fragment.rendered, end + 1);
   if (added.elements.some((element) => element.tag === 'html')) {
     return { error: `${fragment.name} has an html element, so it is a complete page, not a fragment` };
   }
-  // An old problem stays old when the line that it names changes.
-  const key = ({ line, message }) => `${line} ${message.replace(/ line \d+( of the \w+)?/, '')}`;
-  // Read the page alone first, because place() changes its tree.
-  const before = problemsIn(base, kit, kitNames).map(key);
   const elements = place(base.elements, added.elements, target);
   if (!elements) return { error: `${page.name} has no element with id "${target}"` };
-  const joined = { elements, staticHtml: base.staticHtml && added.staticHtml };
-  const problems = [];
-  for (const problem of problemsIn(joined, kit, kitNames, end)) {
-    if (problem.line > end) problems.push({ ...problem, line: problem.line - end });
-    else if (before.includes(key(problem))) before.splice(before.indexOf(key(problem)), 1);
-    else problems.push({ ...problem, page: true });
-  }
+  return { elements, staticHtml: base.staticHtml && added.staticHtml, end };
+}
+
+// The problems that a change causes. An old problem stays old when the line that it names changes.
+function newProblems(before, after) {
+  const key = ({ line, message }) => `${line} ${message.replace(/ line \d+( of the \w+)?/, '')}`;
+  const old = before.map(key);
+  return after.filter((problem) => {
+    const at = old.indexOf(key(problem));
+    if (at >= 0) old.splice(at, 1);
+    return at < 0;
+  });
+}
+
+// Checks a fragment in its place. Returns only the problems that the fragment causes, or the reason
+// for a usage error.
+function problemsInPlace(fragment, page, target, kit, kitNames) {
+  const joined = parseInPlace(fragment, page, target);
+  if (joined.error) return joined;
+  const { end } = joined;
+  const before = problemsIn(parse(page.text, page.extension, page.rendered), kit, kitNames);
+  const problems = newProblems(before, problemsIn(joined, kit, kitNames, end))
+    .map((problem) => problem.line > end ? { ...problem, line: problem.line - end } : { ...problem, page: true });
   return { problems };
+}
+
+// The kit attributes that one element accepts, each with its values: those that cause no problem on it.
+function optionsOf(element, tree, kit, kitNames) {
+  const { attrs } = element;
+  const options = [];
+  for (const name of [...kitNames].sort()) {
+    const others = attrs.filter((attr) => attr.name !== name);
+    const problemsWith = (...added) => {
+      element.attrs = [...others, ...added];
+      return problemsIn(tree, kit, kitNames);
+    };
+    const before = problemsWith();
+    const accepts = (value) => !newProblems(before, problemsWith({ name, value, line: element.line })).length;
+    if (BOOLEAN.includes(name)) {
+      if (accepts(null)) options.push(name);
+    } else if (FREE_TEXT.includes(name)) {
+      if (accepts('text')) options.push(`${name}="text"`);
+    } else if (name === 'data-bars') {
+      if (accepts('1')) options.push(`${name}="number"`);
+    } else {
+      const values = [...kit.values.get(name).keys(), ...PERMITTED_LISTS[name] ?? []].filter(accepts);
+      if (values.length) options.push(`${name}="${values.join('|')}"`);
+    }
+  }
+  element.attrs = attrs;
+  return options;
 }
 
 // A file that the command names is checked whatever its extension. A folder
@@ -1122,7 +1162,8 @@ export function check(args, print = console.log, error = console.error, readStdi
   const extraSheets = [];
   const allowed = [];
   let receiver;
-  const USAGE = 'usage: semantik check [paths... | -] [--in page.html#id] [--css your.css ...] [--allow name,name]';
+  let asked;
+  const USAGE = 'usage: semantik check [paths... | - | --options file:line] [--in page.html#id] [--css your.css ...] [--allow name,name]';
   // A usage error goes to stderr with exit code 2, so a problem (exit code 1) stays distinct.
   function fail(reason) {
     error(`semantik check: ${reason}\n${USAGE}`);
@@ -1141,17 +1182,23 @@ export function check(args, print = console.log, error = console.error, readStdi
       const at = value.lastIndexOf('#');
       if (at < 1 || at === value.length - 1) return fail('--in needs page.html#id');
       receiver = { file: value.slice(0, at), target: value.slice(at + 1) };
+    } else if (flag === '--options') {
+      if (asked) return fail('--options may only be given once');
+      const [, file, line] = /^(.+):([1-9]\d*)$/.exec(flags.next().value) ?? [];
+      if (!file) return fail('--options needs file:line');
+      asked = { file, line: Number(line) };
     } else if (flag === '--help' || flag === '-h') {
       print(USAGE);
       return 0;
     } else paths.push(flag);
   }
-  if (!paths.length) paths.push('.');
+  if (asked && paths.length) return fail('cannot combine --options with paths');
+  if (!paths.length) paths.push(asked?.file ?? '.');
   const stdinCount = paths.filter((path) => path === '-').length;
   if (stdinCount > 1) return fail('- may only be given once');
   if (stdinCount === 1 && paths.length > 1) return fail('cannot combine - with file paths');
   const filePaths = paths.filter((path) => path !== '-');
-  const pageFiles = receiver ? [receiver.file] : [];
+  const pageFiles = [...receiver ? [receiver.file] : [], ...asked ? filePaths : []];
   for (const path of [KIT_SHEET, ...extraSheets, ...pageFiles, ...filePaths]) if (!existsSync(path)) return fail(`${path} does not exist`);
   for (const sheet of [KIT_SHEET, ...extraSheets]) if (statSync(sheet).isDirectory()) return fail(`${sheet} is a folder, not a stylesheet`);
   for (const file of pageFiles) if (statSync(file).isDirectory()) return fail(`${file} is a folder, not a page`);
@@ -1179,18 +1226,40 @@ export function check(args, print = console.log, error = console.error, readStdi
     }
   }
 
+  let input;
   if (stdinCount === 1) {
-    let text;
     try {
-      text = readStdin();
+      input = readStdin();
     } catch (err) {
       return fail(`cannot read stdin: ${err.message}`);
     }
-    if (!text.trim()) {
+    if (!input.trim()) {
       error('semantik check: stdin is empty.');
       return 2;
     }
-    const reason = printProblems('-', text, '', true);
+  }
+
+  if (asked) {
+    const { file, line } = asked;
+    const rendered = input !== undefined;
+    const name = rendered ? 'stdin' : file;
+    const text = input ?? readFileSync(file, 'utf8');
+    const extension = extname(file).toLowerCase();
+    const tree = page
+      ? parseInPlace({ name, text, extension, rendered }, page, receiver.target)
+      : { ...parse(text, extension, rendered), end: 0 };
+    if (tree.error) return fail(tree.error);
+    const elements = tree.elements.filter((element) => element.line === tree.end + line);
+    if (!elements.length) return fail(`no element of ${name} starts on line ${line}`);
+    for (const element of elements) {
+      print(`${file}:${line}  <${element.tag}>`);
+      for (const option of optionsOf(element, tree, kit, kitNames)) print(`  ${option}`);
+    }
+    return 0;
+  }
+
+  if (input !== undefined) {
+    const reason = printProblems('-', input, '', true);
     if (reason) return fail(reason);
     print(problems ? `\n${problems} problem${problems === 1 ? '' : 's'}.` : 'No problems found.');
     return problems ? 1 : 0;

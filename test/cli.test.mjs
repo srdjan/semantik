@@ -271,7 +271,7 @@ test('a missing checker option value goes to stderr with exit code 2', () => {
   assert.deepEqual(runAtRoot('check', '--css'), {
     code: 2,
     stdout: [''],
-    stderr: ['semantik check: --css needs a file', 'usage: semantik check [paths... | -] [--in page.html#id] [--css your.css ...] [--allow name,name]'],
+    stderr: ['semantik check: --css needs a file', 'usage: semantik check [paths... | - | --options file:line] [--in page.html#id] [--css your.css ...] [--allow name,name]'],
   });
 });
 

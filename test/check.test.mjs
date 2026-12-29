@@ -44,7 +44,7 @@ const P4 = ['', '4 problems.'];
 const P5 = ['', '5 problems.'];
 const P6 = ['', '6 problems.'];
 const P7 = ['', '7 problems.'];
-const USAGE = 'usage: semantik check [paths... | -] [--in page.html#id] [--css your.css ...] [--allow name,name]';
+const USAGE = 'usage: semantik check [paths... | - | --options file:line] [--in page.html#id] [--css your.css ...] [--allow name,name]';
 
 const HINT_CLASSES = 'text-muted text-secondary font-weight-600 text-nowrap text-tabular a a-color-reset h1 h6 ul-unstyled ul-square table-border-none table-striped table-bordered table-compact table-hovered table-stack-sm table th-shrink error-message hidden hidden-print hidden-xs hidden-md-greater hidden-sm hidden-sm-greater expand-row hidden-lg container-1320 container-960 equal equal-md button button-sm field-sm button-lg field-lg field field-bare check-stroke radio-stroke check-fill radio-fill switch choice tab panel show-when-open show-when-closed rotate-when-open show-when-on show-when-off show-when-on-sm show-on-parent-hover show-on-parent-focus fullscreen-on-focus-sm close-fullscreen icon-until-focus-sm dialog dialog-end drawer-end menu-end drawer menu toast tooltip tooltip-up tooltip-end tooltip-down tip skeleton skeleton-whole no-skeleton circle has-bg-img bg-img-fixed flex flex-gap-8 margin-8 margin-x-auto padding padding-top-4 width-50 height-100v min-width-0 max-height-100 size-16px rounded-8 shadow-2 opacity-04 bg-base border-top hover-bg-base active-bg-base text-center relative absolute-md top-0 left-auto z-3 overflow-hidden snap-start scroll-snap-x animate animate-fade-in h2-xs font-weight-700 font-family-mono font-style-italic letter-spacing-1 line-height-1 center-md align-start block inline inline-flex fill grow-1 shrink-0 order-1 scrollbar-thin cursor-pointer icon-20';
 const HINT_LINES = [
@@ -3450,4 +3450,121 @@ test('a fragment with .tabs does not take the radio name of a set in the page', 
   assert.deepEqual(placed(`${tabs('t')}\n${tabs('t')}`, '<div id="rows"></div>'), [report(2, sharedName(1))]);
   // An old report stays old when the set that it names moves into the fragment.
   assert.deepEqual(placed(tabs('t'), `${before}\n${tabs('t')}`), [pageReport(2, sharedName('1 of the fragment'))]);
+});
+
+// The attributes of each element that starts on the line, for example { td: ['data-label="text"'] }.
+function optionsAt(files, address, ...args) {
+  const { code, lines } = run(files, () => ['--options', address, ...args]);
+  assert.equal(code, 0, lines.join('\n'));
+  const elements = [];
+  for (const line of lines) {
+    if (line.startsWith('  ')) elements.at(-1)[1].push(line.trim());
+    else elements.push([line, []]);
+  }
+  return elements;
+}
+const stackedTable = (row) => page(`<div role="region" tabindex="0" aria-label="T"><table role="table" data-stack><tbody role="rowgroup">
+<tr role="row" id="row">
+${row}
+</tr></tbody></table></div>`);
+
+test('--options lists the attributes that an element accepts in its place', () => {
+  const cell = '<td role="cell">1</td>';
+  assert.deepEqual(run({ 'a.html': stackedTable(cell) }, () => ['--options', 'a.html:3']), { code: 0, lines: [
+    'a.html:3  <td>',
+    '  data-hide="stacked|xs|md-up|print"',
+    '  data-label="text"',
+    '  data-show="hover|late|early"',
+    '  data-skeleton="none|whole"',
+    '  data-theme="light|dark|auto"',
+    '  data-tone="neutral|accent|info|success|danger"',
+  ] });
+  const [[, plain]] = optionsAt({ 'a.html': page(`<table><tr>\n${cell}</tr></table>`) }, 'a.html:2');
+  assert.ok(plain.includes('data-hide="xs|md-up|print"'), plain.join());
+  assert.ok(!plain.some((option) => option.startsWith('data-label')), plain.join());
+});
+
+test('--options depends on the other attributes of the element, not on the present value', () => {
+  const variants = (html) => optionsAt({ 'a.html': page(html) }, 'a.html:1').at(-1)[1]
+    .filter((option) => /^data-(?:variant|size|tooltip)/.test(option));
+  const variant = 'data-variant="danger|primary|ghost|secondary"';
+  assert.deepEqual(variants('<a href="#">x</a>'), [variant]);
+  assert.deepEqual(variants('<a href="#" data-variant="ghost">x</a>'), ['data-size="sm|lg"', variant]);
+  assert.deepEqual(variants('<a href="#" data-variant="aligned">x</a>').at(-1), variant);
+  assert.deepEqual(variants('<button type="button" aria-label="x">x</button>'), ['data-size="sm|lg"', 'data-tooltip="text"', variant]);
+});
+
+test('--options names a flag, a number and each element that starts on the line', () => {
+  const html = `<div role="region" tabindex="0" aria-label="T">
+<table role="table"><tr role="row"></tr></table></div>`;
+  const [table, row, ...rest] = optionsAt({ 'a.html': page(html) }, 'a.html:2');
+  assert.deepEqual([table[0], row[0], rest], ['a.html:2  <table>', 'a.html:2  <tr>', []]);
+  assert.ok(table[1].includes('data-stack') && table[1].includes('data-bars="number"'), table[1].join());
+  const tip = '<button type="button" aria-label="x" data-tooltip="x">x</button>';
+  assert.ok(optionsAt({ 'a.html': page(tip) }, 'a.html:1').at(-1)[1].includes('data-placement="end|up|up end"'));
+});
+
+test('the values that --options tries on one element do not stay for the next element', () => {
+  const files = { 'a.html': page('<dl><div></div></dl>'), 'own.css': 'dl[data-width="mine"] > div[data-size="sm"] { color: red }' };
+  const [list, item] = optionsAt(files, 'a.html:1', '--css', 'own.css').slice(-2);
+  assert.ok(list[1].some((option) => /^data-width=.*\bmine\b/.test(option)), list[1].join());
+  assert.ok(!item[1].some((option) => option.startsWith('data-size')), item[1].join());
+});
+
+test('--options reads standard input, a fragment in its page, and --css', () => {
+  const files = { 'p.html': stackedTable(''), 'row.html': '\n<td></td>', 'own.css': 'td[data-tone="mint"] { color: green }' };
+  const [[name, options]] = optionsAt(files, 'row.html:2', '--in', 'p.html#row', '--css', 'own.css');
+  assert.equal(name, 'row.html:2  <td>');
+  assert.ok(options.includes('data-label="text"'), options.join());
+  assert.ok(options.includes('data-tone="neutral|accent|info|success|danger|mint"'), options.join());
+  const out = [];
+  assert.equal(checkFiles(['--options', '-:1'], (line) => out.push(line), undefined, () => '<dialog></dialog>'), 0);
+  assert.equal(out[0], '-:1  <dialog>');
+  assert.ok(out.includes('  data-placement="end"'), out.join());
+});
+
+test('--options lists what the checker accepts and nothing else', () => {
+  const vocabulary = {};
+  for (const [, name, value] of readFileSync(new URL('../dist/alloy.css', import.meta.url), 'utf8').matchAll(/\[(data-[\w-]+)~?=([\w-]+)\]/g)) {
+    (vocabulary[name] ??= new Set()).add(value);
+  }
+  for (const sample of [
+    '<p @>x</p>', '<a href="#" @>x</a>', '<input @>', '<input type="submit" @>', '<span class="badge" @>x</span>',
+    '<div class="grid" @></div>', '<dl class="stats" @></dl>', '<main class="center" @></main>', '<form><small @>x</small></form>',
+    '<details><summary><span @>x</span></summary></details>', '<table><tr><td @>x</td></tr></table>', '<table @></table>',
+  ]) {
+    const options = optionsAt({ 'a.html': page(sample.replace(' @', '')) }, 'a.html:1').at(-1)[1];
+    for (const [name, values] of Object.entries(vocabulary)) {
+      const listed = options.find((option) => option.startsWith(`${name}="`))?.slice(name.length + 2, -1).split('|') ?? [];
+      for (const value of values) {
+        const problems = checkHtml(page(sample.replace('@', `${name}="${value}"`)));
+        assert.equal(listed.includes(value), !problems.length, `${sample} ${name}="${value}"`);
+      }
+    }
+  }
+});
+
+test('a wrong --options is a usage error', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semantik-options-'));
+  const cwd = process.cwd();
+  try {
+    process.chdir(dir);
+    writeFileSync('a.html', page('<p\nclass="card">x</p>'));
+    const needs = '--options needs file:line';
+    for (const [args, reason] of [
+      [['--options'], needs],
+      [['--options', '--css'], needs],
+      [['--options', 'a.html'], needs],
+      [['--options', 'a.html:0'], needs],
+      [['--options', 'a.html:1', '--options', 'a.html:1'], '--options may only be given once'],
+      [['--options', 'a.html:1', 'a.html'], 'cannot combine --options with paths'],
+      [['--options', 'none.html:1'], 'none.html does not exist'],
+      [['--options', '.:1'], '. is a folder, not a page'],
+      [['--options', 'a.html:2'], 'no element of a.html starts on line 2'],
+      [['--options', 'a.html:1', '--in', 'a.html#none'], 'a.html has an html element, so it is a complete page, not a fragment'],
+    ]) assert.deepEqual(resultOf(args), { code: 2, stdout: '', stderr: [`semantik check: ${reason}`, USAGE] }, args.join(' '));
+  } finally {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true });
+  }
 });
