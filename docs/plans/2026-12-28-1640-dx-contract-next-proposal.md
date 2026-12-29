@@ -152,7 +152,23 @@ text "Oct 28" is cut. Corrected
 in `2fa9369`: in a very narrow stacked table, a value that does not fit goes below its label. No page fails now.
 
 The test is now in the repository: [compose.mjs](../../test/compose.mjs), with the command `npm run test:compose`. A run
-takes about one minute. It opens 4,233 legal pages: 52 samples, two levels of hosts, and only the width. So a warranty can cover "no cut text and no sideways scroll", and nothing more yet.
+takes about one minute. It opens 4,814 legal pages: 52 samples and 7 long texts, two levels of hosts, and only the
+width. So a warranty can cover "no cut text and no sideways scroll", and nothing more yet.
+
+**Longer content (2026-12-29).** The samples have short texts. A trial put longer texts in the 4,233 pages of the
+samples. A long word in a cluster, in a callout or in a stacked cell now breaks. The table gives the pages that fail
+in Chromium before and after that correction. The mail address gives the same numbers in Firefox and WebKit.
+
+| Content | Before | After |
+|---|---|---|
+| Each text two times | 363 | 356 |
+| Long German words | 89 | 72 |
+| Larger numbers | 15 | 13 |
+| A mail address with 47 characters | 484 | 122 |
+
+Most pages that still fail with doubled texts have a button label, which stays on one line on purpose. The other
+causes are the revision views, the shortlist, a card title with a late part, and an amount in a plain table. So a
+warranty needs a limit on the length of the content.
 
 ### The big bet: a kit with a warranty
 
