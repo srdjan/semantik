@@ -475,6 +475,8 @@ the previous article. Give the list and each article a unique `id` and
 By default, only the list appears. A link to an article shows it beside the
 list. A link to an element inside the article also shows the article.
 If the reader is narrower than `49rem`, the article replaces the list.
+In a popover, or another parent that fits its content, the reader is `14rem`
+wide. For a wider reader, give that parent a width in the page CSS.
 No modal opens. Share the URL with its fragment to open the same article.
 The return link shows the list alone. Browser Back and Forward follow the
 history of visited links.
@@ -1154,6 +1156,8 @@ start, and swap the callout into it. A screen reader then reads the result.
 A `table` needs no class. For a wide or stacked table, use a scrollable `div`
 with `role="region"`, `aria-labelledby` and `tabindex="0"`. Put the table directly
 inside this region. The kit uses this parent to measure the available width.
+A popover, or another parent that fits its content, gets only 14rem from the
+region. For a wider table, give that parent a width in the page CSS.
 With `data-stack`, rows become cards when the region is no wider than
 `max(768px, 48rem)`. Larger root text can make the table stack in a wider
 region. The same limit applies to `data-hide="stacked"` and `data-fold`.

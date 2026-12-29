@@ -6,6 +6,7 @@
 import { test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { renderedValue } from '../support/contrast.mjs';
+import { findOverflow } from '../support/overflow.mjs';
 import { decodePng } from '../support/png.mjs';
 import { blockRemote, expect, injectStyle, openPage, pageOptions, pageUrl } from '../support/styles.mjs';
 
@@ -706,3 +707,38 @@ test.describe('narrow 200% stacked table recipe', () => {
     expect(await style(page, '#invoices tbody tr', 'display')).toBe('table-row');
   });
 });
+
+for (const [name, sample] of Object.entries({
+  table: `<div role="region" aria-label="Invoices" tabindex="0">
+    <table role="table" data-stack>
+      <thead role="rowgroup"><tr role="row"><th role="columnheader">Invoice</th><th role="columnheader">Client</th></tr></thead>
+      <tbody role="rowgroup"><tr role="row"><td role="cell"><a href="#open">INV-0149</a></td><td role="cell" data-label="Client">Okafor Legal</td></tr></tbody>
+    </table>
+  </div>`,
+  reader: `<div class="reader">
+    <nav aria-label="Invoices"><a href="#open">INV-0149</a></nav>
+    <article id="open" tabindex="-1">Okafor Legal</article>
+  </div>`,
+})) {
+  test(`a ${name} stays readable in a popover or a cluster that fits its content`, async ({ page }) => {
+    await blockRemote(page);
+    await openPage(page, url);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const parent of [
+        `<div popover="manual">${sample}</div>`,
+        `<main class="center"><div class="cluster"><div>${sample}</div></div></main>`,
+        `<main class="center"><div class="cluster"><section class="card">${sample}</section></div></main>`,
+      ]) {
+        await page.evaluate((html) => {
+          document.body.innerHTML = html;
+          document.querySelector('[popover]')?.showPopover();
+        }, parent);
+        expect(await findOverflow(page), `${width}px ${parent.slice(0, 60)}`).toEqual({ sideways: 0, overflows: [] });
+        // The name is on one line, so the box is not a thin column.
+        const { height } = await page.getByRole('link', { name: 'INV-0149' }).boundingBox();
+        expect(height, `${width}px ${parent.slice(0, 60)}`).toBeLessThan(30);
+      }
+    }
+  });
+}

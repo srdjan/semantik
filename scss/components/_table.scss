@@ -33,6 +33,8 @@ $picked: ':has(> td:first-child > input[type="checkbox"]:checked, > td:first-chi
   @media not print {
     #{$region}:has(> table) {
       container: alloy-table / inline-size;
+      // Give a shrink-to-fit parent a width even with inline containment.
+      contain-intrinsic-inline-size: 14rem;
       overflow-x: auto;
       scrollbar-width: thin;
     }

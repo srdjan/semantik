@@ -393,6 +393,7 @@
   }
   .reader {
     container: alloy-reader/inline-size;
+    contain-intrinsic-inline-size: 14rem;
     display: block grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -2004,6 +2005,7 @@
   @media not print {
     [role=region][tabindex]:has(> table) {
       container: alloy-table/inline-size;
+      contain-intrinsic-inline-size: 14rem;
       overflow-x: auto;
       scrollbar-width: thin;
     }
