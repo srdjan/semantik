@@ -1,6 +1,9 @@
 # Plan: rederive three units of the checker
 
-Status: proposal. Nothing in this plan is built. Base commit: `634c5fe`. Scope: `bin/check.mjs` (1,303 lines). The other
+Status: phases 0, 1 and 4 are built (`065c391`, `52c799b`, `83d1e21`). Phases 2 and 3 are not built and need a new decision. The
+owner chose options 1a, 2a and 3b of section 10. Measured result: the three review fixes brought the file to 842 branches,
+and it now has 829. `markupRules` has 72, and the tests find all 177 planted faults in the new functions. The text below is
+the proposal as written. Base commit: `634c5fe`. Scope: `bin/check.mjs` (1,303 lines). The other
 modules are small or have no measured problem.
 
 ## 1. Summary
