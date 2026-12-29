@@ -1,8 +1,9 @@
 # Plan: rederive three units of the checker
 
-Status: phases 0, 1 and 4 are built (`065c391`, `52c799b`, `83d1e21`). Phases 2 and 3 are not built and need a new decision. The
-owner chose options 1a, 2a and 3b of section 10. Measured result: the three review fixes brought the file to 842 branches,
-and it now has 829. `markupRules` has 72, and the tests find all 177 planted faults in the new functions. The text below is
+Status: built, except one part of phase 3. Phase 0 is `065c391`, phase 1 is `52c799b`, phase 4 is `83d1e21`, and phase 2 is
+`7543941`. Of phase 3, only the move of `complete` into the page facts is built (`5ce1d11`). `formOwner` keeps its labels
+`form`, `none` and `unknown`, because `null` and `undefined` in their place are easy to mix up. Measured result: 842 branches
+after the three review fixes, and 818 now. The largest function has 72. The text below is
 the proposal as written. Base commit: `634c5fe`. Scope: `bin/check.mjs` (1,303 lines). The other
 modules are small or have no measured problem.
 
