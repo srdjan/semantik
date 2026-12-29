@@ -1,7 +1,7 @@
 # What else the DX contract can be
 
 **Status:** C1 is built ([plan](2026-12-28-1650-fragment-place-plan.md)). The C3 experiment is done,
-and causes 1, 3 and 6 from it are corrected. Causes 2, 4 and 5, and C2, are open. The owner selects the units to build.
+and its six causes are corrected. C2 and the warranty are open. The owner selects the units to build.
 
 The DX contract is the definition of legal HTML that semantik ships with its styles. M1 (the effect check) and M2
 (`dist/contract.css`) are on main. This proposal answers the question: what else is possible?
@@ -125,28 +125,31 @@ The declaration from cause 1 is not a complete correction. The test added
 66 pages and broke 25 other pages, where the page now scrolls sideways by up to 51px at 320px. A correction needs a
 smaller width or a different method.
 
-**What the owner chose, and the result.** Causes 1, 3 and 6 are corrected. Commits: `df595d0`, `7303973` and
-`939ad71`. The width is 14rem in place of 18rem, because it fits a card in a cluster at 320px. The bars get their place
-from an alignment and an inset, not from margins. The checker reports `.shell` in a card, a section or another `main`,
-so 79 pages of the test are now illegal.
+**What the owner chose, and the result.** All six causes are corrected, in two steps:
 
-| Hosts | Legal pages | Pages that fail | Before |
-|---|---|---|---|
-| One level | 562 | 2 | 16 |
-| Two levels | 3,623 | 34 | 157 |
+- Step 1, causes 1, 3 and 6 (`df595d0`, `7303973`, `939ad71`). The width is 14rem in place of 18rem, because it fits a
+  card in a cluster at 320px. The bars get their place from an alignment and an inset, not from margins. The checker
+  reports `.shell` in a card, a section or another `main`, so 79 pages of the test are now illegal.
+- Step 2, causes 2, 4 and 5 (`34861cb`, `481afa7`). The facts sample and the week ask for 14rem too. The column of an
+  aligned card is `100%` in place of `minmax(0, 1fr)`, so a table cell makes room for the buttons.
 
-No page is newly broken. The 36 pages that still fail have cause 2 (15 pages), cause 4 (11 pages), cause 5 (8 pages),
-and a small cut of the text "Oct 28" in a table in a card in a card at 320px, only in Firefox (2 pages).
+| Hosts | Legal pages | Fail at first | After step 1 | After step 2 |
+|---|---|---|---|---|
+| One level | 562 (572 at first) | 16 | 2 | 0 |
+| Two levels | 3,623 (3,692 at first) | 157 | 34 | 2 |
 
-Keep this test as a development script: it takes about 50 seconds for each run. The warranty is not honest yet, because
-legal pages still fail.
+No page is newly broken. The two pages that still fail have a table in a card in a card at 320px. In Firefox only, the
+text "Oct 28" is cut.
+
+Keep this test as a development script: it takes about 50 seconds for each run. It measures 52 samples, two levels of
+hosts and only the width. So a warranty can cover "no cut text and no sideways scroll", and nothing more yet.
 
 ### The big bet: a kit with a warranty
 
 C3 can become a public promise: a page that passes the check has a short list of properties in each supported browser.
 A failure is then a fault of the kit by definition. An agent that sees a broken legal page stops changing its markup
-and reports the kit. This is the clearest difference from other libraries. It is only honest after C3 runs without
-a failure, so it is not a unit yet.
+and reports the kit. This is the clearest difference from other libraries. C3 now has two failures left, both in one
+browser. The owner decides if that is enough for a first, narrow promise about width.
 
 ## Ideas that wait
 
@@ -176,10 +179,10 @@ semantik has a small vocabulary and HTML that belongs to the page, so a calculat
 
 1. **C1, step 1:** done. The three ancestor rules answer "unknown" for a fragment.
 2. **C1, step 2:** done. The checker has the place (`--in`) and the rule for a shared radio name.
-3. **C3 as an experiment:** done, with the corrections of causes 1, 3 and 6.
+3. **C3 as an experiment:** done, with the corrections of all six causes.
 4. **C2**, after fault 2 is closed.
 
-Decide on the warranty after the corrections from C3.
+The corrections from C3 are on main, so the decision on the warranty is possible now.
 
 ## Limits of this research
 
