@@ -32,3 +32,6 @@ playwright-report/
 # Mutation testing output
 .stryker-tmp/
 /reports/
+
+# Session handoffs
+/handoffs/
