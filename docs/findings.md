@@ -242,3 +242,19 @@ failing public case.
   ```
 
 - **Expected:** all labels of a stacked row have the same weight, and only the number is bold.
+
+### 14. A search field without a form keeps the space of its icon
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-30, private project B, `1e2ba66`, in Chromium, Firefox and WebKit.
+- **Observed:** the field has a padding of 40px at the start, but no icon shows. The kit draws the icon on the
+  `form`, and it adds the padding to each search field in a `search` element. The checker reports no problem.
+
+  ```html
+  <search>
+    <label for="q">Search</label>
+    <input type="search" id="q" name="q">
+  </search>
+  ```
+
+- **Expected:** the field has the usual padding of 12px when no `form` holds it.
