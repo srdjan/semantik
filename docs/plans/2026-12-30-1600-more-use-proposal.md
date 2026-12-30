@@ -1,8 +1,8 @@
 # How semantik can become much more useful
 
 **Status:** on 2026-12-30 the owner chose 2(a), and thus 1(a), and then 3(a). The stop for new names is in effect, and
-[DESIGN.md](../../DESIGN.md#changing-a-contract) has the rule. L1, L2 and L3 are not started, because the owner asked only for a
-handover.
+[DESIGN.md](../../DESIGN.md#changing-a-contract) has the rule. The two parts of 2(a) are done: see [Result of 2(a)](#result-of-2a).
+The generator of L1 did not change. The command of L2 and the kit changes of L3 are not started.
 
 The question of the owner: how can semantik become 100 times better?
 
@@ -112,3 +112,42 @@ The 10 names without a user stay for now. After L1, a name that still has no use
   that a program builds from parts can be missing. The guides of the skills and of `hsx-widgets` were not counted.
 - The work for L1 is not measured.
 - The scripts are in `reports/leverage/`, which Git ignores. `compare-dev-team.sh` repeats the comparison in 11 seconds.
+
+## Result of 2(a)
+
+Both parts are from 2026-12-30.
+
+**The kit in `dev-team`.** The site has 0.14.0 since its local commit `1c16f94`. Its full check passes. The comparison
+now covers 49 pages, the content policy of the site, and the light and the dark scheme. All 98 pairs of screenshots in
+each scheme are identical, and the policy blocked no image. A planted change was found. The new checker needs one more file,
+`bin/selectors.mjs`. A copy that takes only the files of the old copy fails.
+
+**One generated app.** I converted the frame, the sign-in, home, list, create, edit and detail pages of a new `loan-approval`
+app, and the two HTML fragments that its detail page loads. The generator did not change.
+
+| Measure | Generated now | With semantik |
+| --- | ---: | ---: |
+| Lines of CSS in the page, without comments | 202 | 69 |
+| Lines of the client script | 98 | 72 |
+| Texts below a contrast of 4.5:1, light and dark | 15 and 21 | 0 and 0 |
+| The "View" link of the list is on screen at 1280px and at 375px | no, no | yes, yes |
+
+The same 19 user steps pass in both versions. The new version ran in Chromium, Firefox and WebKit. The checker reports no
+problem on 13 server responses.
+
+The CSS is not only a brand file, as L1 expects. Of the 69 lines, 23 are the brand and 19 are the list of names and values
+([finding 9](../findings.md)). The other lines are the space in the frame, the breadcrumb, the page heading, touch
+sizes and empty message regions.
+
+Facts for the generator:
+
+- **Fragments:** the names are also in `packages/core/src/standalone/emitted/`, in `session_actor_runtime.ts` and `transition_route.ts`.
+- **Cache:** the app serves `/static/` as `immutable` for one year. The link of the kit thus needs a version, for example
+  `alloy.min.css?v=0.14.0`. Without it, a returning visitor keeps the old kit.
+- **Dialog buttons:** `command` needs Chrome 135, Firefox 144 or Safari 26.2. The present page needs no such version.
+- **Tests:** the browser test of `metadoor` reads `.table`, `.record-link` and `.toolbar`, and it expects fewer columns on a
+  phone. These checks change with the markup.
+- **Not in this app, so not converted:** a search field, a textarea, a switch, a reference to another record, and the list of a
+  resource without a workflow. The operator page `/ops` has its own CSS and did not change.
+
+The trial is in `demos/metadoor-trial/`, which Git ignores. `setup.sh` makes both apps again.
