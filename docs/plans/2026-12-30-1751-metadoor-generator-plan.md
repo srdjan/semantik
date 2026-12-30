@@ -141,9 +141,9 @@ The exact text is in the trial views. This table has the parts of the generator,
 | --- | --- |
 | `html`, `body` | `<html lang="en" data-theme="auto">`, `<body data-page-app>`. With the dark theme file and no `data-theme`, the page is always dark. |
 | Frame | `div.shell` with `aside#app-menu[popover]`, a `header[data-hide="md-up"]` with the menu button (`popovertarget`), and `main.center[data-width="narrow"]` |
-| Top of `main` | `<div id="result" role="status"></div>`, then `div.stack` with the page |
+| Top of `main` | `div.stack`, with `<div id="result" class="callout" data-tone="success" role="status"></div>` before the page |
 | Home | `div.grid[data-page-tiles]` with one `article.card` for each record type; the word "Searchable" is a `span.badge` in the card header |
-| Sign-in | `div.stack[data-page-sign-in]`, `h1`, the alert region with a `.callout[data-tone="danger"]`, `form.card.stack` |
+| Sign-in | `div.stack[data-page-sign-in]`, `h1`, after a refusal the alert region with its text, `form.card.stack` |
 | Breadcrumb | `nav[aria-label="Breadcrumb"][data-page-breadcrumb]` with `ol.cluster[role="list"]`; the last name has `aria-current="page"` |
 | Page heading | `div.cluster[data-page-heading]` with `h1` and the actions |
 | List | `div[role="region"][tabindex="0"]` with `table[data-stack][data-page-list]` and its roles; `td[data-label]`; an empty optional cell has `data-hide="stacked"` |
@@ -162,9 +162,9 @@ The exact text is in the trial views. This table has the parts of the generator,
 | Reference, to read | the present link, with `data-page-link` |
 | Long text, to read | `pre` on the record page, plain text in the list |
 | Delete dialog | `dialog > form[method="dialog"] > section` with `header`, `div.stack` and `footer`; Cancel is `type="submit"` with `data-variant="ghost"`. Without the `section`, the dialog has no inner space. |
-| Shared alert region | `<div role="alert"></div>`, without an ID |
-| Refused create without JavaScript | the view writes the alert region with the `.callout` itself, because the old `FormErrors` has no property |
-| Actions fragment | `<div id="form-errors" role="alert"></div>`, `div.cluster`, `label` without a class, `button[data-variant="primary"]` |
+| Shared alert region | `<div class="callout" data-tone="danger" role="alert"></div>`, without an ID. The page CSS hides it while it is empty. |
+| Refused create without JavaScript | the view writes the alert region with its text itself, because the old `FormErrors` has no property |
+| Actions fragment | `<div id="form-errors" class="callout" data-tone="danger" role="alert"></div>`, `div.cluster`, `label` without a class, `button[data-variant="primary"]` |
 | Account fragment | `div.cluster`, `button[data-size="sm"]` |
 
 ## Client script
@@ -173,13 +173,12 @@ The script keeps its first part (the theme), `actionMessage`, and the two htmx l
 
 - The code that opens and closes the menu goes away: `popover` does this work.
 - The code that marks the current menu entry reads `#app-menu nav a`.
-- The message after a saved change goes into `#result` as a `.callout[data-tone="success"]`.
-- The reason for a refusal goes into the `role="alert"` region of the nearest `form`, `dialog` or `section[id^=workflow-actions-]`. A form in the actions
-  fragment has no region of its own, so the script then searches the `section`.
+- The message after a saved change is the text of `#result`, and it stays.
+- The search for `#form-errors` becomes a search for `[role=alert]`. The script sets its text, and does not set a style.
 
 ## Page CSS
 
-This text was on the six static pages, and it replaces `designSystemCSS`. It has 71 lines without comments and empty lines. The
+This text was on the six static pages, and it replaces `designSystemCSS`. It has 70 lines without comments and empty lines. The
 trial had 69, and the present design CSS has 202.
 
 ```css
@@ -215,7 +214,8 @@ trial had 69, and the present design CSS has 202.
 [data-page-tiles] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
 :is([data-page-link], [data-page-breadcrumb] a) { display: inline-flex; align-items: center; min-block-size: 44px; }
 [data-page-full] { grid-column: 1 / -1; }
-[data-page-app] [role="alert"]:empty { display: none; }
+/* An empty message region takes no room, but a screen reader still knows it. */
+[data-page-app] .callout:empty { position: absolute; padding: 0; border: 0; }
 [data-page-breadcrumb] li:not(:last-child)::after {
   content: "/" / "";
   margin-inline-start: var(--space-2);
@@ -256,7 +256,6 @@ trial had 69, and the present design CSS has 202.
 [data-page-app] aside > [data-page-brand] { padding: var(--space-5) var(--space-6) var(--space-4); }
 [data-page-app] aside > nav { padding-inline: var(--space-3); }
 [data-page-tools] { padding: var(--space-4) var(--space-6); }
-[data-page-app] [role="status"] > .callout { margin-block-end: var(--space-4); }
 /* No menu on the sign-in page. */
 [data-page-app]:has([data-page-sign-in]) :is(aside, .shell > header) { display: none; }
 @media (pointer: coarse) {
