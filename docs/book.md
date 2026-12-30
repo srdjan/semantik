@@ -684,6 +684,19 @@ curl -fsS http://localhost:8080/loans | node ../semantik/bin/cli.mjs check -
 If your server sends a part of a page, for example to HTMX, tell the checker where the part goes. The README
 explains [how to check a fragment in its page](../README.md#check-a-fragment-in-its-page).
 
+### Write long markup one time
+
+The table of chapter 5 repeats each column name in each row. On a server, write such a part one time, as a
+function or a template that gets the columns and the rows. The header and each `data-label` then come from the
+same text, so they always agree.
+
+The dialog of chapter 7 is a second example. Its `id` is in the button, in the dialog and in the Cancel button. A
+function writes all three from one value. A part with one tag, such as a badge, needs no function.
+
+If you write TypeScript for Deno, look at [HSX](https://github.com/srdjan/hsx/blob/main/docs/BOOK.md). It renders
+HTML on the server, and it knows the names of the kit. You write `variant="primary"` on a button, HSX sends
+`data-variant="primary"`, and your editor reports a value that the kit does not have.
+
 ## 12. Where to go next
 
 You now know the whole method. The rest of the kit is more parts of the same three kinds: elements, classes
@@ -696,8 +709,10 @@ The [vocabulary reference](reference.md) has each part, with markup that you can
 [stats](reference.md#stats-and-meter) first.
 
 The [README](../README.md) tells you which browsers the kit supports. It also lists what changes when you
-[add the kit to an app that has its own CSS](../README.md#adding-it-to-an-existing-app). It shows how to
-[add icons](../README.md#icons) too, because the kit has none.
+[add the kit to an app that has its own CSS](../README.md#adding-it-to-an-existing-app).
+
+The kit has no icons, but it styles the icons of the Material Icons font. An icon is an `i` element with
+`aria-hidden="true"`, and it needs no class. The README shows [how to add the font](../README.md#icons).
 
 If you know Alloy CSS 1.x, the [migration guide](migration.md) gives the new markup for each old class.
 
@@ -715,6 +730,7 @@ If you know Alloy CSS 1.x, the [migration guide](migration.md) gives the new mar
 | A different space | `style="--gap: var(--space-2)"` |
 | A box around content | `<section class="card">` |
 | A status label | `<span class="badge" data-tone="success">` |
+| An icon, with the icon font | `<i aria-hidden="true">download</i>` |
 | A notice in the page | `<div class="callout" data-tone="danger">` |
 | A row of figures | `<dl class="stats">` |
 | A switch | `<input type="checkbox" role="switch">` |
