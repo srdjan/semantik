@@ -2,7 +2,8 @@
 
 **Status:** on 2026-12-30 the owner chose 2(a), and thus 1(a), and then 3(a). The stop for new names is in effect, and
 [DESIGN.md](../../DESIGN.md#changing-a-contract) has the rule. The two parts of 2(a) are done: see [Result of 2(a)](#result-of-2a).
-The generator of L1 did not change. The command of L2 and the kit changes of L3 are not started.
+The generator of L1 did not change, and its [plan](2026-12-30-1751-metadoor-generator-plan.md) waits for the owner. The command
+of L2 and the kit changes of L3 are not started.
 
 The question of the owner: how can semantik become 100 times better?
 
