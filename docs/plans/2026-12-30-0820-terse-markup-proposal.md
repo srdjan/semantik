@@ -1,6 +1,8 @@
 # Shorter markup and fewer classes
 
-**Status:** proposal. Nothing is built, and the kit did not change. The owner selects the units.
+**Status:** On 2026-12-30 the owner chose the recommended options for decisions 1, 2 and 3, and rejected options B and D.
+Option F (light DOM components) is open again: the owner can accept that scripts are required. The part
+[If a script is required](#if-a-script-is-required) has the answer. Decision 5 is open.
 
 The question of the owner: can pages use fewer classes, or only inside custom elements, and is a layer of
 light DOM components on top of semantik the way to shorter markup?
@@ -127,6 +129,73 @@ Such a component is useful for behaviour that HTML does not have. No part of thi
   each `section` is a card, and not each `dl` is a row of figures. The first plan permits a structural selector only if it
   has one meaning.
 
+## If a script is required
+
+There are two designs with the same name. Both were built and tested with HTMX 4.0.2 in Chromium 159, Firefox 159 and
+WebKit 27.2.
+
+### G: the browser writes the markup
+
+The page has short tags, and each tag writes the full HTML when the script runs:
+
+```html short-tags
+<s-dialog key="lend" heading="Lend a tool" submit="Lend">
+  <s-field label="Email of the neighbour" error="Enter an email like name@example.com.">
+    <input name="email" type="email" required>
+  </s-field>
+</s-dialog>
+```
+
+The result in the browser was equal to the finished page of the book. The gain is a shorter source that works from each
+server language and from a plain HTML file.
+
+| Measure | HTML of today | G | Functions on the server |
+| ------- | ------------: | -: | ----------------------: |
+| Page source, characters | 4,569 | 2,864 with the three loans | 2,183 with the three loans |
+| Page on the network, gzip | 1,552 bytes | 1,202 bytes and a script of 1,425 bytes | 1,552 bytes |
+
+The costs:
+
+- **The checker loses its sight.** It missed two typing mistakes in the short tags. It also reported a correct button,
+  because the toast did not exist yet.
+- **A morph swap broke the table.** After `innerMorph`, 0 of 8 cells had their label, and the region was gone. A plain
+  `innerHTML` swap worked. A component that watches its content can repair this, but that version was not built.
+- **The page changes in view.** With a script that arrives after 300 ms, 81% of the pixels changed at 312 ms. The page
+  can stay hidden until then, and the first content is then late.
+- **Large tables take time.** To write 1,000 rows took 33 ms in Chromium, 70 ms in Firefox and 104 ms in WebKit.
+
+### W: the component adds behaviour to complete HTML (recommended)
+
+The server sends the full HTML. A component goes around it and adds one behaviour that HTML does not have:
+
+```html
+<s-show>
+  <div id="sent" popover="manual" role="status"><p>The ladder is on loan.</p></div>
+</s-show>
+```
+
+Two components were built. The script has 720 bytes with gzip. The browser starts a component each time its HTML arrives,
+so an HTMX response needs no more code.
+
+| Limit of the kit today | With a component | Tested |
+| ---------------------- | ---------------- | ------ |
+| A toast in a response stays closed | `s-show` opens it on arrival | yes |
+| A server cannot show a dialog again with its errors | `s-show` opens it, with the focus in the field | yes |
+| No control selects all rows, and no count is in the text | `s-select` does both, also after a morph swap | yes |
+| Esc does not hide a tooltip | possible | not built |
+| Text that a person typed and then restored still counts as a change | possible | not built |
+
+The page kept its base functions with scripts off: the dialog opened with its button, and the table was complete. So W does
+not need the relaxed promise. The new promise is: the page works without a script, and a script adds comfort.
+
+One trap appeared. HTMX restores the attributes of elements with the same `id` 1 ms after a swap. This removed `open`
+from the dialog. The dialog was then modal but invisible, and the page did not react. The component must open its dialog after
+that step. A delay of 20 ms worked, and so did `settle:0` on the swap. A real version needs a safer signal than a delay.
+
+W fits the functions of option E. A function writes the HTML, for example `show(toast("sent", "The ladder is on loan."))`.
+The checker reads the result as it does today. The kit has one small file with the only class. The applications do not
+write a custom element, so their lint rule stays in force.
+
 ## Decisions
 
 1. **Functions on the server.** (a) Build a pilot in this repository and use it in one real application (recommended).
@@ -136,9 +205,12 @@ Such a component is useful for behaviour that HTML does not have. No part of thi
    (recommended). (b) Keep them.
 3. **Icon without a class.** (a) Add it, and keep the class legal (recommended). (b) Keep only the class.
 4. **Options B, D and F.** (a) Reject them (recommended). (b) Name one to examine more.
+5. **Components with a script.** (a) W, as an optional file beside the kit, with `s-show` and `s-select` in the pilot of
+   decision 1 (recommended). (b) G in place of the functions of decision 1. (c) No components.
 
 ## Limits
 
 The function test has one page. The look was compared in Chromium only. The custom tag prototype replaced selectors by
-script and made the stylesheet 30% larger. A version written by hand was not measured. The scripts are in `demos/terse/`,
-which Git ignores.
+script and made the stylesheet 30% larger. A version written by hand was not measured. The scripts are in `demos/terse/` and
+`demos/light-dom/`, which Git ignores. No screen reader was tested, so an announcement of a toast or a count is not
+confirmed.
