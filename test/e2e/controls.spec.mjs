@@ -328,7 +328,7 @@ test.describe('with forced colours', () => {
       const png = decodePng(await part.screenshot());
       const colour = (x, y) => png.colorAt(Math.round(x), Math.round(y));
       const fill = colour(4, middle);
-      expect(colour(left + 1, top + 2)).toEqual(fill);
+      expect(colour(left + 1, top + 1)).toEqual(fill); // above the letters
       const strokes = Array.from({ length: Math.floor(width) }, (_, x) => contrastRatio(colour(left + x, middle), fill));
       expect(Math.max(...strokes)).toBeGreaterThan(0.9 * contrastRatio(text, fill));
     });
@@ -747,6 +747,42 @@ test('keyboard focus stays visible on an invalid field and a bare select', async
   const select = page.getByRole('combobox', { name: 'Terms' });
   await expect(select).toBeFocused();
   await expect(select).toHaveCSS('outline-style', 'solid');
+});
+
+test('a pick moves no other option of a set of choices', async ({ page }) => {
+  await page.evaluate((html) => { document.body.innerHTML = html; }, `<fieldset class="choices"><legend>Back in</legend>
+    <label><input type="radio" name="back" value="3" checked>3 days</label>
+    <label><input type="radio" name="back" value="7">1 week</label>
+    <label><input type="radio" name="back" value="14">2 weeks</label></fieldset>`);
+  const places = () => page.locator('.choices > label').evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect().left));
+  const before = await places();
+  await page.getByText('2 weeks').click();
+  expect(await places()).toEqual(before);
+});
+
+test('a button adds no space of its own to its content', async ({ page }) => {
+  await page.evaluate((html) => { document.body.innerHTML = html; }, `<button id="row" style="gap: 8px"><svg width="16" height="16"></svg><span>Text</span></button>
+    <button id="tile" style="display: grid"><b>Kayak</b><small>$22.25</small></button>`);
+  const space = await page.evaluate(() => {
+    const box = (element) => element.getBoundingClientRect();
+    const [row, tile] = ['row', 'tile'].map((id) => document.getElementById(id));
+    return {
+      sides: box(row.firstElementChild).left - box(row).left - (box(row).right - box(row.lastElementChild).right),
+      ends: box(tile.firstElementChild).top - box(tile).top - (box(tile).bottom - box(tile.lastElementChild).bottom),
+    };
+  });
+  expect(Math.abs(space.sides)).toBeLessThan(1);
+  expect(Math.abs(space.ends)).toBeLessThan(1);
+});
+
+test('in a line of text, an icon button has the height and the place of a button with a label', async ({ page }) => {
+  await page.evaluate((html) => { document.body.innerHTML = html; }, `<p>Text <button>Label</button>
+    <button aria-label="Edit"><svg width="16" height="16"></svg></button>
+    <a href="#top" data-variant="secondary" aria-label="Top"><i aria-hidden="true">x</i></a></p>`);
+  const boxes = await page.locator('p > :is(button, a)').evaluateAll((controls) =>
+    controls.map((control) => control.getBoundingClientRect()).map(({ top, height }) => [Math.round(top), Math.round(height)]));
+  expect(boxes[1]).toEqual(boxes[0]);
+  expect(boxes[2]).toEqual(boxes[0]);
 });
 
 test('an accessible name does not squeeze visible text into an icon square', async ({ page }) => {

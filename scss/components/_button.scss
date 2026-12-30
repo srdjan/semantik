@@ -56,6 +56,10 @@ $base: "#{$els}, #{$inputs}";
     border-radius: var(--button-radius, var(--control-radius, 4px));
     padding-block: calc((var(--control-h) - var(--control-lh) - 2 * var(--border-width)) / 2);
     padding-inline: 16px;
+    // A button that holds only an icon is as tall as one with a label, and in a
+    // line of text it stands at the same height.
+    min-block-size: var(--control-h);
+    vertical-align: middle;
     font-size: var(--font-size-body-1);
     line-height: var(--control-lh);
     // Semi-bold: firm enough to read as a button, calm enough for a row of them.
@@ -70,14 +74,6 @@ $base: "#{$els}, #{$inputs}";
     }
     from { background-position: 0% 100%; }
     to { background-position: 100% 100%; }
-  }
-
-  // A strut one text line tall, so a button that holds only an icon is as tall
-  // as one with a label. It is an item of the row too, so space an icon from
-  // its label with a margin, not with a gap.
-  #{$els}::before {
-    content: "";
-    block-size: var(--control-lh);
   }
 
   // A button that can't be used shows no hand.

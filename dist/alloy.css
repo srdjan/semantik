@@ -498,6 +498,8 @@
     border-radius: var(--button-radius, var(--control-radius, 4px));
     padding-block: calc((var(--control-h) - var(--control-lh) - 2 * var(--border-width)) / 2);
     padding-inline: 16px;
+    min-block-size: var(--control-h);
+    vertical-align: middle;
     font-size: var(--font-size-body-1);
     line-height: var(--control-lh);
     font-weight: var(--font-weight-semibold);
@@ -514,10 +516,6 @@
     to {
       background-position: 100% 100%;
     }
-  }
-  :where(button, a[data-variant], span[data-variant], label[data-variant])::before {
-    content: "";
-    block-size: var(--control-lh);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]):not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):not(:disabled, [aria-disabled=true]) {
     cursor: pointer;
@@ -989,7 +987,6 @@
   fieldset.choices > label:has(input:checked) {
     border-color: var(--choice-picked, var(--_brand-ink, var(--color-primary-1)));
     box-shadow: inset 0 0 0 var(--border-width) var(--choice-picked, var(--_brand-ink, var(--color-primary-1)));
-    font-weight: var(--font-weight-semibold);
   }
   @media (forced-colors: active) {
     fieldset.choices > label:has(input:checked) {
@@ -3131,6 +3128,7 @@
   .visually-hidden:where(:not(a:focus)) {
     inline-size: 1px;
     block-size: 1px;
+    min-block-size: 0;
     margin: -1px;
     padding: 0;
     overflow: hidden;

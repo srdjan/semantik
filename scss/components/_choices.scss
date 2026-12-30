@@ -63,8 +63,8 @@
       }
       &:has(input:checked) {
         border-color: var(--choice-picked, #{v.$brand-mark});
+        // No bold text here: a wider chip moves its neighbours.
         box-shadow: inset 0 0 0 var(--border-width) var(--choice-picked, #{v.$brand-mark});
-        font-weight: var(--font-weight-semibold);
 
         // Forced colours remove the shadow and give every border one colour, so the
         // picked option takes the system highlight. Without the opt-out, Chromium paints

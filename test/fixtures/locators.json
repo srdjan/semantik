@@ -730,7 +730,15 @@
     "owner": "U4",
     "v2": {
       "page": "example",
-      "css": "fieldset.choices > label:has(input[value=\"30\"])"
+      "css": "fieldset.choices > label:has(input[value=\"30\"])",
+      "changes": {
+        "font-weight": {
+          "change": 29,
+          "light": "400",
+          "dark": "400",
+          "midnight": "400"
+        }
+      }
     }
   },
   {

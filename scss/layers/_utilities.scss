@@ -42,6 +42,7 @@
     &:where(:not(a:focus)) {
       inline-size: 1px;
       block-size: 1px;
+      min-block-size: 0;
       margin: -1px;
       padding: 0;
       overflow: hidden;

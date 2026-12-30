@@ -1036,6 +1036,7 @@ menu[popover][data-page-menu-actions] > li > form > button {
   justify-content: flex-start;
   gap: var(--space-3);
   inline-size: 100%;
+  min-block-size: 0;
   padding-block: var(--space-2);
   padding-inline: var(--space-3);
   border: 0;
@@ -1050,10 +1051,6 @@ menu[popover][data-page-menu-actions] > li > form > button {
 menu[popover][data-page-menu-actions] > li > button:not([data-variant="danger"], :disabled, [aria-disabled="true"]),
 menu[popover][data-page-menu-actions] > li > form > button:not([data-variant="danger"], :disabled, [aria-disabled="true"]) {
   color: var(--color-text-primary);
-}
-menu[popover][data-page-menu-actions] > li > button::before,
-menu[popover][data-page-menu-actions] > li > form > button::before {
-  content: none;
 }
 menu[popover][data-page-menu-actions] > li > button > i,
 menu[popover][data-page-menu-actions] > li > form > button > i {
