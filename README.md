@@ -10,6 +10,9 @@ name does not exist, when an attribute does nothing, and when the structure is
 wrong. [A second stylesheet](#mark-faults-in-the-browser) marks faults in a live
 page.
 
+If you use semantik for the first time, read [Your first page with semantik](docs/book.md).
+It is a short book in which you build one page.
+
 semantik is a semantic conversion of Alloy CSS 1.3.0 by Fandy Pradana. The
 upstream project is at
 [github.com/alloyhtml/css](https://github.com/alloyhtml/css). The package is not

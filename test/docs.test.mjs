@@ -26,7 +26,7 @@ const sheets = ['contract.css', ...readdirSync(fromRoot('dist/themes')).map((nam
 const distCss = kitCss + sheets.map((name) => readFileSync(fromRoot(`dist/${name}`), 'utf8')).join('\n');
 
 const CLI_OPTIONS = ['--allow', '--css', '--in'];
-const DOCUMENTS = ['README.md', 'docs/migration.md', 'docs/reference.md'];
+const DOCUMENTS = ['README.md', 'docs/book.md', 'docs/migration.md', 'docs/reference.md'];
 const plans = readdirSync(fromRoot('docs/plans'))
   .filter((name) => name.endsWith('.md'))
   .map((name) => `docs/plans/${name}`);
