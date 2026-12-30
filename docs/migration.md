@@ -361,8 +361,10 @@ section 9 of the archived [conversion plan](https://github.com/srdjan/semantik/b
     flow. From 769px, the kit hides the part in the shell header search, because
     Esc cannot hide it. You do not need to act.
 
-Three later changes are not in that plan. In the dark themes the edge of an invalid
+Five later changes are not in that plan. In the dark themes the edge of an invalid
 field is a lighter red, so that it has a contrast of 3:1 on a card. The dark themes
 have black shadows, because the light shadow of 1.x looks like a glow there. Text, controls
 and icons use `rem`, so they follow the font size that the visitor sets in the
-browser. At 16px the sizes are the same as in 1.x.
+browser. At 16px the sizes are the same as in 1.x. A picked option in `.choices` is not
+bold, so a pick moves no other option. Below 577px, a dialog is a sheet at the lower
+edge, as tall as its content. In 1.x it fills the screen.

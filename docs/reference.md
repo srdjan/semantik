@@ -954,7 +954,9 @@ A modal is a `dialog`. A button opens it with `commandfor` and
 `command="show-modal"`, and closes it with `command="close"`. Give the button that
 opens it `aria-haspopup="dialog"`, so that a screen reader can say that a
 dialog opens. A dialog holds a `header`, one body element and a `footer`, inside a
-`section`. The value `data-placement="end"` makes the dialog a side panel.
+`section`. The value `data-placement="end"` makes the dialog a side panel. Below
+577px, a dialog is a sheet at the lower edge, as tall as its content, and a side
+panel fills the screen.
 
 Dialog command buttons need Chrome or Edge 135, Firefox 144, or Safari 26.2.
 If a project supports earlier versions, it needs another way to open and close

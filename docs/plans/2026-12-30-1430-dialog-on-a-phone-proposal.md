@@ -1,6 +1,21 @@
 # A dialog on a phone: a sheet as tall as its content
 
-Status: open. The owner decides.
+Status: the owner accepted both recommendations on 2026-12-30. Decision 1 is built.
+Decision 2 is a trial, and its result is at the end of this page.
+
+## The keyboard of the phone
+
+The proposal did not name this risk: the keyboard opens over the lower part of the
+screen, where the sheet stands. Measured on 2026-12-30 with the real keyboard, in
+Safari on iOS 27.3 and in Chrome 134 on Android 16, for a dialog with one field and
+a dialog with four fields. Both browsers move the view, so that the field with the
+focus and the Save button stand above the keyboard. A form longer than the screen
+behaves as before.
+
+One small flaw stays in Safari: while a person types, a strip of the page shows
+between the sheet and the keyboard without the dim layer. Safari cuts each layer at
+the edge of the page area. A longer backdrop and a shadow below the sheet did not
+change it.
 
 ## Problem
 

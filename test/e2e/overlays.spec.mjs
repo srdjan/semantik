@@ -86,11 +86,25 @@ test.describe('dialog', () => {
     await expect.poll(() => activeName(page)).toBe('new-invoice');
   });
 
-  test('at 375px the open dialog fills the screen with no radius', async ({ page }) => {
+  test('at 375px the open dialog is a sheet at the lower edge, as tall as its content', async ({ page }) => {
     await open(page, 375);
     await button(page, 'New invoice').click();
-    expect(await rect(page, '#new-invoice')).toEqual([0, 0, 375, 900]);
-    expect(await style(page, '#new-invoice', 'border-top-left-radius')).toBe('0px');
+    const [, top, , bottom] = await rect(page, '#new-invoice section');
+    expect(bottom - top).toBeLessThan(300);
+    expect(await rect(page, '#new-invoice')).toEqual([0, 900 - (bottom - top), 375, 900]);
+    expect(await style(page, '#new-invoice', 'border-top-left-radius')).toBe('12px');
+    expect(await style(page, '#new-invoice', 'border-bottom-left-radius')).toBe('0px');
+  });
+
+  test('on a phone screen lower than its content, the dialog fills the screen and scrolls to its last button', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 150 });
+    await openPage(page, url);
+    await page.locator('[commandfor="new-invoice"][command="show-modal"]').first().click();
+    expect(await rect(page, '#new-invoice')).toEqual([0, 0, 375, 150]);
+    const last = page.locator('#new-invoice footer button').last();
+    await expect(last).not.toBeInViewport();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
   });
 
   test('at 1280px the open dialog is 512px wide and centred, with a 12px radius', async ({ page }) => {
@@ -608,7 +622,7 @@ test.describe('with forced colours', () => {
     await expect(dialog).toHaveCSS('outline-offset', '2px');
   });
 
-  test('at 375px an open full-screen dialog draws its inset edge without sideways overflow', async ({ page }) => {
+  test('at 375px an open dialog draws its inset edge without sideways overflow', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await open(page, 375);
     await button(page, 'New invoice').click();

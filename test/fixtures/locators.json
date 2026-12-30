@@ -1333,7 +1333,30 @@
     "page": "example",
     "v1": { "css": "dialog#new-invoice" },
     "owner": "U6",
-    "v2": { "page": "example", "css": "dialog#new-invoice" }
+    "v2": {
+      "page": "example",
+      "css": "dialog#new-invoice",
+      "changes": {
+        "border-top-left-radius": {
+          "change": 30,
+          "light": "12px",
+          "dark": "12px",
+          "midnight": "12px"
+        },
+        "border-top-right-radius": {
+          "change": 30,
+          "light": "12px",
+          "dark": "12px",
+          "midnight": "12px"
+        },
+        "height": {
+          "change": 30,
+          "light": "fit-content",
+          "dark": "fit-content",
+          "midnight": "fit-content"
+        }
+      }
+    }
   },
   {
     "key": "dialog-title",
