@@ -1,7 +1,8 @@
 # The generator of `metadoor` writes semantik
 
 **Status:** on 2026-12-30 the owner approved the four units and the two commands: 1(a) and 2(a) of the
-[decisions](#decisions-for-the-owner). U1 is committed. Before that, the owner confirmed that a stylesheet that is copied into each
+[decisions](#decisions-for-the-owner). All four units are committed on the local `main` branches, and [Result](#result) has the
+measurements. Before the approval, the owner confirmed that a stylesheet that is copied into each
 generated app agrees with decision D-029 of `metadoor`. This plan is the unit L1 of the [proposal](2026-12-30-1600-more-use-proposal.md#l1-the-generator-writes-semantik).
 
 ## Answer
@@ -307,6 +308,40 @@ The record says these things. It binds `frontend.ts`, `vendor_scripts.ts` and `p
 - The operator page `/ops` and the pages of Studio have their own CSS and do not change.
 - The kit gets no change for [findings 9 and 13](../findings.md). If finding 9 is closed later, 20 lines of the page CSS go away.
 - The names of the record types, the texts and the server code of the generated app stay.
+
+## Result
+
+| Unit | Commit |
+| --- | --- |
+| U1 | semantik `df94393` |
+| U2 | `metadoor` `41081310c` |
+| U3 and the corrections of U4 | `metadoor` `1346a0767` |
+
+U4 gave these measurements on 2026-12-30. The app with each field kind has ten pages.
+
+| Measure | Old generator | New generator |
+| --- | ---: | ---: |
+| Lines of CSS in the layout | 203 | 71 |
+| Lines of the client script | 98 | 75 |
+| Problems that the contract test reports | 77 | 0 |
+| Touch targets below 44px at 375px and 320px | 66 | 0 |
+| Texts below 4.5:1, all widths and both themes | 314 | 0 |
+| Pages that scroll sideways | 0 | 0 |
+
+- The 19 steps pass in Chromium, Firefox and WebKit.
+- An app of the old generator keeps its views after a new generation, and the 19 steps pass. After the removal of `view/`, the
+  next generation writes the new views, the owner's change in `main.ts` stays, and the 19 steps pass again.
+- `deno task test:browser` and `deno task verify` exit with 0. `verify` took 1,124 s.
+
+The review and U4 changed three things in the work of U3:
+
+- **Field names:** an attribute keeps the form `id={"..."}`. In the form `id="..."`, a line break in a field name became a space.
+- **Search:** a `form` holds the search field, because the kit draws the search icon on the form
+  ([finding 14](../findings.md)). The search now also works without scripts.
+- **Empty choice:** the page CSS hides an empty badge.
+
+One limit stays: in a list with nine columns at 1280px, a long text gets a narrow column. The old list cut its last three columns
+at that width.
 
 ## Decisions for the owner
 
