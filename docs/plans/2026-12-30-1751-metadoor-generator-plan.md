@@ -1,8 +1,8 @@
 # The generator of `metadoor` writes semantik
 
-**Status:** a plan. No unit is started, and no file of `metadoor` is changed. The owner chose decision 1(a) on 2026-12-30:
-write this plan. The owner also chose 2(a): a stylesheet that is copied into each generated app agrees with decision
-D-029 of `metadoor`. This plan is the unit L1 of the [proposal](2026-12-30-1600-more-use-proposal.md#l1-the-generator-writes-semantik).
+**Status:** on 2026-12-30 the owner approved the four units and the two commands: 1(a) and 2(a) of the
+[decisions](#decisions-for-the-owner). U1 is committed. Before that, the owner confirmed that a stylesheet that is copied into each
+generated app agrees with decision D-029 of `metadoor`. This plan is the unit L1 of the [proposal](2026-12-30-1600-more-use-proposal.md#l1-the-generator-writes-semantik).
 
 ## Answer
 
@@ -32,7 +32,7 @@ I tested the mixed states in Chromium at 1100px:
 | `view/` deleted, then generated again | All files of `view/` are back. A change in `main.ts` stays. |
 
 **The checker cannot go into `metadoor` as it is.** Decision D-001 of `metadoor` refuses each `node:` import, and it says that one
-exception leads to the next. `bin/check.mjs` has three such imports. Only the last part of the file uses them, to read files
+exception leads to the next. `bin/check.mjs` had three such imports. Only the last part of the file used them, to read files
 and the command line. I moved the rules to a file without these imports in a scratch copy. All 272 tests of the checker, the
 documents and the command pass. The scan of D-001 finds nothing in the files that `metadoor` then needs.
 
@@ -55,6 +55,19 @@ Four changes are visible to a user of a generated app. The trial shows the first
 - The message after a saved change stays until the next page. Now it goes away after 3 seconds.
 - On a phone, a list shows all filled fields, each with its label. Now it hides the optional fields.
 - The list of a record type without a workflow has one line when it is empty. Now it has a heading, a text and a button.
+
+## Not HSX
+
+The owner asked if the generated views should use [HSX](https://jsr.io/@srdjan/hsx). The answer is no, not for the generator now. `metadoor` used HSX
+until D-029. I tested HSX 5.0.1 on 2026-12-30:
+
+- It writes the HTMX 4 attributes of the generated views correctly, so one reason of D-029 is gone.
+- It refuses each raw `hx-*` attribute with an error, also in its `plain` runtime. The views of an existing app have raw attributes, and a
+  new generation writes the JSX setting of `deno.json` again. The lists, forms and record pages of that app would fail.
+- It does not export a stacked table or a dialog. The generator writes the IDs, roles and labels of these parts in one place, and
+  the contract test of U3 checks them.
+
+The question is worth a new look when HSX exports these components and owners often change generated views.
 
 ## Units
 
@@ -277,7 +290,7 @@ The record says these things. It binds `frontend.ts`, `vendor_scripts.ts` and `p
 - D-029 stays: the app owns its `view/` folder and its kit file. D-131 stays: no page asks another server for a font.
 - A view uses only the properties that the shared parts of an older generation accept.
 - A kit upgrade replaces the folder and the version in two file names, and the contract test must pass.
-- Rejected: a version in the query of the link, a Node exception to D-001, and a look for old frames in the fragments.
+- Rejected: a version in the query of the link, a Node exception to D-001, a look for old frames in the fragments, and HSX.
 
 ## Risks and limits
 
