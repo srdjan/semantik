@@ -148,6 +148,8 @@ failing public case.
 
 - **Status:** `proposed`
 - **Seen:** 2026-12-26, private project A, `8a27d96`.
+- **Seen:** 2026-12-30, private project B, `820b6d8`. The detail page of a generated app needs it. The recipe of the
+  reference is 19 of its 69 lines of CSS.
 - **Observed:** a `dl` in a card has no look: the value stands below its name, and both have the same
   colour. The project wrote 12 lines of page CSS for two columns.
 
@@ -216,3 +218,27 @@ failing public case.
 
 - **Expected:** `aria-live="polite"` on the `span`, without a role. The heading then keeps its name in the
   three browsers.
+
+### 13. The label of a number is bold in a stacked table
+
+- **Status:** `proposed`
+- **Seen:** 2026-12-30, private project B, `820b6d8`, in Chromium, Firefox and WebKit.
+- **Observed:** in a stacked row, the label of a cell that holds only a `data` element has the weight 700. The
+  labels of the other cells have the weight 400. The label takes the weight from the cell, and the bold weight
+  is for the number.
+
+  ```html
+  <div role="region" aria-label="Invoices" tabindex="0">
+    <table role="table" data-stack>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <td role="cell"><b>INV-0144</b></td>
+          <td role="cell" data-label="Due">Nov 11</td>
+          <td role="cell" data-label="Amount"><data value="1980">$1,980.00</data></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  ```
+
+- **Expected:** all labels of a stacked row have the same weight, and only the number is bold.
