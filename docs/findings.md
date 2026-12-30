@@ -198,3 +198,21 @@ failing public case.
 - **Expected:** command and POST buttons inside `menu[popover]` render as full-width flat rows
   matching sibling `<a>` items in height, padding, type, radius, icon size and icon gap, while
   preserving `data-variant="danger"` text colour, `:disabled` styling and `:focus-visible` outlines.
+
+### 12. A status in a heading takes the name of the heading away
+
+- **Status:** `proposed`. A trial of a checker rule on 2026-12-30 found no case in 15,724 headings of
+  6,214 local pages and templates. So the checker has no rule for it until a second project shows it.
+- **Seen:** 2026-12-30, a draft of the `rental-shop` example of `hsx`, `febe7db`. Measured in the
+  accessibility data of Chromium, Firefox 162 and Safari on iOS 27.3.
+- **Observed:** the heading holds a count that changes, and the count has the role `status`. In
+  Chromium and Firefox the heading then has an empty name. Safari keeps the name. An `output` has the
+  same effect, because its role is `status`. With the role on the `h1` itself, it is no heading in the
+  three browsers. The checker accepts each of these.
+
+  ```html
+  <h1><span role="status">9 available</span></h1>
+  ```
+
+- **Expected:** `aria-live="polite"` on the `span`, without a role. The heading then keeps its name in the
+  three browsers.

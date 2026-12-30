@@ -55,3 +55,15 @@ checker needs a trial on real pages first, as the other rules had.
 
 1. The dialog on a phone: option 1, 2, or 3. Recommended: 1.
 2. A trial of the checker rule for headings: yes or no. Recommended: yes.
+
+## Result of the trial
+
+Recommended: no rule. A prototype of the rule reported each of three faulty headings
+and none of four correct ones. Then it read 6,214 pages and templates of the local
+projects, with 15,724 headings, and reported none. A text search without the parser
+of the checker gave the same count. The only known case is my own draft.
+
+One statement above was wrong. I wrote it from a test of Playwright, which computes
+names with its own code. In the data of the browsers, `<h1><span role="status">` has
+no name in Chromium and Firefox, but Safari on iOS 27.3 keeps the name. Finding 12 in
+`docs/findings.md` has the facts.
