@@ -2,7 +2,12 @@
 
 **Status:** On 2026-12-30 the owner chose the recommended options for decisions 1, 2 and 3, and rejected options B and D.
 Option F (light DOM components) is open again: the owner can accept that scripts are required. The part
-[If a script is required](#if-a-script-is-required) has the answer. Decision 5 is open.
+[If a script is required](#if-a-script-is-required) has the answer.
+
+- Decision 1 (functions) waits for decision 5 and for the name of the application.
+- Decision 2 (table roles) waits for the owner's check with VoiceOver. The page is `demos/voiceover/table.html`.
+- Decision 3 (icon) is built in `5928608`.
+- Decision 5 (components with a script) is open.
 
 The question of the owner: can pages use fewer classes, or only inside custom elements, and is a layer of
 light DOM components on top of semantik the way to shorter markup?
