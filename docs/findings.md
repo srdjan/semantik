@@ -130,6 +130,8 @@ failing public case.
 - **Status:** `released` in `5abaaff`. The reference says that a page needs `img-src data:`. The styles
   do not change.
 - **Seen:** 2026-12-26, private project A, `8a27d96`, in Chromium.
+- **Seen:** 2026-12-30, private project C, `574142f`, in Chromium, with `default-src 'none'` and no `img-src`. A test
+  of that project fixes the exact policy.
 - **Observed:** with `Content-Security-Policy: img-src 'self'`, this `details` has no arrow, because the
   stylesheet holds the arrow as a `data:` image. The arrow of a `select` and the check in a checkbox
   disappear too, in Chromium, Firefox and WebKit.
@@ -150,6 +152,7 @@ failing public case.
 - **Seen:** 2026-12-26, private project A, `8a27d96`.
 - **Seen:** 2026-12-30, private project B, `820b6d8`. The detail page of a generated app needs it. The recipe of the
   reference is 19 of its 69 lines of CSS.
+- **Seen:** 2026-12-30, private project C, `574142f`, in an assessment without a change. It has 47 `dl` elements.
 - **Observed:** a `dl` in a card has no look: the value stands below its name, and both have the same
   colour. The project wrote 12 lines of page CSS for two columns.
 
