@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // Buttons (bfb1435:docs/plan.md section 7.1). A `button`, an `input` of type submit,
 // button or reset, and a link or `span` that carries a data-variant. The base
 // rules select at zero weight (:where). A variant, a size and a state add one
@@ -92,20 +94,20 @@ $base: "#{$els}, #{$inputs}";
   // icon is --icon-size-3 with 8px after it, and --icon-size-2 in a small
   // button. A trailing icon has 4px before it.
   #{$els} {
-    > .material-icons {
+    > #{v.$icon} {
       font-size: var(--icon-size-3);
     }
-    &:where(:not(.avatar)) > .material-icons:first-child {
+    &:where(:not(.avatar)) > #{v.$icon}:first-child {
       margin-inline-end: var(--space-2);
     }
-    > .material-icons:last-child:not(:first-child) {
+    > #{v.$icon}:last-child:not(:first-child) {
       margin-inline-start: var(--space-1);
     }
   }
 
   #{$base} {
     &[data-size="sm"] {
-      > .material-icons {
+      > #{v.$icon} {
         font-size: var(--icon-size-2);
       }
     }
@@ -211,7 +213,7 @@ $base: "#{$els}, #{$inputs}";
   // Text nodes do not count for :only-child. Let visible text widen the square.
   // The icon keeps --icon-size-4, and --icon-size-3 in a small button.
   :is(button, a[data-variant])[aria-label]:not(.avatar) {
-    &:has(> .material-icons:only-child) {
+    &:has(> #{v.$icon}:only-child) {
       min-inline-size: var(--control-h);
       inline-size: max-content;
       block-size: var(--control-h);
@@ -222,12 +224,12 @@ $base: "#{$els}, #{$inputs}";
     // The icon rules select the icon itself, not through :has(): a :has()
     // rule that styles a descendant makes Chromium restyle more elements on
     // each checkbox change (bfb1435:docs/reports/verification.md section 4.6).
-    > .material-icons:only-child {
+    > #{v.$icon}:only-child {
       font-size: var(--icon-size-4);
       margin: 0;
     }
     // 18 of the 25 icons in the 32px icon buttons of 1.x are 20px.
-    &[data-size="sm"] > .material-icons:only-child {
+    &[data-size="sm"] > #{v.$icon}:only-child {
       font-size: var(--icon-size-3);
     }
   }

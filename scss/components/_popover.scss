@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // The anchored panel (bfb1435:docs/plan.md section 7.9, D12, change 1): every popover
 // that is not manual, not a toast and not the drawer. A button with
 // popovertarget="id" opens it. The `menu` element adds list item styles.
@@ -115,7 +117,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       font-weight: var(--font-weight-regular);
       color: var(--color-text-primary);
 
-      > .material-icons {
+      > #{v.$icon} {
         font-size: var(--icon-size-3);
         color: var(--color-text-secondary);
 
@@ -133,7 +135,7 @@ $panel: ':where([popover]:not([popover="manual"], [role="status"], [role="alert"
       &[aria-current]:not([aria-current="false"]) {
         font-weight: var(--font-weight-semibold);
         color: var(--ink-primary-1, var(--color-primary-1));
-        > .material-icons {
+        > #{v.$icon} {
           color: inherit;
         }
       }

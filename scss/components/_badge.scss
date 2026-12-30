@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // A badge (bfb1435:docs/plan.md section 7.6): a status label that takes its colours
 // from the tone tier. The server maps a domain status to a tone. A badge
 // without data-tone has the neutral tone.
@@ -15,7 +17,7 @@
     font-size: var(--font-size-body-2);
     line-height: var(--line-height-body-2);
     font-weight: var(--font-weight-medium);
-    > .material-icons {
+    > #{v.$icon} {
       font-size: var(--icon-size-1);
       margin-inline-end: var(--space-1);
     }

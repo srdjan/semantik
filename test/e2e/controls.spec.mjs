@@ -6,7 +6,7 @@
 import { test } from '@playwright/test';
 import { contrastRatio, parseColor, renderedValue } from '../support/contrast.mjs';
 import { decodePng } from '../support/png.mjs';
-import { applyThemeFile, blockRemote, dist, expect, injectStyle, openPage, pageOptions, pageUrl, themes } from '../support/styles.mjs';
+import { applyThemeFile, blockRemote, dist, expect, iconBox, injectStyle, openPage, pageOptions, pageUrl, prependStyle, themes } from '../support/styles.mjs';
 
 test.use(pageOptions);
 
@@ -754,6 +754,39 @@ test('an accessible name does not squeeze visible text into an icon square', asy
     '<button aria-label="Download invoice"><i class="material-icons" aria-hidden="true">download</i>Download</button><button>Next</button>'));
   const button = page.getByRole('button', { name: 'Download invoice', exact: true });
   expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test('an icon needs no class: an i that is hidden from assistive technology looks the same', async ({ page }) => {
+  const icon = (attributes) => `<i ${attributes} aria-hidden="true">check</i>`;
+  const places = (attributes) => `
+    <p>${icon(attributes)}</p>
+    <button type="button">${icon(attributes)}Export${icon(attributes)}</button>
+    <button type="button" data-size="sm">${icon(attributes)}Remind</button>
+    <button type="button" aria-label="Close">${icon(attributes)}</button>
+    <button type="button" aria-label="Close" data-size="sm">${icon(attributes)}</button>
+    <button type="button" class="avatar" aria-label="Account">${icon(attributes)}</button>
+    <span class="badge">${icon(attributes)}Paid</span>
+    <div class="callout">${icon(attributes)}<p>Sent</p></div>
+    <dl class="stats"><div><dt>Paid</dt><dd><data value="1">1</data><small>${icon(attributes)}up</small></dd></div></dl>
+    <div popover="manual" role="status">${icon(attributes)}<p>Sent</p></div>
+    <menu popover="manual"><li><a href="#">${icon(attributes)}<span>Profile</span>${icon(attributes)}</a></li></menu>`;
+  await prependStyle(page, `@layer icons { ${iconBox} }`);
+  await page.evaluate((html) => {
+    document.body.insertAdjacentHTML('beforeend', html);
+    for (const part of document.querySelectorAll('#with-class [popover], #without-class [popover]')) part.setAttribute('style', 'display: flex');
+  }, `<div id="with-class">${places('class="material-icons"')}</div><div id="without-class">${places('')}</div>`);
+  const looks = (id) => page.locator(`#${id} i`).evaluateAll((icons) => icons.map((icon) => {
+    const style = getComputedStyle(icon);
+    return ['display', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'lineHeight', 'inlineSize', 'blockSize', 'overflow', 'color', 'marginInlineStart', 'marginInlineEnd', 'whiteSpace', 'textTransform', 'letterSpacing'].map((name) => `${name}: ${style[name]}`);
+  }));
+  const withClass = await looks('with-class');
+  expect(withClass).toHaveLength(13);
+  expect(await looks('without-class')).toEqual(withClass);
+});
+
+test('an i with a class of another icon font keeps its own look', async ({ page }) => {
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<p><i id="other" class="my-icon" aria-hidden="true">check</i></p>'));
+  await expect(page.locator('#other')).toHaveCSS('overflow', 'visible');
 });
 
 test('listboxes have no dropdown arrow', async ({ page }) => {

@@ -464,12 +464,21 @@
   }
 }
 @layer alloy.components {
-  .material-icons {
+  :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     display: inline flow-root;
     flex-shrink: 0;
     inline-size: 1em;
     block-size: 1em;
     overflow: hidden;
+  }
+  :where(i[aria-hidden=true]:not([class])) {
+    font: normal var(--font-weight-regular) var(--icon-size-4)/1 "Material Icons";
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    direction: ltr;
   }
 }
 @layer alloy.components {
@@ -513,16 +522,16 @@
   :where(button, a[data-variant], span[data-variant], label[data-variant]):not(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):not(:disabled, [aria-disabled=true]) {
     cursor: pointer;
   }
-  :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]) > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     font-size: var(--icon-size-3);
   }
-  :where(button, a[data-variant], span[data-variant], label[data-variant]):where(:not(.avatar)) > .material-icons:first-child {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]):where(:not(.avatar)) > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))):first-child {
     margin-inline-end: var(--space-2);
   }
-  :where(button, a[data-variant], span[data-variant], label[data-variant]) > .material-icons:last-child:not(:first-child) {
+  :where(button, a[data-variant], span[data-variant], label[data-variant]) > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))):last-child:not(:first-child) {
     margin-inline-start: var(--space-1);
   }
-  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm] > .material-icons, input:where([type=submit], [type=button], [type=reset])[data-size=sm] > .material-icons {
+  :where(button, a[data-variant], span[data-variant], label[data-variant])[data-size=sm] > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))), input:where([type=submit], [type=button], [type=reset])[data-size=sm] > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     font-size: var(--icon-size-2);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant])[data-variant=primary], input:where([type=submit], [type=button], [type=reset])[data-variant=primary] {
@@ -606,18 +615,18 @@
     --control-h: calc(var(--control-height-lg) + var(--touch, 0px));
     padding-inline: var(--space-6);
   }
-  :is(button, a[data-variant])[aria-label]:not(.avatar):has(> .material-icons:only-child) {
+  :is(button, a[data-variant])[aria-label]:not(.avatar):has(> :is(.material-icons, :where(i[aria-hidden=true]:not([class]))):only-child) {
     min-inline-size: var(--control-h);
     inline-size: max-content;
     block-size: var(--control-h);
     padding: 0;
     border-radius: var(--item-radius);
   }
-  :is(button, a[data-variant])[aria-label]:not(.avatar) > .material-icons:only-child {
+  :is(button, a[data-variant])[aria-label]:not(.avatar) > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))):only-child {
     font-size: var(--icon-size-4);
     margin: 0;
   }
-  :is(button, a[data-variant])[aria-label]:not(.avatar)[data-size=sm] > .material-icons:only-child {
+  :is(button, a[data-variant])[aria-label]:not(.avatar)[data-size=sm] > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))):only-child {
     font-size: var(--icon-size-3);
   }
   :where(button, a[data-variant], span[data-variant], label[data-variant]):is(:disabled, [aria-disabled=true]), input:where([type=submit], [type=button], [type=reset]):is(:disabled, [aria-disabled=true]) {
@@ -1611,11 +1620,11 @@
     font-weight: var(--font-weight-regular);
     color: var(--color-text-primary);
   }
-  menu[popover] > li > a > .material-icons {
+  menu[popover] > li > a > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     font-size: var(--icon-size-3);
     color: var(--color-text-secondary);
   }
-  menu[popover] > li > a > .material-icons:last-child:not(:first-child) {
+  menu[popover] > li > a > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))):last-child:not(:first-child) {
     margin-inline-start: auto;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -1627,7 +1636,7 @@
     font-weight: var(--font-weight-semibold);
     color: var(--ink-primary-1, var(--color-primary-1));
   }
-  menu[popover] > li > a[aria-current]:not([aria-current=false]) > .material-icons {
+  menu[popover] > li > a[aria-current]:not([aria-current=false]) > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     color: inherit;
   }
 }
@@ -2575,7 +2584,7 @@
     line-height: var(--line-height-body-2);
     font-weight: var(--font-weight-medium);
   }
-  .badge > .material-icons {
+  .badge > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     font-size: var(--icon-size-1);
     margin-inline-end: var(--space-1);
   }
@@ -2611,7 +2620,7 @@
     object-fit: cover;
     border-radius: inherit;
   }
-  .avatar > .material-icons {
+  .avatar > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     font-size: var(--icon-size-2);
   }
 }
@@ -2632,7 +2641,7 @@
   .callout > * {
     overflow-wrap: break-word;
   }
-  .callout > .material-icons {
+  .callout > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     font-size: var(--icon-size-3);
   }
   .callout > p {
@@ -2696,7 +2705,7 @@
     align-items: center;
     margin-block-start: var(--space-1);
   }
-  dl.stats:where(:not([data-variant=timeline])) dd > small > .material-icons {
+  dl.stats:where(:not([data-variant=timeline])) dd > small > :is(.material-icons, :where(i[aria-hidden=true]:not([class]))) {
     font-size: var(--icon-size-2);
     margin-inline-end: var(--space-1);
   }

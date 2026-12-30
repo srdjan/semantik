@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // Stats (bfb1435:docs/plan.md section 7.7): a dl of stat cards. Each div holds a dt
 // (the label) and a dd (the value and a note).
 @layer alloy.components {
@@ -45,7 +47,7 @@
       align-items: center;
       margin-block-start: var(--space-1);
 
-      > .material-icons {
+      > #{v.$icon} {
         font-size: var(--icon-size-2);
         margin-inline-end: var(--space-1);
       }

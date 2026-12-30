@@ -1,3 +1,5 @@
+@use "../variable" as v;
+
 // A callout (bfb1435:docs/plan.md section 7.6, change 18): a notice whose box, text
 // and button take the colours of one tone. A label with data-variant is a
 // button, so the callout can pick a tab.
@@ -18,7 +20,7 @@
     > * {
       overflow-wrap: break-word;
     }
-    > .material-icons {
+    > #{v.$icon} {
       font-size: var(--icon-size-3);
     }
     // The text is 14px on 20px, and it grows and wraps. flex-grow, not

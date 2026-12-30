@@ -23,7 +23,7 @@ and overrides the kit icon sizes.
 
 The files are `dist/alloy.css` and the optional files in `dist/themes/`. Each file
 has a minified copy with the extension `.min.css`. Omit the `media` attribute to make the page always dark. An icon is
-an `i` element with the class `.material-icons` and `aria-hidden="true"`.
+an `i` element with `aria-hidden="true"` and no class. The class `.material-icons` gives the same icon.
 The kit gives each icon a 1em square box that clips its content. Without the
 icon font, the name of the icon stays in that box.
 
@@ -451,7 +451,7 @@ page with the drawer open.
   <header>
     <button type="button" popovertarget="nav" aria-label="Menu"
       data-variant="ghost" data-tooltip
-      data-hide="md-up"><i class="material-icons" aria-hidden="true">menu</i></button>
+      data-hide="md-up"><i aria-hidden="true">menu</i></button>
   </header>
   <main class="center">
     <h1>Invoices</h1>
@@ -856,10 +856,10 @@ therefore shows no recent searches until the user taps the field.
 ```html
 <header>
   <button type="button" popovertarget="search" aria-label="Search"
-    data-variant="ghost"><i class="material-icons" aria-hidden="true">search</i></button>
+    data-variant="ghost"><i aria-hidden="true">search</i></button>
   <search id="search" popover tabindex="-1">
     <button type="button" popovertarget="search" popovertargetaction="hide"
-      aria-label="Close search" data-variant="ghost"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
+      aria-label="Close search" data-variant="ghost"><i aria-hidden="true">chevron_left</i></button>
     <form action="/invoices">
       <input type="search" name="q" placeholder="Search"
         aria-label="Search invoices and clients" autocomplete="off"
@@ -971,7 +971,7 @@ the dialog. A link to a server-rendered form page is a script-free option.
         <button type="button" data-variant="ghost" data-size="sm"
           aria-label="Close" data-tooltip data-placement="end"
           commandfor="new-invoice"
-          command="close"><i class="material-icons" aria-hidden="true">close</i></button>
+          command="close"><i aria-hidden="true">close</i></button>
       </header>
       <div class="stack">
         <div>
@@ -1007,7 +1007,7 @@ button fits, the browser centres the panel in the viewport.
 <button type="button" data-size="sm" popovertarget="range">Last 90 days</button>
 <menu id="range" popover data-placement="end">
   <li><a href="#">This month</a></li>
-  <li><a href="#" aria-current="true"><span>Last 90 days</span><i class="material-icons" aria-hidden="true">check</i></a></li>
+  <li><a href="#" aria-current="true"><span>Last 90 days</span><i aria-hidden="true">check</i></a></li>
 </menu>
 <div id="notifications" popover data-placement="end"
   style="--popover-width: 340px">
@@ -1055,18 +1055,18 @@ menu[popover][data-page-menu-actions] > li > button::before,
 menu[popover][data-page-menu-actions] > li > form > button::before {
   content: none;
 }
-menu[popover][data-page-menu-actions] > li > button > .material-icons,
-menu[popover][data-page-menu-actions] > li > form > button > .material-icons {
+menu[popover][data-page-menu-actions] > li > button > i,
+menu[popover][data-page-menu-actions] > li > form > button > i {
   font-size: var(--icon-size-3);
   margin: 0;
   color: var(--color-text-secondary);
 }
-menu[popover][data-page-menu-actions] > li > button > .material-icons:last-child:not(:first-child),
-menu[popover][data-page-menu-actions] > li > form > button > .material-icons:last-child:not(:first-child) {
+menu[popover][data-page-menu-actions] > li > button > i:last-child:not(:first-child),
+menu[popover][data-page-menu-actions] > li > form > button > i:last-child:not(:first-child) {
   margin-inline-start: auto;
 }
-menu[popover][data-page-menu-actions] > li > button:is([data-variant="danger"], :disabled, [aria-disabled="true"]) > .material-icons,
-menu[popover][data-page-menu-actions] > li > form > button:is([data-variant="danger"], :disabled, [aria-disabled="true"]) > .material-icons {
+menu[popover][data-page-menu-actions] > li > button:is([data-variant="danger"], :disabled, [aria-disabled="true"]) > i,
+menu[popover][data-page-menu-actions] > li > form > button:is([data-variant="danger"], :disabled, [aria-disabled="true"]) > i {
   color: inherit;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1084,11 +1084,11 @@ menu[popover][data-page-menu-actions] > li > form > button:is([data-variant="dan
 </style>
 <button type="button" data-size="sm" popovertarget="actions">Actions</button>
 <menu id="actions" popover data-placement="end" data-page-menu-actions>
-  <li><a href="#profile"><i class="material-icons" aria-hidden="true">person_outline</i>Profile</a></li>
-  <li><button type="button" aria-haspopup="dialog" commandfor="rename-item" command="show-modal"><i class="material-icons" aria-hidden="true">edit</i>Rename</button></li>
-  <li><form method="post" action="/logout"><button type="submit"><i class="material-icons" aria-hidden="true">logout</i>Sign out</button></form></li>
-  <li><button type="submit" form="archive-form" data-variant="danger"><i class="material-icons" aria-hidden="true">delete</i>Delete</button></li>
-  <li><button type="button" disabled><i class="material-icons" aria-hidden="true">block</i>Unavailable</button></li>
+  <li><a href="#profile"><i aria-hidden="true">person_outline</i>Profile</a></li>
+  <li><button type="button" aria-haspopup="dialog" commandfor="rename-item" command="show-modal"><i aria-hidden="true">edit</i>Rename</button></li>
+  <li><form method="post" action="/logout"><button type="submit"><i aria-hidden="true">logout</i>Sign out</button></form></li>
+  <li><button type="submit" form="archive-form" data-variant="danger"><i aria-hidden="true">delete</i>Delete</button></li>
+  <li><button type="button" disabled><i aria-hidden="true">block</i>Unavailable</button></li>
 </menu>
 <form id="archive-form" method="post" action="/archive"></form>
 <dialog id="rename-item" aria-labelledby="rename-item-title">
@@ -1111,13 +1111,13 @@ text next to the control.
 ```html
 <button type="button" data-variant="ghost" data-size="sm"
   aria-label="Edit INV-0149"
-  data-tooltip="Edit"><i class="material-icons" aria-hidden="true">edit</i></button>
+  data-tooltip="Edit"><i aria-hidden="true">edit</i></button>
 <a href="#" data-variant="ghost" data-size="sm" aria-label="Download INV-0149"
   data-tooltip="Download"
-  data-placement="up end"><i class="material-icons" aria-hidden="true">download</i></a>
+  data-placement="up end"><i aria-hidden="true">download</i></a>
 <button type="button" data-variant="ghost" data-size="sm"
   aria-label="Duplicate INV-0149"
-  data-tooltip=""><i class="material-icons" aria-hidden="true">content_copy</i></button>
+  data-tooltip=""><i aria-hidden="true">content_copy</i></button>
 ```
 
 ### Toast
@@ -1131,11 +1131,11 @@ place.
 <button type="button" popovertarget="sent"
   popovertargetaction="show">Send reminder</button>
 <div id="sent" popover="manual" role="status">
-  <i class="material-icons" aria-hidden="true">check</i>
+  <i aria-hidden="true">check</i>
   <p>Reminder sent. You'll hear when it's opened.</p>
   <button type="button" data-variant="ghost" data-size="sm" aria-label="Close"
     popovertarget="sent"
-    popovertargetaction="hide"><i class="material-icons" aria-hidden="true">close</i></button>
+    popovertargetaction="hide"><i aria-hidden="true">close</i></button>
 </div>
 ```
 
@@ -1150,7 +1150,7 @@ start, and swap the callout into it. A screen reader then reads the result.
 
 <!-- The response, which goes into #result -->
 <div class="callout" data-tone="success">
-  <i class="material-icons" aria-hidden="true">check</i>
+  <i aria-hidden="true">check</i>
   <p>Reminder sent.</p>
 </div>
 ```
@@ -1209,7 +1209,7 @@ A `tfoot` stacks as the body does, so each of its rows is a card. A `th` with
         <td role="cell"
           data-label="Amount"><data value="1980">$1,980.00</data></td>
         <td role="cell" data-label="Actions"><span class="cluster">
-          <button type="button" data-variant="ghost" data-size="sm" aria-label="Edit INV-0144" data-tooltip="Edit" data-placement="up"><i class="material-icons" aria-hidden="true">edit</i></button>
+          <button type="button" data-variant="ghost" data-size="sm" aria-label="Edit INV-0144" data-tooltip="Edit" data-placement="up"><i aria-hidden="true">edit</i></button>
         </span></td>
       </tr>
     </tbody>
@@ -1476,9 +1476,9 @@ is a round picture or initials. The value `data-size="sm"` makes it smaller. A
   </header>
   <p>
     <span class="badge"
-      data-tone="success"><i class="material-icons" aria-hidden="true">check_circle</i>Paid</span>
+      data-tone="success"><i aria-hidden="true">check_circle</i>Paid</span>
     <span class="avatar" data-size="sm"
-      data-tone="info"><i class="material-icons" aria-hidden="true">visibility</i></span>
+      data-tone="info"><i aria-hidden="true">visibility</i></span>
     <button type="button" class="avatar" aria-label="Account">AM</button>
   </p>
 </section>
@@ -1516,7 +1516,7 @@ tone.
 
 ```html
 <div class="callout" data-tone="danger">
-  <i class="material-icons" aria-hidden="true">error_outline</i>
+  <i aria-hidden="true">error_outline</i>
   <p><b>3 invoices are overdue</b>, $4,860 in total.</p>
   <a href="/invoices?status=overdue" data-variant="secondary"
     data-size="sm">Review them</a>
@@ -1533,7 +1533,7 @@ no `role="status"`.
 <title>INV-0150 sent | Invoices | Ledger</title>
 ...
 <div class="callout" data-tone="success">
-  <i class="material-icons" aria-hidden="true">check_circle</i>
+  <i aria-hidden="true">check_circle</i>
   <p><b>INV-0150 is sent</b> to Okafor Legal.</p>
 </div>
 ```

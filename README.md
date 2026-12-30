@@ -178,6 +178,16 @@ sheet into `layer(icons)`, before the kit link:
 The layer is necessary. The sheet sets `font-size: 24px` on `.material-icons`. A
 sheet without a layer beats every kit icon size.
 
+An icon is an `i` element with `aria-hidden="true"` and no class. The text is the name of the
+icon:
+
+```html
+<button type="button"><i aria-hidden="true">download</i>Export</button>
+```
+
+The class `.material-icons` gives the same icon, so older pages stay correct. An `i` with
+another class keeps its own look.
+
 The kit has no icon size classes. The parent of an icon sets its size:
 
 - 12px in a `.badge`.
@@ -190,7 +200,7 @@ The kit has no icon size classes. The parent of an icon sets its size:
 An icon in another place keeps the 24px of the sheet. Another icon font needs
 `--allow` in the checker.
 
-The kit gives each `.material-icons` a 1em square box that clips its content. If
+The kit gives each icon a 1em square box that clips its content. If
 the icon font does not load, the name of the icon stays inside that box. The name
 does not cover other text and does not widen the layout. With the font, the box
 is the size of the glyph.
@@ -229,6 +239,7 @@ CSS, these change:
   `textarea`, `label`, `table`, `details`, `summary`, `dialog`, `search`, `menu`
   and `meter`, and each element with the `popover` attribute, except a manual
   popover that is not a toast.
+- An `i` with `aria-hidden="true"` and no class is an icon.
 - The browser draws file, range and colour inputs and `progress`. The brand
   colours range inputs and `progress`.
 

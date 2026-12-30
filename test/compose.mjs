@@ -78,7 +78,7 @@ function legalPages() {
 // Text in a box that is only a letter wide. Content with data-show can be hidden on purpose.
 const findThinText = (view) => view.evaluate(() => [...document.querySelectorAll('body *')].filter((element) => {
   if (![...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim().length > 2)) return false;
-  if (!element.checkVisibility() || element.closest('[data-show], .visually-hidden, .material-icons, style, option')) return false;
+  if (!element.checkVisibility() || element.closest('[data-show], .visually-hidden, .material-icons, i[aria-hidden="true"], style, option')) return false;
   const { display, clipPath } = getComputedStyle(element);
   if (display === 'inline' || display === 'contents' || clipPath !== 'none') return false;
   const { width, height } = element.getBoundingClientRect();
