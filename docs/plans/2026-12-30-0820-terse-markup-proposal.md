@@ -1,14 +1,13 @@
 # Shorter markup and fewer classes
 
-**Status:** On 2026-12-30 the owner chose the recommended options for decisions 1, 2 and 3, and rejected options B and D.
-Option F (light DOM components) is open again: the owner can accept that scripts are required. The part
-[If a script is required](#if-a-script-is-required) has the answer.
+**Status:** closed on 2026-12-30. The owner decided each point. Only decision 3 changed the kit.
 
-- Decision 1 (functions): the [proposal for components in HSX](2026-12-30-1045-hsx-components-proposal.md) replaces it, if
-  the owner accepts that proposal.
-- Decision 2 (table roles) waits for the owner's check with VoiceOver. The page is `demos/voiceover/table.html`.
-- Decision 3 (icon) is built in `5928608`.
-- Decision 5 (components with a script) is open. The proposal for HSX has new options for it.
+- Decision 1 (functions on the server): replaced by components in HSX. See the
+  [proposal for components in HSX](2026-12-30-1045-hsx-components-proposal.md).
+- Decision 2 (table roles optional): dropped. The checker and the reference still require the roles on a stacked table.
+- Decision 3 (icon without a class): built in `5928608`.
+- Options B (button style by place) and D (custom tags): rejected.
+- Decision 5 (components with a script): no custom elements. HSX gets the action `open` with the first page that needs it.
 
 The question of the owner: can pages use fewer classes, or only inside custom elements, and is a layer of
 light DOM components on top of semantik the way to shorter markup?

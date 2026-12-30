@@ -1,6 +1,11 @@
 # Components in HSX, building blocks in semantik
 
-**Status:** proposal. Nothing is built. It waits for decisions 5, 6 and 7 of the owner.
+**Status:** accepted on 2026-12-30. The owner chose 5(a), 6(a) and 7(a). Nothing is built, because no HSX page needs a
+component yet.
+
+- semantik keeps its classes, its attributes and its checker.
+- The first HSX page with a stacked table, a dialog, a labelled field, a menu or a toast brings its component with it.
+- The first HSX page that must open a toast or a dialog after an answer brings the action `open` with it.
 
 The question of the owner: `hsx-styles` in the `hsx` repository is the main consumer of semantik. What if semantik
 gives only basic CSS building blocks, and HSX uses them inside its components?
