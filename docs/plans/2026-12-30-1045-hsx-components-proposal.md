@@ -1,11 +1,11 @@
 # Components in HSX, building blocks in semantik
 
-**Status:** accepted on 2026-12-30. The owner chose 5(a), 6(a) and 7(a). Nothing is built, because no HSX page needs a
-component yet.
+**Status:** accepted on 2026-12-30. The owner chose 5(a), 6(a), 7(a) and then 8(b). `hsx` has the action `open` (commit
+`4519e5d`) and the example `tool-library`. The package `@srdjan/hsx` does not export its components.
 
 - semantik keeps its classes, its attributes and its checker.
 - The first HSX page with a stacked table, a dialog, a labelled field, a menu or a toast brings its component with it.
-- The first HSX page that must open a toast or a dialog after an answer brings the action `open` with it.
+- A page that must open a toast or a dialog after an answer uses the action `open`.
 
 The question of the owner: `hsx-styles` in the `hsx` repository is the main consumer of semantik. What if semantik
 gives only basic CSS building blocks, and HSX uses them inside its components?
@@ -149,6 +149,14 @@ not occur. The "select all" checkbox is not covered. Leave it out until an appli
    (a) components in HSX over the present kit (recommended),
    (b) the split,
    (c) no components.
+
+8. **An example with components in `hsx`** (asked on 2026-12-30, after decisions 5 to 7):
+   (a) one example with a dialog, a field and a stacked table inside its own folder,
+   (b) the same example, and also the toast and the action `open` (chosen),
+   (c) no example before a real page needs it.
+
+Decision 8(b) changes 5(a) and 6(a) in one point: the action `open` and an example came before a real page. The rule for
+the package `@srdjan/hsx` stays: it gets a component only when a page of an application needs it.
 
 Reasons to choose 7(b) later: the skills and the `dev-team` site move to HSX, and a model composes components in place
 of raw HTML.
