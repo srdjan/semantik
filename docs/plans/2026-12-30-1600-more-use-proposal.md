@@ -1,7 +1,8 @@
 # How semantik can become much more useful
 
-**Status:** on 2026-12-30 the owner chose 2(a), and thus 1(a). Decision 3 is open. Nothing is built, because the owner asked
-only for a handover.
+**Status:** on 2026-12-30 the owner chose 2(a), and thus 1(a), and then 3(a). The stop for new names is in effect, and
+[DESIGN.md](../../DESIGN.md#changing-a-contract) has the rule. L1, L2 and L3 are not started, because the owner asked only for a
+handover.
 
 The question of the owner: how can semantik become 100 times better?
 

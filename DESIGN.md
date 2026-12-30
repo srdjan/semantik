@@ -170,6 +170,10 @@ version or tag alone cannot establish registry availability.
 
 ## Changing a contract
 
+Do not add a class, a data attribute or a checker rule until the `metadoor` generator writes semantik markup.
+Two exceptions apply: a part that a product page needs, and the correction of a fault. The
+[more use proposal](docs/plans/2026-12-30-1600-more-use-proposal.md) gives the reason.
+
 First record the decision and a failing public case in the affected route. For a one-page
 need, prefer page CSS. For a shared change, update the owning module and its reference
 example together. Derive names from CSS. Add only exceptions to the vocabulary file.
