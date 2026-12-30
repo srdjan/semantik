@@ -2126,6 +2126,25 @@ console.log(JSON.stringify(checkHtml('<p class="oops">x</p><button popovertarget
   assert.deepEqual(JSON.parse(result.stdout), [{ line: 1, message: '.oops' }]);
 });
 
+test('the rules run where no Node module is available', () => {
+  const rules = new URL('../bin/rules.mjs', import.meta.url).href;
+  const sheet = readFileSync(new URL('../dist/alloy.css', import.meta.url), 'utf8');
+  const code = `import { registerHooks } from 'node:module';
+registerHooks({ resolve(name, context, next) {
+  const found = next(name, context);
+  if (found.format === 'builtin') throw new Error('Node module ' + name);
+  return found;
+} });
+const { checkHtml, loadKit } = await import(${JSON.stringify(rules)});
+let sheet = '';
+for await (const part of process.stdin.setEncoding('utf8')) sheet += part;
+loadKit(sheet);
+console.log(JSON.stringify([checkHtml('<p class="oops">x</p>'), checkHtml('<p class="badge">x</p>')]));`;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', input: sheet });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), [[{ line: 1, message: '.oops' }], []]);
+});
+
 test('complete pages skip raw-text server-like syntax and report duplicate targeted IDs', () => {
   const fileHtml = `<!doctype html><html><body>
 <script>const x = "{{ not a template }}";</script>

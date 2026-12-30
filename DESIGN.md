@@ -80,6 +80,7 @@ to 768px on [data.html](test/fixtures/2x/data.html). A nested table keeps its co
 `checkHtml(html, { css, allow, page, target })` (taking CSS strings and returning
 `[{ line, message }]`). Both cache the parsed
 `dist/alloy.css` in the process. After a rebuild, use a new process.
+[rules.mjs](bin/rules.mjs) has the parser and the rules, and imports nothing from Node.
 [vocabulary.mjs](bin/vocabulary.mjs) adds free text, flags, permitted lists and 1.x hints.
 The checker owns structure rules.
 With `--in page.html#id`, or `page` and `target`, the checker puts the root elements of a
@@ -93,7 +94,7 @@ an effect unless it is certain that the attribute cannot change which selectors 
 Run `node bin/cli.mjs check --help` for syntax. Pass the changed files in one invocation,
 or pass `-` to read rendered HTML from standard input (never combined with file paths).
 Omitting paths scans the current directory, including historical fixtures in this checkout.
-An explicit file bypasses extension filtering. Folder scans use `MARKUP` in the checker.
+An explicit file bypasses extension filtering. Folder scans use `MARKUP` in `check.mjs`.
 They skip dot entries, `node_modules`, `vendor`, `dist`, `build` and linked directories.
 Name a linked directory directly to scan it. Linked files are eligible.
 

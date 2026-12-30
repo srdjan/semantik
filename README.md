@@ -290,6 +290,16 @@ import { checkHtml } from '/path/to/semantik/bin/check.mjs';
 const problems = checkHtml(html, { css: [pageCss], allow: ['my-icon'] });
 ```
 
+In a project without Node imports, copy `bin/rules.mjs`, `bin/vocabulary.mjs`,
+`bin/selectors.mjs` and `dist/alloy.css`. Load the stylesheet once, then check:
+
+```ts
+import { checkHtml, loadKit } from './vendor/semantik/bin/rules.mjs';
+
+loadKit(await Deno.readTextFile('vendor/semantik/dist/alloy.css'));
+const problems = checkHtml(html);
+```
+
 Rendered HTML (`-` or `checkHtml`) parses attributes literally and does not skip
 template expressions. The bundled stylesheet is cached for the lifetime of the
 process; restart after a rebuild. Both entry points use the same static HTML
