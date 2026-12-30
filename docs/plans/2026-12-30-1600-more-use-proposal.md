@@ -1,6 +1,7 @@
 # How semantik can become much more useful
 
-**Status:** proposed on 2026-12-30. The owner did not select a decision yet. Nothing is built.
+**Status:** on 2026-12-30 the owner chose 2(a), and thus 1(a). Decision 3 is open. Nothing is built, because the owner asked
+only for a handover.
 
 The question of the owner: how can semantik become 100 times better?
 
@@ -109,5 +110,4 @@ The 10 names without a user stay for now. After L1, a name that still has no use
 - The search for users covered literal class names in the source of the `dev-team` site and of the HSX examples. A name
   that a program builds from parts can be missing. The guides of the skills and of `hsx-widgets` were not counted.
 - The work for L1 is not measured.
-- The scripts are in `reports/leverage/`, which Git ignores. `kit-compare.mjs` needs the rendered pages and the old kit in
-  `/tmp`, and I deleted both after the trial.
+- The scripts are in `reports/leverage/`, which Git ignores. `compare-dev-team.sh` repeats the comparison in 11 seconds.
