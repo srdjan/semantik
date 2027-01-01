@@ -552,6 +552,10 @@ field with `aria-describedby`, and mark the field with `aria-invalid="true"`.
 The class `.float-label` puts the label inside the field. The value
 `data-variant="bare"` removes the box of an input, a `select` or a `textarea`.
 
+A `textarea` grows with its text. The attribute `rows` sets the lines that an empty one
+shows, for example `rows="1"` for a message field. Without `rows`, an empty one is 100px
+high. An older browser than Chrome 133, Firefox 155 or Safari 27.3 ignores `rows`.
+
 A checkbox, a radio and a switch are `input` elements in a `label`. A checkbox
 with `role="switch"` is a switch. The value `data-variant="stroke"` draws a
 checkbox or a radio as an outline. The default is a fill. With a coarse pointer,

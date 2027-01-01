@@ -538,6 +538,35 @@ test.describe('a label with the danger variant', () => {
   }
 });
 
+// How many lines of text fit in an empty textarea, and if it grows with one line more.
+const textareas = {
+  'plain textarea': '',
+  'small textarea': 'data-size="sm"',
+  'large textarea': 'data-size="lg"',
+  'textarea without a box': 'data-variant="bare"',
+  'textarea with a floating label': 'placeholder=" "',
+};
+for (const [kind, attributes] of Object.entries(textareas)) {
+  test(`a ${kind} starts with the lines of its rows attribute and grows`, async ({ page }) => {
+    for (const rows of [1, 5, 10]) {
+      await page.evaluate(({ attributes, rows }) => {
+        const box = attributes.includes('placeholder') ? 'class="float-label"' : '';
+        document.body.innerHTML = `<div ${box}><textarea id="area" rows="${rows}" ${attributes}></textarea><label for="area">Note</label></div>`;
+      }, { attributes, rows });
+      const area = page.locator('#area');
+      const lines = () => area.evaluate((el) => {
+        const css = getComputedStyle(el);
+        return (el.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)) / parseFloat(css.lineHeight);
+      });
+      expect(await lines()).toBeCloseTo(rows, 1);
+      await area.fill(Array(rows).fill('Line').join('\n'));
+      expect(await lines()).toBeCloseTo(rows, 1);
+      await area.fill(Array(rows + 1).fill('Line').join('\n'));
+      expect(await lines()).toBeCloseTo(rows + 1, 1);
+    }
+  });
+}
+
 test.describe('a read-only field with focus', () => {
   test('a read-only text field shows the border of a focused editable field', async ({ page }) => {
     await expect(page.locator('#ro-text')).toHaveColor('border-top-color', 'rgba(0, 0, 0, 0)');

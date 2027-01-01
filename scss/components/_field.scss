@@ -112,12 +112,20 @@ $fields: "#{$text-input}, select, textarea";
   // browser without field-sizing keeps the starting size and lets it be
   // dragged taller.
   textarea {
+    --_frame: calc(2 * (var(--space-2) + var(--border-width)));
     padding-block: var(--space-2);
     min-block-size: calc(var(--control-h) * 2.5);
     field-sizing: content;
     resize: block;
     // A pill brand (--control-radius: 999px) still gets a box, not a capsule.
     border-radius: min(var(--control-radius, 4px), 16px);
+  }
+  // rows sets the lines that an empty textarea shows, and it still grows. --_frame is its
+  // padding and border: a bare field and a float label have their own.
+  @supports (width: calc(#{'attr(rows type(<number>), 0)'} * 1px)) {
+    textarea[rows] {
+      min-block-size: calc(#{'attr(rows type(<number>), 2)'} * 1lh + var(--_frame));
+    }
   }
 
   // A number field shows its arrows on hover and focus only, so a column of
@@ -174,6 +182,7 @@ $fields: "#{$text-input}, select, textarea";
     // (a segmented search pill, a chat composer): the container draws the edge,
     // and the background. A bare select has no arrow.
     &[data-variant="bare"] {
+      --_frame: 0px;
       display: block flow;
       inline-size: 100%;
       min-inline-size: 0;

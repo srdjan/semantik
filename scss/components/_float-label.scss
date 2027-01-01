@@ -15,6 +15,7 @@
 
     > :is(input, select, textarea) {
       --control-h: 3.5rem;
+      --_frame: 2rem;
       padding-block: calc(1.5rem - var(--border-width)) calc(0.5rem - var(--border-width));
       line-height: var(--line-height-body-1);
     }
