@@ -1,6 +1,7 @@
 # Ideas from prop-for-that
 
-**Status:** a list of 2027-01-01. Nothing is built. The owner selects the items.
+**Status:** on 2027-01-01 the owner chose 1(a) and 2(a). P1 and P3 are committed and not released. P2 waits for a page
+where the row is cut. P4 and P5 are not selected. [Results](#results) has the measurements.
 
 [prop-for-that](https://prop-for-that.netlify.app/) is a script of Adam Argyle. It writes values that only a script knows
 into custom properties, for example the characters left in a field. This list comes from version 0.7.12
@@ -96,6 +97,18 @@ format". The part reads the state of its `form` or `fieldset`, not of one field.
 
 The probes are local in `reports/prop-for-that/`, because Git ignores that folder. They ran on scratch pages with `dist/alloy.css`
 of `3775159`. The sizes in bytes, older browsers and a screen reader were not tested.
+
+## Results
+
+| Item | Commit | Size | Checks |
+|---|---|---|---|
+| P1 | `f144403` | 5 bytes with Brotli | Browser matrix: 5,778 passed, 24 skipped. Composition check: 4,897 pages, no failure |
+| P3 | `a8db506` | `llms.txt`: 4,069 words, 35 kB | `npm test`: 289 passed. The files in `dist/` do not change, so no browser matrix |
+
+- **P1** counts a text field, a `select` and a `textarea`. A field without `required` and a disabled field do not count.
+- **P3** takes the names from the checker, and the first paragraph and the first sample of each section from the reference.
+  The reference has about 11,500 words. After a change of the reference, the build must run, or `npm test` fails.
+- **P3** has one open step: the reminder of `semantik skill` does not name `llms.txt`.
 
 ## Decisions for the owner
 

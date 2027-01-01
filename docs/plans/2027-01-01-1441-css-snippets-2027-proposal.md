@@ -135,8 +135,8 @@ versions in the table, and no test used a screen reader.
   Four older tests now assert the place that the visitor sees, and they pass on the old and the new tooltip.
   Without the exclusion, the two right-to-left tests fail in Firefox.
 - **The three cases that did not start** are WebKit cases of `week.spec.mjs` without a tooltip. The browser gave no page in
-  30 s. All 24 cases of that spec then passed alone, with and without U2. The probable cause is the load of 12
-  workers on 18 cores. A matrix with fewer workers can confirm it.
+  30 s. All 24 cases of that spec then passed alone, with and without U2. A later matrix with 10
+  workers in place of 12, on a build that contains U2, passed without a failure. This supports the load as the cause.
 
 ## Decisions for the owner
 
