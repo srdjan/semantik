@@ -41,6 +41,8 @@ after the kit. The palette entry adds hues that the kit does not read. The compa
 Components read a role token, for example `--surface-radius`, for a value that they share.
 [build.mjs](build.mjs) compiles the kit, each theme entry and the contract entry into readable and
 minified files under `dist/`. Change the Sass inputs. Keep all affected outputs with them.
+It also writes [llms.txt](llms.txt), the short reference for an AI tool, from the vocabulary of the checker and
+from the first paragraph and the first sample of each section of the reference. After a change of the reference, run the build.
 [contract.scss](scss/contract.scss) marks illegal markup on a development page and is not part of
 the kit. It holds some of the checker rules. The [contract spec](test/e2e/contract.spec.mjs) compares
 the two. Change a shared rule in both.
@@ -116,7 +118,7 @@ First stop your Sass watcher. Then run `unset ALLOY_WRITE_BASELINE`.
 For a CSS comparison alone, run `node build.mjs --check`.
 Success is silent. `npm test` performs that comparison, then lints the Sass, then runs
 the Node suite. For a lint finding, `npx stylelint "scss/**/*.scss" --fix` corrects most forms.
-If it names a differing path, check the Sass inputs and the local diff. For an intended
+If it names a differing path, check the Sass inputs, the reference and the local diff. For an intended
 change, run `npm run build` once. Expect `built dist/`. Inspect `git diff -- dist`.
 Repeat `npm test`. If a Node test fails, rerun its file alone. For example, use
 `node --test test/docs.test.mjs` to isolate a public guide failure.

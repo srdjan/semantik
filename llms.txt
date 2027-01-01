@@ -1,0 +1,947 @@
+# semantik
+
+> One stylesheet for HTML that a server renders. The elements carry the look, and each part works
+> with scripts off. The classes and the data attributes below are the full vocabulary.
+
+This file is the short form of the [reference](docs/reference.md). `npm run build` writes it.
+
+After each change of a page, run the checker and correct each problem that it reports. In a clone, run
+`node bin/cli.mjs check page.html`. With an installed package, run `npx @srdjan/semantik check page.html`.
+To see what the element on line 12 accepts, use `check --options page.html:12`.
+
+## Classes
+
+- On any element: `.avatar`, `.badge`, `.callout`, `.card`, `.center`, `.cluster`, `.float-label`, `.grid`, `.reader`, `.revisions`, `.shell`, `.shortlist`, `.stack`, `.tabs`, `.tally`, `.toggle`, `.visually-hidden`
+- On `fieldset`: `.choices`
+- On `label`: `.compare`
+- On `ol`: `.interval`, `.steps`
+- On `dl`: `.stats`
+
+## Data attributes
+
+Some of these names need a class or a parent. The samples below show it, and the checker reports a name
+that has no effect on its element.
+
+- `data-bars`, with a number, on `table`
+- `data-fold`, without a value, on `details`
+- `data-hide` on `td`, `th`: `stacked`
+- `data-hide` on any element: `xs`, `md-up`, `print`
+- `data-label`, with your text, on `td`, `th`
+- `data-placement` on any element: `end`
+- `data-placement` on `a`, `button`: `up`, `up end`
+- `data-show` on any element: `open`, `closed`, `on`, `off`, `on-narrow`, `hover`, `focus`, `changed`, `unchanged`, `complete`, `incomplete`, `invalid`, `late`, `early`, `included`
+- `data-size` on any element: `sm`
+- `data-size` on `a`, `button`, `input`, `label`, `select`, `span`, `textarea`: `lg`
+- `data-skeleton` on any element: `none`, `whole`
+- `data-stack`, without a value, on `table`
+- `data-theme` on any element: `light`, `dark`, `auto`
+- `data-tone` on any element: `neutral`, `accent`, `info`, `success`, `danger`
+- `data-tooltip`, with your text, on `a`, `button`
+- `data-variant` on `a`, `button`, `input`, `label`, `span`: `danger`, `primary`, `ghost`, `secondary`
+- `data-variant` on `input`, `select`, `textarea`: `bare`
+- `data-variant` on `input`: `stroke`
+- `data-variant` on `data`, `time`: `delta`
+- `data-variant` on `table`: `plain`, `bordered`, `striped`, `packet`
+- `data-variant` on any element: `aligned`
+- `data-variant` on `dl`: `timeline`, `split`
+- `data-variant` on `ol`: `week`
+- `data-width` on any element: `narrow`
+
+## Page setup
+
+Link the kit and, if needed, a theme. Put the icon sheet in `layer(icons)`
+before the kit link. Without the layer, the icon sheet sets every icon to 24px
+and overrides the kit icon sizes.
+
+```html
+<style>
+@import url("https://fonts.googleapis.com/icon?family=Material+Icons")
+  layer(icons);
+</style>
+<link rel="stylesheet" href="/assets/css/alloy.css">
+<link rel="stylesheet" href="/assets/css/themes/dark.css"
+  media="(prefers-color-scheme: dark)">
+```
+
+## Tokens and themes
+
+A theme sets the colours of surfaces, text and borders. The kit is light. The
+files `dark.css` and `midnight.css` are the two themes. A theme of your own goes
+after `dark.css`, so it keeps the tints, the shadows and the icons for dark
+surfaces. One of them is `--tint-neutral`, the fill of the neutral tone. The token
+`--color-border-invalid` is the edge of an invalid control: red in light, and a
+lighter red in the dark themes.
+
+```css
+/* my-theme.css: link it after alloy.css and themes/dark.css. */
+:root {
+  --color-bg-base: oklch(26.15% 0.0055 286deg); /* the page and form fields */
+  --color-bg-surface: oklch(13.44% 0 0deg); /* hover fills */
+  --color-bg-raised: oklch(37.33% 0.0085 286deg); /* cards, buttons, panels */
+  --color-border-subtle: oklch(42.6% 0.0098 285.9deg); /* dividers */
+  --color-border-strong: oklch(63.5% 0.0074 286.2deg); /* field edges, checkboxes and off switches need 3:1 */
+  --color-text-primary: oklch(96.74% 0.0013 286.4deg);
+  --color-text-secondary: oklch(85.04% 0.0096 286.2deg);
+  --color-text-muted: oklch(74.3% 0.0085 286.1deg); /* keep 4.5:1 on cards */
+}
+```
+
+### A part in the other theme
+
+A theme file holds the light and the dark value of each colour. With a theme file
+linked, `data-theme="dark"` or `data-theme="light"` shows a part of the page in that
+theme. The part gets the background and the text colour of a page in that theme. A
+card, a header or a dialog gets its own background in that theme.
+
+```html
+<section class="card" data-theme="dark">
+  <h2>Preview</h2>
+  <p>This card is dark in a light page and in a dark page.</p>
+</section>
+```
+
+### Brand
+
+A brand sets the product colour, the fonts and the corners of fields and
+buttons. Link the brand file after alloy.css. One opaque colour in `--brand` on `:root`
+gives each brand colour of the light and the dark themes:
+
+```css
+:root {
+  --brand: #0d9488;
+}
+```
+
+### Tokens by group
+
+Set a token on `:root` to change the whole page. Set it on one element to change
+that element and its content. A rule without a layer wins over the kit, also when
+its file comes first.
+
+```css
+/* my-tokens.css */
+:root {
+  --surface-radius: 4px;
+  --font-weight-semibold: 500;
+}
+.toolbar {
+  --control-height: 2rem; /* lower buttons and fields in the toolbar only */
+}
+```
+
+### Presets
+
+A preset is an optional file that sets tokens only. Link it after `alloy.css`. It
+works with each colour theme, and your own file can change its values.
+
+```html
+<link rel="stylesheet" href="/assets/css/alloy.css">
+<link rel="stylesheet" href="/assets/css/themes/compact.css">
+<link rel="stylesheet" href="/assets/css/themes/round.css">
+```
+
+## Text elements
+
+Use the element that has the meaning. The kit styles each element without a
+class.
+
+```html
+<h1>Heading one</h1>
+<p>Body text with <a href="#">a link</a> and <code>inline code</code>.</p>
+<p>
+  <small>Side note</small>
+  <b>Bold text</b>
+  <strong>Strong text</strong>
+  <time datetime="2026-11-30">30 Nov 2026</time>
+  <data value="1250">$1,250.00</data>
+</p>
+<p><span data-tone="danger">Payment failed</span></p>
+<ul role="list">
+  <li>A list without markers</li>
+</ul>
+```
+
+### Tones
+
+A tone is the tint, the text colour and the border colour of a badge, a callout or an
+avatar, and the text colour of a text element. The kit has five: `data-tone="accent"`,
+`data-tone="info"`, `data-tone="success"`, `data-tone="danger"` and
+`data-tone="neutral"`.
+
+```css
+[data-tone="warning"] {
+  --tone: #b45309;
+}
+```
+
+## Layout primitives
+
+A primitive lays out its children with one gap. Each primitive reads the `--gap`
+custom property. Set it in a `style` attribute for a one-off gap.
+
+```html
+<div class="stack">
+  <div class="cluster" style="--gap: var(--space-4)">
+    <h1>Invoices</h1>
+    <button type="button">Export</button>
+  </div>
+  <div class="grid">
+    <section aria-label="Panel A">
+      <p>Panel A</p>
+    </section>
+    <section aria-label="Panel B">
+      <p>Panel B</p>
+    </section>
+  </div>
+</div>
+```
+
+### List and detail view
+
+Put the list first in `.reader`. Put each `article` directly after the list or
+the previous article. Give the list and each article a unique `id` and
+`tabindex="-1"` so links can move focus without adding a Tab stop.
+
+```html
+<div class="reader">
+  <nav id="invoices" tabindex="-1" aria-label="Invoices">
+    <a href="#inv-0149">INV-0149</a>
+  </nav>
+  <article id="inv-0149" tabindex="-1">
+    <a href="#invoices">Back to invoices</a>
+    <h2>INV-0149</h2>
+    <p>Okafor Legal</p>
+  </article>
+</div>
+```
+
+## Controls and forms
+
+A `button` needs no class. Without `data-variant`, a button is secondary. A link
+or a `span` that acts as a button needs a `data-variant`. Without it, a link
+stays a link.
+
+```html
+<div class="cluster">
+  <button type="button" data-variant="primary">Save</button>
+  <button type="button" data-variant="ghost">Dismiss</button>
+  <button type="button" data-variant="danger"
+    data-size="sm">Review them</button>
+  <button type="button" data-size="lg">Large</button>
+  <button type="button" disabled>Disabled</button>
+  <input type="submit" value="Save">
+</div>
+<nav aria-label="Pages" class="cluster" style="--gap: var(--space-2)">
+  <span data-variant="secondary" data-size="sm"
+    aria-disabled="true">Previous</span>
+  <a href="#" data-variant="secondary" data-size="sm">Next</a>
+</nav>
+```
+
+### Form state parts
+
+The nearest `form`, `fieldset` or `details` item of [`.steps`](docs/reference.md#steps) around a
+part sets its state. Put the part inside a `fieldset` or a step item to report
+on one section. Put it outside them but inside the form to report on the whole
+form.
+
+```html
+<form class="stack" method="post">
+  <fieldset>
+    <legend>Contact</legend>
+    <label for="contact-email">Email (required)</label>
+    <input id="contact-email" type="email" name="email" required>
+    <p data-show="incomplete">Email address incomplete.</p>
+    <p data-show="complete">Email address complete.</p>
+    <p data-show="invalid" data-tone="danger">Enter an email like name@example.com.</p>
+  </fieldset>
+  <label><input type="checkbox" name="alerts" checked> Email alerts</label>
+  <p data-show="changed">Unsaved changes</p>
+  <p data-show="unchanged">No changes</p>
+  <button type="reset">Discard changes</button>
+  <button type="submit" data-variant="primary">Save</button>
+</form>
+```
+
+### Tally
+
+Use `.tally` on a form or wrapper to count checked boxes, radio buttons and
+completed fields with CSS. List the counter names in `--tallies`. Put `--tally`
+on each control that you want to count. A label cannot set it for the control.
+
+```html
+<form class="tally" style="--tallies: parties seats">
+  <fieldset>
+    <legend>Who will attend?</legend>
+    <label><input type="checkbox" style="--tally: parties seats" checked> Jo</label>
+    <label><input type="checkbox" style="--tally: parties seats 2"> Sam and Lee</label>
+  </fieldset>
+  <label>Parties <output style="--tally: parties"></output></label>
+  <label>Seats <output style="--tally: seats"></output></label>
+  <button type="reset">Reset</button>
+</form>
+```
+
+### Accordion
+
+A `details` element without a `name` is a box, except the fold of a table row
+(`data-fold`). A `details` with a `name` joins an accordion: a line separates
+the items, and one item opens at a time. In the `summary`, a part with
+`data-show="open"` shows while the element is open. A part with
+`data-show="closed"` shows while it is closed. A summary with these parts draws
+no chevron. In print, a closed element also shows its content, in a browser that has
+`::details-content`.
+
+```html
+<details name="faq">
+  <summary>When does a client get a reminder on their own?</summary>
+  <p>Three days before the due date, on the day, and every seven days after.</p>
+</details>
+<details open>
+  <summary>An open row<span data-show="closed">Show</span><span data-show="open">Hide</span></summary>
+  <div>Details of the open row.</div>
+</details>
+```
+
+### Tabs
+
+Put the `role="radiogroup"` row first in `.tabs` or inside its first child.
+Give all radios in the row the same nonempty `name` so the arrow keys work.
+If one radio belongs to a form, all radios in the row must belong to that form.
+Put each radio directly inside a `label` that is a direct child of the row.
+
+```html
+<div class="tabs">
+  <div role="radiogroup" aria-label="Invoices">
+    <label><input type="radio" name="status" checked>All <span>24</span></label>
+    <label><input type="radio" name="status">Overdue <span>3</span></label>
+  </div>
+  <section aria-label="All invoices">
+    <p>All invoices.</p>
+  </section>
+  <section>
+    <p>Three invoices are overdue.</p>
+  </section>
+</div>
+```
+
+### Toggle
+
+The class `.toggle` shows parts by the state of a checkbox inside it. A part
+with `data-show="on"` shows while the box is checked. A part with
+`data-show="off"` shows while it is not checked. A part with
+`data-show="on-narrow"` hides below 769px until the box is checked. Toggles do
+not nest.
+
+```html
+<section class="toggle" aria-label="All invoices">
+  <div class="cluster" data-show="off">
+    <span>Filter the invoices</span>
+  </div>
+  <div role="status">
+    <div class="cluster" data-show="on">
+      <span>Selected invoices</span>
+      <button type="button" data-size="sm">Remind</button>
+    </div>
+  </div>
+  <label><input type="checkbox" name="ids" value="INV-0149">INV-0149</label>
+</section>
+
+<label class="toggle">
+  <input type="checkbox" aria-label="Save">
+  <span data-variant="secondary" data-show="off">Save</span>
+  <span data-variant="primary" data-show="on">Saved</span>
+</label>
+
+<section class="toggle" aria-label="Contents">
+  <label><input type="checkbox" name="contents">Contents</label>
+  <div data-show="on-narrow">
+    <p>The contents of this page.</p>
+  </div>
+</section>
+```
+
+### Search
+
+A `search` element holds a `form`. In the `header` of `.shell`, below 769px, the
+search is a popover that fills the screen. The `button` directly before the
+search opens it. The first `button` inside the search closes it. While the search
+is open, the kit hides the rest of the shell except the opener. The popover uses
+the browser's normal Tab order. Focus can leave the document before it returns
+to the opener or search. If you widen the page while search is open, it stays
+full screen until you close it. From 769px the closed search is inline, and the
+kit hides the two buttons. A part with `data-show="focus"` inside the search shows
+only while the search has focus. In the header, from 769px, the kit hides that
+part, because Esc cannot hide it. Elsewhere the part shows in the flow, so it
+covers no content.
+
+```html
+<header>
+  <button type="button" popovertarget="search" aria-label="Search"
+    data-variant="ghost"><i aria-hidden="true">search</i></button>
+  <search id="search" popover tabindex="-1">
+    <button type="button" popovertarget="search" popovertargetaction="hide"
+      aria-label="Close search" data-variant="ghost"><i aria-hidden="true">chevron_left</i></button>
+    <form action="/invoices">
+      <input type="search" name="q" placeholder="Search"
+        aria-label="Search invoices and clients" autocomplete="off"
+        enterkeyhint="search">
+    </form>
+    <div data-show="focus">
+      <p>Recent searches</p>
+      <a href="?q=overdue">overdue</a>
+    </div>
+  </search>
+</header>
+```
+
+### Reveal on hover
+
+A part with `data-show="hover"` shows while its parent has hover or focus. On a
+device without hover, the part stays visible.
+
+```html
+<div>
+  <button type="button" data-size="sm">Sort: Latest</button>
+  <div data-show="hover">
+    <a href="#">Latest</a>
+    <a href="#">Most read</a>
+  </div>
+</div>
+```
+
+### Parts by time
+
+The server knows how long a statement is true: the age at which numbers are old, the usual
+length of a job, the end of a session. Write that time in `--late`, in a `style` attribute on
+the part or on a parent. A part with `data-show="late"` is absent until that time. A part
+with `data-show="early"` is absent after it. An absent part has no place in the layout, the
+Tab order or the accessibility tree.
+
+```html
+<section class="card" aria-labelledby="open-title" style="--late: 300s">
+  <header>
+    <h2 id="open-title">Open invoices</h2>
+    <div role="status">
+      <small data-show="early">Updated at 14:05</small>
+      <span data-show="late"><small>Updated at 14:05. The numbers can be old.</small>
+        <a href="/invoices">Load again</a></span>
+    </div>
+  </header>
+</section>
+<div role="alert">
+  <div class="callout" data-tone="danger" data-show="late" style="--late: 1500s">
+    <p><b>Ledger signs you out at 14:35.</b> Save your work before that time.</p>
+    <a href="/session/extend" data-variant="secondary" data-size="sm">Stay signed in</a>
+  </div>
+</div>
+```
+
+### Dialog
+
+A modal is a `dialog`. A button opens it with `commandfor` and
+`command="show-modal"`, and closes it with `command="close"`. Give the button that
+opens it `aria-haspopup="dialog"`, so that a screen reader can say that a
+dialog opens. A dialog holds a `header`, one body element and a `footer`, inside a
+`section`. The value `data-placement="end"` makes the dialog a side panel. Below
+577px, a dialog is a sheet at the lower edge, as tall as its content, and a side
+panel fills the screen.
+
+```html
+<button type="button" data-variant="primary" aria-haspopup="dialog"
+  commandfor="new-invoice" command="show-modal">New invoice</button>
+<dialog id="new-invoice" closedby="any" aria-labelledby="new-invoice-title">
+  <form method="post" action="/invoices">
+    <section>
+      <header>
+        <h2 id="new-invoice-title">New invoice</h2>
+        <button type="button" data-variant="ghost" data-size="sm"
+          aria-label="Close" data-tooltip data-placement="end"
+          commandfor="new-invoice"
+          command="close"><i aria-hidden="true">close</i></button>
+      </header>
+      <div class="stack">
+        <div>
+          <label for="client">Client</label>
+          <input id="client" name="client" placeholder="Brightline Studio" required>
+        </div>
+      </div>
+      <footer>
+        <button type="button" data-variant="ghost" commandfor="new-invoice"
+          command="close">Cancel</button>
+        <button type="submit" data-variant="primary">Send invoice</button>
+      </footer>
+    </section>
+  </form>
+</dialog>
+```
+
+### Menu and popover
+
+A `menu` with `popover` is a menu. Each child is an `li`. A `div` with `popover`
+is a panel with no list styles. A button opens either with `popovertarget`. The
+value `data-placement="end"` aligns the panel to the end edge of the button. The
+custom property `--popover-width` sets the width of a panel. A link with
+`aria-current` shows the picked item. From 769px, if no position around the
+button fits, the browser centres the panel in the viewport.
+
+```html
+<button type="button" data-size="sm" popovertarget="range">Last 90 days</button>
+<menu id="range" popover data-placement="end">
+  <li><a href="#">This month</a></li>
+  <li><a href="#" aria-current="true"><span>Last 90 days</span><i aria-hidden="true">check</i></a></li>
+</menu>
+<div id="notifications" popover data-placement="end"
+  style="--popover-width: 340px">
+  <p>Notifications</p>
+</div>
+```
+
+### Tooltip
+
+A button or a link with `aria-label` shows a tooltip when it has `data-tooltip`.
+The attribute takes free text. An empty value shows the `aria-label` text. The
+tooltip shows below the control. The value `data-placement="up"` puts it above.
+The value `data-placement="end"` aligns it to the end edge. The list
+`data-placement="up end"` does both.
+
+```html
+<button type="button" data-variant="ghost" data-size="sm"
+  aria-label="Edit INV-0149"
+  data-tooltip="Edit"><i aria-hidden="true">edit</i></button>
+<a href="#" data-variant="ghost" data-size="sm" aria-label="Download INV-0149"
+  data-tooltip="Download"
+  data-placement="up end"><i aria-hidden="true">download</i></a>
+<button type="button" data-variant="ghost" data-size="sm"
+  aria-label="Duplicate INV-0149"
+  data-tooltip=""><i aria-hidden="true">content_copy</i></button>
+```
+
+### Toast
+
+A popover with `role="status"` or `role="alert"` is a toast. A button with
+`popovertarget` shows it. Use `popover="manual"` so that the toast stays until
+the user closes it. Show one toast at a time, because all toasts have the same
+place.
+
+```html
+<button type="button" popovertarget="sent"
+  popovertargetaction="show">Send reminder</button>
+<div id="sent" popover="manual" role="status">
+  <i aria-hidden="true">check</i>
+  <p>Reminder sent. You'll hear when it's opened.</p>
+  <button type="button" data-variant="ghost" data-size="sm" aria-label="Close"
+    popovertarget="sent"
+    popovertargetaction="hide"><i aria-hidden="true">close</i></button>
+</div>
+```
+
+### Table
+
+A `table` needs no class. For a wide or stacked table, use a scrollable `div`
+with `role="region"`, `aria-labelledby` and `tabindex="0"`. Put the table directly
+inside this region. The kit uses this parent to measure the available width.
+A popover, or another parent that fits its content, gets only 14rem from the
+region. For a wider table, give that parent a width in the page CSS.
+With `data-stack`, rows become cards when the region is no wider than
+`max(768px, 48rem)`. Larger root text can make the table stack in a wider
+region. The same limit applies to `data-hide="stacked"` and `data-fold`.
+Except in a [packet preview](docs/reference.md#packet), the printed table keeps its columns
+and hides its fold cells.
+Keep the column headers in `thead`. When the table stacks, screen readers
+can still read the headers, but keyboard users cannot see the focus there.
+Put sort controls outside the table. Keep links, form controls and
+`details` elements out of `thead`.
+
+```html
+<div role="region" aria-labelledby="inv-caption" tabindex="0">
+  <table role="table" data-stack>
+    <caption id="inv-caption" class="visually-hidden">All invoices</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader">Invoice</th>
+        <th role="columnheader">Due</th>
+        <th role="columnheader">Status</th>
+        <th role="columnheader">Amount</th>
+        <th role="columnheader"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <td role="cell"
+          data-label="Invoice"><a href="#"><b>INV-0144</b></a> <small>Oct 28</small></td>
+        <td role="cell"
+          data-label="Due"><span><time datetime="2026-11-11">Nov 11</time> <small data-tone="danger">5 days late</small></span></td>
+        <td role="cell"
+          data-label="Status"><span class="badge" data-tone="danger">Overdue</span></td>
+        <td role="cell"
+          data-label="Amount"><data value="1980">$1,980.00</data></td>
+        <td role="cell" data-label="Actions"><span class="cluster">
+          <button type="button" data-variant="ghost" data-size="sm" aria-label="Edit INV-0144" data-tooltip="Edit" data-placement="up"><i aria-hidden="true">edit</i></button>
+        </span></td>
+      </tr>
+    </tbody>
+    <tfoot role="rowgroup">
+      <tr role="row">
+        <th role="rowheader" scope="row" colspan="3">Total</th>
+        <td role="cell"
+          data-label="Amount"><data value="1980">$1,980.00</data></td>
+        <td role="cell" data-hide="stacked"></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+```
+
+### Compare
+
+Use `.compare` to show records side by side. Put the switch immediately before
+a named, focusable region. Put one [table](docs/reference.md#table) directly inside the region.
+Use one header row and one cell per field in each body row.
+
+```html
+<label class="compare"><input type="checkbox" role="switch" aria-controls="routes">Compare routes</label>
+<div role="region" aria-label="Walking routes" tabindex="0">
+  <table id="routes">
+    <thead>
+      <tr><th scope="col">Route</th><th scope="col">Length</th><th scope="col">Terrain</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lake</td><td>3 km</td><td>Flat</td></tr>
+      <tr><td>Ridge</td><td>5 km</td><td>Hilly</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
+### Shortlist
+
+Use `.shortlist` to review checked rows without a script or a server request.
+Give the wrapper an `id` and `tabindex="-1"`. Put the table directly inside it
+or inside a direct child with `role="region"`.
+
+```html
+<h2 id="all" tabindex="-1">Invoices</h2>
+<a href="#selected">Review selection</a>
+<section class="shortlist" id="selected" tabindex="-1" aria-label="Invoices">
+  <a href="#all">Edit selection</a>
+  <table>
+    <thead>
+      <tr><th scope="col">Select</th><th scope="col">Invoice</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="checkbox" aria-label="Select INV-0143"></td>
+        <td>INV-0143</td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" aria-label="Select INV-0149"></td>
+        <td>INV-0149</td>
+      </tr>
+    </tbody>
+  </table>
+  <output aria-hidden="true"></output>
+</section>
+```
+
+### Packet
+
+To print one sheet per selected record, set `data-variant="packet"` on a
+[shortlist](docs/reference.md#shortlist) table. When the link targets the shortlist, each
+checked row becomes a sheet with its fields in a single column. In print,
+each record starts on a new page. A long record can continue on more pages.
+Outside the preview, the table keeps its usual screen and print layout.
+
+```html
+<h2 id="trips" tabindex="-1" data-hide="print">Field trips</h2>
+<a href="#sheets" data-hide="print">Preview trip sheets</a>
+<section class="shortlist" id="sheets" tabindex="-1" aria-label="Trip sheets">
+  <a href="#trips" data-hide="print">Edit selection</a>
+  <div role="region" aria-label="Field trips" tabindex="0">
+    <table role="table" data-stack data-variant="packet">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Select</th>
+          <th role="columnheader" scope="col">Trip</th>
+          <th role="columnheader" scope="col">Note</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <td role="cell"><input type="checkbox" aria-label="Select museum"></td>
+          <td role="cell" data-label="Trip">Museum</td>
+          <td role="cell" data-label="Note">
+            <div contenteditable="plaintext-only" role="textbox"
+              aria-multiline="true" aria-label="Museum note">Meet at the east gate.</div>
+          </td>
+        </tr>
+        <tr role="row">
+          <td role="cell"><input type="checkbox" aria-label="Select gardens"></td>
+          <td role="cell" data-label="Trip">Gardens</td>
+          <td role="cell" data-label="Note">Bring water.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+```
+
+### Card, badge and avatar
+
+The class `.card` is a raised surface with padding. A heading that is a child of
+the card, or of its `header`, has the card title size. The class `.badge` is a
+short status label. A badge without a [tone](docs/reference.md#tones) is neutral. The class `.avatar`
+is a round picture or initials. The value `data-size="sm"` makes it smaller. A
+`button` can be an avatar.
+
+```html
+<section class="card" aria-labelledby="top-clients">
+  <header>
+    <h2 id="top-clients">Top clients</h2>
+    <small>Last 90 days</small>
+  </header>
+  <p>
+    <span class="badge"
+      data-tone="success"><i aria-hidden="true">check_circle</i>Paid</span>
+    <span class="avatar" data-size="sm"
+      data-tone="info"><i aria-hidden="true">visibility</i></span>
+    <button type="button" class="avatar" aria-label="Account">AM</button>
+  </p>
+</section>
+```
+
+### Callout
+
+The class `.callout` is a notice in the page flow. It takes a [tone](docs/reference.md#tones). A part with
+`data-variant="secondary"` in a callout takes the text and border colours of the
+tone.
+
+```html
+<div class="callout" data-tone="danger">
+  <i aria-hidden="true">error_outline</i>
+  <p><b>3 invoices are overdue</b>, $4,860 in total.</p>
+  <a href="/invoices?status=overdue" data-variant="secondary"
+    data-size="sm">Review them</a>
+</div>
+```
+
+### Stats and meter
+
+The class `.stats` goes on a `dl`. Each `div` in it holds a `dt` and a `dd`.
+By default, each `div` is one stat card. A row holds up to two cards, or four from 993px.
+If the values need more space, cards move to the next row.
+A `meter` is a share bar. Give it a name with
+`aria-labelledby`.
+
+```html
+<dl class="stats">
+  <div>
+    <dt>Outstanding</dt>
+    <dd><data value="18240">$18,240</data> <small>12 invoices</small></dd>
+  </div>
+  <div>
+    <dt>Overdue</dt>
+    <dd><data value="4860" data-tone="danger">$4,860</data> <small>3 invoices</small></dd>
+  </div>
+</dl>
+<span id="client-1">Lumen Architects</span>
+<meter min="0" max="14200" value="14200"
+  aria-labelledby="client-1">$14,200</meter>
+```
+
+### Delta
+
+Set `data-variant="delta"` on a `time` or `data` element to show a difference
+from a reference date or value. Write the direction and units in the text.
+Supply the signed difference as a number without units in `--delta`.
+It defaults to zero. semantik does not calculate it from `datetime` or `value`.
+
+```html
+<div class="stack" style="--span: 5">
+  <p>The target temperature is 20 °C.</p>
+  <data value="18" data-variant="delta" style="--delta: -2">
+    <span>North lab 18 °C</span> <small>2 °C below target</small>
+  </data>
+  <data value="23" data-variant="delta" style="--delta: 3">
+    <span>South lab 23 °C</span> <small>3 °C above target</small>
+  </data>
+</div>
+```
+
+### Week
+
+Set `role="list"` and `data-variant="week"` on an `ol`. Give the list a name.
+Supply seven consecutive days in order, one direct `li` per day. Start each
+item with a `time` element with a `datetime` value. Put a link for each event
+directly after the date. semantik does not parse dates or sort events.
+
+```html
+<ol role="list" data-variant="week" aria-label="Classes, 23 to 29 November 2026">
+  <li><time datetime="2026-11-23">Mon 23</time></li>
+  <li>
+    <time datetime="2026-11-24">Tue 24</time>
+    <a href="/classes/drawing">09:00 Drawing</a>
+    <a href="/classes/painting">14:00 Painting</a>
+  </li>
+  <li><time datetime="2026-11-25">Wed 25</time></li>
+  <li>
+    <time datetime="2026-11-26">Thu 26</time>
+    <a href="/classes/printing">10:00 Printing</a>
+  </li>
+  <li><time datetime="2026-11-27">Fri 27</time></li>
+  <li><time datetime="2026-11-28">Sat 28</time></li>
+  <li><time datetime="2026-11-29">Sun 29</time></li>
+</ol>
+```
+
+### Steps
+
+The class `.steps` goes on an `ol` with `role="list"`. It shows how far a process
+is. Put `aria-current="step"` on the present step. The steps before it are done,
+and the steps after it are later. Without a present step, each step is done. The
+shape of the marker shows the state: a disc with a check, a ring with a dot, or an
+empty ring.
+
+```html
+<ol class="steps" role="list">
+  <li>Received <small><time datetime="2026-11-11">Nov 11</time></small></li>
+  <li aria-current="step">Packed</li>
+  <li>Sent</li>
+</ol>
+```
+
+### Revision views
+
+The server marks the difference of two versions with `ins` and `del`. The class `.revisions`
+goes on the element that holds the text and a `fieldset` of radios as its child. The radio
+with `value="revised"` shows the new version: each `del` is absent and each `ins` loses its
+mark. The radio with `value="original"` shows the old version. A radio with another value
+shows both. An `ins` has a green underline and a `del` has a red line through it. The shape
+of the line differs, so no mark depends on colour. In each view, the text that a person
+copies and the accessibility tree hold only that version. In print the radios hide and the
+chosen view stays.
+
+```html
+<form id="view" action="/agreements/7" method="get"></form>
+<form action="/agreements/7/decision" method="post">
+  <article class="revisions stack">
+    <fieldset class="choices">
+      <legend>View</legend>
+      <label><input type="radio" name="view" value="changes" form="view" checked>Changes</label>
+      <label><input type="radio" name="view" value="revised" form="view">Draft 3</label>
+      <label><input type="radio" name="view" value="original" form="view">Draft 2</label>
+    </fieldset>
+    <p>The client pays each invoice in <del>30</del> <ins>45</ins> days.</p>
+    <ins><p>The supplier can stop the services after 60 days.</p></ins>
+    <ul>
+      <li>Travel at cost.</li>
+      <li><del>Software licences at cost plus 10%.</del></li>
+      <li><ins>Training at cost.</ins></li>
+    </ul>
+    <table data-variant="striped">
+      <thead>
+        <tr><th>Service</th><th>Fee</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bookkeeping</td><td><del>$900</del> <ins>$950</ins></td></tr>
+        <tr><td><del>Quarterly report</del></td><td>$300</td></tr>
+        <tr><td><ins>Monthly report</ins></td><td>$150</td></tr>
+      </tbody>
+    </table>
+  </article>
+  <button type="submit" data-variant="primary">Approve draft 3</button>
+</form>
+```
+
+### Record range
+
+Use `ol.interval` for a short list of records in a fixed order. Select A and B
+in either order. Both ends and each row between them show the part with
+`data-show="included"`. If both ends are in one row, only that row shows the
+part. If either end is missing, no row shows it.
+
+```html
+<form action="/trace">
+  <p>Select scans <b id="end-a">A</b> and <b id="end-b">B</b> in either order.</p>
+  <ol class="interval" role="list" aria-label="Container scans">
+    <li class="cluster">
+      <span id="hold">Customs hold</span>
+      <label><input type="radio" name="a" value="H2" required checked aria-labelledby="end-a hold"> A</label>
+      <label><input type="radio" name="b" value="H2" required aria-labelledby="end-b hold"> B</label>
+      <span data-show="included">Included</span>
+    </li>
+    <li class="cluster">
+      <span id="release">Customs release</span>
+      <label><input type="radio" name="a" value="R9" required aria-labelledby="end-a release"> A</label>
+      <label><input type="radio" name="b" value="R9" required aria-labelledby="end-b release"> B</label>
+      <span data-show="included">Included</span>
+    </li>
+    <li class="cluster">
+      <span id="truck">Loaded on truck</span>
+      <label><input type="radio" name="a" value="T3" required aria-labelledby="end-a truck"> A</label>
+      <label><input type="radio" name="b" value="T3" required checked aria-labelledby="end-b truck"> B</label>
+      <span data-show="included">Included</span>
+    </li>
+  </ol>
+  <button type="submit">Trace scans</button>
+</form>
+```
+
+### Skeleton
+
+A region with `aria-busy="true"` and `inert` shows its content as bars. Both
+attributes are necessary. The value `data-skeleton="whole"` fills an element as
+one block. The value `data-skeleton="none"` keeps an element visible.
+
+```html
+<section class="card" aria-busy="true" inert>
+  <h2 data-skeleton="none">Top clients</h2>
+  <p>Lumen Architects</p>
+  <span class="avatar"></span>
+  <div data-skeleton="whole">
+    <p>Alex Morgan</p>
+  </div>
+</section>
+```
+
+## Visibility
+
+The `hidden` attribute hides an element. It wins over page CSS. The `data-hide`
+attribute hides an element in a case. Use `data-hide="xs"` to hide at 576px and
+narrower. Use `data-hide="md-up"` to hide at 993px and wider. Use
+`data-hide="print"` to hide in print. Use `data-hide="stacked"` on a `th` or a
+`td` in a stacked table. Keep links and form controls out of cells with
+`data-hide="stacked"`.
+
+```html
+<div data-hide="xs">Hidden at 576px and narrower</div>
+<div data-hide="md-up">Hidden at 993px and wider</div>
+<div data-hide="print">Hidden in print</div>
+<button
+  type="button"><span class="visually-hidden">Cart</span><span aria-hidden="true">+</span></button>
+```
+
+## Page CSS
+
+Use page CSS for a one-off that the kit does not have. Page CSS has no layer, so
+it wins over each kit rule, except a rule with `!important`, such as `hidden`
+and `data-hide`. Start every selector at a data attribute that the page owns. Do
+not start a page attribute name with the name of a kit attribute. The checker
+reports `data-tones`, for example. Use a `style` attribute only to set a custom
+property.
+
+```html
+<style>
+[data-page-heading] {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+[data-page-heading] h1 {
+  margin: 0;
+}
+</style>
+<div class="cluster" data-page-heading style="--gap: var(--space-4)">
+  <h1>Invoices</h1>
+  <button type="button">Export</button>
+</div>
+```

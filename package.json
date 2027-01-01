@@ -10,7 +10,8 @@
     "docs/book.md",
     "docs/migration.md",
     "docs/reference.md",
-    "example.html"
+    "example.html",
+    "llms.txt"
   ],
   "bin": {
     "semantik": "bin/cli.mjs"

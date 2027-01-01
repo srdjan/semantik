@@ -26,7 +26,7 @@ const sheets = ['contract.css', ...readdirSync(fromRoot('dist/themes')).map((nam
 const distCss = kitCss + sheets.map((name) => readFileSync(fromRoot(`dist/${name}`), 'utf8')).join('\n');
 
 const CLI_OPTIONS = ['--allow', '--css', '--in'];
-const DOCUMENTS = ['README.md', 'docs/book.md', 'docs/migration.md', 'docs/reference.md'];
+const DOCUMENTS = ['README.md', 'docs/book.md', 'docs/migration.md', 'docs/reference.md', 'llms.txt'];
 const plans = readdirSync(fromRoot('docs/plans'))
   .filter((name) => name.endsWith('.md'))
   .map((name) => `docs/plans/${name}`);
@@ -118,6 +118,20 @@ for (const path of DOCUMENTS) {
   const document = documentAt(fromRoot(path));
   for (const [check, run] of CHECKS) test(`${path}: ${check}`, () => run(document));
 }
+
+test('llms.txt names each class, data attribute and value of the kit', () => {
+  const lines = readFileSync(fromRoot('llms.txt'), 'utf8').split('\n').filter((line) => line.startsWith('- '));
+  const css = kitCss.replace(/url\("[^"]*"\)|@layer[^{;]*/g, '');
+  const missing = new Set();
+  for (const [, name] of css.matchAll(/\.([a-z][\w-]*)/g)) {
+    // The class of an icon font is for older pages.
+    if (name !== 'material-icons' && !lines.some((line) => line.includes(`\`.${name}\``))) missing.add(`.${name}`);
+  }
+  for (const [, name, value] of css.matchAll(/\[(data-[\w-]+)(?:~?=["']?([^\]"']*)["']?)?\]/g)) {
+    if (!lines.some((line) => line.startsWith(`- \`${name}\``) && (!value || line.includes(`\`${value}\``)))) missing.add(`${name}=${value}`);
+  }
+  assert.deepEqual([...missing], []);
+});
 
 for (const path of [...DOCUMENTS, 'DESIGN.md', ...plans]) {
   test(`${path}: each relative link resolves`, () => {

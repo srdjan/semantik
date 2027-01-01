@@ -73,7 +73,7 @@ open these pages by URL. The task rebuilds `dist/` when a file in `scss/` change
 
 The Save button opens the dialog. The Close button and the Esc key close it. The
 page has no script. The [vocabulary reference](docs/reference.md) lists the full
-vocabulary.
+vocabulary. For an AI tool, [llms.txt](llms.txt) is the short form of the reference.
 
 ## Make it yours
 
