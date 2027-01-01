@@ -4,11 +4,13 @@
     counter-reset: var(--tallies);
 
     // A label or wrapper cannot assign a counter to its controls.
-    :where(input, output) {
+    :where(input, select, textarea, output) {
       --tally: initial;
     }
 
-    input:enabled:checked {
+    // A required field counts while its value is valid.
+    input:enabled:checked,
+    :is(input:not([type="checkbox"], [type="radio"]), select, textarea):enabled:required:valid {
       counter-increment: var(--tally);
     }
 

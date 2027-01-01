@@ -694,9 +694,9 @@ Values: `data-show="changed"`, `data-show="unchanged"`, `data-show="incomplete"`
 
 ### Tally
 
-Use `.tally` on a form or wrapper to count checked boxes and radio buttons
-with CSS. List the counter names in `--tallies`. Put `--tally` on each input
-that you want to count. A label cannot set it for the input.
+Use `.tally` on a form or wrapper to count checked boxes, radio buttons and
+completed fields with CSS. List the counter names in `--tallies`. Put `--tally`
+on each control that you want to count. A label cannot set it for the control.
 
 ```html
 <form class="tally" style="--tallies: parties seats">
@@ -715,9 +715,27 @@ Each checked input adds one to each named counter. To change the amount,
 put an integer after the name. Select Sam and Lee to see two parties and
 three seats. Reset restores the initial selection.
 
-Put each labelled `output` after the inputs. Leave it empty, without even
-a space. If it has text, it keeps that text. Only enabled inputs that the
-browser renders count. Inputs under `display: none` do not count.
+A text field, a `select` or a `textarea` counts while it is `required` and its
+value is valid. A field without `required` does not count. Write the total in the
+text:
+
+```html
+<form class="tally stack" style="--tallies: done">
+  <div>
+    <label for="trip-city">City</label>
+    <input id="trip-city" name="city" required style="--tally: done">
+  </div>
+  <div>
+    <label for="trip-date">Date</label>
+    <input id="trip-date" type="date" name="date" required style="--tally: done">
+  </div>
+  <label>Completed of 2: <output style="--tally: done"></output></label>
+</form>
+```
+
+Put each labelled `output` after the controls. Leave it empty, without even
+a space. If it has text, it keeps that text. Only enabled controls that the
+browser renders count. Controls under `display: none` do not count.
 
 For a table in a scrollable region, keep the `table` directly inside the
 region. The region isolates its counters. Put `.tally` and `--tallies` on

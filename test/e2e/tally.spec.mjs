@@ -61,6 +61,43 @@ async function expectCount(output, digit) {
   await output.evaluate((el) => { el.textContent = ''; });
 }
 
+test('a tally counts each required field while its value is valid', async ({ page }) => {
+  await openPage(page, pageUrl('data'));
+  await page.evaluate(() => {
+    document.body.innerHTML = `
+      <form class="tally" style="--tallies: done">
+        <label>Name <input name="name" required style="--tally: done"></label>
+        <label>Email <input type="email" name="email" required style="--tally: done"></label>
+        <label>Country <select name="country" required style="--tally: done"><option value="">Choose</option><option>Chile</option></select></label>
+        <label>Reason <textarea name="reason" required style="--tally: done"></textarea></label>
+        <label><input type="checkbox" required style="--tally: done"> Terms</label>
+        <label>Nickname, optional <input value="Jo" style="--tally: done"></label>
+        <label>Account <input value="7" required disabled style="--tally: done"></label>
+        <label style="--tally: done">City <select required><option>Lima</option></select> <textarea required>Centre</textarea></label>
+        <p style="font: 24px/32px monospace"><output style="--tally: done"></output></p>
+        <button type="reset">Reset</button>
+      </form>`;
+  });
+  const count = page.getByRole('status');
+  await expectCount(count, '0');
+  await page.getByLabel('Name', { exact: true }).fill('Alex');
+  await expectCount(count, '1');
+  await page.getByLabel('Email').fill('alex@');
+  await expectCount(count, '1');
+  await page.getByLabel('Email').fill('alex@example.com');
+  await expectCount(count, '2');
+  await page.getByLabel('Country').selectOption('Chile');
+  await expectCount(count, '3');
+  await page.getByLabel('Reason').fill('A visit');
+  await expectCount(count, '4');
+  await page.getByLabel('Terms').check();
+  await expectCount(count, '5');
+  await page.getByLabel('Name', { exact: true }).fill('');
+  await expectCount(count, '4');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expectCount(count, '0');
+});
+
 test('one selected booking counts as two seats and one shortlisted row', async ({ page }) => {
   await openPage(page, pageUrl('data'));
   await page.evaluate(() => {

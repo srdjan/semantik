@@ -3040,10 +3040,11 @@
     --tallies: initial;
     counter-reset: var(--tallies);
   }
-  :where(.tally) :where(input, output) {
+  :where(.tally) :where(input, select, textarea, output) {
     --tally: initial;
   }
-  :where(.tally) input:enabled:checked {
+  :where(.tally) input:enabled:checked,
+  :where(.tally) :is(input:not([type=checkbox], [type=radio]), select, textarea):enabled:required:valid {
     counter-increment: var(--tally);
   }
   :where(.tally) output:empty::after {
