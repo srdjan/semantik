@@ -1995,6 +1995,27 @@
     inset-inline-end: 0;
     translate: none;
   }
+  @supports (position-area: self-block-end) {
+    :where(button, a)[data-tooltip]:where(:not(:root:dir(ltr) :dir(rtl), :root:dir(rtl) :dir(ltr)))::after {
+      position: fixed;
+      inset: auto;
+      translate: none;
+      margin-block: 6px;
+      position-area: self-block-end;
+      position-try-fallbacks: flip-block;
+    }
+    :where(button, a)[data-tooltip]:where(:not(:root:dir(ltr) :dir(rtl), :root:dir(rtl) :dir(ltr)))[data-placement~=up]::after {
+      inset: auto;
+      position-area: self-block-start;
+    }
+    :where(button, a)[data-tooltip]:where(:not(:root:dir(ltr) :dir(rtl), :root:dir(rtl) :dir(ltr)))[data-placement~=end]::after {
+      inset: auto;
+      position-area: self-block-end span-self-inline-start;
+    }
+    :where(button, a)[data-tooltip]:where(:not(:root:dir(ltr) :dir(rtl), :root:dir(rtl) :dir(ltr)))[data-placement~=up][data-placement~=end]::after {
+      position-area: self-block-start span-self-inline-start;
+    }
+  }
   @supports not (content: ""/"") {
     a[data-tooltip]::after {
       content: none;

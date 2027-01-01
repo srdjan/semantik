@@ -273,9 +273,37 @@ test.describe('toast', () => {
   });
 });
 
-// Flow "Tooltip". The tip is the ::after of the control, so the tests read its
-// computed style. A 32px control has a 30px padding box, so the tip is 36px
-// from its edge.
+// Flow "Tooltip". The tip is the ::after of the control, which has no box that a script
+// can read. So tipBox paints it in one colour and finds that colour in a screenshot: the
+// part of the tip that the visitor sees.
+const tipColour = 'rgb(255, 0, 255)';
+const tipPaint = `[data-tooltip]::after { color: ${tipColour} !important; background: ${tipColour} !important; border-color: ${tipColour} !important; border-radius: 0 !important; box-shadow: none !important; }`;
+async function tipBox(page, control) {
+  // Only the area around the control, because a full window has a million pixels to read.
+  const { x, y, width, height } = await control.boundingBox();
+  const [left, top] = [Math.max(0, Math.floor(x) - 200), Math.max(0, Math.floor(y) - 60)];
+  const window = page.viewportSize();
+  const clip = { x: left, y: top, width: Math.min(window.width - left, 440), height: Math.min(window.height - top, 160) };
+  const png = decodePng(await page.screenshot({ clip }));
+  const box = { left: Infinity, top: Infinity, right: -1, bottom: -1 };
+  for (let row = 0; row < png.height; row++) {
+    for (let column = 0; column < png.width; column++) {
+      if (png.colorAt(column, row) !== tipColour) continue;
+      box.left = Math.min(box.left, left + column);
+      box.right = Math.max(box.right, left + column + 1);
+      box.top = Math.min(box.top, top + row);
+      box.bottom = Math.max(box.bottom, top + row + 1);
+    }
+  }
+  if (box.right < 0) return null;
+  return {
+    width: box.right - box.left,
+    height: box.bottom - box.top,
+    side: box.top >= y + height ? 'below' : box.bottom <= y ? 'above' : 'over',
+    left: box.left - x,
+    right: box.right - x - width,
+  };
+}
 const tip = (page, label, property) => style(page, `[aria-label="${label}"]`, property, '::after');
 
 test.describe('tooltip', () => {
@@ -290,24 +318,68 @@ test.describe('tooltip', () => {
   }
 
   test('a hover on Edit shows its tip below, centred', async ({ page }) => {
+    await injectStyle(page, tipPaint);
     await button(page, 'Edit INV-0149').hover();
-    expect(await tip(page, 'Edit INV-0149', 'display')).toBe('block');
     expect(await tip(page, 'Edit INV-0149', 'content')).toBe('"Edit" / ""');
-    expect(await tip(page, 'Edit INV-0149', 'top')).toBe('36px');
-    expect(await tip(page, 'Edit INV-0149', 'translate')).toBe('-50%');
+    const box = await tipBox(page, button(page, 'Edit INV-0149'));
+    expect(box.side).toBe('below');
+    expect(Math.abs(box.left + box.right)).toBeLessThanOrEqual(1);
   });
 
   test('a keyboard focus on Download shows its tip above, at the end', async ({ page }) => {
     // Bundled WebKit does not Tab to a link, as Safari without full keyboard
     // access. A key press before a script focus makes the focus a keyboard
     // focus in all three engines.
+    await injectStyle(page, tipPaint);
     await page.keyboard.press('Shift');
     await page.locator('#tips a').focus();
-    expect(await tip(page, 'Download INV-0149', 'display')).toBe('block');
-    expect(await tip(page, 'Download INV-0149', 'bottom')).toBe('36px');
-    expect(await tip(page, 'Download INV-0149', 'right')).toBe('0px');
-    expect(await tip(page, 'Download INV-0149', 'translate')).toBe('none');
+    const box = await tipBox(page, page.locator('#tips a'));
+    expect(box.side).toBe('above');
+    expect(Math.abs(box.right)).toBeLessThanOrEqual(1);
   });
+
+  // The tip of a control near an edge: a scroll box and the window must not cut it, and it
+  // must not make the page or the scroll box scroll.
+  const control = (placement = '') =>
+    `<button type="button" id="b" data-size="sm" aria-label="Archive this invoice" data-tooltip data-placement="${placement}">A</button>`;
+  const region = (html, at) => `<div role="region" aria-label="Invoices" tabindex="0" style="inline-size: 400px"><table><tbody>
+    ${[0, 1, 2].map((row) => `<tr><td>Row ${row}</td><td>${row === at ? html : 'None'}</td></tr>`).join('')}</tbody></table></div>`;
+  const places = {
+    'in free space': [`<div style="padding: 200px">${control()}</div>`, 'below'],
+    'in the last row of a table region': [region(control(), 2), 'below'],
+    'in the first row of a table region, with the placement up': [region(control('up'), 0), 'below'],
+    'at the end edge of the page': [`<div style="padding-block: 200px; display: flex; justify-content: end">${control()}</div>`, 'below'],
+    'at the bottom edge of the page': [`<div style="position: absolute; inset: auto auto 0 200px">${control()}</div>`, 'above'],
+    'in the footer of a small dialog': [`<dialog id="d" aria-label="Note"><section><p>Text</p><footer>${control()}</footer></section></dialog>`, 'below'],
+    'in a panel': [`<div id="d" popover aria-label="Note"><p>Text</p>${control()}</div>`, 'below'],
+  };
+  for (const [place, [html, side]] of Object.entries(places)) {
+    test(`the whole tip shows for a control ${place}`, async ({ page }) => {
+      await injectStyle(page, tipPaint);
+      await page.evaluate((html) => {
+        document.body.innerHTML = html;
+        const layer = document.querySelector('#d');
+        if (layer?.matches('dialog')) layer.showModal();
+        else layer?.showPopover();
+      }, html);
+      const overflow = () => page.evaluate(() => [document.scrollingElement, document.querySelector('[role="region"]')].map(
+        (box) => box && [box.scrollWidth - box.clientWidth, box.scrollHeight - box.clientHeight]));
+      await page.mouse.move(0, 0);
+      const before = await overflow();
+      await page.locator('#b').hover();
+      // 12px on 16px text, 4px and 8px padding and a 1px border.
+      const text = await page.evaluate(() => {
+        const probe = Object.assign(document.createElement('span'), { textContent: 'Archive this invoice' });
+        probe.style.cssText = 'position: fixed; visibility: hidden; white-space: nowrap; font: 500 12px/16px var(--font-family-base)';
+        document.body.append(probe);
+        return probe.getBoundingClientRect().width;
+      });
+      const box = await tipBox(page, page.locator('#b'));
+      expect(box).toMatchObject({ side, height: 26 });
+      expect(Math.abs(box.width - text - 18)).toBeLessThanOrEqual(2);
+      expect(await overflow()).toEqual(before);
+    });
+  }
 
   test('an empty data-tooltip shows the aria-label', async ({ page }) => {
     await page.keyboard.press('Shift');
@@ -334,17 +406,21 @@ test.describe('tooltip', () => {
   // In a right-to-left page 1.x centred the tip on its control, and the end
   // tip lines up with the left edge, which is the inline end.
   test('in a right-to-left page a hover on Edit shows its tip centred on the control', async ({ page }) => {
+    await injectStyle(page, tipPaint);
     await button(page, 'Edit INV-0150').hover();
     expect(await tip(page, 'Edit INV-0150', 'display')).toBe('block');
-    expect(await tip(page, 'Edit INV-0150', 'left')).toBe('15px');
-    expect(await tip(page, 'Edit INV-0150', 'translate')).toBe('-50%');
+    const box = await tipBox(page, button(page, 'Edit INV-0150'));
+    expect(box.side).toBe('below');
+    expect(Math.abs(box.left + box.right)).toBeLessThanOrEqual(1);
   });
 
   test('in a right-to-left page the end tip lines up with the left edge of its control', async ({ page }) => {
+    await injectStyle(page, tipPaint);
     await button(page, 'Archive INV-0150').hover();
     expect(await tip(page, 'Archive INV-0150', 'display')).toBe('block');
-    expect(await tip(page, 'Archive INV-0150', 'left')).toBe('0px');
-    expect(await tip(page, 'Archive INV-0150', 'translate')).toBe('none');
+    const box = await tipBox(page, button(page, 'Archive INV-0150'));
+    expect(box.side).toBe('below');
+    expect(Math.abs(box.left)).toBeLessThanOrEqual(1);
   });
 
   test.describe('with touch', () => {

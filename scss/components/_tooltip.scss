@@ -4,9 +4,9 @@
 // presentational children, so its name stays the aria-label.
 //
 // data-tooltip="Archive" shows that text. data-tooltip="" shows the aria-label.
-// data-placement="up" shows it above (a table's row actions: below the last row
-// it would be cut off by the scroll box); "end" lines it up with the end edge
-// (an icon at the end of a header, so it stays on screen); "up end" does both.
+// data-placement="up" shows it above, "end" lines it up with the end edge, and "up end"
+// does both. Without anchor positioning, a scroll box or the window cuts a tip near its
+// edge, and there the page needs these values (a table's row actions, a header's end).
 @layer alloy.components {
   :where(button[data-tooltip], a[data-tooltip]) {
     position: relative;
@@ -53,6 +53,32 @@
       left: auto;
       inset-inline-end: 0;
       translate: none;
+    }
+  }
+  // With anchor positioning the tip is outside each scroll box, stays in the window, and
+  // turns to the other side when there is no room. Firefox 159 misplaces such a tip if the
+  // page and the control have different directions, so there the tip keeps the form above.
+  @supports (position-area: self-block-end) {
+    :where(button, a)[data-tooltip]:where(:not(:root:dir(ltr) :dir(rtl), :root:dir(rtl) :dir(ltr))) {
+      &::after {
+        position: fixed;
+        inset: auto;
+        translate: none;
+        margin-block: 6px;
+        position-area: self-block-end;
+        position-try-fallbacks: flip-block;
+      }
+      &[data-placement~="up"]::after {
+        inset: auto;
+        position-area: self-block-start;
+      }
+      &[data-placement~="end"]::after {
+        inset: auto;
+        position-area: self-block-end span-self-inline-start;
+      }
+      &[data-placement~="up"][data-placement~="end"]::after {
+        position-area: self-block-start span-self-inline-start;
+      }
     }
   }
   // A link has no presentational children. Without the alt-text form, a screen

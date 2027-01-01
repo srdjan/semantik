@@ -1107,6 +1107,11 @@ tooltip shows below the control. The value `data-placement="up"` puts it above.
 The value `data-placement="end"` aligns it to the end edge. The list
 `data-placement="up end"` does both.
 
+The tooltip stays in the window and outside each scroll box. If it has no room, it shows
+on the other side of the control. An older browser than Chrome 144, Firefox 148 or Safari 26
+cuts a tooltip near an edge. There, select the placement that has room. Each browser
+does the same if the control and the page have different text directions.
+
 The CSS tooltip disappears when the pointer leaves the control. Esc does not
 hide it while focus stays on the control. Put essential instructions in visible
 text next to the control.

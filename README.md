@@ -517,6 +517,7 @@ version. Three features need newer versions:
 Other features above the floor degrade to a working page. A menu at 769px and
 wider uses anchor positioning from Chrome and Edge 144, Firefox 148 and
 Safari 26. Without it, the browser centres the menu in the viewport.
+A tooltip uses it too. Without it, a scroll box or the window cuts a tooltip near its edge.
 
 ## Performance
 
