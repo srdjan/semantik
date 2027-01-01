@@ -5,7 +5,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const [command, ...rest] = process.argv.slice(2);
@@ -36,36 +36,47 @@ if (command === "check") {
   if (extra.length) fail(`semantik skill: unknown argument ${extra[0]}`);
   const target = folder ?? join(".claude", "skills", "alloy-css");
   const skill = join(target, "SKILL.md");
-  const reminder = (run) =>
+  const reminder = (run, guide) =>
     [
       "---",
       "name: alloy-css",
-      "description: Check pages that use alloy.css.",
+      `description: ${guide ? "Write and check" : "Check"} pages that use alloy.css.`,
       "---",
       "",
+      ...(guide
+        ? [`Before you write or change a page that uses alloy.css, read \`${guide}\`.`]
+        : []),
       `After you change a page that uses alloy.css, run \`${run}\`.`,
       "Fix each problem that it reports.",
       "",
     ].join("\n");
   // An installed package has the bin name. A clone runs this file, from here.
   const cli = fileURLToPath(import.meta.url);
-  const path = relative(process.cwd(), cli).split(sep).join("/");
-  const run = cli.split(sep).includes("node_modules")
+  const fromHere = (file) => relative(process.cwd(), file).split(sep).join("/");
+  const path = fromHere(cli);
+  const packaged = cli.split(sep).includes("node_modules");
+  const run = packaged
     ? "npx @srdjan/semantik check"
     : `node ${/\s/.test(path) ? `"${path}"` : path} check`;
+  // npx and pnpm run a package from a folder that does not last. Only this path does.
+  const reference = packaged
+    ? "node_modules/@srdjan/semantik/llms.txt"
+    : fromHere(join(dirname(cli), "..", "llms.txt"));
+  const guide = existsSync(reference) ? reference : undefined;
   const installed = existsSync(skill) ? readFileSync(skill, "utf8") : undefined;
-  // A SKILL.md is ours if only its command differs from what this file writes.
+  // A SKILL.md is ours if only its command and its guide differ from what this file writes.
   const earlier = installed?.match(/run `([^`]*)`/)?.[1];
-  const ours = installed === reminder(earlier) &&
+  const earlierGuide = installed?.match(/read `((?:[^`]+\/)?llms\.txt)`/)?.[1];
+  const ours = installed === reminder(earlier, earlierGuide) &&
     /^(?:npx @srdjan\/semanti[ck]|node (?:(?:[^\s"]+\/)?bin\/cli\.mjs|"(?:[^"]+\/)?bin\/cli\.mjs")) check$/.test(earlier);
   if (installed !== undefined && !ours) {
     console.error(`semantik skill: refusing to replace an unfamiliar ${relative(process.cwd(), skill)}`);
     process.exit(1);
   }
-  const current = installed === reminder(run);
+  const current = installed === reminder(run, guide);
   if (!current) {
     mkdirSync(target, { recursive: true });
-    writeFileSync(skill, reminder(run));
+    writeFileSync(skill, reminder(run, guide));
   }
   const shown = relative(process.cwd(), target) || ".";
   console.log(

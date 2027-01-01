@@ -40,15 +40,20 @@ function runAtRoot(...args) {
   return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr) };
 }
 
-// The SKILL.md text around the command that it tells the agent to run.
-const reminder = (command) =>
-  `---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run \`${command}\`.\nFix each problem that it reports.\n`;
+// The SKILL.md text around the command that it tells the agent to run. With a guide, it also
+// names the file that the agent reads first. Versions before the guide wrote the short form.
+const reminder = (command, guide) => guide
+  ? `---\nname: alloy-css\ndescription: Write and check pages that use alloy.css.\n---\n\nBefore you write or change a page that uses alloy.css, read \`${guide}\`.\nAfter you change a page that uses alloy.css, run \`${command}\`.\nFix each problem that it reports.\n`
+  : `---\nname: alloy-css\ndescription: Check pages that use alloy.css.\n---\n\nAfter you change a page that uses alloy.css, run \`${command}\`.\nFix each problem that it reports.\n`;
 
-// Runs the command of a SKILL.md as an agent does: in the project folder.
+// Follows a SKILL.md as an agent does, from the project folder: reads the guide and runs the command.
 function runReminder(dir, folder) {
   const text = readFileSync(join(dir, folder, 'SKILL.md'), 'utf8');
   const command = /run `([^`]+)`/.exec(text)[1];
-  assert.equal(text, reminder(command));
+  const guide = /read `([^`]+)`/.exec(text)?.[1];
+  assert.ok(guide, 'the reminder names no guide');
+  assert.equal(text, reminder(command, guide));
+  assert.match(readFileSync(join(dir, guide), 'utf8'), /^# semantik\n[\s\S]*`data-variant`/);
   writeFileSync(join(dir, 'page.html'), '<p class="oops">One</p>');
   const result = spawnSync(command, { shell: true, encoding: 'utf8', cwd: dir });
   return { code: result.status, finding: result.stdout.split('\n')[0] };
@@ -128,18 +133,21 @@ for (const [folder, args] of [
   });
 }
 
-for (const [folder, command] of [
-  ['node_modules/@srdjan/semantik/bin', 'npx @srdjan/semantik check'],
-  ['bin', 'node bin/cli.mjs check'],
-  ['my clone/bin', 'node "my clone/bin/cli.mjs" check'],
+for (const [folder, command, guide] of [
+  ['node_modules/@srdjan/semantik/bin', 'npx @srdjan/semantik check', 'node_modules/@srdjan/semantik/llms.txt'],
+  ['bin', 'node bin/cli.mjs check', 'llms.txt'],
+  ['my clone/bin', 'node "my clone/bin/cli.mjs" check', 'my clone/llms.txt'],
+  // npx runs a package that the project does not have from its cache. That path does not last.
+  ['cache/node_modules/@srdjan/semantik/bin', 'npx @srdjan/semantik check'],
 ]) {
-  test(`skill writes the check command for ${folder}`, () => {
+  test(`skill writes ${guide ? 'the guide' : 'no guide'} and the check command for ${folder}`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
     try {
       const installed = join(dir, folder);
       cpSync(dirname(cli), installed, { recursive: true });
+      cpSync(join(dirname(cli), '..', 'llms.txt'), join(installed, '..', 'llms.txt'));
       assert.equal(spawnSync(process.execPath, [join(installed, 'cli.mjs'), 'skill'], { cwd: dir }).status, 0);
-      assert.equal(readFileSync(join(dir, '.claude', 'skills', 'alloy-css', 'SKILL.md'), 'utf8'), reminder(command));
+      assert.equal(readFileSync(join(dir, '.claude', 'skills', 'alloy-css', 'SKILL.md'), 'utf8'), reminder(command, guide));
     } finally {
       rmSync(dir, { recursive: true });
     }
@@ -149,15 +157,18 @@ for (const [folder, command] of [
 test('skill replaces the reminder that an earlier run wrote', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
   try {
-    for (const command of [
-      'npx @srdjan/semantic check',
-      'npx @srdjan/semantik check',
-      'node ../old-clone/bin/cli.mjs check',
-      'node bin/cli.mjs check',
-      'node "bin/cli.mjs" check',
-      'node "../old clone/bin/cli.mjs" check',
+    for (const [command, guide] of [
+      ['npx @srdjan/semantic check'],
+      ['npx @srdjan/semantik check'],
+      ['node ../old-clone/bin/cli.mjs check'],
+      ['node bin/cli.mjs check'],
+      ['node "bin/cli.mjs" check'],
+      ['node "../old clone/bin/cli.mjs" check'],
+      ['npx @srdjan/semantik check', 'node_modules/@srdjan/semantik/llms.txt'],
+      ['node bin/cli.mjs check', 'llms.txt'],
+      ['node "../old clone/bin/cli.mjs" check', '../old clone/llms.txt'],
     ]) {
-      writeFileSync(join(dir, 'SKILL.md'), reminder(command));
+      writeFileSync(join(dir, 'SKILL.md'), reminder(command, guide));
       assert.equal(runIn(dir, ['skill', '--to', '.']).stdout[0], 'Updated the semantik skill in ./');
       assert.deepEqual(runReminder(dir, '.'), FOUND);
     }
@@ -181,7 +192,7 @@ test('installing over a custom skill leaves the skill and its reference intact',
   }
 });
 
-test('skill refuses a reminder-shaped file with a foreign command or edited prose', () => {
+test('skill refuses a reminder-shaped file with a foreign command, a foreign guide or edited prose', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semantik-cli-'));
   try {
     for (const command of [
@@ -199,12 +210,17 @@ test('skill refuses a reminder-shaped file with a foreign command or edited pros
       assert.deepEqual(result.stderr, ['semantik skill: refusing to replace an unfamiliar SKILL.md']);
       assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), text);
     }
-    const edited = reminder('npx @srdjan/semantik check') + 'Keep this custom note.\n';
-    writeFileSync(join(dir, 'SKILL.md'), edited);
-    const result = runIn(dir, ['skill', '--to', '.']);
-    assert.equal(result.code, 1);
-    assert.deepEqual(result.stderr, ['semantik skill: refusing to replace an unfamiliar SKILL.md']);
-    assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), edited);
+    for (const edited of [
+      reminder('npx @srdjan/semantik check') + 'Keep this custom note.\n',
+      reminder('npx @srdjan/semantik check', 'llms.txt') + 'Keep this custom note.\n',
+      reminder('npx @srdjan/semantik check', 'docs/our-guide.md'),
+    ]) {
+      writeFileSync(join(dir, 'SKILL.md'), edited);
+      const result = runIn(dir, ['skill', '--to', '.']);
+      assert.equal(result.code, 1);
+      assert.deepEqual(result.stderr, ['semantik skill: refusing to replace an unfamiliar SKILL.md']);
+      assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), edited);
+    }
   } finally {
     rmSync(dir, { recursive: true });
   }

@@ -108,9 +108,10 @@ Name a linked directory directly to scan it. Linked files are eligible.
 
 Optional setup with `node bin/cli.mjs skill` creates `.claude/skills/alloy-css/SKILL.md`.
 The reminder names `npx @srdjan/semantik check` for a CLI in `node_modules`. For a clone,
-it names `node` with the path of `cli.mjs` from the current folder. A new run replaces an
-earlier reminder. On refusal (1), preserve the file. Use `skill --to folder` for a separate
-destination.
+it names `node` with the path of `cli.mjs` from the current folder. It also tells the agent to read
+`llms.txt`: in `node_modules/@srdjan/semantik/`, or in the clone. It names no file if `llms.txt` is not
+there, for example when `npx` runs the kit from its cache. A new run replaces an earlier reminder.
+On refusal (1), preserve the file. Use `skill --to folder` for a separate destination.
 
 ## Verification
 

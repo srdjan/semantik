@@ -108,7 +108,8 @@ of `3775159`. The sizes in bytes, older browsers and a screen reader were not te
 - **P1** counts a text field, a `select` and a `textarea`. A field without `required` and a disabled field do not count.
 - **P3** takes the names from the checker, and the first paragraph and the first sample of each section from the reference.
   The reference has about 11,500 words. After a change of the reference, the build must run, or `npm test` fails.
-- **P3** has one open step: the reminder of `semantik skill` does not name `llms.txt`.
+- **P3** has no open step. The reminder of `semantik skill` now names `llms.txt`. It names no file when `npx` runs the
+  kit from its cache, because that path does not last.
 
 ## Decisions for the owner
 

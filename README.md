@@ -387,10 +387,11 @@ The option `--allow name,name` skips the classes in a comma-separated list, such
 classes of an icon font.
 
 From your project folder, run `node /path/to/semantik/bin/cli.mjs skill`.
-This command installs a short check reminder in
+This command installs a short reminder in
 `.claude/skills/alloy-css/SKILL.md`. The option `--to folder` sets its folder.
-The reminder names the check command that works from your project folder. A new
-run replaces an earlier reminder. If a different `SKILL.md` exists there, the
+The reminder names the check command that works from your project folder. It also
+names `llms.txt`, if the kit is in your project or is a clone. A new run replaces
+an earlier reminder. If a different `SKILL.md` exists there, the
 command stops without changing it.
 The kit's working markup is in [example.html](example.html).
 
