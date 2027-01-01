@@ -1,6 +1,7 @@
 # CSS snippets of 2027: what semantik can adopt
 
-**Status:** proposal of 2027-01-01. Nothing is built. The owner selects the units.
+**Status:** on 2027-01-01 the owner chose 1(a), 2(a) and 3(a). U1 and U2 are committed and not released.
+[Results](#results) has the measurements. The text before it is the proposal.
 
 The source is [5 CSS snippets every front-end developer should know in 2027](https://nerdy.dev/5-css-snippets-every-front-end-developer-should-know-in-2027)
 by Adam Argyle.
@@ -117,6 +118,25 @@ tooltip tests. With the exclusion, only the tooltip tests ran again: 54 passed a
 
 The other browser specs and `npm test` did not run on the trial. No test ran on a browser between the floor and the
 versions in the table, and no test used a screen reader.
+
+## Results
+
+| Unit | Commit | Cost with Brotli | Full browser matrix |
+|---|---|---:|---|
+| U1 | `e224a3e` | 43 bytes | 5,730 passed, 24 skipped |
+| U2 | `3775159` | 104 bytes | 5,769 passed, 24 skipped, 3 did not start |
+| The menu fault | `c051fa8` | none | [Finding 15](../findings.md) |
+
+`npm test` exits with 0 on each unit. `alloy.min.css` is now 14,176 bytes with Brotli.
+
+- **U1** costs more than the trial, because a bare field and a floating label have their own padding. The rule reads it
+  from a private property. The number of lines is thus correct in five kinds of textarea.
+- **U2** has a test for each of six places near an edge. Each of them fails on the old tooltip in the six projects.
+  Four older tests now assert the place that the visitor sees, and they pass on the old and the new tooltip.
+  Without the exclusion, the two right-to-left tests fail in Firefox.
+- **The three cases that did not start** are WebKit cases of `week.spec.mjs` without a tooltip. The browser gave no page in
+  30 s. All 24 cases of that spec then passed alone, with and without U2. The probable cause is the load of 12
+  workers on 18 cores. A matrix with fewer workers can confirm it.
 
 ## Decisions for the owner
 
