@@ -261,3 +261,23 @@ failing public case.
   ```
 
 - **Expected:** the field has the usual padding of 12px when no `form` holds it.
+
+### 15. A menu lines up with the wrong edge in a part with another direction
+
+- **Status:** `proposed`. The owner decided on 2027-01-01 to wait for a project that needs it.
+- **Seen:** 2027-01-01, a repository review, `fb598bf`, in Chromium 159, Firefox 159 and WebKit 27.2, at 900px.
+- **Observed:** the page is left-to-right and the part is right-to-left. In Chromium and WebKit, the left edge
+  of the menu lines up with the left edge of the button. In Firefox, the right edge of the menu is 9px to the left
+  of the right edge of the button. A left-to-right part of a right-to-left page has the mirrored fault. When the
+  page and the part have the same direction, the menu is correct.
+
+  ```html
+  <div dir="rtl">
+    <button type="button" popovertarget="account">Account</button>
+    <menu id="account" popover><li><a href="#profile">Profile</a></li></menu>
+  </div>
+  ```
+
+- **Expected:** the right edge of the menu lines up with the right edge of the button. The kit uses
+  `span-inline-end`, which follows the page. `span-self-inline-end` is a probable repair for Chromium and WebKit, but
+  it is not tested.
